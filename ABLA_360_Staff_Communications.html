@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ABLA 360 | Staff Communication Centre</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#101d35;--navy2:#192b4b;--gold:#d6b66f;--paper:#f4f6fa;--white:#fff;--ink:#1c2638;--muted:#667085;--line:#e3e8f0;--green:#137547;--red:#b42318}*{box-sizing:border-box}body{margin:0;background:var(--paper);font-family:Arial,Helvetica,sans-serif;color:var(--ink)}button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:12px 16px;background:var(--navy);color:#fff;font-weight:700}button.secondary{background:#e9edf4;color:var(--navy)}button.gold{background:var(--gold);color:var(--navy)}button:disabled{opacity:.5;cursor:not-allowed}.top{background:var(--navy);color:white;padding:17px 20px;border-bottom:4px solid var(--gold)}.brand{display:flex;align-items:center;gap:12px;max-width:1100px;margin:auto}.mark{width:43px;height:43px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:24px;font-weight:bold}.brand h1{font-size:18px;margin:0 0 4px}.brand p{font-size:11px;letter-spacing:1.2px;margin:0;color:#dce3ee}.wrap{max-width:1100px;margin:24px auto;padding:0 14px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:17px;box-shadow:0 3px 14px #182b4810}.login{max-width:430px;margin:55px auto}.login h2,.panel h2{margin:0 0 7px;color:var(--navy)}.sub{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 17px}.field{margin:13px 0}.field label{display:block;font-weight:700;font-size:13px;margin-bottom:7px}.field input,.field textarea,.field select{width:100%;padding:12px;border:1px solid #cfd6e2;border-radius:8px;background:#fff;color:var(--ink)}textarea{min-height:105px;resize:vertical}.field small{color:var(--muted)}.status{padding:11px 13px;border-radius:8px;background:#eef2f7;color:var(--navy);font-size:13px;margin:12px 0}.status.error{background:#fff0ef;color:var(--red)}.status.ok{background:#eaf7ef;color:var(--green)}.hidden{display:none!important}.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}.list{display:flex;flex-direction:column;gap:9px}.thread{width:100%;text-align:left;background:#f7f8fb;color:var(--ink);border:1px solid var(--line);padding:13px;border-radius:10px}.thread strong{display:block;color:var(--navy);margin-bottom:4px}.thread small{display:block;color:var(--muted);font-weight:400;line-height:1.5}.thread.active{border-color:var(--gold);background:#fffaf0}.message{padding:12px 13px;border-radius:10px;margin:9px 0;background:#f0f3f8;max-width:92%}.message.staff{margin-left:auto;background:#fff5dc}.message .meta{font-size:11px;color:var(--muted);margin-bottom:6px}.message p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}.badge{font-size:11px;border-radius:20px;padding:4px 8px;background:#e9edf4;color:var(--navy)}.checks{max-height:175px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px}.checks label{display:flex;gap:9px;align-items:center;padding:7px;font-size:13px}.checks input{width:auto}.foot{text-align:center;color:var(--muted);font-size:11px;padding:20px}@media(max-width:760px){.grid{grid-template-columns:1fr}.panel{padding:16px}.wrap{margin:15px auto}.top{padding:14px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand"><div class="mark">A</div><div><h1>ABLA 360</h1><p>AMPONTUAH BEST LINK ACADEMY · WE INSPIRE, WE LEARN, WE LINK.</p></div></div></header>
+<main class="wrap">
+<section id="loginView" class="panel login"><h2>Staff sign in</h2><p class="sub">Authorised school leadership only · Secure communication with parents</p><form id="loginForm"><div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div><button type="submit" style="width:100%">Sign in</button></form><div id="loginStatus" class="status hidden" role="status"></div></section>
+<section id="appView" class="hidden">
+<div class="panel bar"><div><h2>Staff Communication Centre</h2><p class="sub" style="margin:4px 0 0">Welcome, <strong id="staffName"></strong> <span class="badge" id="staffRole"></span></p></div><div><button class="secondary" id="refreshBtn">Refresh inbox</button> <button id="signOutBtn">Sign out</button></div></div>
+<div class="grid">
+<section class="panel"><h2>Publish announcement</h2><p class="sub">Send an official notice to all parents or selected parent accounts.</p><form id="announcementForm"><div class="field"><label for="annTitle">Announcement title</label><input id="annTitle" maxlength="200" required placeholder="e.g. End-of-term information"></div><div class="field"><label for="annBody">Message</label><textarea id="annBody" maxlength="10000" required placeholder="Write the announcement clearly..."></textarea></div><div class="field"><label for="audience">Recipients</label><select id="audience"><option value="all_parents">All parents</option><option value="selected_parents">Selected parents</option></select></div><div id="recipientWrap" class="field hidden"><label>Select parent(s)</label><div id="recipientList" class="checks">Loading parent accounts…</div></div><button class="gold" type="submit">Publish announcement</button></form><div id="annStatus" class="status hidden" role="status"></div></section>
+<section class="panel"><h2>Start private conversation</h2><p class="sub">Send a confidential message directly to one parent or guardian.</p><form id="newThreadForm"><div class="field"><label for="parentSelect">Parent / guardian</label><select id="parentSelect" required><option value="">Loading parent accounts…</option></select></div><div class="field"><label for="threadSubject">Subject</label><input id="threadSubject" maxlength="200" required placeholder="Conversation subject"></div><div class="field"><label for="firstMessage">First message</label><textarea id="firstMessage" maxlength="5000" required placeholder="Type your message..."></textarea></div><button type="submit">Send private message</button></form><div id="newThreadStatus" class="status hidden" role="status"></div></section>
+</div>
+<div class="grid">
+<section class="panel"><div class="bar"><div><h2>Parent message inbox</h2><p class="sub" style="margin:4px 0 0">Select a conversation to view and reply.</p></div><span class="badge" id="threadCount">0 conversations</span></div><div id="inbox" class="list"><p class="sub">Loading inbox…</p></div><div id="inboxStatus" class="status hidden"></div></section>
+<section class="panel"><div class="bar"><div><h2 id="conversationTitle">Conversation</h2><p class="sub" id="conversationInfo" style="margin:4px 0 0">Choose a parent message from the inbox.</p></div><span class="badge hidden" id="threadState"></span></div><div id="history" aria-live="polite"></div><form id="replyForm" class="hidden"><div class="field"><label for="replyText">Your reply</label><textarea id="replyText" maxlength="5000" required placeholder="Write your reply..."></textarea></div><button type="submit">Send reply</button></form><div id="replyStatus" class="status hidden"></div></section>
+</div>
+</section>
+</main><footer class="foot">ABLA 360 · Inspiring Learning, Shaping Individuals</footer>
+<script>
+(() => {
+'use strict';
+const SUPABASE_URL = 'https://ffpxqqwtxfffmvmacweo.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let staff = null, guardians = [], activeThread = null, inboxRows = [];
+const $ = id => document.getElementById(id);
+const show = (id, yes=true) => $(id).classList.toggle('hidden', !yes);
+function note(id, message, kind='') { const el=$(id); el.textContent=message; el.className='status'+(kind?' '+kind:''); }
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function errorText(e) { return e?.message || 'Something went wrong. Please try again.'; }
+async function loadStaff() {
+ const {data:{user},error} = await db.auth.getUser(); if(error) throw error; if(!user) return false;
+ const {data,error:profileError}=await db.from('staff_profiles').select('full_name,role,is_active').eq('user_id',user.id).maybeSingle();
+ if(profileError) throw profileError;
+ if(!data || !data.is_active || !['proprietor','administrator'].includes(data.role)) { await db.auth.signOut(); throw new Error('Access denied. This page is for active proprietors and administrators only.'); }
+ staff=data; $('staffName').textContent=data.full_name||'Staff'; $('staffRole').textContent=data.role; show('loginView',false); show('appView',true); return true;
+}
+async function loadGuardians() {
+ const {data,error}=await db.from('guardians').select('id,full_name,phone').order('full_name'); if(error) throw error;
+ guardians=data||[];
+ $('parentSelect').innerHTML='<option value="">Choose a parent / guardian</option>'+guardians.map(g=>`<option value="${esc(g.id)}">${esc(g.full_name)}${g.phone?' · '+esc(g.phone):''}</option>`).join('');
+ $('recipientList').innerHTML=guardians.length?guardians.map(g=>`<label><input type="checkbox" value="${esc(g.id)}"> <span>${esc(g.full_name)}${g.phone?' · '+esc(g.phone):''}</span></label>`).join(''):'<p class="sub">No parent accounts found.</p>';
+}
+async function loadInbox() {
+ $('inbox').innerHTML='<p class="sub">Loading conversations…</p>';
+ const {data,error}=await db.rpc('staff_portal_message_inbox'); if(error) throw error;
+ inboxRows=data||[]; $('threadCount').textContent=`${inboxRows.length} conversation${inboxRows.length===1?'':'s'}`;
+ if(!inboxRows.length){$('inbox').innerHTML='<p class="sub">There are no parent conversations yet.</p>';return;}
+ $('inbox').innerHTML=inboxRows.map(t=>`<button type="button" class="thread ${activeThread===t.thread_id?'active':''}" data-thread="${esc(t.thread_id)}"><strong>${esc(t.parent_name||'Parent')} · ${esc(t.subject||'No subject')}</strong><small>${esc(t.parent_phone||'No phone number')} · ${esc(t.status||'')}</small><small>${esc(t.last_message||'No messages yet')}</small></button>`).join('');
+ $('inbox').querySelectorAll('[data-thread]').forEach(b=>b.addEventListener('click',()=>openThread(b.dataset.thread)));
+}
+async function openThread(id) {
+ activeThread=id; const t=inboxRows.find(x=>x.thread_id===id); $('conversationTitle').textContent=t?.subject||'Conversation'; $('conversationInfo').textContent=`${t?.parent_name||'Parent'}${t?.parent_phone?' · '+t.parent_phone:''}`; $('threadState').textContent=t?.status||'open'; show('threadState',true); $('history').innerHTML='<p class="sub">Loading messages…</p>'; show('replyForm',true); show('replyStatus',false);
+ try { const {data,error}=await db.rpc('staff_portal_my_messages',{p_thread_id:id}); if(error) throw error;
+  $('history').innerHTML=(data||[]).length?(data||[]).map(m=>`<div class="message ${m.sender_type==='staff'?'staff':''}"><div class="meta">${esc(m.sender_name||m.sender_type||'Sender')} · ${m.sent_at?new Date(m.sent_at).toLocaleString('en-GB'):''} · ${m.is_read?'Read':'Unread'}</div><p>${esc(m.message_body)}</p></div>`).join(''):'<p class="sub">No messages in this conversation.</p>';
+  await loadInbox();
+ } catch(e){$('history').innerHTML=`<div class="status error">${esc(errorText(e))}</div>`;}
+}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;show('loginStatus',false);try{const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await loadStaff();await loadGuardians();await loadInbox();}catch(err){note('loginStatus',errorText(err),'error');}finally{btn.disabled=false;}});
+$('signOutBtn').addEventListener('click',async()=>{await db.auth.signOut();staff=null;activeThread=null;show('appView',false);show('loginView',true);$('password').value='';});
+$('refreshBtn').addEventListener('click',async()=>{try{await loadGuardians();await loadInbox();note('inboxStatus','Inbox refreshed.','ok');}catch(e){note('inboxStatus',errorText(e),'error');}});
+$('audience').addEventListener('change',()=>show('recipientWrap',$('audience').value==='selected_parents'));
+$('announcementForm').addEventListener('submit',async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;show('annStatus',false);try{const audience=$('audience').value;const ids=audience==='selected_parents'?[...$('recipientList').querySelectorAll('input:checked')].map(x=>x.value):[];if(audience==='selected_parents'&&!ids.length)throw new Error('Select at least one parent.');const {data,error}=await db.rpc('staff_portal_publish_announcement',{p_title:$('annTitle').value.trim(),p_body:$('annBody').value.trim(),p_audience:audience,p_guardian_ids:ids});if(error)throw error;$('announcementForm').reset();show('recipientWrap',false);note('annStatus',`Announcement published successfully. Reference: ${data}`,'ok');}catch(err){note('annStatus',errorText(err),'error');}finally{btn.disabled=false;}});
+$('newThreadForm').addEventListener('submit',async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;show('newThreadStatus',false);try{const {data,error}=await db.rpc('staff_portal_start_parent_thread',{p_guardian_id:$('parentSelect').value,p_subject:$('threadSubject').value.trim(),p_message_body:$('firstMessage').value.trim()});if(error)throw error;$('newThreadForm').reset();await loadInbox();note('newThreadStatus','Private message sent successfully.','ok');if(data)await openThread(data);}catch(err){note('newThreadStatus',errorText(err),'error');}finally{btn.disabled=false;}});
+$('replyForm').addEventListener('submit',async e=>{e.preventDefault();if(!activeThread)return;const btn=e.submitter;btn.disabled=true;show('replyStatus',false);try{const {error}=await db.rpc('staff_portal_send_message',{p_thread_id:activeThread,p_message_body:$('replyText').value.trim()});if(error)throw error;$('replyText').value='';await openThread(activeThread);note('replyStatus','Your reply has been sent securely.','ok');}catch(err){note('replyStatus',errorText(err),'error');}finally{btn.disabled=false;}});
+(async()=>{try{const {data:{session}}=await db.auth.getSession();if(session){await loadStaff();await loadGuardians();await loadInbox();}}catch(e){note('loginStatus',errorText(e),'error');}})();
+})();
+</script>
+</body></html>
