@@ -48,6 +48,19 @@ button:disabled{opacity:.6;cursor:wait}
 .checks{max-height:175px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff}
 .checks label{display:flex;gap:9px;align-items:center;padding:7px;font-size:13px}
 .checks input{width:auto}
+.announcement-row{border:1px solid var(--line);border-radius:10px;padding:13px;margin:9px 0;background:#fff}
+.announcement-row h3{margin:0 0 5px;color:var(--navy);font-size:16px}
+.announcement-meta{color:var(--muted);font-size:12px;margin:4px 0 9px}
+.announcement-counts{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.count-pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#eef3f7;color:#35516a;font-size:12px;font-weight:700}
+.count-pill.read{background:#edf7f0;color:var(--green)}
+.count-pill.unread{background:#fff4e5;color:#8a5700}
+.readership-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+.readership-table th,.readership-table td{text-align:left;padding:9px 7px;border-bottom:1px solid var(--line);vertical-align:top}
+.readership-table th{color:var(--navy);background:#f7f9fb}
+.read-status{font-weight:700}
+.read-status.yes{color:var(--green)}
+.read-status.no{color:#9a5b00}
 .foot{text-align:center;color:var(--muted);font-size:12px;margin:22px 0}
 @media(max-width:760px){.grid{grid-template-columns:1fr}.panel{padding:14px}.wrap{margin-top:15px}.top{padding:18px max(16px,calc((100% - 1100px)/2))}.bar>div:last-child{display:flex;gap:8px;flex-wrap:wrap}}
 @media(max-width:390px){.bar>div:last-child button{flex:1}.login h2,.panel h2{font-size:21px}}
@@ -63,6 +76,14 @@ button:disabled{opacity:.6;cursor:wait}
 <section class="panel"><h2>Publish announcement</h2><p class="sub">Send an official notice to all parents or selected parent accounts.</p><form id="announcementForm"><div class="field"><label for="annTitle">Announcement title</label><input id="annTitle" maxlength="200" required placeholder="e.g. End-of-term information"></div><div class="field"><label for="annBody">Message</label><textarea id="annBody" maxlength="10000" required placeholder="Write the announcement clearly..."></textarea></div><div class="field"><label for="audience">Recipients</label><select id="audience"><option value="all_parents">All parents</option><option value="selected_parents">Selected parents</option></select></div><div id="recipientWrap" class="field hidden"><label>Select parent(s)</label><div id="recipientList" class="checks">Loading parent accounts…</div><div id="parentDirectoryStatus" class="status hidden" role="status"></div></div><button class="gold" type="submit">Publish announcement</button></form><div id="annStatus" class="status hidden" role="status"></div></section>
 <section class="panel"><h2>Start private conversation</h2><p class="sub">Send a confidential message directly to one parent or guardian.</p><form id="newThreadForm"><div class="field"><label for="parentSelect">Parent / guardian</label><select id="parentSelect" required><option value="">Loading parent accounts…</option></select><div id="parentSelectStatus" class="status hidden" role="status"></div></div><div class="field"><label for="threadSubject">Subject</label><input id="threadSubject" maxlength="200" required placeholder="Conversation subject"></div><div class="field"><label for="firstMessage">First message</label><textarea id="firstMessage" maxlength="5000" required placeholder="Type your message..."></textarea></div><button type="submit">Send private message</button></form><div id="newThreadStatus" class="status hidden" role="status"></div></section>
 </div>
+<section class="panel" id="announcementHistoryPanel">
+ <div class="bar"><div><h2>Announcement History & Readership</h2><p class="sub" style="margin:4px 0 0">Review published notices, intended parents and read/unread status.</p></div><button class="secondary" id="refreshAnnouncementsBtn" type="button">Refresh announcements</button></div>
+ <div id="announcementHistoryStatus" class="status hidden" role="status"></div>
+ <div class="grid" style="align-items:start">
+  <div><h3 style="margin:8px 0;color:var(--navy);font-size:16px">Published announcements</h3><div id="announcementHistoryList" class="list"><p class="sub">Loading announcement history…</p></div></div>
+  <div><h3 style="margin:8px 0;color:var(--navy);font-size:16px">Parent readership details</h3><div id="announcementReadership"><p class="sub">Choose an announcement to see which parents have read it.</p></div></div>
+ </div>
+</section>
 <div class="grid">
 <section class="panel"><div class="bar"><div><h2>Parent message inbox</h2><p class="sub" style="margin:4px 0 0">Select a conversation to view and reply.</p></div><span class="badge" id="threadCount">0 conversations</span></div><div id="inbox" class="list"><p class="sub">Loading inbox…</p></div><div id="inboxStatus" class="status hidden"></div></section>
 <section class="panel"><div class="bar"><div><h2 id="conversationTitle">Conversation</h2><p class="sub" id="conversationInfo" style="margin:4px 0 0">Choose a parent message from the inbox.</p></div><span class="badge hidden" id="threadState"></span></div><div id="history" aria-live="polite"></div><form id="replyForm" class="hidden"><div class="field"><label for="replyText">Your reply</label><textarea id="replyText" maxlength="5000" required placeholder="Write your reply..."></textarea></div><button type="submit">Send reply</button></form><div id="replyStatus" class="status hidden"></div></section>
@@ -111,6 +132,30 @@ async function loadGuardians() {
   throw error;
  }
 }
+function formatDate(value) { return value ? new Date(value).toLocaleString('en-GB') : 'Not available'; }
+async function loadAnnouncementHistory() {
+ $('announcementHistoryList').innerHTML='<p class="sub">Loading announcement history…</p>';
+ $('announcementReadership').innerHTML='<p class="sub">Choose an announcement to see which parents have read it.</p>';
+ show('announcementHistoryStatus',false);
+ const {data,error}=await db.rpc('staff_portal_announcement_history');
+ if(error) { $('announcementHistoryList').innerHTML=''; note('announcementHistoryStatus',`Unable to load announcement history: ${errorText(error)}`,'error'); show('announcementHistoryStatus',true); return; }
+ const rows=data||[];
+ if(!rows.length) { $('announcementHistoryList').innerHTML='<p class="sub">No published announcements yet.</p>'; return; }
+ $('announcementHistoryList').innerHTML=rows.map(a=>`<div class="announcement-row"><h3>${esc(a.title)}</h3><div class="announcement-meta">${a.audience==='all_parents'?'All parents':'Selected parents'} · ${esc(formatDate(a.published_at))}</div><div class="announcement-counts"><span class="count-pill">${Number(a.recipient_count)||0} recipients</span><span class="count-pill read">${Number(a.read_count)||0} read</span><span class="count-pill unread">${Number(a.unread_count)||0} unread</span></div><button type="button" class="secondary" data-announcement="${esc(a.announcement_id)}">View readership</button></div>`).join('');
+ $('announcementHistoryList').querySelectorAll('[data-announcement]').forEach(b=>b.addEventListener('click',()=>loadAnnouncementReadership(b.dataset.announcement,b)));
+}
+async function loadAnnouncementReadership(id,button) {
+ if(button){button.disabled=true;button.textContent='Loading…';}
+ $('announcementReadership').innerHTML='<p class="sub">Loading parent readership…</p>';
+ try {
+  const {data,error}=await db.rpc('staff_portal_announcement_readership',{p_announcement_id:id});
+  if(error) throw error;
+  const rows=data||[];
+  if(!rows.length){$('announcementReadership').innerHTML='<p class="sub">No intended parent accounts were found for this announcement.</p>';return;}
+  $('announcementReadership').innerHTML=`<p class="sub">${rows.length} intended parent account${rows.length===1?'':'s'}. Read status is based on the parent's announcement acknowledgement.</p><div style="overflow-x:auto"><table class="readership-table"><thead><tr><th>Parent / guardian</th><th>Phone</th><th>Status</th><th>Read time</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.parent_name)}</td><td>${esc(r.parent_phone||'—')}</td><td><span class="read-status ${r.is_read?'yes':'no'}">${r.is_read?'Read':'Unread'}</span></td><td>${r.is_read?esc(formatDate(r.read_at)):'—'}</td></tr>`).join('')}</tbody></table></div>`;
+ } catch(e) { $('announcementReadership').innerHTML=`<div class="status error">Unable to load readership: ${esc(errorText(e))}</div>`; }
+ finally { if(button){button.disabled=false;button.textContent='View readership';} }
+}
 async function loadInbox() {
  $('inbox').innerHTML='<p class="sub">Loading conversations…</p>';
  const {data,error}=await db.rpc('staff_portal_message_inbox'); if(error) throw error;
@@ -126,14 +171,15 @@ async function openThread(id) {
   await loadInbox();
  } catch(e){$('history').innerHTML=`<div class="status error">${esc(errorText(e))}</div>`;}
 }
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;show('loginStatus',false);try{const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await loadStaff();try{await loadGuardians();}catch(directoryError){}try{await loadInbox();}catch(inboxError){note('inboxStatus',`Unable to load inbox: ${errorText(inboxError)}`,'error');}}catch(err){note('loginStatus',errorText(err),'error');show('loginStatus',true);}finally{btn.disabled=false;}});
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;show('loginStatus',false);try{const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await loadStaff();try{await loadGuardians();}catch(directoryError){}try{await loadInbox();}catch(inboxError){note('inboxStatus',`Unable to load inbox: ${errorText(inboxError)}`,'error');}try{await loadAnnouncementHistory();}catch(historyError){note('announcementHistoryStatus',`Unable to load announcement history: ${errorText(historyError)}`,'error');}}catch(err){note('loginStatus',errorText(err),'error');show('loginStatus',true);}finally{btn.disabled=false;}});
 $('signOutBtn').addEventListener('click',async()=>{await db.auth.signOut();staff=null;activeThread=null;show('appView',false);show('loginView',true);$('password').value='';});
-$('refreshBtn').addEventListener('click',async()=>{try{try{await loadGuardians();}catch(directoryError){}await loadInbox();note('inboxStatus','Inbox refreshed.','ok');}catch(e){note('inboxStatus',errorText(e),'error');}});
+$('refreshBtn').addEventListener('click',async()=>{try{try{await loadGuardians();}catch(directoryError){}await loadInbox();await loadAnnouncementHistory();note('inboxStatus','Communication centre refreshed.','ok');}catch(e){note('inboxStatus',errorText(e),'error');}});
+$('refreshAnnouncementsBtn').addEventListener('click',async()=>{await loadAnnouncementHistory();});
 $('audience').addEventListener('change',()=>show('recipientWrap',$('audience').value==='selected_parents'));
-$('announcementForm').addEventListener('submit',async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;show('annStatus',false);try{const audience=$('audience').value;const ids=audience==='selected_parents'?[...$('recipientList').querySelectorAll('input:checked')].map(x=>x.value):[];if(audience==='selected_parents'&&!ids.length)throw new Error('Select at least one parent.');const {data,error}=await db.rpc('staff_portal_publish_announcement',{p_title:$('annTitle').value.trim(),p_body:$('annBody').value.trim(),p_audience:audience,p_guardian_ids:ids});if(error)throw error;$('announcementForm').reset();show('recipientWrap',false);note('annStatus',`Announcement published successfully. Reference: ${data}`,'ok');}catch(err){note('annStatus',errorText(err),'error');}finally{btn.disabled=false;}});
+$('announcementForm').addEventListener('submit',async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;show('annStatus',false);try{const audience=$('audience').value;const ids=audience==='selected_parents'?[...$('recipientList').querySelectorAll('input:checked')].map(x=>x.value):[];if(audience==='selected_parents'&&!ids.length)throw new Error('Select at least one parent.');const {data,error}=await db.rpc('staff_portal_publish_announcement',{p_title:$('annTitle').value.trim(),p_body:$('annBody').value.trim(),p_audience:audience,p_guardian_ids:ids});if(error)throw error;$('announcementForm').reset();show('recipientWrap',false);note('annStatus',`Announcement published successfully. Reference: ${data}`,'ok');await loadAnnouncementHistory();}catch(err){note('annStatus',errorText(err),'error');}finally{btn.disabled=false;}});
 $('newThreadForm').addEventListener('submit',async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;show('newThreadStatus',false);try{const {data,error}=await db.rpc('staff_portal_start_parent_thread',{p_guardian_id:$('parentSelect').value,p_subject:$('threadSubject').value.trim(),p_message_body:$('firstMessage').value.trim()});if(error)throw error;$('newThreadForm').reset();await loadInbox();note('newThreadStatus','Private message sent successfully.','ok');if(data)await openThread(data);}catch(err){note('newThreadStatus',errorText(err),'error');}finally{btn.disabled=false;}});
 $('replyForm').addEventListener('submit',async e=>{e.preventDefault();if(!activeThread)return;const btn=e.submitter;btn.disabled=true;show('replyStatus',false);try{const {error}=await db.rpc('staff_portal_send_message',{p_thread_id:activeThread,p_message_body:$('replyText').value.trim()});if(error)throw error;$('replyText').value='';await openThread(activeThread);note('replyStatus','Your reply has been sent securely.','ok');}catch(err){note('replyStatus',errorText(err),'error');}finally{btn.disabled=false;}});
-(async()=>{try{const {data:{session}}=await db.auth.getSession();if(session){await loadStaff();try{await loadGuardians();}catch(directoryError){}try{await loadInbox();}catch(inboxError){note('inboxStatus',`Unable to load inbox: ${errorText(inboxError)}`,'error');}}}catch(e){note('loginStatus',errorText(e),'error');show('loginStatus',true);}})();
+(async()=>{try{const {data:{session}}=await db.auth.getSession();if(session){await loadStaff();try{await loadGuardians();}catch(directoryError){}try{await loadInbox();}catch(inboxError){note('inboxStatus',`Unable to load inbox: ${errorText(inboxError)}`,'error');}try{await loadAnnouncementHistory();}catch(historyError){note('announcementHistoryStatus',`Unable to load announcement history: ${errorText(historyError)}`,'error');}}}catch(e){note('loginStatus',errorText(e),'error');show('loginStatus',true);}})();
 })();
 </script>
 </body></html>
