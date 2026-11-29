@@ -142,7 +142,12 @@ async function loadAnnouncementHistory() {
  const rows=data||[];
  if(!rows.length) { $('announcementHistoryList').innerHTML='<p class="sub">No published announcements yet.</p>'; return; }
  $('announcementHistoryList').innerHTML=rows.map(a=>`<div class="announcement-row"><h3>${esc(a.title)}</h3><div class="announcement-meta">${a.audience==='all_parents'?'All parents':'Selected parents'} · ${esc(formatDate(a.published_at))}</div><div class="announcement-counts"><span class="count-pill">${Number(a.recipient_count)||0} recipients</span><span class="count-pill read">${Number(a.read_count)||0} read</span><span class="count-pill unread">${Number(a.unread_count)||0} unread</span></div><button type="button" class="secondary" data-announcement="${esc(a.announcement_id)}">View readership</button></div>`).join('');
- $('announcementHistoryList').querySelectorAll('[data-announcement]').forEach((b,i)=>b.addEventListener('click',()=>loadAnnouncementReadership(b.dataset.announcement,b,rows[i]?.title||'School announcement')));
+ const historyButtons=[...$('announcementHistoryList').querySelectorAll('[data-announcement]')];
+ historyButtons.forEach((b,i)=>b.addEventListener('click',()=>loadAnnouncementReadership(b.dataset.announcement,b,rows[i]?.title||'School announcement')));
+ // Automatically open the first announcement with unread parents so the follow-up action is immediately visible.
+ const firstUnreadIndex=rows.findIndex(a=>Number(a.unread_count)>0);
+ const initialIndex=firstUnreadIndex>=0?firstUnreadIndex:0;
+ if(historyButtons[initialIndex]) await loadAnnouncementReadership(historyButtons[initialIndex].dataset.announcement,historyButtons[initialIndex],rows[initialIndex]?.title||'School announcement');
 }
 async function loadAnnouncementReadership(id,button,announcementTitle='School announcement') {
  if(button){button.disabled=true;button.textContent='Loading…';}
