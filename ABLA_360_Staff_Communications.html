@@ -60,8 +60,8 @@ button:disabled{opacity:.6;cursor:wait}
 <section id="appView" class="hidden">
 <div class="panel bar"><div><h2>Staff Communication Centre</h2><p class="sub" style="margin:4px 0 0">Welcome, <strong id="staffName"></strong> <span class="badge" id="staffRole"></span></p></div><div><button class="secondary" id="refreshBtn">Refresh inbox</button> <button id="signOutBtn">Sign out</button></div></div>
 <div class="grid">
-<section class="panel"><h2>Publish announcement</h2><p class="sub">Send an official notice to all parents or selected parent accounts.</p><form id="announcementForm"><div class="field"><label for="annTitle">Announcement title</label><input id="annTitle" maxlength="200" required placeholder="e.g. End-of-term information"></div><div class="field"><label for="annBody">Message</label><textarea id="annBody" maxlength="10000" required placeholder="Write the announcement clearly..."></textarea></div><div class="field"><label for="audience">Recipients</label><select id="audience"><option value="all_parents">All parents</option><option value="selected_parents">Selected parents</option></select></div><div id="recipientWrap" class="field hidden"><label>Select parent(s)</label><div id="recipientList" class="checks">Loading parent accounts…</div></div><button class="gold" type="submit">Publish announcement</button></form><div id="annStatus" class="status hidden" role="status"></div></section>
-<section class="panel"><h2>Start private conversation</h2><p class="sub">Send a confidential message directly to one parent or guardian.</p><form id="newThreadForm"><div class="field"><label for="parentSelect">Parent / guardian</label><select id="parentSelect" required><option value="">Loading parent accounts…</option></select></div><div class="field"><label for="threadSubject">Subject</label><input id="threadSubject" maxlength="200" required placeholder="Conversation subject"></div><div class="field"><label for="firstMessage">First message</label><textarea id="firstMessage" maxlength="5000" required placeholder="Type your message..."></textarea></div><button type="submit">Send private message</button></form><div id="newThreadStatus" class="status hidden" role="status"></div></section>
+<section class="panel"><h2>Publish announcement</h2><p class="sub">Send an official notice to all parents or selected parent accounts.</p><form id="announcementForm"><div class="field"><label for="annTitle">Announcement title</label><input id="annTitle" maxlength="200" required placeholder="e.g. End-of-term information"></div><div class="field"><label for="annBody">Message</label><textarea id="annBody" maxlength="10000" required placeholder="Write the announcement clearly..."></textarea></div><div class="field"><label for="audience">Recipients</label><select id="audience"><option value="all_parents">All parents</option><option value="selected_parents">Selected parents</option></select></div><div id="recipientWrap" class="field hidden"><label>Select parent(s)</label><div id="recipientList" class="checks">Loading parent accounts…</div><div id="parentDirectoryStatus" class="status hidden" role="status"></div></div><button class="gold" type="submit">Publish announcement</button></form><div id="annStatus" class="status hidden" role="status"></div></section>
+<section class="panel"><h2>Start private conversation</h2><p class="sub">Send a confidential message directly to one parent or guardian.</p><form id="newThreadForm"><div class="field"><label for="parentSelect">Parent / guardian</label><select id="parentSelect" required><option value="">Loading parent accounts…</option></select><div id="parentSelectStatus" class="status hidden" role="status"></div></div><div class="field"><label for="threadSubject">Subject</label><input id="threadSubject" maxlength="200" required placeholder="Conversation subject"></div><div class="field"><label for="firstMessage">First message</label><textarea id="firstMessage" maxlength="5000" required placeholder="Type your message..."></textarea></div><button type="submit">Send private message</button></form><div id="newThreadStatus" class="status hidden" role="status"></div></section>
 </div>
 <div class="grid">
 <section class="panel"><div class="bar"><div><h2>Parent message inbox</h2><p class="sub" style="margin:4px 0 0">Select a conversation to view and reply.</p></div><span class="badge" id="threadCount">0 conversations</span></div><div id="inbox" class="list"><p class="sub">Loading inbox…</p></div><div id="inboxStatus" class="status hidden"></div></section>
@@ -89,10 +89,27 @@ async function loadStaff() {
  staff=data; $('staffName').textContent=data.full_name||'Staff'; $('staffRole').textContent=data.role; show('loginView',false); show('appView',true); return true;
 }
 async function loadGuardians() {
- const {data,error}=await db.rpc('staff_portal_parent_directory'); if(error) throw error;
- guardians=(data||[]).map(g=>({id:g.guardian_id,full_name:g.parent_name,phone:g.parent_phone}));
- $('parentSelect').innerHTML='<option value="">Choose a parent / guardian</option>'+guardians.map(g=>`<option value="${esc(g.id)}">${esc(g.full_name)}${g.phone?' · '+esc(g.phone):''}</option>`).join('');
- $('recipientList').innerHTML=guardians.length?guardians.map(g=>`<label><input type="checkbox" value="${esc(g.id)}"> <span>${esc(g.full_name)}${g.phone?' · '+esc(g.phone):''}</span></label>`).join(''):'<p class="sub">No parent accounts found.</p>';
+ $('parentSelect').innerHTML='<option value="">Loading parent accounts…</option>';
+ $('recipientList').textContent='Loading parent accounts…';
+ show('parentSelectStatus',false); show('parentDirectoryStatus',false);
+ try {
+  const {data,error}=await db.rpc('staff_portal_parent_directory');
+  if(error) throw error;
+  guardians=(data||[]).map(g=>({id:g.guardian_id,full_name:g.parent_name,phone:g.parent_phone})).filter(g=>g.id&&g.full_name);
+  $('parentSelect').innerHTML='<option value="">Choose a parent / guardian</option>'+guardians.map(g=>`<option value="${esc(g.id)}">${esc(g.full_name)}${g.phone?' · '+esc(g.phone):''}</option>`).join('');
+  $('recipientList').innerHTML=guardians.length?guardians.map(g=>`<label><input type="checkbox" value="${esc(g.id)}"> <span>${esc(g.full_name)}${g.phone?' · '+esc(g.phone):''}</span></label>`).join(''):'<p class="sub">No parent accounts were returned by the directory.</p>';
+  const message=guardians.length?`${guardians.length} parent account${guardians.length===1?'':'s'} loaded.`:'The directory returned no parent accounts.';
+  note('parentSelectStatus',message,guardians.length?'ok':'error');
+  note('parentDirectoryStatus',message,guardians.length?'ok':'error');
+  return guardians;
+ } catch(error) {
+  guardians=[];
+  $('parentSelect').innerHTML='<option value="">Parent accounts could not be loaded</option>';
+  $('recipientList').innerHTML='<p class="sub">Parent accounts could not be loaded. See the error below.</p>';
+  note('parentSelectStatus',`Unable to load parent accounts: ${errorText(error)}`,'error');
+  note('parentDirectoryStatus',`Unable to load parent accounts: ${errorText(error)}`,'error');
+  throw error;
+ }
 }
 async function loadInbox() {
  $('inbox').innerHTML='<p class="sub">Loading conversations…</p>';
@@ -109,14 +126,14 @@ async function openThread(id) {
   await loadInbox();
  } catch(e){$('history').innerHTML=`<div class="status error">${esc(errorText(e))}</div>`;}
 }
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;show('loginStatus',false);try{const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await loadStaff();await loadGuardians();await loadInbox();}catch(err){note('loginStatus',errorText(err),'error');}finally{btn.disabled=false;}});
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;show('loginStatus',false);try{const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await loadStaff();try{await loadGuardians();}catch(directoryError){}try{await loadInbox();}catch(inboxError){note('inboxStatus',`Unable to load inbox: ${errorText(inboxError)}`,'error');}}catch(err){note('loginStatus',errorText(err),'error');show('loginStatus',true);}finally{btn.disabled=false;}});
 $('signOutBtn').addEventListener('click',async()=>{await db.auth.signOut();staff=null;activeThread=null;show('appView',false);show('loginView',true);$('password').value='';});
-$('refreshBtn').addEventListener('click',async()=>{try{await loadGuardians();await loadInbox();note('inboxStatus','Inbox refreshed.','ok');}catch(e){note('inboxStatus',errorText(e),'error');}});
+$('refreshBtn').addEventListener('click',async()=>{try{try{await loadGuardians();}catch(directoryError){}await loadInbox();note('inboxStatus','Inbox refreshed.','ok');}catch(e){note('inboxStatus',errorText(e),'error');}});
 $('audience').addEventListener('change',()=>show('recipientWrap',$('audience').value==='selected_parents'));
 $('announcementForm').addEventListener('submit',async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;show('annStatus',false);try{const audience=$('audience').value;const ids=audience==='selected_parents'?[...$('recipientList').querySelectorAll('input:checked')].map(x=>x.value):[];if(audience==='selected_parents'&&!ids.length)throw new Error('Select at least one parent.');const {data,error}=await db.rpc('staff_portal_publish_announcement',{p_title:$('annTitle').value.trim(),p_body:$('annBody').value.trim(),p_audience:audience,p_guardian_ids:ids});if(error)throw error;$('announcementForm').reset();show('recipientWrap',false);note('annStatus',`Announcement published successfully. Reference: ${data}`,'ok');}catch(err){note('annStatus',errorText(err),'error');}finally{btn.disabled=false;}});
 $('newThreadForm').addEventListener('submit',async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;show('newThreadStatus',false);try{const {data,error}=await db.rpc('staff_portal_start_parent_thread',{p_guardian_id:$('parentSelect').value,p_subject:$('threadSubject').value.trim(),p_message_body:$('firstMessage').value.trim()});if(error)throw error;$('newThreadForm').reset();await loadInbox();note('newThreadStatus','Private message sent successfully.','ok');if(data)await openThread(data);}catch(err){note('newThreadStatus',errorText(err),'error');}finally{btn.disabled=false;}});
 $('replyForm').addEventListener('submit',async e=>{e.preventDefault();if(!activeThread)return;const btn=e.submitter;btn.disabled=true;show('replyStatus',false);try{const {error}=await db.rpc('staff_portal_send_message',{p_thread_id:activeThread,p_message_body:$('replyText').value.trim()});if(error)throw error;$('replyText').value='';await openThread(activeThread);note('replyStatus','Your reply has been sent securely.','ok');}catch(err){note('replyStatus',errorText(err),'error');}finally{btn.disabled=false;}});
-(async()=>{try{const {data:{session}}=await db.auth.getSession();if(session){await loadStaff();await loadGuardians();await loadInbox();}}catch(e){note('loginStatus',errorText(e),'error');}})();
+(async()=>{try{const {data:{session}}=await db.auth.getSession();if(session){await loadStaff();try{await loadGuardians();}catch(directoryError){}try{await loadInbox();}catch(inboxError){note('inboxStatus',`Unable to load inbox: ${errorText(inboxError)}`,'error');}}}catch(e){note('loginStatus',errorText(e),'error');show('loginStatus',true);}})();
 })();
 </script>
 </body></html>
