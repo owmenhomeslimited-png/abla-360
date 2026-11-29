@@ -142,9 +142,9 @@ async function loadAnnouncementHistory() {
  const rows=data||[];
  if(!rows.length) { $('announcementHistoryList').innerHTML='<p class="sub">No published announcements yet.</p>'; return; }
  $('announcementHistoryList').innerHTML=rows.map(a=>`<div class="announcement-row"><h3>${esc(a.title)}</h3><div class="announcement-meta">${a.audience==='all_parents'?'All parents':'Selected parents'} · ${esc(formatDate(a.published_at))}</div><div class="announcement-counts"><span class="count-pill">${Number(a.recipient_count)||0} recipients</span><span class="count-pill read">${Number(a.read_count)||0} read</span><span class="count-pill unread">${Number(a.unread_count)||0} unread</span></div><button type="button" class="secondary" data-announcement="${esc(a.announcement_id)}">View readership</button></div>`).join('');
- $('announcementHistoryList').querySelectorAll('[data-announcement]').forEach(b=>b.addEventListener('click',()=>loadAnnouncementReadership(b.dataset.announcement,b)));
+ $('announcementHistoryList').querySelectorAll('[data-announcement]').forEach((b,i)=>b.addEventListener('click',()=>loadAnnouncementReadership(b.dataset.announcement,b,rows[i]?.title||'School announcement')));
 }
-async function loadAnnouncementReadership(id,button) {
+async function loadAnnouncementReadership(id,button,announcementTitle='School announcement') {
  if(button){button.disabled=true;button.textContent='Loading…';}
  $('announcementReadership').innerHTML='<p class="sub">Loading parent readership…</p>';
  try {
@@ -152,9 +152,39 @@ async function loadAnnouncementReadership(id,button) {
   if(error) throw error;
   const rows=data||[];
   if(!rows.length){$('announcementReadership').innerHTML='<p class="sub">No intended parent accounts were found for this announcement.</p>';return;}
-  $('announcementReadership').innerHTML=`<p class="sub">${rows.length} intended parent account${rows.length===1?'':'s'}. Read status is based on the parent's announcement acknowledgement.</p><div style="overflow-x:auto"><table class="readership-table"><thead><tr><th>Parent / guardian</th><th>Phone</th><th>Status</th><th>Read time</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.parent_name)}</td><td>${esc(r.parent_phone||'—')}</td><td><span class="read-status ${r.is_read?'yes':'no'}">${r.is_read?'Read':'Unread'}</span></td><td>${r.is_read?esc(formatDate(r.read_at)):'—'}</td></tr>`).join('')}</tbody></table></div>`;
+  $('announcementReadership').innerHTML=`<p class="sub">${rows.length} intended parent account${rows.length===1?'':'s'}. Read status is based on the parent's announcement acknowledgement.</p><div style="overflow-x:auto"><table class="readership-table"><thead><tr><th>Parent / guardian</th><th>Phone</th><th>Status</th><th>Read time</th><th>Follow-up</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${esc(r.parent_name)}</td><td>${esc(r.parent_phone||'—')}</td><td><span class="read-status ${r.is_read?'yes':'no'}">${r.is_read?'Read':'Unread'}</span></td><td>${r.is_read?esc(formatDate(r.read_at)):'—'}</td><td>${r.is_read?'—':`<button type="button" class="gold" data-remind-index="${i}">Send reminder</button>`}</td></tr>`).join('')}</tbody></table></div><div id="reminderStatus" class="status hidden" role="status"></div>`;
+  $('announcementReadership').querySelectorAll('[data-remind-index]').forEach(b=>b.addEventListener('click',()=>sendAnnouncementReminder(rows[Number(b.dataset.remindIndex)],announcementTitle,b)));
  } catch(e) { $('announcementReadership').innerHTML=`<div class="status error">Unable to load readership: ${esc(errorText(e))}</div>`; }
  finally { if(button){button.disabled=false;button.textContent='View readership';} }
+}
+
+async function sendAnnouncementReminder(parent,announcementTitle,button) {
+ const guardianId=parent?.guardian_id;
+ const parentName=parent?.parent_name||'Parent / guardian';
+ if(!guardianId){note('reminderStatus','Unable to send reminder because the parent account ID was not returned.','error');show('reminderStatus',true);return;}
+ const originalText=button.textContent;
+ button.disabled=true;button.textContent='Sending…';show('reminderStatus',false);
+ const message=`Dear ${parentName},\n\nThis is a gentle reminder about the school announcement: “${announcementTitle}”. Our records show that it has not yet been acknowledged. Kindly sign in to the ABLA 360 Parent Portal, read the announcement and acknowledge receipt.\n\nIf you have already read it, please disregard this reminder.\n\nThank you,\nAmpontuah Best Link Academy`;
+ try {
+  const existingThread=inboxRows.find(t=>t.guardian_id===guardianId&&String(t.status||'').toLowerCase()==='open');
+  let threadId;
+  if(existingThread){
+   const {error}=await db.rpc('staff_portal_send_message',{p_thread_id:existingThread.thread_id,p_message_body:message});
+   if(error)throw error;
+   threadId=existingThread.thread_id;
+  } else {
+   const {data,error}=await db.rpc('staff_portal_start_parent_thread',{p_guardian_id:guardianId,p_subject:`Reminder: ${announcementTitle}`.slice(0,200),p_message_body:message});
+   if(error)throw error;
+   threadId=data;
+  }
+  await loadInbox();
+  if(threadId)await openThread(threadId);
+  note('reminderStatus',`Reminder sent successfully to ${parentName}. The announcement will remain marked unread until the parent acknowledges it.`, 'ok');
+  show('reminderStatus',true);
+ } catch(error) {
+  note('reminderStatus',`Unable to send reminder: ${errorText(error)}`,'error');
+  show('reminderStatus',true);
+ } finally {button.disabled=false;button.textContent=originalText;}
 }
 async function loadInbox() {
  $('inbox').innerHTML='<p class="sub">Loading conversations…</p>';
