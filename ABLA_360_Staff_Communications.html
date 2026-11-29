@@ -44,8 +44,8 @@ async function loadStaff() {
  staff=data; $('staffName').textContent=data.full_name||'Staff'; $('staffRole').textContent=data.role; show('loginView',false); show('appView',true); return true;
 }
 async function loadGuardians() {
- const {data,error}=await db.from('guardians').select('id,full_name,phone').order('full_name'); if(error) throw error;
- guardians=data||[];
+ const {data,error}=await db.rpc('staff_portal_parent_directory'); if(error) throw error;
+ guardians=(data||[]).map(g=>({id:g.guardian_id,full_name:g.parent_name,phone:g.parent_phone}));
  $('parentSelect').innerHTML='<option value="">Choose a parent / guardian</option>'+guardians.map(g=>`<option value="${esc(g.id)}">${esc(g.full_name)}${g.phone?' · '+esc(g.phone):''}</option>`).join('');
  $('recipientList').innerHTML=guardians.length?guardians.map(g=>`<label><input type="checkbox" value="${esc(g.id)}"> <span>${esc(g.full_name)}${g.phone?' · '+esc(g.phone):''}</span></label>`).join(''):'<p class="sub">No parent accounts found.</p>';
 }
