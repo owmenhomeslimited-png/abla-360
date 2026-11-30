@@ -50,10 +50,6 @@ button:disabled{opacity:.6;cursor:wait}
 .checks input{width:auto}
 .announcement-row{border:1px solid var(--line);border-radius:10px;padding:13px;margin:9px 0;background:#fff}
 .announcement-row h3{margin:0 0 5px;color:var(--navy);font-size:16px}
-.notification-preview{margin-top:10px;padding:11px;border:1px solid var(--line);border-radius:9px;background:#f7f9fb}
-.notification-preview table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
-.notification-preview th,.notification-preview td{text-align:left;padding:7px 5px;border-bottom:1px solid var(--line)}
-.notification-preview th{color:var(--navy)}
 .announcement-meta{color:var(--muted);font-size:12px;margin:4px 0 9px}
 .announcement-counts{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .count-pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#eef3f7;color:#35516a;font-size:12px;font-weight:700}
@@ -65,6 +61,7 @@ button:disabled{opacity:.6;cursor:wait}
 .read-status{font-weight:700}
 .read-status.yes{color:var(--green)}
 .read-status.no{color:#9a5b00}
+.notification-preview{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:9px;background:#f7f9fb}.notification-preview table{width:100%;border-collapse:collapse;font-size:12px}.notification-preview th,.notification-preview td{text-align:left;padding:7px;border-bottom:1px solid var(--line)}
 .foot{text-align:center;color:var(--muted);font-size:12px;margin:22px 0}
 @media(max-width:760px){.grid{grid-template-columns:1fr}.panel{padding:14px}.wrap{margin-top:15px}.top{padding:18px max(16px,calc((100% - 1100px)/2))}.bar>div:last-child{display:flex;gap:8px;flex-wrap:wrap}}
 @media(max-width:390px){.bar>div:last-child button{flex:1}.login h2,.panel h2{font-size:21px}}
@@ -145,32 +142,25 @@ async function loadAnnouncementHistory() {
  if(error) { $('announcementHistoryList').innerHTML=''; note('announcementHistoryStatus',`Unable to load announcement history: ${errorText(error)}`,'error'); show('announcementHistoryStatus',true); return; }
  const rows=data||[];
  if(!rows.length) { $('announcementHistoryList').innerHTML='<p class="sub">No published announcements yet.</p>'; return; }
- $('announcementHistoryList').innerHTML=rows.map(a=>`<div class="announcement-row"><h3>${esc(a.title)}</h3><div class="announcement-meta">${a.audience==='all_parents'?'All parents':'Selected parents'} · ${esc(formatDate(a.published_at))}</div><div class="announcement-counts"><span class="count-pill">${Number(a.recipient_count)||0} recipients</span><span class="count-pill read">${Number(a.read_count)||0} read</span><span class="count-pill unread">${Number(a.unread_count)||0} unread</span></div><div class="bar" style="justify-content:flex-start"><button type="button" class="secondary" data-announcement="${esc(a.announcement_id)}">View readership</button><button type="button" class="gold" data-preview="${esc(a.announcement_id)}">Preview WhatsApp &amp; SMS</button></div><div class="notification-preview hidden" id="notificationPreview-${esc(a.announcement_id)}" aria-live="polite"></div></div>`).join('');
+ $('announcementHistoryList').innerHTML=rows.map(a=>`<div class="announcement-row"><h3>${esc(a.title)}</h3><div class="announcement-meta">${a.audience==='all_parents'?'All parents':'Selected parents'} · ${esc(formatDate(a.published_at))}</div><div class="announcement-counts"><span class="count-pill">${Number(a.recipient_count)||0} recipients</span><span class="count-pill read">${Number(a.read_count)||0} read</span><span class="count-pill unread">${Number(a.unread_count)||0} unread</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="secondary" data-announcement="${esc(a.announcement_id)}">View readership</button><button type="button" class="secondary" data-preview="${esc(a.announcement_id)}">Preview WhatsApp &amp; SMS</button></div><div id="notificationPreview-${esc(a.announcement_id)}"></div></div>`).join('');
  $('announcementHistoryList').querySelectorAll('[data-announcement]').forEach((b,i)=>b.addEventListener('click',()=>loadAnnouncementReadership(b.dataset.announcement,b,rows[i]?.title||'School announcement')));
  $('announcementHistoryList').querySelectorAll('[data-preview]').forEach(b=>b.addEventListener('click',()=>previewAnnouncementNotifications(b.dataset.preview,b)));
 }
-
 async function previewAnnouncementNotifications(id,button) {
  const panel=$(`notificationPreview-${id}`);
- if(!panel)return;
- button.disabled=true;button.textContent='Checking consent…';
- panel.classList.remove('hidden');
- panel.innerHTML='<p class="sub">Checking parent consent and telephone availability. No messages will be queued or sent.</p>';
+ if(!panel) return;
+ button.disabled=true; button.textContent='Checking…';
+ panel.innerHTML='<div class="notification-preview">Checking consent and contact eligibility…</div>';
  try {
-  const {data,error}=await db.rpc('staff_portal_preview_announcement_notifications',{
-   p_announcement_id:id,
-   p_channels:['whatsapp','sms']
-  });
-  if(error)throw error;
-  const rows=Array.isArray(data)?data:(data?[data]:[]);
-  if(!rows.length){panel.innerHTML='<p class="sub">The preview returned no channel results.</p>';return;}
-  panel.innerHTML='<strong style="color:var(--navy)">Notification eligibility preview</strong><p class="sub" style="margin:4px 0 8px">This is a preview only. No delivery records were created and no external messages were sent.</p><div style="overflow-x:auto"><table><thead><tr><th>Channel</th><th>Recipients</th><th>Opted in</th><th>Eligible</th><th>Consent, no phone</th><th>Not consented</th></tr></thead><tbody>'+rows.map(r=>`<tr><td>${esc(String(r.channel||'').toUpperCase())}</td><td>${Number(r.total_recipients)||0}</td><td>${Number(r.opted_in)||0}</td><td>${Number(r.eligible)||0}</td><td>${Number(r.consented_without_phone)||0}</td><td>${Number(r.not_consented)||0}</td></tr>`).join('')+'</tbody></table></div>';
- } catch(error) {
-  panel.innerHTML=`<div class="status error">Preview could not be completed: ${esc(errorText(error))}</div><p class="sub" style="margin-top:7px">Please ensure you are signed in as an active proprietor or administrator. No messages were queued or sent.</p>`;
- } finally {
-  button.disabled=false;button.textContent='Preview WhatsApp & SMS';
- }
+  const {data,error}=await db.rpc('staff_portal_preview_announcement_notifications',{p_announcement_id:id,p_channels:['whatsapp','sms']});
+  if(error) throw error;
+  const rows=data||[];
+  if(!rows.length){panel.innerHTML='<div class="notification-preview">No preview results were returned.</div>';return;}
+  panel.innerHTML=`<div class="notification-preview"><strong>WhatsApp &amp; SMS eligibility preview</strong><p class="sub" style="margin:4px 0 8px">This is a preview only. No messages have been queued or sent.</p><div style="overflow-x:auto"><table><thead><tr><th>Channel</th><th>Total</th><th>Opted in</th><th>Eligible</th><th>Consent, no phone</th><th>Not consented</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.channel)}</td><td>${Number(r.total_recipients)||0}</td><td>${Number(r.opted_in)||0}</td><td>${Number(r.eligible)||0}</td><td>${Number(r.consented_without_phone)||0}</td><td>${Number(r.not_consented)||0}</td></tr>`).join('')}</tbody></table></div></div>`;
+ } catch(e) {panel.innerHTML=`<div class="notification-preview status error">Unable to preview notifications: ${esc(errorText(e))}</div>`;}
+ finally {button.disabled=false;button.textContent='Preview WhatsApp & SMS';}
 }
+
 async function loadAnnouncementReadership(id,button,announcementTitle='School announcement') {
  if(button){button.disabled=true;button.textContent='Loading…';}
  $('announcementReadership').innerHTML='<p class="sub">Loading parent readership…</p>';
