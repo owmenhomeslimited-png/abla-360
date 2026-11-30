@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10243a">
+<title>ABLA 360 — Central Dashboard</title>
+<style>
+:root{--navy:#10243a;--navy2:#183650;--gold:#d5a52b;--ink:#172433;--muted:#667789;--bg:#f3f6f9;--line:#dce4eb;--white:#fff;--green:#16794b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;padding:24px max(18px,calc((100% - 1120px)/2));border-bottom:5px solid var(--gold)}
+.brand{display:flex;align-items:center;gap:13px}.mark{width:48px;height:48px;border:2px solid var(--gold);border-radius:13px;display:grid;place-items:center;color:var(--gold);font-weight:900;font-size:21px}.brand h1{font-size:23px;margin:0;letter-spacing:.5px}.brand p{margin:3px 0 0;color:#d6e0e8;font-size:12px;letter-spacing:.8px}
+main{max-width:1120px;margin:28px auto;padding:0 17px 44px}.welcome{display:flex;justify-content:space-between;align-items:end;gap:15px;flex-wrap:wrap;margin-bottom:22px}.eyebrow{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);font-weight:800}.welcome h2{margin:4px 0 3px;font-size:27px;color:var(--navy)}.welcome p{margin:0;color:var(--muted)}.status{display:inline-flex;align-items:center;gap:7px;background:#e8f6ee;color:var(--green);padding:7px 11px;border-radius:30px;font-size:12px;font-weight:800}.dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.section-title{margin:27px 0 12px;font-size:16px;color:var(--navy)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.tile{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;display:flex;gap:14px;align-items:flex-start;box-shadow:0 3px 12px #10243a08}.tile-icon{width:44px;height:44px;flex:0 0 44px;border-radius:12px;background:#edf2f6;color:var(--navy);display:grid;place-items:center;font-size:21px}.tile h3{margin:0 0 4px;font-size:16px;color:var(--navy)}.tile p{margin:0 0 12px;color:var(--muted);font-size:13px}.open{display:inline-block;background:var(--navy);color:#fff;text-decoration:none;padding:9px 13px;border-radius:8px;font-size:13px;font-weight:750}.open.gold{background:var(--gold);color:#1b2630}.tile.wide{grid-column:1/-1}.note{margin-top:22px;padding:14px 16px;border:1px solid #ead9a7;background:#fff9e9;border-radius:12px;color:#5c4b21;font-size:13px}.note strong{display:block;margin-bottom:3px}.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px}
+@media(max-width:650px){main{margin-top:20px}.welcome h2{font-size:23px}.grid{grid-template-columns:1fr}.tile.wide{grid-column:auto}.tile{padding:15px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="mark">A</div><div><h1>ABLA 360</h1><p>AMPONTUAH BEST LINK ACADEMY · WE INSPIRE, WE LEARN, WE LINK.</p></div></div></header>
+<main>
+  <div class="welcome"><div><div class="eyebrow">School management workspace</div><h2>Central Dashboard</h2><p>One starting point for the ABLA 360 school platforms.</p></div><span class="status"><span class="dot"></span> Navigation hub</span></div>
+  <h3 class="section-title">Staff workspace</h3>
+  <div class="grid">
+    <article class="tile"><div class="tile-icon">🎓</div><div><h3>Staff Portal</h3><p>Open the main ABLA 360 staff workspace for student records and school administration.</p><a class="open gold" href="./index.html">Open Staff Portal</a></div></article>
+    <article class="tile"><div class="tile-icon">✉️</div><div><h3>Staff Communication Centre</h3><p>Publish school announcements, start private parent conversations and review replies and readership.</p><a class="open" href="./ABLA_360_Staff_Communications.html">Open Communication Centre</a></div></article>
+    <article class="tile"><div class="tile-icon">🧾</div><div><h3>Family Statements</h3><p>Open the existing family statement and account document workspace.</p><a class="open" href="./ABLA_360_Family_Statements_Integrated.html">Open Family Statements</a></div></article>
+    <article class="tile"><div class="tile-icon">📄</div><div><h3>Invoice Workspace</h3><p>Access the existing invoice interface.</p><a class="open" href="./ABLA_360_Invoices_Integrated_Fixed.html">Open Invoices</a></div></article>
+  </div>
+  <h3 class="section-title">Family access</h3>
+  <div class="grid">
+    <article class="tile wide"><div class="tile-icon">👨‍👩‍👧‍👦</div><div><h3>Parent Portal</h3><p>Parents and guardians can sign in to view linked children, family balances, invoices, receipts, school announcements and private messages.</p><a class="open gold" href="./ABLA_360_Parent_Portal.html">Open Parent Portal</a></div></article>
+  </div>
+  <div class="note"><strong>Important — integration status</strong>This dashboard is a central navigation page that brings the current published platforms together through their existing links. It does not yet merge every module into one application or create a single sign-on. Existing pages and database permissions remain separate. We will integrate and test them in stages without replacing working files.</div>
+  <div class="footer">Ampontuah Best Link Academy · ABLA 360 · Inspiring Learning, Shaping Individuals</div>
+</main>
+</body>
+</html>
