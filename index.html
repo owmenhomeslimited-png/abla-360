@@ -76,6 +76,25 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 9px
    </form>
   </div>
   <div class="panel" style="padding:12px;margin-top:12px">
+   <div class="panelhead"><div><h3>New fee charge batch</h3><div style="font-size:12px;color:#667789">Create the same charge for one pupil, selected pupils, a class or all active pupils.</div></div><span class="pill">Authorised staff</span></div>
+   <form id="feeBatchForm">
+    <div class="grid2">
+     <div class="field"><label for="batchReference">Batch reference *</label><input id="batchReference" required maxlength="80" placeholder="e.g. ABLA-2026-T2-UNIFORM-001"></div>
+     <div class="field"><label for="batchTargetType">Apply charge to *</label><select id="batchTargetType" required><option value="individual">One pupil</option><option value="selected">Selected pupils</option><option value="class">An entire class</option><option value="all_active">All active pupils</option></select></div>
+     <div class="field"><label for="batchCategory">Charge category *</label><select id="batchCategory" required><option value="tuition">Tuition</option><option value="development">Development levy</option><option value="canteen">Canteen</option><option value="uniform">Uniform</option><option value="admission">Admission</option><option value="extra_class">Extra classes</option><option value="other">Other</option></select></div>
+     <div class="field"><label for="batchDescription">Description *</label><input id="batchDescription" required maxlength="180" placeholder="e.g. Term 2 school uniform"></div>
+     <div class="field"><label for="batchAcademicYear">Academic year *</label><input id="batchAcademicYear" required placeholder="e.g. 2026/2027"></div>
+     <div class="field"><label for="batchTerm">Term *</label><select id="batchTerm" required><option value="Term 1">Term 1</option><option value="Term 2">Term 2</option><option value="Term 3">Term 3</option></select></div>
+     <div class="field"><label for="batchAmount">Amount per pupil (GHS) *</label><input id="batchAmount" type="number" min="0.01" step="0.01" inputmode="decimal" required placeholder="e.g. 50.00"></div>
+     <div class="field"><label for="batchDueDate">Due date (optional)</label><input id="batchDueDate" type="date"></div>
+    </div>
+    <div class="field" id="batchClassWrap" hidden><label for="batchClass">Class *</label><select id="batchClass"><option value="">Select class</option></select></div>
+    <div class="field" id="batchStudentsWrap"><label for="batchStudents">Pupils *</label><select id="batchStudents" multiple size="6" style="min-height:130px"></select><small style="color:#667789">For one pupil, select exactly one. For selected pupils, you may select several. On a phone, use the selection controls provided by your browser.</small></div>
+    <div id="batchPreview" class="notice" style="margin:8px 0">Loading active pupil list…</div>
+    <div class="formactions"><button class="gold" type="submit">Create fee charge batch</button></div>
+   </form>
+  </div>
+  <div class="panel" style="padding:12px;margin-top:12px">
    <h3 style="margin-top:0">Authorised payment correction</h3>
    <p style="font-size:13px;color:#667789">Select the original payment. If money was allocated to a fee, reverse the relevant allocation first. Then enter the amount being refunded, voided or corrected. Both actions are processed together.</p>
    <form id="paymentCorrectionForm">
@@ -592,6 +611,7 @@ load();render();
   let payments = [];
   let allocations = [];
   let studentsById = new Map();
+  let activeStudents = [];
 
   function esc(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -623,15 +643,16 @@ load();render();
     message('Loading school finance data…', false);
     $('financeRefresh').disabled = true;
     try {
-      const [summaryRes, studentRes, familyRes, chargesRes, paymentsRes, allocationsRes] = await Promise.all([
+      const [summaryRes, studentRes, familyRes, chargesRes, paymentsRes, allocationsRes, activeStudentsRes] = await Promise.all([
         db.from('school_fee_financial_summary').select('*').maybeSingle(),
         db.from('student_financial_balances').select('student_id,admission_number,full_name,class_name,total_charges,total_paid,outstanding_balance').order('full_name'),
         db.from('family_financial_balances').select('guardian_id,guardian_name,number_of_children,children_names,family_total_charges,family_total_paid,family_outstanding_balance').order('guardian_name'),
         db.from('fee_charges').select('id,student_id,description,amount,academic_year,term').order('created_at',{ascending:false}),
         db.from('payments').select('id,receipt_number,payer_name,amount,received_at').order('received_at',{ascending:false}),
-        db.from('payment_allocations').select('id,payment_id,charge_id,amount')
+        db.from('payment_allocations').select('id,payment_id,charge_id,amount'),
+        db.from('students').select('id,admission_number,full_name,class_name').eq('enrolment_status','Active').order('full_name')
       ]);
-      for (const r of [summaryRes,studentRes,familyRes,chargesRes,paymentsRes,allocationsRes]) if (r.error) throw r.error;
+      for (const r of [summaryRes,studentRes,familyRes,chargesRes,paymentsRes,allocationsRes,activeStudentsRes]) if (r.error) throw r.error;
       const summary = summaryRes.data || {};
       $('finCharges').textContent = money(summary.total_charges);
       $('finReceived').textContent = money(summary.total_received);
@@ -647,7 +668,9 @@ load();render();
       feeCharges = chargesRes.data || [];
       payments = paymentsRes.data || [];
       allocations = allocationsRes.data || [];
+      activeStudents = activeStudentsRes.data || [];
       studentsById = new Map(studentRows.map(s => [s.student_id, s]));
+      populateBatchTargets();
       const chargeById = new Map(feeCharges.map(c => [c.id,c]));
       $('feeAdjustmentCharge').innerHTML = '<option value="">Select a fee charge</option>' + feeCharges.map(c => {
         const st = studentsById.get(c.student_id);
@@ -676,6 +699,87 @@ load();render();
     }).join('');
     $('allocationReversalAmount').value = '0';
   }
+
+  function populateBatchTargets() {
+    const classNames = [...new Set(activeStudents.map(s => s.class_name).filter(Boolean))].sort();
+    $('batchClass').innerHTML = '<option value="">Select class</option>' + classNames.map(n => optionHtml(n,n)).join('');
+    $('batchStudents').innerHTML = activeStudents.map(s => optionHtml(s.id, (s.full_name || 'Unnamed pupil') + ' · ' + (s.admission_number || 'No admission number') + ' · ' + (s.class_name || 'No class'))).join('');
+    updateBatchTargetControls();
+  }
+
+  function updateBatchTargetControls() {
+    const type = $('batchTargetType').value;
+    $('batchClassWrap').hidden = type !== 'class';
+    $('batchStudentsWrap').hidden = !['individual','selected'].includes(type);
+    $('batchClass').required = type === 'class';
+    $('batchStudents').required = ['individual','selected'].includes(type);
+    $('batchStudents').size = Math.min(8, Math.max(3, activeStudents.length));
+    const selected = [...$('batchStudents').selectedOptions].length;
+    const count = type === 'individual' ? 1 : type === 'selected' ? selected : type === 'class' ? activeStudents.filter(s => s.class_name === $('batchClass').value).length : activeStudents.length;
+    $('batchPreview').textContent = activeStudents.length
+      ? 'This batch will create ' + count + ' charge(s), at ' + money($('batchAmount').value || 0) + ' per pupil. Total: ' + money(count * Number($('batchAmount').value || 0)) + '. Only active pupils are included.'
+      : 'No active pupils were found. No batch can be created.';
+  }
+
+  $('batchTargetType').addEventListener('change', updateBatchTargetControls);
+  $('batchClass').addEventListener('change', updateBatchTargetControls);
+  $('batchStudents').addEventListener('change', updateBatchTargetControls);
+  $('batchAmount').addEventListener('input', updateBatchTargetControls);
+
+  $('feeBatchForm').addEventListener('submit', async function(event) {
+    event.preventDefault();
+    if (!leadershipAllowed()) { message('You are not authorised to create fee charge batches.', false); return; }
+    const targetType = $('batchTargetType').value;
+    const selectedIds = [...$('batchStudents').selectedOptions].map(o => o.value);
+    const targetClass = $('batchClass').value || null;
+    const reference = $('batchReference').value.trim();
+    const category = $('batchCategory').value;
+    const description = $('batchDescription').value.trim();
+    const academicYear = $('batchAcademicYear').value.trim();
+    const term = $('batchTerm').value;
+    const amount = Number($('batchAmount').value);
+    const dueDate = $('batchDueDate').value || null;
+    if (!reference || !description || !academicYear || !Number.isFinite(amount) || amount <= 0 ||
+        (targetType === 'individual' && selectedIds.length !== 1) ||
+        (targetType === 'selected' && selectedIds.length < 1) ||
+        (targetType === 'class' && !targetClass) ||
+        !['individual','selected','class','all_active'].includes(targetType)) {
+      message('Complete the batch details and choose the required pupil or class. An individual batch needs exactly one pupil.', false);
+      return;
+    }
+    const estimatedCount = targetType === 'individual' || targetType === 'selected' ? selectedIds.length :
+      targetType === 'class' ? activeStudents.filter(s => s.class_name === targetClass).length : activeStudents.length;
+    if (!estimatedCount || !confirm('Create batch ' + reference + ' for ' + estimatedCount + ' pupil(s), at ' + money(amount) + ' each? Total charge: ' + money(estimatedCount * amount) + '. This creates permanent, auditable fee charge records.')) return;
+    const button = this.querySelector('button[type="submit"]');
+    button.disabled = true; button.textContent = 'Creating batch…';
+    try {
+      const {data,error} = await window.ablaSupabase.rpc('create_fee_charge_batch', {
+        p_batch_reference: reference,
+        p_target_type: targetType,
+        p_charge_category: category,
+        p_description: description,
+        p_academic_year: academicYear,
+        p_term: term,
+        p_amount: amount,
+        p_target_student_ids: ['individual','selected'].includes(targetType) ? selectedIds : null,
+        p_target_class: targetType === 'class' ? targetClass : null,
+        p_due_date: dueDate
+      });
+      if (error) throw error;
+      const result = data || {};
+      this.reset();
+      updateBatchTargetControls();
+      message('Fee charge batch created. Reference: ' + (result.batch_reference || reference) +
+        '; pupils charged: ' + (result.charge_count ?? result.students_charged ?? 'see returned details') +
+        '; total: ' + money(result.total_amount ?? estimatedCount * amount) +
+        '. Refreshing finance records.', true);
+      await loadFinance();
+    } catch (e) {
+      message('Batch was not created: ' + (e.message || String(e)) + '. If the batch reference was already used, choose a new unique reference.', false);
+    } finally {
+      button.disabled = false; button.textContent = 'Create fee charge batch';
+    }
+  });
 
   $('financeRefresh').addEventListener('click', loadFinance);
   $('correctionPayment').addEventListener('change', updateAllocationOptions);
