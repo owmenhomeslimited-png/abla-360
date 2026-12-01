@@ -83,8 +83,8 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 9px
      <div class="field"><label for="batchTargetType">Apply charge to *</label><select id="batchTargetType" required><option value="individual">One pupil</option><option value="selected">Selected pupils</option><option value="class">An entire class</option><option value="all_active">All active pupils</option></select></div>
      <div class="field"><label for="batchCategory">Charge category *</label><select id="batchCategory" required><option value="tuition">Tuition</option><option value="development">Development levy</option><option value="canteen">Canteen</option><option value="uniform">Uniform</option><option value="admission">Admission</option><option value="extra_class">Extra classes</option><option value="other">Other</option></select></div>
      <div class="field"><label for="batchDescription">Description *</label><input id="batchDescription" required maxlength="180" placeholder="e.g. Term 2 school uniform"></div>
-     <div class="field"><label for="batchAcademicYear">Academic year *</label><input id="batchAcademicYear" required placeholder="e.g. 2026/2027"></div>
-     <div class="field"><label for="batchTerm">Term *</label><select id="batchTerm" required><option value="Term 1">Term 1</option><option value="Term 2">Term 2</option><option value="Term 3">Term 3</option></select></div>
+     <div class="field"><label for="batchAcademicYear">Academic year *</label><select id="batchAcademicYear" required><option value="">Loading configured years…</option></select></div>
+     <div class="field"><label for="batchTerm">Term *</label><select id="batchTerm" required><option value="">Select academic year first</option></select></div>
      <div class="field"><label for="batchAmount">Amount per pupil (GHS) *</label><input id="batchAmount" type="number" min="0.01" step="0.01" inputmode="decimal" required placeholder="e.g. 50.00"></div>
      <div class="field"><label for="batchDueDate">Due date (optional)</label><input id="batchDueDate" type="date"></div>
     </div>
@@ -612,6 +612,7 @@ load();render();
   let allocations = [];
   let studentsById = new Map();
   let activeStudents = [];
+  let configuredAcademicTerms = [];
 
   function esc(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -632,6 +633,36 @@ load();render();
     return '<option value="' + esc(value) + '">' + esc(label) + '</option>';
   }
 
+  function populateAcademicCalendar(rows) {
+    configuredAcademicTerms = (rows || []).filter(t => t.is_active === true);
+    const yearSelect = $('batchAcademicYear');
+    const termSelect = $('batchTerm');
+    const years = [...new Set(configuredAcademicTerms.map(t => t.academic_year))];
+    yearSelect.innerHTML = '<option value="">Select academic year</option>' + years.map(y => optionHtml(y,y)).join('');
+    const current = configuredAcademicTerms.find(t => t.is_current === true);
+    if (current) yearSelect.value = current.academic_year;
+    populateConfiguredTerms();
+    if (!years.length) {
+      yearSelect.innerHTML = '<option value="">No active academic year configured</option>';
+      termSelect.innerHTML = '<option value="">Configure terms in Academic Calendar</option>';
+      $('feeBatchForm').querySelector('button[type="submit"]').disabled = true;
+      message('No active academic terms are configured. Set up the school calendar before creating fee charges.', false);
+    } else {
+      $('feeBatchForm').querySelector('button[type="submit"]').disabled = false;
+    }
+  }
+
+  function populateConfiguredTerms() {
+    const year = $('batchAcademicYear').value;
+    const available = configuredAcademicTerms.filter(t => t.academic_year === year)
+      .sort((a,b) => a.sequence_number - b.sequence_number);
+    $('batchTerm').innerHTML = '<option value="">Select term</option>' + available.map(t =>
+      optionHtml(t.term_name,t.term_name + (t.is_current ? ' · Current term' : '') )
+    ).join('');
+    const current = available.find(t => t.is_current);
+    if (current) $('batchTerm').value = current.term_name;
+  }
+
   async function loadFinance() {
     if (!leadershipAllowed()) {
       panel.hidden = true;
@@ -643,16 +674,17 @@ load();render();
     message('Loading school finance data…', false);
     $('financeRefresh').disabled = true;
     try {
-      const [summaryRes, studentRes, familyRes, chargesRes, paymentsRes, allocationsRes, activeStudentsRes] = await Promise.all([
+      const [summaryRes, studentRes, familyRes, chargesRes, paymentsRes, allocationsRes, activeStudentsRes, academicTermsRes] = await Promise.all([
         db.from('school_fee_financial_summary').select('*').maybeSingle(),
         db.from('student_financial_balances').select('student_id,admission_number,full_name,class_name,total_charges,total_paid,outstanding_balance').order('full_name'),
         db.from('family_financial_balances').select('guardian_id,guardian_name,number_of_children,children_names,family_total_charges,family_total_paid,family_outstanding_balance').order('guardian_name'),
         db.from('fee_charges').select('id,student_id,description,amount,academic_year,term').order('created_at',{ascending:false}),
         db.from('payments').select('id,receipt_number,payer_name,amount,received_at').order('received_at',{ascending:false}),
         db.from('payment_allocations').select('id,payment_id,charge_id,amount'),
-        db.from('students').select('id,admission_number,full_name,class_name').eq('enrolment_status','Active').order('full_name')
+        db.from('students').select('id,admission_number,full_name,class_name').eq('enrolment_status','Active').order('full_name'),
+        db.from('academic_terms').select('academic_year,term_name,sequence_number,is_current,is_active,start_date').eq('is_active',true).order('start_date')
       ]);
-      for (const r of [summaryRes,studentRes,familyRes,chargesRes,paymentsRes,allocationsRes,activeStudentsRes]) if (r.error) throw r.error;
+      for (const r of [summaryRes,studentRes,familyRes,chargesRes,paymentsRes,allocationsRes,activeStudentsRes,academicTermsRes]) if (r.error) throw r.error;
       const summary = summaryRes.data || {};
       $('finCharges').textContent = money(summary.total_charges);
       $('finReceived').textContent = money(summary.total_received);
@@ -669,6 +701,7 @@ load();render();
       payments = paymentsRes.data || [];
       allocations = allocationsRes.data || [];
       activeStudents = activeStudentsRes.data || [];
+      populateAcademicCalendar(academicTermsRes.data || []);
       studentsById = new Map(studentRows.map(s => [s.student_id, s]));
       populateBatchTargets();
       const chargeById = new Map(feeCharges.map(c => [c.id,c]));
@@ -721,6 +754,7 @@ load();render();
       : 'No active pupils were found. No batch can be created.';
   }
 
+  $('batchAcademicYear').addEventListener('change', populateConfiguredTerms);
   $('batchTargetType').addEventListener('change', updateBatchTargetControls);
   $('batchClass').addEventListener('change', updateBatchTargetControls);
   $('batchStudents').addEventListener('change', updateBatchTargetControls);
@@ -737,9 +771,10 @@ load();render();
     const description = $('batchDescription').value.trim();
     const academicYear = $('batchAcademicYear').value.trim();
     const term = $('batchTerm').value;
+    const selectedCalendarTerm = configuredAcademicTerms.find(t => t.academic_year === academicYear && t.term_name === term);
     const amount = Number($('batchAmount').value);
     const dueDate = $('batchDueDate').value || null;
-    if (!reference || !description || !academicYear || !Number.isFinite(amount) || amount <= 0 ||
+    if (!reference || !description || !academicYear || !term || !selectedCalendarTerm || !Number.isFinite(amount) || amount <= 0 ||
         (targetType === 'individual' && selectedIds.length !== 1) ||
         (targetType === 'selected' && selectedIds.length < 1) ||
         (targetType === 'class' && !targetClass) ||
