@@ -15,19 +15,23 @@ main{max-width:1120px;margin:28px auto;padding:0 17px 44px}.welcome{display:flex
 @media(max-width:650px){main{margin-top:20px}.welcome h2{font-size:23px}.grid{grid-template-columns:1fr}.tile.wide{grid-column:auto}.tile{padding:15px}}
 
 #abla360-global-nav{position:sticky;top:0;z-index:9999;background:#101d35;color:#fff;border-bottom:3px solid #d6b66f;font-family:Arial,sans-serif}
-.abla-nav-inner{max-width:1200px;margin:auto;padding:9px 12px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.abla-nav-inner{max-width:1200px;margin:auto;padding:9px 12px;display:flex;align-items:center;justify-content:space-between;gap:9px}
 .abla-nav-brand{color:#f0cf79;text-decoration:none;font-weight:800;margin-right:5px;white-space:nowrap}
 .abla-nav-links{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .abla-nav-links a{color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px;font-size:13px}
 .abla-nav-links a:focus-visible,.abla-menu-toggle:focus-visible{outline:3px solid #f0cf79;outline-offset:2px}
-.abla-menu-toggle{display:none;background:#d6b66f;color:#101d35;border:0;border-radius:7px;padding:9px 13px;font-weight:800;font-size:14px}
+.abla-menu-toggle{display:none;background:#d6b66f;color:#101d35;border:0;border-radius:7px;padding:9px 13px;font-weight:800;font-size:14px;cursor:pointer}
+.abla-nav-backdrop{display:none}
 @media(max-width:760px){
- .abla-nav-inner{justify-content:space-between}
- .abla-menu-toggle{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
- .abla-nav-links{display:none;flex:0 0 100%;flex-direction:column;align-items:stretch;padding:5px 0 3px}
- .abla-nav-links.is-open{display:flex}
- .abla-nav-links a{padding:11px 12px}
+ .abla-menu-toggle{display:inline-flex;align-items:center;gap:6px}
+ .abla-nav-backdrop{display:block;position:fixed;inset:0;background:rgba(5,13,25,.58);z-index:10000;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s ease}
+ .abla-nav-backdrop.is-open{opacity:1;visibility:visible}
+ .abla-nav-links{display:flex;position:fixed;z-index:10001;top:0;right:0;height:100dvh;width:min(330px,86vw);padding:76px 18px 24px;background:#101d35;border-left:3px solid #d6b66f;box-shadow:-12px 0 35px rgba(0,0,0,.28);flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:10px;overflow-y:auto;transform:translateX(105%);transition:transform .28s ease}
+ .abla-nav-links.is-open{transform:translateX(0)}
+ .abla-nav-links a{padding:13px 14px;border-radius:8px;font-size:15px}
+ .abla-nav-close{display:block;position:fixed;z-index:10002;top:15px;right:18px;background:#d6b66f;color:#101d35;border:0;border-radius:8px;padding:9px 13px;font-weight:800;cursor:pointer}
 }
+@media(min-width:761px){.abla-nav-close{display:none!important}}
 </style>
 </head>
 <body>
@@ -35,7 +39,8 @@ main{max-width:1120px;margin:28px auto;padding:0 17px 44px}.welcome{display:flex
   <div class="abla-nav-inner">
     <a class="abla-nav-brand" href="./ABLA_360_Central_Dashboard.html">ABLA 360</a>
     <button class="abla-menu-toggle" type="button" aria-expanded="false" aria-controls="abla-nav-links">☰ Menu</button>
-    <div class="abla-nav-links" id="abla-nav-links"><a href="./ABLA_360_Central_Dashboard.html">Dashboard</a><a href="./index.html">Student Registry</a><a href="./ABLA_360_Daily_Teaching_Confirmation.html">Teaching Confirmation</a><a href="./ABLA_360_School_Calendar.html">School Calendar</a><a href="./ABLA_360_Academic_Calendar.html">Academic Calendar</a><a href="./ABLA_360_Staff_Communications.html">Staff Communications</a><a href="./ABLA_360_Invoices_Integrated_Fixed.html">Invoices</a><a href="./ABLA_360_Family_Statements_Integrated.html">Family Statements</a><a href="./ABLA_360_Parent_Portal.html">Parent Portal</a></div>
+    <div class="abla-nav-backdrop" id="abla-nav-backdrop"></div>
+    <div class="abla-nav-links" id="abla-nav-links"><button class="abla-nav-close" type="button" aria-label="Close navigation">✕ Close</button><a href="./ABLA_360_Central_Dashboard.html">Dashboard</a><a href="./index.html">Student Registry</a><a href="./ABLA_360_Daily_Teaching_Confirmation.html">Teaching Confirmation</a><a href="./ABLA_360_School_Calendar.html">School Calendar</a><a href="./ABLA_360_Academic_Calendar.html">Academic Calendar</a><a href="./ABLA_360_Staff_Communications.html">Staff Communications</a><a href="./ABLA_360_Invoices_Integrated_Fixed.html">Invoices</a><a href="./ABLA_360_Family_Statements_Integrated.html">Family Statements</a><a href="./ABLA_360_Parent_Portal.html">Parent Portal</a></div>
   </div>
 </nav>
 <header><div class="brand"><div class="mark">A</div><div><h1>ABLA 360</h1><p>AMPONTUAH BEST LINK ACADEMY · WE INSPIRE, WE LEARN, WE LINK.</p></div></div></header>
@@ -63,19 +68,21 @@ main{max-width:1120px;margin:28px auto;padding:0 17px 44px}.welcome{display:flex
 (function(){
   var menuButton=document.querySelector('.abla-menu-toggle');
   var menuLinks=document.getElementById('abla-nav-links');
-  if(!menuButton || !menuLinks) return;
-  menuButton.addEventListener('click',function(){
-    var isOpen=menuLinks.classList.toggle('is-open');
-    menuButton.setAttribute('aria-expanded',String(isOpen));
-    menuButton.textContent=isOpen?'✕ Close':'☰ Menu';
-  });
-  menuLinks.addEventListener('click',function(event){
-    if(event.target.closest('a')){
-      menuLinks.classList.remove('is-open');
-      menuButton.setAttribute('aria-expanded','false');
-      menuButton.textContent='☰ Menu';
-    }
-  });
+  var backdrop=document.getElementById('abla-nav-backdrop');
+  var closeButton=document.querySelector('.abla-nav-close');
+  if(!menuButton || !menuLinks || !backdrop) return;
+  function setMenu(open){
+    menuLinks.classList.toggle('is-open',open);
+    backdrop.classList.toggle('is-open',open);
+    menuButton.setAttribute('aria-expanded',String(open));
+    document.body.style.overflow=open?'hidden':'';
+    if(open){closeButton.focus();}else{menuButton.focus();}
+  }
+  menuButton.addEventListener('click',function(){setMenu(true);});
+  closeButton.addEventListener('click',function(){setMenu(false);});
+  backdrop.addEventListener('click',function(){setMenu(false);});
+  menuLinks.addEventListener('click',function(event){if(event.target.closest('a')) setMenu(false);});
+  document.addEventListener('keydown',function(event){if(event.key==='Escape' && menuLinks.classList.contains('is-open')) setMenu(false);});
 })();
 </script>
 </body>
