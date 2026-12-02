@@ -13,10 +13,31 @@ header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;pa
 main{max-width:1120px;margin:28px auto;padding:0 17px 44px}.welcome{display:flex;justify-content:space-between;align-items:end;gap:15px;flex-wrap:wrap;margin-bottom:22px}.eyebrow{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);font-weight:800}.welcome h2{margin:4px 0 3px;font-size:27px;color:var(--navy)}.welcome p{margin:0;color:var(--muted)}.status{display:inline-flex;align-items:center;gap:7px;background:#e8f6ee;color:var(--green);padding:7px 11px;border-radius:30px;font-size:12px;font-weight:800}.dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
 .section-title{margin:27px 0 12px;font-size:16px;color:var(--navy)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.tile{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;display:flex;gap:14px;align-items:flex-start;box-shadow:0 3px 12px #10243a08}.tile-icon{width:44px;height:44px;flex:0 0 44px;border-radius:12px;background:#edf2f6;color:var(--navy);display:grid;place-items:center;font-size:21px}.tile h3{margin:0 0 4px;font-size:16px;color:var(--navy)}.tile p{margin:0 0 12px;color:var(--muted);font-size:13px}.open{display:inline-block;background:var(--navy);color:#fff;text-decoration:none;padding:9px 13px;border-radius:8px;font-size:13px;font-weight:750}.open.gold{background:var(--gold);color:#1b2630}.tile.wide{grid-column:1/-1}.note{margin-top:22px;padding:14px 16px;border:1px solid #ead9a7;background:#fff9e9;border-radius:12px;color:#5c4b21;font-size:13px}.note strong{display:block;margin-bottom:3px}.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px}
 @media(max-width:650px){main{margin-top:20px}.welcome h2{font-size:23px}.grid{grid-template-columns:1fr}.tile.wide{grid-column:auto}.tile{padding:15px}}
+
+#abla360-global-nav{position:sticky;top:0;z-index:9999;background:#101d35;color:#fff;border-bottom:3px solid #d6b66f;font-family:Arial,sans-serif}
+.abla-nav-inner{max-width:1200px;margin:auto;padding:9px 12px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.abla-nav-brand{color:#f0cf79;text-decoration:none;font-weight:800;margin-right:5px;white-space:nowrap}
+.abla-nav-links{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.abla-nav-links a{color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px;font-size:13px}
+.abla-nav-links a:focus-visible,.abla-menu-toggle:focus-visible{outline:3px solid #f0cf79;outline-offset:2px}
+.abla-menu-toggle{display:none;background:#d6b66f;color:#101d35;border:0;border-radius:7px;padding:9px 13px;font-weight:800;font-size:14px}
+@media(max-width:760px){
+ .abla-nav-inner{justify-content:space-between}
+ .abla-menu-toggle{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+ .abla-nav-links{display:none;flex:0 0 100%;flex-direction:column;align-items:stretch;padding:5px 0 3px}
+ .abla-nav-links.is-open{display:flex}
+ .abla-nav-links a{padding:11px 12px}
+}
 </style>
 </head>
 <body>
-<nav id="abla360-global-nav" aria-label="ABLA 360 system navigation" style="position:sticky;top:0;z-index:9999;background:#101d35;color:#fff;padding:10px 12px;border-bottom:3px solid #d6b66f;font-family:Arial,sans-serif"><div style="max-width:1200px;margin:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><strong style="color:#f0cf79;margin-right:8px">ABLA 360</strong><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Central_Dashboard.html">Dashboard</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./index.html">Student Registry</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Daily_Teaching_Confirmation.html">Teaching Confirmation</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_School_Calendar.html">School Calendar</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Academic_Calendar.html">Academic Calendar</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Staff_Communications.html">Staff Communications</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Invoices_Integrated_Fixed.html">Invoices</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Family_Statements_Integrated.html">Family Statements</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Parent_Portal.html">Parent Portal</a></div></nav>
+<nav id="abla360-global-nav" aria-label="ABLA 360 system navigation">
+  <div class="abla-nav-inner">
+    <a class="abla-nav-brand" href="./ABLA_360_Central_Dashboard.html">ABLA 360</a>
+    <button class="abla-menu-toggle" type="button" aria-expanded="false" aria-controls="abla-nav-links">☰ Menu</button>
+    <div class="abla-nav-links" id="abla-nav-links"><a href="./ABLA_360_Central_Dashboard.html">Dashboard</a><a href="./index.html">Student Registry</a><a href="./ABLA_360_Daily_Teaching_Confirmation.html">Teaching Confirmation</a><a href="./ABLA_360_School_Calendar.html">School Calendar</a><a href="./ABLA_360_Academic_Calendar.html">Academic Calendar</a><a href="./ABLA_360_Staff_Communications.html">Staff Communications</a><a href="./ABLA_360_Invoices_Integrated_Fixed.html">Invoices</a><a href="./ABLA_360_Family_Statements_Integrated.html">Family Statements</a><a href="./ABLA_360_Parent_Portal.html">Parent Portal</a></div>
+  </div>
+</nav>
 <header><div class="brand"><div class="mark">A</div><div><h1>ABLA 360</h1><p>AMPONTUAH BEST LINK ACADEMY · WE INSPIRE, WE LEARN, WE LINK.</p></div></div></header>
 <main>
   <div class="welcome"><div><div class="eyebrow">School management workspace</div><h2>Central Dashboard</h2><p>One starting point for the ABLA 360 school platforms.</p></div><span class="status"><span class="dot"></span> Navigation hub</span></div>
@@ -37,5 +58,25 @@ main{max-width:1120px;margin:28px auto;padding:0 17px 44px}.welcome{display:flex
   <div class="note"><strong>Important — integration status</strong>This dashboard is a central navigation page that brings the current published platforms together through their existing links. It does not yet merge every module into one application or create a single sign-on. Existing pages and database permissions remain separate. We will integrate and test them in stages without replacing working files.</div>
   <div class="footer">Ampontuah Best Link Academy · ABLA 360 · Inspiring Learning, Shaping Individuals</div>
 </main>
+
+<script>
+(function(){
+  var menuButton=document.querySelector('.abla-menu-toggle');
+  var menuLinks=document.getElementById('abla-nav-links');
+  if(!menuButton || !menuLinks) return;
+  menuButton.addEventListener('click',function(){
+    var isOpen=menuLinks.classList.toggle('is-open');
+    menuButton.setAttribute('aria-expanded',String(isOpen));
+    menuButton.textContent=isOpen?'✕ Close':'☰ Menu';
+  });
+  menuLinks.addEventListener('click',function(event){
+    if(event.target.closest('a')){
+      menuLinks.classList.remove('is-open');
+      menuButton.setAttribute('aria-expanded','false');
+      menuButton.textContent='☰ Menu';
+    }
+  });
+})();
+</script>
 </body>
 </html>
