@@ -20,7 +20,7 @@ main{max-width:1120px;margin:28px auto;padding:0 17px 44px}.welcome{display:flex
 .abla-menu-toggle{background:#d6b66f;color:#101d35;border:0;border-radius:8px;padding:10px 15px;font-weight:800;font-size:14px;cursor:pointer}
 .abla-nav-backdrop{position:fixed;inset:0;background:rgba(10,18,30,.45);z-index:10000;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility .25s ease}
 .abla-nav-backdrop.is-open{opacity:1;visibility:visible;pointer-events:auto}
-.abla-nav-links{position:fixed;z-index:10001;top:0;right:0;width:min(365px,88vw);height:100vh;height:100dvh;background:#fff;color:#202b38;box-shadow:-12px 0 38px rgba(0,0,0,.2);display:flex;flex-direction:column;padding:0 14px 14px;overflow-y:auto;transform:translateX(110%);visibility:hidden;transition:transform .3s ease,visibility .3s ease}
+.abla-nav-links{position:fixed;z-index:10001;top:0;left:0;right:auto;width:min(365px,88vw);height:100vh;height:100dvh;background:#fff;color:#202b38;box-shadow:12px 0 38px rgba(0,0,0,.2);display:flex;flex-direction:column;padding:0 14px 14px;overflow-y:auto;transform:translateX(-110%);visibility:hidden;transition:transform .3s ease,visibility .3s ease}
 .abla-nav-links.is-open{transform:translateX(0);visibility:visible}
 .abla-drawer-head{display:flex;align-items:center;justify-content:space-between;padding:19px 7px 17px;border-bottom:1px solid #e8edf2}
 .abla-drawer-brand{display:flex;align-items:center;gap:11px;color:#17283d}
@@ -42,8 +42,8 @@ main{max-width:1120px;margin:28px auto;padding:0 17px 44px}.welcome{display:flex
 <body>
 <nav id="abla360-global-nav" aria-label="ABLA 360 system navigation">
   <div class="abla-nav-inner">
+    <button class="abla-menu-toggle" type="button" aria-expanded="false" aria-controls="abla-nav-links" aria-label="Open menu"><span aria-hidden="true">☰</span></button>
     <a class="abla-nav-brand" href="./ABLA_360_Central_Dashboard.html">ABLA 360</a>
-    <button class="abla-menu-toggle" type="button" aria-expanded="false" aria-controls="abla-nav-links"><span aria-hidden="true">☰</span> Menu</button>
     <div class="abla-nav-backdrop" id="abla-nav-backdrop"></div>
     <aside class="abla-nav-links" id="abla-nav-links" aria-label="Main menu">
       <div class="abla-drawer-head"><div class="abla-drawer-brand"><span class="abla-drawer-mark">A</span><span><strong>ABLA 360</strong><small>School workspace</small></span></div><button class="abla-nav-close" type="button" aria-label="Close menu">×</button></div>
@@ -96,7 +96,7 @@ main{max-width:1120px;margin:28px auto;padding:0 17px 44px}.welcome{display:flex
     backdrop.classList.toggle('is-open',open);
     menuButton.setAttribute('aria-expanded',String(open));
     menuLinks.setAttribute('aria-hidden',String(!open));
-    menuLinks.style.transform=open?'translateX(0)':'translateX(110%)';
+    menuLinks.style.transform=open?'translateX(0)':'translateX(-110%)';
     menuLinks.style.visibility=open?'visible':'hidden';
     backdrop.style.pointerEvents=open?'auto':'none';
     document.body.style.overflow=open?'hidden':'';
