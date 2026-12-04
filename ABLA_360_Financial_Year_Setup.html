@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10243a">
+<title>ABLA 360 — Financial Year Setup</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#10243a;--navy2:#193a56;--gold:#d6b66f;--ink:#1b2938;--muted:#728092;--bg:#f4f6f9;--line:#e5eaf0;--green:#19845a;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+header{background:var(--navy);color:#fff;padding:17px 22px;border-bottom:4px solid var(--gold)}header strong{font-size:17px;letter-spacing:.4px}header small{display:block;color:#d3deea;font-size:11px}
+main{max-width:850px;margin:28px auto;padding:0 16px 48px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px;box-shadow:0 10px 28px rgba(16,36,58,.05)}
+h1{font-size:25px;color:var(--navy);margin:4px 0 8px}.muted{color:var(--muted)}.eyebrow{font-size:10px;font-weight:800;letter-spacing:1.4px;color:#92722c;text-transform:uppercase}
+label{display:block;font-size:12px;font-weight:700;margin:12px 0 5px}input{width:100%;padding:11px;border:1px solid #cbd6df;border-radius:9px;font:inherit}
+button,.button{border:0;border-radius:9px;padding:11px 15px;font-weight:750;cursor:pointer;background:var(--navy);color:white;font-size:13px}button.gold{background:var(--gold);color:#172433}button:disabled{opacity:.55;cursor:not-allowed}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:15px}.notice{padding:13px;border-radius:10px;background:#fff8e8;border:1px solid #efdfb7;color:#66542a;font-size:12px;margin:15px 0}.status{font-size:13px;margin-top:13px;white-space:pre-wrap}.success{color:var(--green)}.error{color:var(--red)}.hidden{display:none!important}
+ul{padding-left:20px;color:#526273;font-size:13px}li{margin:5px 0}.result{background:#f3f7fa;border:1px solid var(--line);border-radius:10px;padding:13px;margin-top:14px;font-size:13px;overflow-wrap:anywhere}
+a{color:#8b6b25;font-weight:700;text-decoration:none}
+@media(max-width:520px){.panel{padding:17px}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<header><strong>ABLA 360</strong><small>AMPONTUAH BEST LINK ACADEMY · FINANCE CONTROL CENTRE</small></header>
+<main>
+ <section class="panel">
+  <div class="eyebrow">Accounting setup · Leadership only</div>
+  <h1>Initialise FY2026</h1>
+  <p class="muted">Create the school's first calendar financial year and its 12 monthly accounting periods.</p>
+  <div class="notice"><strong>Important:</strong> This is a one-time setup action. It creates FY2026 (1 January–31 December 2026) and twelve monthly periods. The database function checks for existing years and periods and will refuse conflicting or duplicate setup. It does not create financial transactions.</div>
+  <ul>
+   <li>Financial year: 1 January 2026 – 31 December 2026</li>
+   <li>Periods: January to December 2026</li>
+   <li>Current period: December 2026</li>
+   <li>Initial status: Open</li>
+  </ul>
+  <div id="authPanel">
+   <h2 style="font-size:17px;color:var(--navy)">Staff sign-in</h2>
+   <p class="muted" style="font-size:12px">Sign in with your existing ABLA 360 proprietor or administrator account.</p>
+   <form id="loginForm">
+    <label for="email">Email address</label><input id="email" type="email" autocomplete="username" required>
+    <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+    <div class="row"><button class="gold" type="submit" id="loginButton">Sign in</button><a href="./ABLA_360_Central_Dashboard.html">Back to dashboard</a></div>
+   </form>
+  </div>
+  <div id="authorisedPanel" class="hidden">
+   <p id="signedInAs" class="muted" style="font-size:12px"></p>
+   <div class="row"><button class="gold" type="button" id="initialiseButton">Initialise FY2026</button><button type="button" id="signOutButton">Sign out</button><a href="./ABLA_360_Central_Dashboard.html">Back to dashboard</a></div>
+  </div>
+  <div id="status" class="status" role="status" aria-live="polite">Checking your sign-in status…</div>
+  <div id="result" class="result hidden"></div>
+ </section>
+</main>
+<script>
+(function(){
+ const URL='https://ffpxqqwtxfffmvmacweo.supabase.co';
+ const KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
+ const db=window.supabase.createClient(URL,KEY);
+ const $=id=>document.getElementById(id);
+ const authPanel=$('authPanel'), authorisedPanel=$('authorisedPanel'), status=$('status');
+ function say(text,kind){status.textContent=text;status.className='status '+(kind||'');}
+ function signedOut(text){authPanel.classList.remove('hidden');authorisedPanel.classList.add('hidden');$('password').value='';say(text||'Please sign in with an authorised account.');}
+ async function verify(session){
+  if(!session){signedOut('Please sign in with your authorised ABLA 360 account.');return;}
+  say('Verifying your staff role…');
+  const {data:profile,error}=await db.from('staff_profiles').select('full_name,role,is_active').eq('user_id',session.user.id).maybeSingle();
+  if(error){await db.auth.signOut();signedOut('Staff verification failed: '+error.message);return;}
+  if(!profile||profile.is_active!==true||!['proprietor','administrator'].includes(profile.role)){
+   authorisedPanel.classList.add('hidden');authPanel.classList.remove('hidden');say('Access denied. This setup is restricted to active proprietors and administrators.');return;
+  }
+  authPanel.classList.add('hidden');authorisedPanel.classList.remove('hidden');
+  $('signedInAs').textContent='Signed in as '+profile.full_name+' · '+profile.role;
+  say('Authorised. The setup function is ready. No accounting records have been created yet.','success');
+ }
+ $('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('loginButton').disabled=true;say('Signing in…');
+  try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await verify(data.session);}
+  catch(err){say('Sign-in failed: '+(err.message||String(err)),'error');}
+  finally{$('loginButton').disabled=false;}
+ });
+ $('initialiseButton').addEventListener('click',async()=>{
+  if(!confirm('Create FY2026 and its 12 monthly accounting periods now? This is a permanent accounting setup action.'))return;
+  const btn=$('initialiseButton');btn.disabled=true;btn.textContent='Initialising…';$('result').classList.add('hidden');say('Requesting secure FY2026 setup…');
+  try{
+   const {data,error}=await db.rpc('setup_fy2026_accounting_structure');
+   if(error)throw error;
+   $('result').textContent=JSON.stringify(data,null,2);$('result').classList.remove('hidden');
+   say('The database returned a successful setup response. Please verify the year and all 12 periods before processing any transactions.','success');
+  }catch(err){say('FY2026 setup was not completed: '+(err.message||String(err)),'error');}
+  finally{btn.disabled=false;btn.textContent='Initialise FY2026';}
+ });
+ $('signOutButton').addEventListener('click',async()=>{const {error}=await db.auth.signOut();if(error){say('Sign-out failed: '+error.message,'error');return;}signedOut('You have signed out.');});
+ db.auth.getSession().then(({data,error})=>{if(error){signedOut('Could not check your session: '+error.message);return;}verify(data.session);});
+ db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT')signedOut('You have signed out.');});
+})();
+</script>
+</body>
+</html>
