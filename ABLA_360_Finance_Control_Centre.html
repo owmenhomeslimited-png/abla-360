@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10243a">
+<title>ABLA 360 — Finance Control Centre</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#10243a;--navy2:#193a56;--gold:#d6b66f;--ink:#1b2938;--muted:#728092;--bg:#f4f6f9;--line:#e5eaf0;--green:#19845a;--red:#b42318;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+header{background:var(--navy);color:#fff;padding:17px clamp(16px,4vw,36px);border-bottom:4px solid var(--gold);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand strong{font-size:17px;letter-spacing:.4px}.brand small{display:block;color:#d3deea;font-size:10px;letter-spacing:.7px}.head-right{font-size:11px;color:#d3deea}
+main{max-width:1320px;margin:25px auto;padding:0 16px 50px}.eyebrow{font-size:10px;font-weight:850;letter-spacing:1.5px;text-transform:uppercase;color:#92722c}
+h1{font-size:clamp(24px,4vw,32px);color:var(--navy);margin:5px 0}.intro{color:var(--muted);margin:0 0 20px;max-width:780px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:15px;box-shadow:0 10px 28px rgba(16,36,58,.045)}
+.auth{max-width:540px;margin:40px auto}.muted{color:var(--muted)}label{display:block;font-size:12px;font-weight:700;margin:12px 0 5px}input{width:100%;padding:11px;border:1px solid #cbd6df;border-radius:9px;font:inherit}
+button,.button{border:0;border-radius:9px;padding:10px 14px;font-weight:750;cursor:pointer;background:var(--navy);color:white;font-size:12px}button.gold{background:var(--gold);color:#172433}button:disabled{opacity:.55;cursor:not-allowed}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.status{font-size:12px;margin-top:12px;white-space:pre-wrap}.success{color:var(--green)}.error{color:var(--red)}.hidden{display:none!important}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px}.tab{white-space:nowrap;background:#e9eef3;color:#405166}.tab.active{background:var(--navy);color:#fff}.tab-panel{display:none}.tab-panel.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.stat{background:#f8fafc;border:1px solid var(--line);border-radius:13px;padding:15px}.stat small{display:block;color:var(--muted);font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:.7px}.stat strong{display:block;color:var(--navy);font-size:18px;margin-top:5px}.stat span{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.section-title{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:0 0 12px}.section-title h2{font-size:15px;color:var(--navy);margin:0}.section-title small{font-size:10px;color:var(--muted)}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:11px;margin-top:10px}table{border-collapse:collapse;width:100%;min-width:650px;font-size:11px}th,td{padding:9px 10px;border-bottom:1px solid #edf1f5;text-align:left;vertical-align:top;max-width:320px;overflow-wrap:anywhere}th{background:#f5f7fa;color:#526273;font-size:10px;text-transform:uppercase;letter-spacing:.45px;position:sticky;top:0}td{color:#29394a}tr:last-child td{border-bottom:0}.empty{padding:18px;color:var(--muted);font-size:12px;background:#f8fafc;border:1px dashed #d6dee7;border-radius:10px;margin-top:10px}
+.notice{padding:12px 14px;border-radius:11px;background:#fff8e8;border:1px solid #efdfb7;color:#66542a;font-size:11px;margin:12px 0}.danger{background:#fff2f0;border-color:#f2cbc6;color:#8a2b22}
+.date-row{display:flex;gap:9px;align-items:end;flex-wrap:wrap}.date-row label{margin:0}.date-row input{width:auto;min-width:160px}.back{color:#f0dfb2;text-decoration:none;font-size:11px}
+footer{color:#8995a2;font-size:10px;padding:12px 2px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(max-width:760px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:14px}}
+@media(max-width:460px){.cards{grid-template-columns:1fr}.date-row input{width:100%}header{padding:14px 16px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><strong>ABLA 360</strong><small>AMPONTUAH BEST LINK ACADEMY · FINANCE CONTROL CENTRE</small></div><div class="head-right" id="sessionLabel">Secure financial workspace</div></header>
+<main>
+<section id="authPanel" class="panel auth hidden">
+ <div class="eyebrow">Leadership and finance access</div><h1>Sign in to Finance</h1>
+ <p class="muted">Use your existing ABLA 360 staff account. Access is limited to active proprietor, administrator and finance profiles.</p>
+ <form id="loginForm">
+  <label for="email">Email address</label><input id="email" type="email" autocomplete="username" required>
+  <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+  <div class="row" style="margin-top:14px"><button class="gold" id="loginButton" type="submit">Sign in</button><a class="back" href="./ABLA_360_Central_Dashboard.html">Back to dashboard</a></div>
+ </form><div id="authStatus" class="status" role="status" aria-live="polite"></div>
+</section>
+<section id="appPanel" class="hidden">
+ <div class="eyebrow">Financial reporting · Read-only workspace</div><h1>Finance Control Centre</h1>
+ <p class="intro">A connected view of ABLA's accounting records. Reports read posted accounting data; this centre does not create, edit or post transactions.</p>
+ <div class="panel">
+  <div class="toolbar"><div><strong id="welcome">Authorised staff</strong><div class="muted" style="font-size:11px">FY2026 · Ghana cedi (GHS)</div></div><div class="row"><button type="button" id="refreshButton">Refresh reports</button><button type="button" id="signOutButton">Sign out</button></div></div>
+  <div class="tabs" role="tablist" aria-label="Finance reports">
+   <button class="tab active" data-tab="overview" type="button">Overview</button>
+   <button class="tab" data-tab="ledger" type="button">General Ledger</button>
+   <button class="tab" data-tab="trial" type="button">Trial Balance</button>
+   <button class="tab" data-tab="income" type="button">Income Statement</button>
+   <button class="tab" data-tab="balance" type="button">Balance Sheet</button>
+   <button class="tab" data-tab="cashbook" type="button">Cashbook</button>
+   <button class="tab" data-tab="reconcile" type="button">Bank & MoMo</button>
+  </div>
+  <div id="reportStatus" class="status" role="status" aria-live="polite">Choose a report to load its latest data.</div>
+ </div>
+ <section class="tab-panel active" id="panel-overview">
+  <div class="cards">
+   <article class="stat"><small>General Ledger</small><strong id="overview-ledger">—</strong><span>Posted journal lines available</span></article>
+   <article class="stat"><small>Income Statement</small><strong id="overview-income">—</strong><span>Account summary rows</span></article>
+   <article class="stat"><small>Balance Sheet</small><strong id="overview-balance">—</strong><span>Account balances returned</span></article>
+   <article class="stat"><small>Cashbook</small><strong id="overview-cash">—</strong><span>Cash and bank movements</span></article>
+   <article class="stat"><small>Bank / MoMo Statements</small><strong id="overview-statements">—</strong><span>Imported statement summaries</span></article>
+   <article class="stat"><small>Unmatched Cashbook</small><strong id="overview-unmatched">—</strong><span>Items awaiting reconciliation</span></article>
+  </div>
+  <div class="notice"><strong>Reporting note:</strong> Zero activity is a valid result when no genuine accounting journals or bank statements have been posted or imported. No sample balances are displayed.</div>
+ </section>
+ <section class="tab-panel" id="panel-ledger"><div class="panel"><div class="section-title"><h2>General Ledger Activity</h2><small>Posted journal lines</small></div><div id="ledgerTable"></div></div></section>
+ <section class="tab-panel" id="panel-trial"><div class="panel"><div class="section-title"><h2>Trial Balance</h2><small>All posting accounts</small></div><div id="trialSummary"></div><div id="trialTable"></div></div></section>
+ <section class="tab-panel" id="panel-income"><div class="panel"><div class="section-title"><h2>Income Statement</h2><small>Income and expenses from posted journals</small></div><div id="incomeSummary"></div><div id="incomeDetail"></div></div></section>
+ <section class="tab-panel" id="panel-balance"><div class="panel"><div class="toolbar"><div class="section-title" style="margin:0"><h2>Balance Sheet</h2></div><div class="date-row"><label for="asOfDate">As at</label><input type="date" id="asOfDate" value="2026-12-05"><button type="button" id="loadBalanceButton">Run report</button></div></div><div id="balanceReport"></div><div id="balanceAccounts"></div></div></section>
+ <section class="tab-panel" id="panel-cashbook"><div class="panel"><div class="section-title"><h2>Cashbook</h2><small>Cash, bank and Mobile Money accounts</small></div><div id="cashbookTable"></div></div></section>
+ <section class="tab-panel" id="panel-reconcile"><div class="panel"><div class="section-title"><h2>Bank & Mobile Money Reconciliation</h2><small>Statement evidence and unmatched posted cashbook entries</small></div><div id="reconcileSummary"></div><div class="section-title" style="margin-top:18px"><h2>Unmatched cashbook entries</h2></div><div id="unmatchedTable"></div><div class="notice">Statement import and matching controls are not included in this reporting release. Imported statement evidence and reconciliation matches remain protected by database controls.</div></div></section>
+ <footer><span>© Ampontuah Best Link Academy · ABLA 360</span><span>Inspiring Learning, Shaping Individuals</span></footer>
+</section>
+</main>
+<script>
+(function(){
+ const URL='https://ffpxqqwtxfffmvmacweo.supabase.co';
+ const KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
+ const db=window.supabase.createClient(URL,KEY);
+ const $=id=>document.getElementById(id);
+ const authPanel=$('authPanel'),appPanel=$('appPanel');
+ let currentTab='overview',profile=null;
+ const reportMap={
+  ledger:[['general_ledger_account_activity','ledgerTable']],
+  trial:[['general_ledger_trial_balance_summary','trialSummary'],['general_ledger_trial_balance','trialTable']],
+  income:[['income_statement_summary','incomeSummary'],['income_statement_account_activity','incomeDetail']],
+  cashbook:[['cashbook_running_balances','cashbookTable']],
+  reconcile:[['bank_reconciliation_statement_summary','reconcileSummary'],['bank_reconciliation_unmatched_cashbook','unmatchedTable']]
+ };
+ function status(message,kind){$('reportStatus').textContent=message;$('reportStatus').className='status '+(kind||'');}
+ function authMessage(message,kind){$('authStatus').textContent=message;$('authStatus').className='status '+(kind||'');}
+ function showAuth(message){appPanel.classList.add('hidden');authPanel.classList.remove('hidden');authMessage(message||'Please sign in with an authorised staff account.');$('sessionLabel').textContent='Sign-in required';}
+ function showApp(){authPanel.classList.add('hidden');appPanel.classList.remove('hidden');}
+ async function verify(session){
+  if(!session){showAuth();return;}
+  const {data:p,error}=await db.from('staff_profiles').select('full_name,role,is_active').eq('user_id',session.user.id).maybeSingle();
+  if(error){showAuth('Could not verify staff access: '+error.message);return;}
+  if(!p||p.is_active!==true||!['proprietor','administrator','finance'].includes(p.role)){showAuth('Access denied. An active proprietor, administrator or finance profile is required.');return;}
+  profile=p;showApp();$('welcome').textContent='Signed in as '+p.full_name+' · '+p.role;$('sessionLabel').textContent='Authorised · '+p.role;
+  await loadOverview();
+  if(currentTab!=='overview')await loadTab(currentTab);
+ }
+ function fmt(value){if(value===null||value===undefined)return '—';if(typeof value==='object')return JSON.stringify(value);return String(value);}
+ function renderTable(target,rows){
+  const el=$(target);if(!el)return;
+  if(!rows||!rows.length){el.innerHTML='<div class="empty">No records to display yet. This is expected until genuine accounting activity is posted or statements are imported.</div>';return;}
+  const keys=[...new Set(rows.flatMap(row=>Object.keys(row)))];
+  el.innerHTML='<div class="table-wrap"><table><thead><tr>'+keys.map(k=>'<th>'+escapeHtml(k.replace(/_/g,' '))+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+keys.map(k=>'<td>'+escapeHtml(fmt(row[k]))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+ }
+ function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+ async function readView(name,limit=250){
+  const {data,error}=await db.from(name).select('*').limit(limit);
+  if(error)throw new Error(name+': '+error.message);
+  return data||[];
+ }
+ async function loadOverview(){
+  status('Loading connected finance reports…');
+  const jobs=[
+   ['general_ledger_account_activity','overview-ledger'],
+   ['income_statement_summary','overview-income'],
+   ['balance_sheet_account_summary','overview-balance'],
+   ['cashbook_running_balances','overview-cash'],
+   ['bank_reconciliation_statement_summary','overview-statements'],
+   ['bank_reconciliation_unmatched_cashbook','overview-unmatched']
+  ];
+  try{
+   const results=await Promise.all(jobs.map(j=>readView(j[0],500)));
+   jobs.forEach((j,i)=>$(j[1]).textContent=String(results[i].length));
+   status('Reports connected. Counts show returned records; no financial totals are fabricated.','success');
+  }catch(err){status('Some report data could not be loaded: '+err.message,'error');}
+ }
+ async function loadTab(tab){
+  if(tab==='overview'){await loadOverview();return;}
+  status('Loading '+tab+' report…');
+  try{
+   if(tab==='balance'){await loadBalance();status('Balance Sheet loaded.','success');return;}
+   for(const [view,target] of (reportMap[tab]||[])){const rows=await readView(view);renderTable(target,rows);}
+   status('Report loaded from the existing accounting views.','success');
+  }catch(err){status('Report could not be loaded: '+err.message,'error');}
+ }
+ async function loadBalance(){
+  const date=$('asOfDate').value;
+  if(!date)throw new Error('Choose a reporting date.');
+  const {data,error}=await db.rpc('get_balance_sheet_as_at',{p_as_of_date:date});
+  if(error)throw new Error('get_balance_sheet_as_at: '+error.message);
+  const rows=Array.isArray(data)?data:(data?[data]:[]);
+  renderTable('balanceReport',rows);
+  const accounts=await readView('balance_sheet_account_summary',500);
+  renderTable('balanceAccounts',accounts);
+ }
+ document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',async()=>{
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b===btn));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+btn.dataset.tab));
+  currentTab=btn.dataset.tab;await loadTab(currentTab);
+ }));
+ $('refreshButton').addEventListener('click',()=>loadTab(currentTab));
+ $('loadBalanceButton').addEventListener('click',async()=>{try{await loadBalance();status('Balance Sheet refreshed.','success');}catch(err){status(err.message,'error');}});
+ $('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('loginButton').disabled=true;authMessage('Signing in…');
+  try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await verify(data.session);}
+  catch(err){authMessage('Sign-in failed: '+err.message,'error');}
+  finally{$('loginButton').disabled=false;}
+ });
+ $('signOutButton').addEventListener('click',async()=>{const {error}=await db.auth.signOut();if(error){status('Sign-out failed: '+error.message,'error');return;}profile=null;showAuth('You have signed out.');});
+ db.auth.getSession().then(({data,error})=>{if(error){showAuth(error.message);return;}verify(data.session);});
+ db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){profile=null;showAuth('You have signed out.');}});
+})();
+</script>
+</body>
+</html>
