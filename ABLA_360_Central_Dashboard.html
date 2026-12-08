@@ -27,6 +27,7 @@ main{max-width:1260px;margin:auto;padding:30px clamp(16px,4vw,48px) 56px}
 @media(max-width:850px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.content-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.topbar{height:60px;padding:0 14px}.brand-sub,.school-pill{display:none}main{padding-top:18px}.hero{border-radius:17px;padding:23px 19px}.hero h1{font-size:27px}.metrics{gap:9px}.metric{padding:13px;min-height:112px}.metric-value{font-size:17px}.content-grid{gap:11px}.panel{padding:14px}.module-grid{grid-template-columns:1fr}.section-head{margin-top:24px}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>
 </head>
 <body>
 <header class="topbar">
@@ -60,12 +61,12 @@ main{max-width:1260px;margin:auto;padding:30px clamp(16px,4vw,48px) 56px}
 </nav>
 <main>
  <section class="hero"><div class="hero-content"><div class="eyebrow">Ampontuah Best Link Academy · School workspace</div><h1>Your school. One connected command centre.</h1><p>Welcome to ABLA 360 — your central place to navigate school operations, support teaching and learning, and stay connected with families.</p><div class="hero-meta"><span class="meta-chip"><i class="live-dot"></i> Workspace overview</span><span class="meta-chip">We Inspire, We Learn, We Link</span></div></div></section>
- <div class="section-head"><div><h2>School at a glance</h2><p>Live figures will appear here as each module is connected.</p></div><span class="subtle-link">SYSTEM OVERVIEW</span></div>
+ <div class="section-head"><div><h2>School at a glance</h2><p>Connected figures update when this dashboard is opened.</p></div><span class="subtle-link">SYSTEM OVERVIEW</span></div>
  <section class="metrics" aria-label="School overview metrics">
-  <article class="metric"><div class="metric-top"><span class="metric-label">Pupil enrolment</span><span class="metric-icon">♙</span></div><div class="metric-value">Connect registry</div><div class="metric-note">Live pupil total not yet connected</div></article>
-  <article class="metric"><div class="metric-top"><span class="metric-label">Fee collections</span><span class="metric-icon">₵</span></div><div class="metric-value">Connect finance</div><div class="metric-note">Collections summary not yet connected</div></article>
-  <article class="metric"><div class="metric-top"><span class="metric-label">Attendance</span><span class="metric-icon">✓</span></div><div class="metric-value">Coming next</div><div class="metric-note">Daily attendance module pending</div></article>
-  <article class="metric"><div class="metric-top"><span class="metric-label">Teaching reports</span><span class="metric-icon">▤</span></div><div class="metric-value">Open reports</div><div class="metric-note">Review teaching confirmation records</div></article>
+  <article class="metric"><div class="metric-top"><span class="metric-label">Pupil enrolment</span><span class="metric-icon">♙</span></div><div class="metric-value" id="overviewPupils">Loading…</div><div class="metric-note" id="overviewPupilsNote">Reading this device’s Student Registry</div></article>
+  <article class="metric"><div class="metric-top"><span class="metric-label">Fee collections</span><span class="metric-icon">₵</span></div><div class="metric-value" id="overviewFees">Checking…</div><div class="metric-note" id="overviewFeesNote">Genuine receipts only · test receipts excluded</div></article>
+  <article class="metric"><div class="metric-top"><span class="metric-label">Attendance</span><span class="metric-icon">✓</span></div><div class="metric-value">Not connected</div><div class="metric-note">A separate pupil attendance register is still required</div></article>
+  <article class="metric"><div class="metric-top"><span class="metric-label">Teaching reports</span><span class="metric-icon">▤</span></div><div class="metric-value" id="overviewTeaching">Checking…</div><div class="metric-note" id="overviewTeachingNote">Approved teaching confirmations</div></article>
  </section>
  <div class="section-head"><div><h2>Your workspace</h2><p>Open a school module to continue your work.</p></div></div>
  <section class="content-grid">
@@ -113,6 +114,52 @@ main{max-width:1260px;margin:auto;padding:30px clamp(16px,4vw,48px) 56px}
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('is-open'))setMenu(false)});
  const date=document.getElementById('today-date');
  date.textContent=new Intl.DateTimeFormat('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).format(new Date());
+})();
+(function(){
+ const $=id=>document.getElementById(id);
+ const set=(id,value,note)=>{if($(id))$(id).textContent=value;if(note&&$(id+'Note'))$(id+'Note').textContent=note;};
+ // The Student Registry currently stores records in this browser, not in the shared cloud database.
+ try{
+  const raw=JSON.parse(localStorage.getItem('abla360_students_v1')||'[]');
+  const pupils=Array.isArray(raw)?raw.filter(s=>s&&typeof s.fullName==='string'&&typeof s.admission==='string'):[];
+  const active=pupils.filter(s=>(s.status||'Active')==='Active').length;
+  set('overviewPupils',String(pupils.length),active+' active · '+pupils.length+' saved on this device');
+ }catch(e){set('overviewPupils','Unavailable','Could not read this device’s Student Registry');}
+ // Finance and teaching summaries are read-only and use the signed-in ABLA staff session.
+ try{
+  const db=window.supabase.createClient('https://ffpxqqwtxfffmvmacweo.supabase.co','sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og');
+  db.auth.getSession().then(async({data,error})=>{
+   if(error||!data.session){
+    set('overviewFees','Sign in required','Open Finance Recording and sign in to load figures');
+    set('overviewTeaching','Sign in required','Open Teaching Confirmation and sign in to load reports');
+    return;
+   }
+   try{
+    let total=0,rows=[],from=0,chunk=1000;
+    while(true){
+     const q=await db.from('payments').select('amount,receipt_number').order('received_at',{ascending:false}).range(from,from+chunk-1);
+     if(q.error)throw q.error;
+     const batch=q.data||[];rows=rows.concat(batch);
+     if(batch.length<chunk)break;
+     from+=chunk;
+    }
+    const genuine=rows.filter(x=>!String(x.receipt_number||'').startsWith('ABLA-TEST-'));
+    total=genuine.reduce((sum,x)=>sum+(Number(x.amount)||0),0);
+    set('overviewFees','GHS '+total.toLocaleString('en-GH',{minimumFractionDigits:2,maximumFractionDigits:2}),genuine.length+' genuine receipt(s) recorded · test receipts excluded');
+   }catch(e){set('overviewFees','Unavailable','Finance records could not be read for this account');}
+   try{
+    const [approved,pending]=await Promise.all([
+     db.from('school_calendar_day_confirmations').select('id',{count:'exact',head:true}).eq('review_status','approved'),
+     db.from('school_calendar_day_confirmations').select('id',{count:'exact',head:true}).eq('review_status','pending')
+    ]);
+    if(approved.error||pending.error)throw approved.error||pending.error;
+    set('overviewTeaching',String(approved.count||0)+' approved',(pending.count||0)+' awaiting leadership review');
+   }catch(e){set('overviewTeaching','Unavailable','Teaching reports could not be read for this account');}
+  });
+ }catch(e){
+  set('overviewFees','Unavailable','Finance connection could not be started');
+  set('overviewTeaching','Unavailable','Teaching reports connection could not be started');
+ }
 })();
 </script>
 </body></html>
