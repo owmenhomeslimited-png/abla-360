@@ -2,6 +2,9 @@ name: Deploy ABLA 360 Attendance QR
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/deploy-attendance-qr.yml
 
 jobs:
   deploy:
