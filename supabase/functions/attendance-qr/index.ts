@@ -135,10 +135,24 @@ Deno.serve(async (req: Request) => {
   }
 
   if (payload.action === "health") {
+    const configuredKey = Deno.env.get("QR_TOKEN_ENCRYPTION_KEY");
+    let base64Valid = false;
+    let decodedBytes = 0;
+    if (configuredKey) {
+      try {
+        decodedBytes = atob(configuredKey).length;
+        base64Valid = true;
+      } catch {
+        base64Valid = false;
+      }
+    }
     return reply(200, {
       status: "authenticated",
       role: profile.role,
-      encryption_key_configured: Boolean(Deno.env.get("QR_TOKEN_ENCRYPTION_KEY")),
+      encryption_key_configured: Boolean(configuredKey),
+      encryption_key_character_count: configuredKey?.length ?? 0,
+      encryption_key_base64_valid: base64Valid,
+      encryption_key_decoded_bytes: decodedBytes,
     });
   }
 
