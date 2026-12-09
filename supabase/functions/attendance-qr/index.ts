@@ -1,9 +1,7 @@
 // ABLA 360 Attendance QR Edge Function
-// Security-first scaffold. QR actions remain disabled until the matching
-// database RPCs and QR_TOKEN_ENCRYPTION_KEY have been installed and audited.
-//
-// Deploy with JWT verification enabled. Never place service-role keys or
-// encryption keys in browser code.
+// QR tokens are generated and encrypted server-side. The database stores only
+// a SHA-256 hash plus AES-256-GCM ciphertext; the encryption key stays in
+// Supabase Edge Function Secrets and is never returned to the browser.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -13,6 +11,12 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
+type Payload = {
+  action?: string;
+  student_id?: string;
+  reason?: string;
+};
+
 function reply(status: number, body: Record<string, unknown>) {
   return new Response(JSON.stringify(body), {
     status,
@@ -20,13 +24,75 @@ function reply(status: number, body: Record<string, unknown>) {
   });
 }
 
+function toHex(bytes: Uint8Array): string {
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function fromHex(hex: string): Uint8Array {
+  if (!/^(?:[0-9a-f]{2})+$/i.test(hex)) {
+    throw new Error("Invalid hexadecimal data.");
+  }
+  const bytes = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < bytes.length; i++) {
+    bytes[i] = Number.parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  }
+  return bytes;
+}
+
+function fromPgBytea(value: unknown): Uint8Array {
+  if (typeof value !== "string") throw new Error("Invalid database binary value.");
+  const hex = value.startsWith("\\x") ? value.slice(2) : value;
+  return fromHex(hex);
+}
+
+function toPgBytea(bytes: Uint8Array): string {
+  return `\\x${toHex(bytes)}`;
+}
+
+function getEncryptionKey(): Uint8Array {
+  const encoded = Deno.env.get("QR_TOKEN_ENCRYPTION_KEY");
+  if (!encoded) throw new Error("QR encryption key is not configured.");
+  let binary: string;
+  try {
+    binary = atob(encoded);
+  } catch {
+    throw new Error("QR encryption key is not valid base64.");
+  }
+  const key = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+  if (key.length !== 32) throw new Error("QR encryption key must decode to 32 bytes.");
+  return key;
+}
+
+async function importAesKey(raw: Uint8Array): Promise<CryptoKey> {
+  return await crypto.subtle.importKey("raw", raw, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+}
+
+async function sha256(bytes: Uint8Array): Promise<Uint8Array> {
+  return new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+}
+
+async function createCredentialData(studentId: string, key: CryptoKey) {
+  const randomToken = crypto.getRandomValues(new Uint8Array(32));
+  const token = toHex(randomToken);
+  const tokenHash = await sha256(new TextEncoder().encode(token));
+  const nonce = crypto.getRandomValues(new Uint8Array(12));
+  const aad = new TextEncoder().encode(`${studentId}:${toHex(tokenHash)}`);
+  const encrypted = new Uint8Array(await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv: nonce, additionalData: aad, tagLength: 128 },
+    key,
+    new TextEncoder().encode(token),
+  ));
+  return { token, tokenHash, nonce, encrypted };
+}
+
+function isUuid(value: unknown): value is string {
+  return typeof value === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
+
 Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
-  }
-  if (req.method !== "POST") {
-    return reply(405, { error: "Method not allowed." });
-  }
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return reply(405, { error: "Method not allowed." });
 
   const authorization = req.headers.get("Authorization");
   if (!authorization?.startsWith("Bearer ")) {
@@ -39,7 +105,7 @@ Deno.serve(async (req: Request) => {
     return reply(503, { error: "Server configuration is incomplete." });
   }
 
-  // User-scoped client: the caller's JWT is forwarded. No service-role key.
+  // Forward the caller's JWT. This function never uses a service-role key.
   const supabase = createClient(supabaseUrl, anonKey, {
     global: { headers: { Authorization: authorization } },
     auth: { persistSession: false, autoRefreshToken: false },
@@ -61,7 +127,7 @@ Deno.serve(async (req: Request) => {
     return reply(403, { error: "Only active school leadership can manage QR credentials." });
   }
 
-  let payload: { action?: string };
+  let payload: Payload;
   try {
     payload = await req.json();
   } catch {
@@ -70,17 +136,105 @@ Deno.serve(async (req: Request) => {
 
   if (payload.action === "health") {
     return reply(200, {
-      status: "ready-for-database-integration",
-      authenticated: true,
+      status: "authenticated",
       role: profile.role,
-      qr_actions_enabled: false,
+      encryption_key_configured: Boolean(Deno.env.get("QR_TOKEN_ENCRYPTION_KEY")),
     });
   }
 
-  // Deliberately fail closed. Do not issue, replace, or reveal QR tokens
-  // until encrypted-token storage and audited RPCs are in place.
-  return reply(501, {
-    error: "QR actions are not enabled yet.",
-    next_step: "Install and audit the encrypted QR database RPCs before enabling issue or reprint.",
-  });
+  if (!["issue", "replace", "reprint"].includes(payload.action ?? "")) {
+    return reply(400, { error: "Unsupported QR action." });
+  }
+  if (!isUuid(payload.student_id)) {
+    return reply(400, { error: "A valid student_id is required." });
+  }
+  if (payload.action === "replace" &&
+      (typeof payload.reason !== "string" || payload.reason.trim().length < 1 ||
+       payload.reason.trim().length > 250)) {
+    return reply(400, { error: "A replacement reason of 1 to 250 characters is required." });
+  }
+
+  try {
+    const rawKey = getEncryptionKey();
+    const key = await importAesKey(rawKey);
+
+    if (payload.action === "reprint") {
+      const { data, error } = await supabase.rpc(
+        "staff_get_student_qr_credential_ciphertext",
+        { p_student_id: payload.student_id },
+      );
+      if (error) return reply(400, { error: "Could not retrieve the active QR credential." });
+      if (!Array.isArray(data) || data.length !== 1) {
+        return reply(404, { error: "No active QR credential was found for this pupil." });
+      }
+
+      const row = data[0];
+      if (row.encryption_key_version !== 1) {
+        return reply(409, { error: "This QR credential uses an unsupported encryption key version." });
+      }
+      const tokenHash = fromPgBytea(row.token_hash);
+      const ciphertext = fromPgBytea(row.encrypted_token);
+      const nonce = fromPgBytea(row.encryption_nonce);
+      const aad = new TextEncoder().encode(
+        `${row.pupil_id}:${toHex(tokenHash)}`,
+      );
+      const plaintext = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: nonce, additionalData: aad, tagLength: 128 },
+        key,
+        ciphertext,
+      );
+      const token = new TextDecoder().decode(plaintext);
+      const verifiedHash = await sha256(new TextEncoder().encode(token));
+      if (toHex(verifiedHash) !== toHex(tokenHash)) {
+        return reply(500, { error: "QR credential integrity verification failed." });
+      }
+      return reply(200, { student_id: row.pupil_id, qr_token: token, reprinted: true });
+    }
+
+    const credential = await createCredentialData(payload.student_id, key);
+    const rpcName = payload.action === "replace"
+      ? "staff_replace_student_qr_credential_encrypted"
+      : "staff_store_student_qr_credential";
+    const rpcArgs = payload.action === "replace"
+      ? {
+          p_student_id: payload.student_id,
+          p_token_hash: toPgBytea(credential.tokenHash),
+          p_encrypted_token: toPgBytea(credential.encrypted),
+          p_encryption_nonce: toPgBytea(credential.nonce),
+          p_reason: payload.reason!.trim(),
+        }
+      : {
+          p_student_id: payload.student_id,
+          p_token_hash: toPgBytea(credential.tokenHash),
+          p_encrypted_token: toPgBytea(credential.encrypted),
+          p_encryption_nonce: toPgBytea(credential.nonce),
+        };
+
+    const { data, error } = await supabase.rpc(rpcName, rpcArgs);
+    if (error) {
+      return reply(400, {
+        error: payload.action === "replace"
+          ? "Could not replace the pupil QR credential."
+          : "Could not issue the pupil QR credential.",
+      });
+    }
+    if (!Array.isArray(data) || data.length !== 1) {
+      return reply(500, { error: "The database returned an unexpected credential result." });
+    }
+
+    return reply(200, {
+      credential_id: data[0].credential_id,
+      student_id: data[0].pupil_id,
+      issued_at: data[0].issued_at,
+      qr_token: credential.token,
+      replaced: payload.action === "replace",
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unexpected QR processing error.";
+    if (message.includes("not configured") || message.includes("must decode") ||
+        message.includes("valid base64")) {
+      return reply(503, { error: "QR encryption is not configured correctly." });
+    }
+    return reply(500, { error: "QR credential processing failed safely." });
+  }
 });
