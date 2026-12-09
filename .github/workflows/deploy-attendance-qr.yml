@@ -20,6 +20,11 @@ jobs:
         with:
           version: latest
 
+      - name: Verify QR secret name is present (names only)
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: supabase secrets list --project-ref ffpxqqwtxfffmvmacweo
+
       - name: Deploy attendance-qr Edge Function
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
