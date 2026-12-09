@@ -1,0 +1,2 @@
+[functions.attendance-qr]
+verify_jwt = true
