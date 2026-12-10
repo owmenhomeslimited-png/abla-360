@@ -147,7 +147,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 9px
  <div class="field"><label for="notes">Other important notes</label><textarea id="notes" rows="3"></textarea></div>
  <div class="formactions"><button type="button" class="secondary" id="cancelForm">Cancel</button><button type="submit" class="gold">Save student record</button></div>
 </form></div></div>
-<div class="modal" id="profileModal"><div class="dialog"><div class="dialoghead"><h2>Student 360 Profile</h2><button class="close" id="closeProfile">✕</button></div><div id="profileContent"></div><div id="studentPhotoControls" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0;padding:12px;background:#f5f7f9;border-radius:10px"><div id="studentPhotoPreview" class="photo-placeholder">No photograph<br>uploaded</div><div style="flex:1;min-width:180px"><b style="display:block;color:#10243a;margin-bottom:5px">Pupil photograph</b><small id="studentPhotoStatus" role="status" style="display:block;color:#667789;margin-bottom:8px">Photos are stored privately.</small><button type="button" class="gold" id="chooseStudentPhoto">Upload / take photo</button><input type="file" id="studentPhotoFile" accept="image/jpeg,image/png,image/webp" capture="environment" hidden></div></div><div class="formactions"><button class="danger" id="deleteStudent">Delete record</button><button class="secondary" id="editStudent">Edit record</button><button class="gold" id="printProfile">Print profile</button></div></div></div>
+<div class="modal" id="profileModal"><div class="dialog"><div class="dialoghead"><h2>Student 360 Profile</h2><button class="close" id="closeProfile">✕</button></div><div id="profileContent"></div><div id="studentPhotoControls" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0;padding:12px;background:#f5f7f9;border-radius:10px"><div id="studentPhotoPreview" class="photo-placeholder">No photograph<br>uploaded</div><div style="flex:1;min-width:180px"><b style="display:block;color:#10243a;margin-bottom:5px">Pupil photograph</b><small id="studentPhotoStatus" role="status" style="display:block;color:#667789;margin-bottom:8px">Photos are stored privately.</small><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="gold" id="takeStudentPhoto">Take Photo</button><button type="button" class="secondary" id="chooseStudentPhoto">Choose from Gallery</button></div><input type="file" id="studentPhotoCamera" accept="image/*" capture="environment" hidden><input type="file" id="studentPhotoGallery" accept="image/jpeg,image/png,image/webp" hidden></div></div><div class="formactions"><button class="danger" id="deleteStudent">Delete record</button><button class="secondary" id="editStudent">Edit record</button><button class="gold" id="printProfile">Print profile</button></div></div></div>
 <script>
 (function(){
 const KEY='abla360_students_v1';let students=[];let editingId=null;let selectedId=null;
@@ -190,7 +190,7 @@ if(photoPreview){photoPreview.outerHTML=photoUrl?'<img id="studentPhotoPreview" 
 const photoAllowed=window.ablaStaffProfile&&window.ablaStaffProfile.is_active===true&&['proprietor','administrator'].includes(window.ablaStaffProfile.role);
 $('chooseStudentPhoto').hidden=!photoAllowed;
 $('studentPhotoStatus').textContent=photoUrl?'Current pupil photograph.':'No photograph has been uploaded.';
-$('chooseStudentPhoto').textContent=photoUrl?'Replace photograph':'Upload / take photo';
+$('takeStudentPhoto').textContent='Take Photo'; $('chooseStudentPhoto').textContent=photoUrl?'Replace from Gallery':'Choose from Gallery';
 $('profileModal').classList.add('show')}
 $('closeProfile').onclick=()=>$('profileModal').classList.remove('show');
 $('editStudent').onclick=()=>{const s=students.find(x=>x.id===selectedId);$('profileModal').classList.remove('show');openForm(s)};
@@ -683,16 +683,20 @@ load();render();
   // Until cloud deletion has been fully audited, prevent accidental local-only deletion.
   $('deleteStudent').onclick = () => alert('Cloud deletion is temporarily disabled while the audit and recovery safeguards are completed.');
   $('importBtn').onclick = () => alert('Backup import is temporarily disabled during the first cloud-sync test. Export remains available.');
-  const photoInput = $('studentPhotoFile');
-  const photoButton = $('chooseStudentPhoto');
-  photoButton?.addEventListener('click', () => photoInput?.click());
-  photoInput?.addEventListener('change', async event => {
-    const file = event.target.files?.[0];
+  const cameraInput = $('studentPhotoCamera');
+  const galleryInput = $('studentPhotoGallery');
+  const photoButtons = [$('takeStudentPhoto'), $('chooseStudentPhoto')];
+  const photoInputs = [cameraInput, galleryInput];
+  $('takeStudentPhoto')?.addEventListener('click', () => cameraInput?.click());
+  $('chooseStudentPhoto')?.addEventListener('click', () => galleryInput?.click());
+  const handleStudentPhoto = async event => {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
     if (!file) return;
     const staff = window.ablaStaffProfile;
     const pupil = students.find(x => x.id === window.ablaSelectedStudentId);
     const allowed = staff && staff.is_active === true && ['proprietor','administrator'].includes(staff.role);
-    if (!allowed) { alert('Only an active proprietor or administrator can upload or replace pupil photographs.'); photoInput.value=''; return; }
+    if (!allowed) { alert('Only an active proprietor or administrator can upload or replace pupil photographs.'); input.value=''; return; }
     if (!pupil?.cloudId) { alert('This pupil must be a saved cloud record before a photograph can be added.'); photoInput.value=''; return; }
     if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 20*1024*1024) {
       alert('Choose a JPEG, PNG or WebP photograph no larger than 20 MB.'); photoInput.value=''; return;
@@ -701,7 +705,7 @@ load();render();
     const extension = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
     const path = pupil.cloudId + '/profile.' + extension;
     const status = $('studentPhotoStatus');
-    photoButton.disabled = true; photoButton.textContent = 'Uploading…';
+    photoButtons.forEach(button => { if (button) { button.disabled = true; button.textContent = 'Uploading…'; } });
     if (status) status.textContent = 'Uploading the original photograph securely…';
     try {
       // Upload the selected file directly. Avoid decoding, resizing or creating a
@@ -724,9 +728,11 @@ load();render();
       if (status) status.textContent = 'Photograph could not be saved. Please try again.';
       alert('Photo upload failed: ' + (error.message || String(error)));
     } finally {
-      photoButton.disabled = false; photoButton.textContent = 'Replace / upload photo'; photoInput.value='';
+      photoButtons.forEach(button => { if (button) { button.disabled = false; button.textContent = button.id === 'takeStudentPhoto' ? 'Take Photo' : 'Choose from Gallery'; } });
+      photoInputs.forEach(photoInput => { if (photoInput) photoInput.value=''; });
     }
-  });
+  };
+  photoInputs.forEach(photoInput => photoInput?.addEventListener('change', handleStudentPhoto));
   window.addEventListener('abla:staff-ready', loadCloud);
 })();
 </script>
