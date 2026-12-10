@@ -715,15 +715,38 @@ load();render();
       alert('This image format or size is not supported. Choose a JPEG, PNG or WebP photograph no larger than 20 MB.'); input.value=''; return;
     }
     const db = window.ablaSupabase;
-    const extension = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
-    const path = pupil.cloudId + '/profile.' + extension;
+    let uploadFile = file;
+    let uploadType = file.type;
+    let extension = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
 
     photoButtons.forEach(button => { if (button) { button.disabled = true; button.textContent = 'Uploading…'; } });
-    if (status) status.textContent = 'Uploading the original photograph securely…';
     try {
-      // Upload the selected file directly. Avoid decoding, resizing or creating a
-      // canvas copy on low-memory Android phones.
-      const upload = await db.storage.from('student-photos').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'});
+      // Compress camera captures only. Gallery uploads retain their original file.
+      // Resize during bitmap decoding so a full-resolution canvas is not created first.
+      if (input === cameraInput && file.size > 1500 * 1024) {
+        if (status) status.textContent = 'Reducing camera photo size safely…';
+        if (typeof createImageBitmap !== 'function') {
+          throw new Error('This browser cannot safely resize the camera photo. Please use the Gallery option for this picture.');
+        }
+        const bitmap = await createImageBitmap(file, { resizeWidth: 1600, resizeQuality: 'high' });
+        const canvas = document.createElement('canvas');
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
+        const context = canvas.getContext('2d', { alpha: false });
+        if (!context) { bitmap.close(); throw new Error('Could not prepare the camera photograph.'); }
+        context.drawImage(bitmap, 0, 0);
+        bitmap.close();
+        const compressed = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.78));
+        canvas.width = 1;
+        canvas.height = 1;
+        if (!compressed) throw new Error('Could not compress the camera photograph. Please try again.');
+        uploadFile = new File([compressed], 'student-photo.jpg', { type: 'image/jpeg', lastModified: Date.now() });
+        uploadType = 'image/jpeg';
+        extension = 'jpg';
+      }
+      const path = pupil.cloudId + '/profile.' + extension;
+      if (status) status.textContent = 'Uploading the photograph securely…';
+      const upload = await db.storage.from('student-photos').upload(path,uploadFile,{upsert:true,contentType:uploadType,cacheControl:'3600'});
       if (upload.error) throw upload.error;
       const saved = await db.from('students').update({photo_path:path}).eq('id',pupil.cloudId);
       if (saved.error) throw saved.error;
