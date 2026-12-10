@@ -147,7 +147,8 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 9px
  <div class="field"><label for="notes">Other important notes</label><textarea id="notes" rows="3"></textarea></div>
  <div class="formactions"><button type="button" class="secondary" id="cancelForm">Cancel</button><button type="submit" class="gold">Save student record</button></div>
 </form></div></div>
-<div class="modal" id="profileModal"><div class="dialog"><div class="dialoghead"><h2>Student 360 Profile</h2><button class="close" id="closeProfile">✕</button></div><div id="profileContent"></div><div id="studentPhotoControls" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0;padding:12px;background:#f5f7f9;border-radius:10px"><div id="studentPhotoPreview" class="photo-placeholder">No photograph<br>uploaded</div><div style="flex:1;min-width:180px"><b style="display:block;color:#10243a;margin-bottom:5px">Pupil photograph</b><small id="studentPhotoStatus" role="status" style="display:block;color:#667789;margin-bottom:8px">Photos are stored privately.</small><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="gold" id="takeStudentPhoto">Take Photo</button><label class="secondary" id="chooseStudentPhoto" for="studentPhotoGallery" role="button" tabindex="0" style="display:inline-flex;align-items:center;padding:10px 14px;border-radius:9px;cursor:pointer;margin:0;font-size:14px">Choose from Gallery</label></div><input type="file" id="studentPhotoCamera" accept="image/*" capture="environment" hidden><input type="file" id="studentPhotoGallery" accept="image/jpeg,image/png,image/webp" hidden></div></div><div class="formactions"><button class="danger" id="deleteStudent">Delete record</button><button class="secondary" id="editStudent">Edit record</button><button class="gold" id="printProfile">Print profile</button></div></div></div>
+<div class="modal" id="studentCameraModal" aria-label="Take pupil photograph"><div class="dialog" style="max-width:520px"><div class="dialoghead"><h2>Take pupil photograph</h2><button class="close" type="button" id="closeStudentCamera">✕</button></div><video id="studentCameraVideo" autoplay playsinline muted style="display:block;width:100%;max-height:60vh;object-fit:contain;background:#101d35;border-radius:10px"></video><p id="studentCameraMessage" role="status" style="font-size:13px;color:#667789">Position the pupil in the frame, then capture.</p><div class="formactions"><button type="button" class="secondary" id="cancelStudentCamera">Cancel</button><button type="button" class="gold" id="captureStudentPhoto">Capture photograph</button></div></div></div>
+ <div class="modal" id="profileModal"><div class="dialog"><div class="dialoghead"><h2>Student 360 Profile</h2><button class="close" id="closeProfile">✕</button></div><div id="profileContent"></div><div id="studentPhotoControls" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0;padding:12px;background:#f5f7f9;border-radius:10px"><div id="studentPhotoPreview" class="photo-placeholder">No photograph<br>uploaded</div><div style="flex:1;min-width:180px"><b style="display:block;color:#10243a;margin-bottom:5px">Pupil photograph</b><small id="studentPhotoStatus" role="status" style="display:block;color:#667789;margin-bottom:8px">Photos are stored privately.</small><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="gold" id="takeStudentPhoto">Take Photo</button><label class="secondary" id="chooseStudentPhoto" for="studentPhotoGallery" role="button" tabindex="0" style="display:inline-flex;align-items:center;padding:10px 14px;border-radius:9px;cursor:pointer;margin:0;font-size:14px">Choose from Gallery</label></div><input type="file" id="studentPhotoCamera" accept="image/*" capture="environment" hidden><input type="file" id="studentPhotoGallery" accept="image/jpeg,image/png,image/webp" hidden></div></div><div class="formactions"><button class="danger" id="deleteStudent">Delete record</button><button class="secondary" id="editStudent">Edit record</button><button class="gold" id="printProfile">Print profile</button></div></div></div>
 <script>
 (function(){
 const KEY='abla360_students_v1';let students=[];let editingId=null;let selectedId=null;
@@ -687,18 +688,72 @@ load();render();
   const galleryInput = $('studentPhotoGallery');
   const photoButtons = [$('takeStudentPhoto'), $('chooseStudentPhoto')];
   const photoInputs = [cameraInput, galleryInput];
-  $('takeStudentPhoto')?.addEventListener('click', () => {
+  let studentCameraStream = null;
+  const cameraModal = $('studentCameraModal');
+  const cameraVideo = $('studentCameraVideo');
+  const stopStudentCamera = () => {
+    if (studentCameraStream) studentCameraStream.getTracks().forEach(track => track.stop());
+    studentCameraStream = null;
+    if (cameraVideo) cameraVideo.srcObject = null;
+    cameraModal?.classList.remove('show');
+  };
+  const openStudentCamera = async () => {
     const status = $('studentPhotoStatus');
-    if (status) status.textContent = 'Opening the camera…';
-    cameraInput?.click();
+    if (!navigator.mediaDevices?.getUserMedia) {
+      if (status) status.textContent = 'Live camera capture is not supported here. Use Choose from Gallery instead.';
+      return;
+    }
+    if (status) status.textContent = 'Starting the camera inside ABLA 360…';
+    try {
+      studentCameraStream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } }
+      });
+      cameraVideo.srcObject = studentCameraStream;
+      cameraModal.classList.add('show');
+      await cameraVideo.play();
+      if (status) status.textContent = 'Camera ready. Capture the pupil’s photograph.';
+    } catch (error) {
+      stopStudentCamera();
+      if (status) status.textContent = 'Camera could not start. Check Chrome camera permission or use Choose from Gallery.';
+      $('studentCameraMessage').textContent = error.message || 'Camera permission or availability problem.';
+    }
+  };
+  $('takeStudentPhoto')?.addEventListener('click', openStudentCamera);
+  $('closeStudentCamera')?.addEventListener('click', stopStudentCamera);
+  $('cancelStudentCamera')?.addEventListener('click', stopStudentCamera);
+  $('captureStudentPhoto')?.addEventListener('click', async () => {
+    if (!cameraVideo?.videoWidth || !cameraVideo?.videoHeight) {
+      $('studentCameraMessage').textContent = 'The camera is not ready yet. Please wait a moment.';
+      return;
+    }
+    const maxWidth = 1280;
+    const scale = Math.min(1, maxWidth / cameraVideo.videoWidth);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(cameraVideo.videoWidth * scale));
+    canvas.height = Math.max(1, Math.round(cameraVideo.videoHeight * scale));
+    const context = canvas.getContext('2d', { alpha: false });
+    if (!context) {
+      $('studentCameraMessage').textContent = 'Could not prepare the photograph. Please use Gallery instead.';
+      return;
+    }
+    context.drawImage(cameraVideo, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.78));
+    canvas.width = 1;
+    canvas.height = 1;
+    if (!blob) {
+      $('studentCameraMessage').textContent = 'Could not create the photograph. Please try again.';
+      return;
+    }
+    const photoFile = new File([blob], 'student-photo.jpg', { type: 'image/jpeg', lastModified: Date.now() });
+    stopStudentCamera();
+    await uploadStudentPhoto(photoFile);
   });
   $('chooseStudentPhoto')?.addEventListener('click', () => {
     const status = $('studentPhotoStatus');
     if (status) status.textContent = 'Opening your phone gallery…';
   });
-  const handleStudentPhoto = async event => {
-    const input = event.currentTarget;
-    const file = input.files?.[0];
+  const uploadStudentPhoto = async (file, input = null) => {
     const status = $('studentPhotoStatus');
     if (!file) {
       if (status) status.textContent = 'No photograph was selected. Please choose an image and try again.';
@@ -709,7 +764,7 @@ load();render();
     const selectedPupilId = window.ablaSelectedStudentId;
     const pupil = selectedPupilId ? { id: selectedPupilId, cloudId: selectedPupilId } : null;
     const allowed = staff && staff.is_active === true && ['proprietor','administrator'].includes(staff.role);
-    if (!allowed) { alert('Only an active proprietor or administrator can upload or replace pupil photographs.'); input.value=''; return; }
+    if (!allowed) { alert('Only an active proprietor or administrator can upload or replace pupil photographs.'); if (input) input.value=''; return; }
     if (!pupil?.cloudId) { alert('This pupil must be a saved cloud record before a photograph can be added.'); input.value=''; return; }
     if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 20*1024*1024) {
       alert('This image format or size is not supported. Choose a JPEG, PNG or WebP photograph no larger than 20 MB.'); input.value=''; return;
@@ -748,7 +803,7 @@ load();render();
     }
   };
   photoInputs.forEach(photoInput => {
-    photoInput?.addEventListener('change', handleStudentPhoto);
+    photoInput?.addEventListener('change', event => uploadStudentPhoto(event.currentTarget.files?.[0], event.currentTarget));
     photoInput?.addEventListener('cancel', () => {
       const status = $('studentPhotoStatus');
       if (status) status.textContent = 'Photo selection was cancelled. You can try again.';
