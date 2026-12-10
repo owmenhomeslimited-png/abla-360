@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>ABLA 360 — Private QR Key Generator</title>
+<style>
+:root{color-scheme:light dark;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+body{max-width:680px;margin:32px auto;padding:0 18px;line-height:1.55}
+main{border:1px solid #8886;border-radius:16px;padding:22px}
+h1{font-size:1.45rem}
+button{padding:12px 16px;border:0;border-radius:9px;font-weight:700;margin:8px 8px 8px 0}
+#generate{background:#d5a52b;color:#171717}
+#copy{background:#777;color:white}
+textarea{box-sizing:border-box;width:100%;min-height:92px;font: .95rem ui-monospace,monospace;padding:12px;border-radius:8px}
+.note{font-size:.94rem}
+.warning{border-left:4px solid #c58a19;padding:10px 12px;background:#8881}
+#status{min-height:1.5em;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>ABLA 360 — Private QR Encryption Key Generator</h1>
+<p>This page creates a random 256-bit key <strong>inside this browser on your device</strong>.</p>
+<p class="warning"><strong>Keep the key private.</strong> Do not send it in a message, screenshot it, or paste it into ChatGPT. It is not uploaded or saved by this page.</p>
+<button id="generate" type="button">Generate secure key</button>
+<label for="key"><strong>New key (shown only on this page):</strong></label>
+<textarea id="key" readonly autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tap Generate secure key"></textarea>
+<button id="copy" type="button" disabled>Copy key</button>
+<p id="status" role="status" aria-live="polite"></p>
+<p class="note">A valid result is 44 Base64 characters and decodes to exactly 32 bytes. Generate only once, then use that same key in the Supabase Edge Function Secret named <code>QR_TOKEN_ENCRYPTION_KEY</code>.</p>
+</main>
+<script>
+const keyBox=document.getElementById("key");
+const status=document.getElementById("status");
+const copyButton=document.getElementById("copy");
+document.getElementById("generate").addEventListener("click",()=>{
+  if(!globalThis.crypto?.getRandomValues||!globalThis.isSecureContext){
+    status.textContent="Secure random generation is unavailable. Open this page using its HTTPS address.";
+    return;
+  }
+  const bytes=new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  let binary="";
+  for(const byte of bytes) binary+=String.fromCharCode(byte);
+  keyBox.value=btoa(binary);
+  copyButton.disabled=false;
+  status.textContent="Key generated on this device. Do not generate another unless you intend to replace it.";
+});
+copyButton.addEventListener("click",async()=>{
+  if(!keyBox.value)return;
+  try{
+    await navigator.clipboard.writeText(keyBox.value);
+    status.textContent="Copied. Paste it directly into the Supabase secret value field; do not share it.";
+  }catch{
+    keyBox.focus();keyBox.select();
+    status.textContent="Automatic copy unavailable. The key is selected; use your device's Copy command.";
+  }
+});
+</script>
+</body>
+</html>
