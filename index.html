@@ -172,7 +172,7 @@ function render(){
  document.querySelectorAll('.viewBtn').forEach(btn=>btn.addEventListener('click',()=>showProfile(btn.dataset.id)));
 }
 const fields=['admission','fullName','dob','gender','className','admissionDate','status','parentName','relationship','phone','phone2','address','interests','hobbies','talents','favourite','aspirations','learning','character','conduct','notes'];
-function openForm(s){editingId=s?s.id:null;$('studentForm').dataset.cloudId=s?.cloudId||'';$('studentForm').reset();$('formTitle').textContent=s?'Edit student record':'Register student';fields.forEach(k=>$(k).value=s?.[k]||'');$('formModal').classList.add('show')}
+function openForm(s){editingId=s?s.id:null;$('studentForm').dataset.cloudId=s?.cloudId||'';$('studentForm').dataset.guardianId=s?.guardianId||'';$('studentForm').reset();$('formTitle').textContent=s?'Edit student record':'Register student';fields.forEach(k=>$(k).value=s?.[k]||'');const guardianFields=['parentName','relationship','phone','phone2','address'];guardianFields.forEach(k=>{$(k).disabled=Boolean(s?.guardianId);$(k).title=s?.guardianId?'This existing guardian is protected from accidental changes in the pupil form.':''});$('formModal').classList.add('show')}
 function closeForm(){$('formModal').classList.remove('show')}
 $('addBtn').onclick=()=>openForm(null);$('closeForm').onclick=closeForm;$('cancelForm').onclick=closeForm;
 $('studentForm').onsubmit=e=>{e.preventDefault();const r={};fields.forEach(k=>r[k]=$(k).value.trim());r.status=r.status||'Active';r.id=editingId||('st_'+Date.now()+'_'+Math.random().toString(36).slice(2,8));if(students.some(s=>s.admission.toLowerCase()===r.admission.toLowerCase()&&s.id!==r.id)){alert('That admission number is already in use. Please check it.');return}if(editingId){students=students.map(s=>s.id===editingId?r:s)}else{students.push(r)}save();closeForm();};
@@ -472,6 +472,7 @@ load();render();
       admissionDate: row.admission_date || '', status: row.enrolment_status || 'Active',
       parentName: guardian?.full_name || '', relationship: guardian?.relationship || '',
       phone: guardian?.phone || '', phone2: guardian?.alternative_phone || '', address: guardian?.address || '',
+      guardianId: guardian?.id || '',
       interests: row.interests || '', hobbies: row.hobbies || '', talents: row.talents || '',
       favourite: row.favourite_subject_activity || '', aspirations: row.aspirations || '',
       learning: row.learning_preferences || '', character: row.positive_character_observations || '',
@@ -523,7 +524,9 @@ load();render();
     localFields.forEach(key => { record[key] = $(key).value.trim(); });
     record.status = record.status || 'Active';
     if (!record.admission || !record.fullName) { alert('Admission number and full name are required.'); return; }
-    const cloudId = form.dataset.cloudId || '';
+
+    const cloudId = form.dataset.cloudId || null;
+    const guardianId = form.dataset.guardianId || null;
     const payload = {
       admission_number: record.admission.trim(), full_name: record.fullName.trim(),
       date_of_birth: record.dob || null, gender: record.gender || null,
@@ -535,44 +538,36 @@ load();render();
       positive_character_observations: record.character || null,
       conduct_development_notes: record.conduct || null, other_notes: record.notes || null
     };
-    const submit = form.querySelector('button[type="submit"]');
-    submit.disabled = true; submit.textContent = 'Saving to cloud…';
-    try {
-      let studentResult;
-      if (cloudId) {
-        studentResult = await db.from('students').update(payload).eq('id', cloudId).select('id').single();
-      } else {
-        studentResult = await db.from('students').insert(payload).select('id').single();
-      }
-      if (studentResult.error) throw studentResult.error;
-      const studentId = studentResult.data.id;
 
-      if (record.parentName) {
-        let guardianQuery = db.from('guardians').select('id').eq('full_name', record.parentName).limit(1);
-        if (record.phone) guardianQuery = guardianQuery.eq('phone', record.phone);
-        const found = await guardianQuery.maybeSingle();
-        if (found.error) throw found.error;
-        let guardianId = found.data?.id;
-        const guardianPayload = {full_name:record.parentName, relationship:record.relationship || null, phone:record.phone || null, alternative_phone:record.phone2 || null, address:record.address || null};
-        if (guardianId) {
-          const updateGuardian = await db.from('guardians').update(guardianPayload).eq('id', guardianId);
-          if (updateGuardian.error) throw updateGuardian.error;
-        } else {
-          const insertGuardian = await db.from('guardians').insert(guardianPayload).select('id').single();
-          if (insertGuardian.error) throw insertGuardian.error;
-          guardianId = insertGuardian.data.id;
-        }
-        const removeLinks = await db.from('student_guardians').delete().eq('student_id', studentId);
-        if (removeLinks.error) throw removeLinks.error;
-        const linkResult = await db.from('student_guardians').insert({student_id:studentId,guardian_id:guardianId,is_primary:true});
-        if (linkResult.error) throw linkResult.error;
+    // Existing guardian details are locked in the form; never create or overwrite a duplicate on pupil edits.
+    const guardianPayload = guardianId ? null : (record.parentName ? {
+      full_name: record.parentName,
+      relationship: record.relationship || null,
+      phone: record.phone || null,
+      alternative_phone: record.phone2 || null,
+      address: record.address || null
+    } : null);
+
+    const submit = form.querySelector('button[type="submit"]');
+    submit.disabled = true; submit.textContent = 'Saving securely…';
+    try {
+      const result = await db.rpc('staff_save_student_registration', {
+        p_student: payload,
+        p_student_id: cloudId,
+        p_guardian: guardianPayload,
+        p_guardian_id: guardianId
+      });
+      if (result.error) throw result.error;
+      if (!result.data || result.data.success !== true || !result.data.student_id) {
+        throw new Error('The database did not confirm a completed registration.');
       }
+
       $('formModal').classList.remove('show');
-      setStatus('Student saved successfully in Supabase. Refreshing the cloud registry…', true);
+      setStatus('Registration saved successfully. Refreshing the cloud registry…', true);
       await loadCloud();
     } catch (error) {
-      alert('Cloud save failed: ' + (error.message || String(error)) + '\n\nNo success has been assumed. Please share this error.');
-      setStatus('Save failed: ' + (error.message || String(error)), false);
+      alert('Registration failed: ' + (error.message || String(error)) + '\n\nThe database transaction was not confirmed. Please share this error.');
+      setStatus('Registration failed: ' + (error.message || String(error)), false);
     } finally {
       submit.disabled = false; submit.textContent = 'Save student record';
     }
