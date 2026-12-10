@@ -566,8 +566,14 @@ load();render();
       setStatus('Registration saved successfully. Refreshing the cloud registry…', true);
       await loadCloud();
     } catch (error) {
-      alert('Registration failed: ' + (error.message || String(error)) + '\n\nThe database transaction was not confirmed. Please share this error.');
-      setStatus('Registration failed: ' + (error.message || String(error)), false);
+      const errorText = [error?.message, error?.details, error?.constraint].filter(Boolean).join(' ');
+      const isDuplicateAdmission = error?.code === '23505' &&
+        (/students_admission_number_unique/i.test(errorText) || /admission_number/i.test(errorText));
+      const userMessage = isDuplicateAdmission
+        ? 'This admission number is already in use. Please enter a different admission number.'
+        : 'Registration could not be completed. Please check the details and try again. If the problem continues, contact the proprietor.';
+      alert(userMessage);
+      setStatus(userMessage, false);
     } finally {
       submit.disabled = false; submit.textContent = 'Save student record';
     }
