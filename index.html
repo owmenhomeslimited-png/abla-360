@@ -147,7 +147,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 9px
  <div class="field"><label for="notes">Other important notes</label><textarea id="notes" rows="3"></textarea></div>
  <div class="formactions"><button type="button" class="secondary" id="cancelForm">Cancel</button><button type="submit" class="gold">Save student record</button></div>
 </form></div></div>
-<div class="modal" id="studentCameraModal" aria-label="Take pupil photograph"><div class="dialog" style="max-width:520px"><div class="dialoghead"><h2>Take pupil photograph</h2><button class="close" type="button" id="closeStudentCamera">✕</button></div><video id="studentCameraVideo" autoplay playsinline muted style="display:block;width:100%;max-height:60vh;object-fit:contain;background:#101d35;border-radius:10px"></video><p id="studentCameraMessage" role="status" style="font-size:13px;color:#667789">Position the pupil in the frame, then capture.</p><div class="formactions"><button type="button" class="secondary" id="cancelStudentCamera">Cancel</button><button type="button" class="gold" id="captureStudentPhoto">Capture photograph</button></div></div></div>
+<div class="modal" id="studentCameraModal" aria-label="Take pupil photograph"><div class="dialog" style="max-width:520px"><div class="dialoghead"><h2>Take pupil photograph</h2><button class="close" type="button" id="closeStudentCamera">✕</button></div><video id="studentCameraVideo" autoplay playsinline muted style="display:block;width:100%;max-height:60vh;object-fit:contain;background:#101d35;border-radius:10px"></video><p id="studentCameraMessage" role="status" style="font-size:13px;color:#667789">Position the pupil in the frame, then capture.</p><div class="formactions"><button type="button" class="secondary" id="cancelStudentCamera">Cancel</button><button type="button" class="secondary" id="switchStudentCamera">Switch Camera</button><button type="button" class="gold" id="captureStudentPhoto">Capture photograph</button></div></div></div>
  <div class="modal" id="profileModal"><div class="dialog"><div class="dialoghead"><h2>Student 360 Profile</h2><button class="close" id="closeProfile">✕</button></div><div id="profileContent"></div><div id="studentPhotoControls" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0;padding:12px;background:#f5f7f9;border-radius:10px"><div id="studentPhotoPreview" class="photo-placeholder">No photograph<br>uploaded</div><div style="flex:1;min-width:180px"><b style="display:block;color:#10243a;margin-bottom:5px">Pupil photograph</b><small id="studentPhotoStatus" role="status" style="display:block;color:#667789;margin-bottom:8px">Photos are stored privately.</small><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="gold" id="takeStudentPhoto">Take Photo</button><label class="secondary" id="chooseStudentPhoto" for="studentPhotoGallery" role="button" tabindex="0" style="display:inline-flex;align-items:center;padding:10px 14px;border-radius:9px;cursor:pointer;margin:0;font-size:14px">Choose from Gallery</label></div><input type="file" id="studentPhotoCamera" accept="image/*" capture="environment" hidden><input type="file" id="studentPhotoGallery" accept="image/jpeg,image/png,image/webp" hidden></div></div><div class="formactions"><button class="danger" id="deleteStudent">Delete record</button><button class="secondary" id="editStudent">Edit record</button><button class="gold" id="printProfile">Print profile</button></div></div></div>
 <script>
 (function(){
@@ -697,21 +697,42 @@ load();render();
     if (cameraVideo) cameraVideo.srcObject = null;
     cameraModal?.classList.remove('show');
   };
+  let studentCameraDeviceIds = [];
+  const startStudentCamera = async (deviceId = null) => {
+    if (studentCameraStream) studentCameraStream.getTracks().forEach(track => track.stop());
+    studentCameraStream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: deviceId
+        ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 960 } }
+        : { facingMode: { exact: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } }
+    });
+    cameraVideo.srcObject = studentCameraStream;
+    await cameraVideo.play();
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    studentCameraDeviceIds = devices.filter(device => device.kind === 'videoinput').map(device => device.deviceId);
+    const activeId = studentCameraStream.getVideoTracks()[0]?.getSettings()?.deviceId;
+    const activeIndex = studentCameraDeviceIds.indexOf(activeId);
+    $('studentCameraMessage').textContent = studentCameraDeviceIds.length > 1
+      ? 'Camera ready. Use Switch Camera to change between front and rear cameras.'
+      : 'Camera ready. Only one camera is currently available to the browser.';
+    $('switchStudentCamera').disabled = studentCameraDeviceIds.length < 2;
+    $('switchStudentCamera').dataset.activeIndex = String(Math.max(0, activeIndex));
+  };
   const openStudentCamera = async () => {
     const status = $('studentPhotoStatus');
     if (!navigator.mediaDevices?.getUserMedia) {
       if (status) status.textContent = 'Live camera capture is not supported here. Use Choose from Gallery instead.';
       return;
     }
-    if (status) status.textContent = 'Starting the camera inside ABLA 360…';
+    if (status) status.textContent = 'Starting the rear camera…';
     try {
-      studentCameraStream = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } }
-      });
-      cameraVideo.srcObject = studentCameraStream;
+      try {
+        await startStudentCamera();
+      } catch (rearError) {
+        await startStudentCamera(null);
+        $('studentCameraMessage').textContent = 'Camera opened. Use Switch Camera if this is the front camera.';
+      }
       cameraModal.classList.add('show');
-      await cameraVideo.play();
       if (status) status.textContent = 'Camera ready. Capture the pupil’s photograph.';
     } catch (error) {
       stopStudentCamera();
@@ -719,6 +740,19 @@ load();render();
       $('studentCameraMessage').textContent = error.message || 'Camera permission or availability problem.';
     }
   };
+  $('switchStudentCamera')?.addEventListener('click', async () => {
+    if (studentCameraDeviceIds.length < 2) return;
+    const button = $('switchStudentCamera');
+    button.disabled = true;
+    try {
+      const nextIndex = (Number(button.dataset.activeIndex || 0) + 1) % studentCameraDeviceIds.length;
+      await startStudentCamera(studentCameraDeviceIds[nextIndex]);
+    } catch (error) {
+      $('studentCameraMessage').textContent = 'Could not switch camera. Please try again.';
+    } finally {
+      button.disabled = studentCameraDeviceIds.length < 2;
+    }
+  });
   $('takeStudentPhoto')?.addEventListener('click', openStudentCamera);
   $('closeStudentCamera')?.addEventListener('click', stopStudentCamera);
   $('cancelStudentCamera')?.addEventListener('click', stopStudentCamera);
