@@ -559,6 +559,12 @@ load();render();
     const cloudId = form.dataset.cloudId || null;
     const guardianSelect = $('existingGuardian');
     const guardianId = guardianSelect ? (guardianSelect.value || null) : (form.dataset.guardianId || null);
+    const selectedGuardian = guardianId ? cloudGuardians.find(g => String(g.id) === String(guardianId)) : null;
+    if (guardianId && !selectedGuardian) {
+      alert('The selected guardian is not available in the current registry list. Refresh the page and select the guardian again.');
+      setStatus('Save stopped: selected guardian could not be matched to the current guardian list.', false);
+      return;
+    }
     const payload = {
       admission_number: record.admission.trim(), full_name: record.fullName.trim(),
       date_of_birth: record.dob || null, gender: record.gender || null,
@@ -593,33 +599,31 @@ load();render();
       if (!result.data || result.data.success !== true || !result.data.student_id) {
         throw new Error('The database did not confirm a completed registration.');
       }
-      if (guardianId && result.data.guardian_id !== guardianId) {
-        throw new Error('The database saved the pupil but did not confirm the selected guardian link. The form has not reported success. Please contact the proprietor before retrying.');
-      }
-      if (!guardianId && result.data.guardian_id && !record.parentName) {
-        throw new Error('The database returned an unexpected guardian link. Please contact the proprietor before continuing.');
+      // The database must return exactly the guardian ID the user selected (including null).
+      if ((result.data.guardian_id || null) !== guardianId) {
+        throw new Error(guardianId
+          ? 'The pupil was saved, but the database did not return the selected guardian ID. The form will remain open; do not submit again.'
+          : 'The database returned a guardian ID although none was selected. The form will remain open; do not submit again.');
       }
 
-      // Independently verify the relationship in the link table before closing the form.
-      if (result.data.guardian_id) {
+      // Verify the exact selected guardian relationship in the database before closing the form.
+      if (guardianId) {
         const linkCheck = await db.from('student_guardians')
           .select('student_id,guardian_id,is_primary')
           .eq('student_id', result.data.student_id)
-          .eq('guardian_id', result.data.guardian_id)
+          .eq('guardian_id', guardianId)
           .maybeSingle();
         if (linkCheck.error) throw linkCheck.error;
         if (!linkCheck.data || linkCheck.data.is_primary !== true) {
-          throw new Error('The pupil was saved, but the guardian relationship could not be verified. The form will remain open. Please do not submit again; contact the proprietor.');
+          throw new Error('The pupil record was saved, but the selected guardian relationship is missing from the database. The form will remain open; do not submit again.');
         }
-      } else if (guardianId) {
-        throw new Error('The selected guardian was not confirmed by the database. The form will remain open.');
       }
 
       $('formModal').classList.remove('show');
       await loadCloud();
-      setStatus(result.data.guardian_id
-        ? 'Saved successfully: pupil record and guardian relationship have both been verified.'
-        : 'Saved successfully: pupil record has been verified.', true);
+      setStatus(guardianId
+        ? 'Saved successfully: pupil and selected guardian relationship verified.'
+        : 'Saved successfully: pupil record saved with no guardian selected.', true);
     } catch (error) {
       const errorText = [error?.message, error?.details, error?.constraint].filter(Boolean).join(' ');
       const isDuplicateAdmission = error?.code === '23505' &&
