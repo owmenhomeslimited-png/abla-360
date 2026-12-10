@@ -557,7 +557,8 @@ load();render();
     if (!record.admission || !record.fullName) { alert('Admission number and full name are required.'); return; }
 
     const cloudId = form.dataset.cloudId || null;
-    const guardianId = form.dataset.guardianId || null;
+    const guardianSelect = $('existingGuardian');
+    const guardianId = guardianSelect ? (guardianSelect.value || null) : (form.dataset.guardianId || null);
     const payload = {
       admission_number: record.admission.trim(), full_name: record.fullName.trim(),
       date_of_birth: record.dob || null, gender: record.gender || null,
