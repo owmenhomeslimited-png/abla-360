@@ -1,5 +1,5 @@
 name: Deploy ABLA 360 Attendance QR
-# Redeploy after QR encryption secret was updated on 10 Dec 2026
+# Deploy QR environment-name diagnostic and whitespace-safe secret lookup on 10 Dec 2026
 
 on:
   workflow_dispatch:
