@@ -126,6 +126,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 9px
  </div>
  <div class="eyebrow">B. Parent / guardian</div>
  <div class="grid2">
+  <div class="field" style="grid-column:1/-1"><label for="existingGuardian">Link an existing guardian (optional)</label><select id="existingGuardian"><option value="">Create a new guardian / no guardian recorded</option></select><small style="color:#667789">Choose an existing guardian when this pupil belongs to a family already registered. Check the name and phone number carefully before selecting.</small></div>
   <div class="field"><label for="parentName">Parent/guardian name</label><input id="parentName"></div>
   <div class="field"><label for="relationship">Relationship</label><select id="relationship"><option value="">Select</option><option>Mother</option><option>Father</option><option>Guardian</option><option>Other</option></select></div>
   <div class="field"><label for="phone">Primary phone</label><input id="phone" type="tel" placeholder="e.g. 024 XXX XXXX"></div>
@@ -172,7 +173,7 @@ function render(){
  document.querySelectorAll('.viewBtn').forEach(btn=>btn.addEventListener('click',()=>showProfile(btn.dataset.id)));
 }
 const fields=['admission','fullName','dob','gender','className','admissionDate','status','parentName','relationship','phone','phone2','address','interests','hobbies','talents','favourite','aspirations','learning','character','conduct','notes'];
-function openForm(s){editingId=s?s.id:null;$('studentForm').dataset.cloudId=s?.cloudId||'';$('studentForm').dataset.guardianId=s?.guardianId||'';$('studentForm').reset();$('formTitle').textContent=s?'Edit student record':'Register student';fields.forEach(k=>$(k).value=s?.[k]||'');const guardianFields=['parentName','relationship','phone','phone2','address'];guardianFields.forEach(k=>{$(k).disabled=Boolean(s?.guardianId);$(k).title=s?.guardianId?'This existing guardian is protected from accidental changes in the pupil form.':''});$('formModal').classList.add('show')}
+function openForm(s){editingId=s?s.id:null;$('studentForm').dataset.cloudId=s?.cloudId||'';$('studentForm').dataset.guardianId=s?.guardianId||'';$('studentForm').reset();$('formTitle').textContent=s?'Edit student record':'Register student';fields.forEach(k=>$(k).value=s?.[k]||'');const guardianSelect=$('existingGuardian');if(guardianSelect){guardianSelect.value=s?.guardianId||'';guardianSelect.dispatchEvent(new Event('change'))}else{const guardianFields=['parentName','relationship','phone','phone2','address'];guardianFields.forEach(k=>{$(k).disabled=Boolean(s?.guardianId);$(k).title=s?.guardianId?'This existing guardian is protected from accidental changes in the pupil form.':''})}$('formModal').classList.add('show')}
 function closeForm(){$('formModal').classList.remove('show')}
 $('addBtn').onclick=()=>openForm(null);$('closeForm').onclick=closeForm;$('cancelForm').onclick=closeForm;
 $('studentForm').onsubmit=e=>{e.preventDefault();const r={};fields.forEach(k=>r[k]=$(k).value.trim());r.status=r.status||'Active';r.id=editingId||('st_'+Date.now()+'_'+Math.random().toString(36).slice(2,8));if(students.some(s=>s.admission.toLowerCase()===r.admission.toLowerCase()&&s.id!==r.id)){alert('That admission number is already in use. Please check it.');return}if(editingId){students=students.map(s=>s.id===editingId?r:s)}else{students.push(r)}save();closeForm();};
@@ -456,6 +457,7 @@ load();render();
   const toText = value => value == null ? '' : String(value);
   const localFields = ['admission','fullName','dob','gender','className','admissionDate','status','parentName','relationship','phone','phone2','address','interests','hobbies','talents','favourite','aspirations','learning','character','conduct','notes'];
   let cloudReady = false;
+  let cloudGuardians = [];
 
   function setStatus(message, ok) {
     if (!statusBox) return;
@@ -497,7 +499,15 @@ load();render();
       if (localStorage.getItem(BACKUP_KEY) === null) {
         localStorage.setItem(BACKUP_KEY, localStorage.getItem(KEY) || '[]');
       }
-      const guardianById = new Map((guardiansRes.data || []).map(g => [g.id, g]));
+      cloudGuardians = guardiansRes.data || [];
+      const guardianSelect = $('existingGuardian');
+      if (guardianSelect) {
+        const selectedValue = guardianSelect.value;
+        const safe = value => String(value || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        guardianSelect.innerHTML = '<option value="">Create a new guardian / no guardian recorded</option>' + cloudGuardians.slice().sort((a,b) => (a.full_name || '').localeCompare(b.full_name || '')).map(g => '<option value="' + safe(g.id) + '">' + safe(g.full_name || 'Unnamed guardian') + (g.phone ? ' · ' + safe(g.phone) : '') + '</option>').join('');
+        if (selectedValue && cloudGuardians.some(g => g.id === selectedValue)) guardianSelect.value = selectedValue;
+      }
+      const guardianById = new Map(cloudGuardians.map(g => [g.id, g]));
       const primaryByStudent = new Map();
       (linksRes.data || []).forEach(link => {
         if (!primaryByStudent.has(link.student_id) || link.is_primary) primaryByStudent.set(link.student_id, link.guardian_id);
@@ -514,6 +524,27 @@ load();render();
       setStatus('Could not load cloud records: ' + (error.message || String(error)) + '. Your device records have not been uploaded. Please report this message before entering data.', false);
     }
   }
+
+  function applyGuardianSelection() {
+    const select = $('existingGuardian');
+    if (!select) return;
+    const guardianId = select.value || '';
+    form.dataset.guardianId = guardianId;
+    const guardian = cloudGuardians.find(g => g.id === guardianId);
+    const values = guardian ? {
+      parentName: guardian.full_name || '', relationship: guardian.relationship || '',
+      phone: guardian.phone || '', phone2: guardian.alternative_phone || '', address: guardian.address || ''
+    } : null;
+    ['parentName','relationship','phone','phone2','address'].forEach(key => {
+      const field = $(key);
+      field.disabled = Boolean(guardian);
+      field.title = guardian ? 'Existing guardian selected. Details are protected here; update the guardian record through an authorised process.' : '';
+      if (values) field.value = values[key];
+      else field.value = '';
+    });
+  }
+
+  $('existingGuardian')?.addEventListener('change', applyGuardianSelection);
 
   async function saveCloudStudent(event) {
     event.preventDefault();
