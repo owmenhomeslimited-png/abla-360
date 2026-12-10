@@ -706,7 +706,8 @@ load();render();
     }
     if (status) status.textContent = 'Image selected: ' + file.name + '. Checking the photograph…';
     const staff = window.ablaStaffProfile;
-    const pupil = students.find(x => x.id === window.ablaSelectedStudentId);
+    const selectedPupilId = window.ablaSelectedStudentId;
+    const pupil = selectedPupilId ? { id: selectedPupilId, cloudId: selectedPupilId } : null;
     const allowed = staff && staff.is_active === true && ['proprietor','administrator'].includes(staff.role);
     if (!allowed) { alert('Only an active proprietor or administrator can upload or replace pupil photographs.'); input.value=''; return; }
     if (!pupil?.cloudId) { alert('This pupil must be a saved cloud record before a photograph can be added.'); input.value=''; return; }
@@ -734,7 +735,6 @@ load();render();
       const preview = $('studentPhotoPreview');
       if (preview) preview.outerHTML = '<img id="studentPhotoPreview" class="profile-photo" src="' + signed.data.signedUrl + '" alt="Pupil photograph">';
       if (status) status.textContent = 'Photograph saved successfully.';
-      render();
       setStatus('Pupil photograph uploaded and its database reference saved.',true);
     } catch (error) {
       if (status) status.textContent = 'Photograph could not be saved. Please try again.';
