@@ -687,19 +687,32 @@ load();render();
   const galleryInput = $('studentPhotoGallery');
   const photoButtons = [$('takeStudentPhoto'), $('chooseStudentPhoto')];
   const photoInputs = [cameraInput, galleryInput];
-  $('takeStudentPhoto')?.addEventListener('click', () => cameraInput?.click());
-  $('chooseStudentPhoto')?.addEventListener('click', () => galleryInput?.click());
+  $('takeStudentPhoto')?.addEventListener('click', () => {
+    const status = $('studentPhotoStatus');
+    if (status) status.textContent = 'Opening the camera…';
+    cameraInput?.click();
+  });
+  $('chooseStudentPhoto')?.addEventListener('click', () => {
+    const status = $('studentPhotoStatus');
+    if (status) status.textContent = 'Opening your phone gallery…';
+    galleryInput?.click();
+  });
   const handleStudentPhoto = async event => {
     const input = event.currentTarget;
     const file = input.files?.[0];
-    if (!file) return;
+    const status = $('studentPhotoStatus');
+    if (!file) {
+      if (status) status.textContent = 'No photograph was selected. Please choose an image and try again.';
+      return;
+    }
+    if (status) status.textContent = 'Image selected: ' + file.name + '. Checking the photograph…';
     const staff = window.ablaStaffProfile;
     const pupil = students.find(x => x.id === window.ablaSelectedStudentId);
     const allowed = staff && staff.is_active === true && ['proprietor','administrator'].includes(staff.role);
     if (!allowed) { alert('Only an active proprietor or administrator can upload or replace pupil photographs.'); input.value=''; return; }
-    if (!pupil?.cloudId) { alert('This pupil must be a saved cloud record before a photograph can be added.'); photoInput.value=''; return; }
+    if (!pupil?.cloudId) { alert('This pupil must be a saved cloud record before a photograph can be added.'); input.value=''; return; }
     if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 20*1024*1024) {
-      alert('Choose a JPEG, PNG or WebP photograph no larger than 20 MB.'); photoInput.value=''; return;
+      alert('This image format or size is not supported. Choose a JPEG, PNG or WebP photograph no larger than 20 MB.'); input.value=''; return;
     }
     const db = window.ablaSupabase;
     const extension = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
@@ -732,7 +745,13 @@ load();render();
       photoInputs.forEach(photoInput => { if (photoInput) photoInput.value=''; });
     }
   };
-  photoInputs.forEach(photoInput => photoInput?.addEventListener('change', handleStudentPhoto));
+  photoInputs.forEach(photoInput => {
+    photoInput?.addEventListener('change', handleStudentPhoto);
+    photoInput?.addEventListener('cancel', () => {
+      const status = $('studentPhotoStatus');
+      if (status) status.textContent = 'Photo selection was cancelled. You can try again.';
+    });
+  });
   window.addEventListener('abla:staff-ready', loadCloud);
 })();
 </script>
