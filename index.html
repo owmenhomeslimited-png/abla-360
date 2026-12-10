@@ -596,15 +596,30 @@ load();render();
       if (guardianId && result.data.guardian_id !== guardianId) {
         throw new Error('The database saved the pupil but did not confirm the selected guardian link. The form has not reported success. Please contact the proprietor before retrying.');
       }
-      if (!guardianId && result.data.guardian_id) {
+      if (!guardianId && result.data.guardian_id && !record.parentName) {
         throw new Error('The database returned an unexpected guardian link. Please contact the proprietor before continuing.');
       }
 
+      // Independently verify the relationship in the link table before closing the form.
+      if (result.data.guardian_id) {
+        const linkCheck = await db.from('student_guardians')
+          .select('student_id,guardian_id,is_primary')
+          .eq('student_id', result.data.student_id)
+          .eq('guardian_id', result.data.guardian_id)
+          .maybeSingle();
+        if (linkCheck.error) throw linkCheck.error;
+        if (!linkCheck.data || linkCheck.data.is_primary !== true) {
+          throw new Error('The pupil was saved, but the guardian relationship could not be verified. The form will remain open. Please do not submit again; contact the proprietor.');
+        }
+      } else if (guardianId) {
+        throw new Error('The selected guardian was not confirmed by the database. The form will remain open.');
+      }
+
       $('formModal').classList.remove('show');
-      setStatus(guardianId
-        ? 'Pupil and selected existing guardian link both confirmed by the database. Refreshing the cloud registry…'
-        : 'Pupil registration saved successfully. Refreshing the cloud registry…', true);
       await loadCloud();
+      setStatus(result.data.guardian_id
+        ? 'Saved successfully: pupil record and guardian relationship have both been verified.'
+        : 'Saved successfully: pupil record has been verified.', true);
     } catch (error) {
       const errorText = [error?.message, error?.details, error?.constraint].filter(Boolean).join(' ');
       const isDuplicateAdmission = error?.code === '23505' &&
