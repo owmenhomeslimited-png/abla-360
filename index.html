@@ -183,6 +183,14 @@ $('profileContent').innerHTML=`<div style="margin-bottom:14px"><div class="eyebr
 <div class="eyebrow" style="margin:14px 0 8px">Student identity</div><div class="profilegrid">${info('Date of birth',dateText(s.dob))}${info('Gender',s.gender)}${info('Date admitted',dateText(s.admissionDate))}${info('Age',s.dob?(()=>{let n=new Date(),d=new Date(s.dob+'T12:00:00');let a=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))a--;return a+' years'} )():'Not recorded')}</div>
 <div class="eyebrow" style="margin:16px 0 8px">Parent / guardian</div><div class="profilegrid">${info('Name',s.parentName)}${info('Relationship',s.relationship)}${info('Primary phone',s.phone)}${info('Alternative phone',s.phone2)}${info('Address',s.address)}</div>
 <div class="eyebrow" style="margin:16px 0 8px">Interests and development</div><div class="profilegrid">${info('Interests',s.interests)}${info('Hobbies',s.hobbies)}${info('Talents / strengths',s.talents)}${info('Favourite subject / activity',s.favourite)}${info('Aspirations',s.aspirations)}${info('Learning preferences',s.learning)}${info('Positive character observations',s.character)}${info('Conduct / development notes',s.conduct)}${info('Other notes',s.notes)}</div>`;
+window.ablaSelectedStudentId=id;
+const photoUrl=window.ablaStudentPhotoUrls?.[id]||'';
+const photoPreview=$('studentPhotoPreview');
+if(photoPreview){photoPreview.outerHTML=photoUrl?'<img id="studentPhotoPreview" class="profile-photo" src="'+esc(photoUrl)+'" alt="Pupil photograph">':'<div id="studentPhotoPreview" class="photo-placeholder">No photograph<br>uploaded</div>';}
+const photoAllowed=window.ablaStaffProfile&&window.ablaStaffProfile.is_active===true&&['proprietor','administrator'].includes(window.ablaStaffProfile.role);
+$('chooseStudentPhoto').hidden=!photoAllowed;
+$('studentPhotoStatus').textContent=photoUrl?'Current pupil photograph.':'No photograph has been uploaded.';
+$('chooseStudentPhoto').textContent=photoUrl?'Replace photograph':'Upload / take photo';
 $('profileModal').classList.add('show')}
 $('closeProfile').onclick=()=>$('profileModal').classList.remove('show');
 $('editStudent').onclick=()=>{const s=students.find(x=>x.id===selectedId);$('profileModal').classList.remove('show');openForm(s)};
@@ -668,6 +676,48 @@ load();render();
   // Until cloud deletion has been fully audited, prevent accidental local-only deletion.
   $('deleteStudent').onclick = () => alert('Cloud deletion is temporarily disabled while the audit and recovery safeguards are completed.');
   $('importBtn').onclick = () => alert('Backup import is temporarily disabled during the first cloud-sync test. Export remains available.');
+  const photoInput = $('studentPhotoFile');
+  const photoButton = $('chooseStudentPhoto');
+  photoButton?.addEventListener('click', () => photoInput?.click());
+  photoInput?.addEventListener('change', async event => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const staff = window.ablaStaffProfile;
+    const pupil = students.find(x => x.id === window.ablaSelectedStudentId);
+    const allowed = staff && staff.is_active === true && ['proprietor','administrator'].includes(staff.role);
+    if (!allowed) { alert('Only an active proprietor or administrator can upload or replace pupil photographs.'); photoInput.value=''; return; }
+    if (!pupil?.cloudId) { alert('This pupil must be a saved cloud record before a photograph can be added.'); photoInput.value=''; return; }
+    if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5*1024*1024) {
+      alert('Choose a JPEG, PNG or WebP photograph no larger than 5 MB.'); photoInput.value=''; return;
+    }
+    const db = window.ablaSupabase;
+    const extension = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+    const path = pupil.cloudId + '/profile.' + extension;
+    const status = $('studentPhotoStatus');
+    photoButton.disabled = true; photoButton.textContent = 'Uploading…';
+    if (status) status.textContent = 'Uploading photograph securely…';
+    try {
+      const upload = await db.storage.from('student-photos').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'});
+      if (upload.error) throw upload.error;
+      const saved = await db.from('students').update({photo_path:path}).eq('id',pupil.cloudId);
+      if (saved.error) throw saved.error;
+      const signed = await db.storage.from('student-photos').createSignedUrl(path,3600);
+      if (signed.error) throw signed.error;
+      window.ablaStudentPhotoUrls = window.ablaStudentPhotoUrls || {};
+      window.ablaStudentPhotoUrls[pupil.id] = signed.data.signedUrl;
+      pupil.photo_path = path;
+      const preview = $('studentPhotoPreview');
+      if (preview) preview.outerHTML = '<img id="studentPhotoPreview" class="profile-photo" src="' + signed.data.signedUrl + '" alt="Pupil photograph">';
+      if (status) status.textContent = 'Photograph saved successfully.';
+      render();
+      setStatus('Pupil photograph uploaded and its database reference saved.',true);
+    } catch (error) {
+      if (status) status.textContent = 'Photograph could not be saved. Please try again.';
+      alert('Photo upload failed: ' + (error.message || String(error)));
+    } finally {
+      photoButton.disabled = false; photoButton.textContent = 'Replace / upload photo'; photoInput.value='';
+    }
+  });
   window.addEventListener('abla:staff-ready', loadCloud);
 })();
 </script>
