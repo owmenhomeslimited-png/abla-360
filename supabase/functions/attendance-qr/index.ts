@@ -49,8 +49,21 @@ function toPgBytea(bytes: Uint8Array): string {
   return `\\x${toHex(bytes)}`;
 }
 
+function readQrEncryptionSecret(): string | undefined {
+  const exact = Deno.env.get("QR_TOKEN_ENCRYPTION_KEY");
+  if (exact) return exact;
+
+  // Some hosted runtimes may expose an environment key with surrounding
+  // whitespace. Match by trimmed name without logging or returning its value.
+  const environment = Deno.env.toObject();
+  const matchingName = Object.keys(environment).find(
+    (name) => name.trim() === "QR_TOKEN_ENCRYPTION_KEY",
+  );
+  return matchingName ? environment[matchingName] : undefined;
+}
+
 function getEncryptionKey(): Uint8Array {
-  const encoded = Deno.env.get("QR_TOKEN_ENCRYPTION_KEY");
+  const encoded = readQrEncryptionSecret();
   if (!encoded) throw new Error("QR encryption key is not configured.");
   let binary: string;
   try {
@@ -135,7 +148,10 @@ Deno.serve(async (req: Request) => {
   }
 
   if (payload.action === "health") {
-    const configuredKey = Deno.env.get("QR_TOKEN_ENCRYPTION_KEY");
+    const configuredKey = readQrEncryptionSecret();
+    const matchingEnvironmentNames = Object.keys(Deno.env.toObject())
+      .filter((name) => name.toUpperCase().includes("QR_TOKEN_ENCRYPTION_KEY"))
+      .map((name) => name.trim());
     let base64Valid = false;
     let decodedBytes = 0;
     if (configuredKey) {
@@ -153,6 +169,7 @@ Deno.serve(async (req: Request) => {
       encryption_key_character_count: configuredKey?.length ?? 0,
       encryption_key_base64_valid: base64Valid,
       encryption_key_decoded_bytes: decodedBytes,
+      matching_environment_names: matchingEnvironmentNames,
     });
   }
 
