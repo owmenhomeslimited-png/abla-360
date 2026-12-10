@@ -717,7 +717,7 @@ load();render();
     const db = window.ablaSupabase;
     const extension = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
     const path = pupil.cloudId + '/profile.' + extension;
-    const status = $('studentPhotoStatus');
+
     photoButtons.forEach(button => { if (button) { button.disabled = true; button.textContent = 'Uploading…'; } });
     if (status) status.textContent = 'Uploading the original photograph securely…';
     try {
