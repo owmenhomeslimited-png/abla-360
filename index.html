@@ -126,7 +126,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 9px
  </div>
  <div class="eyebrow">B. Parent / guardian</div>
  <div class="grid2">
-  <div class="field" style="grid-column:1/-1"><label for="existingGuardian">Link an existing guardian (optional)</label><select id="existingGuardian"><option value="">Create a new guardian / no guardian recorded</option></select><small style="color:#667789">Choose an existing guardian when this pupil belongs to a family already registered. Check the name and phone number carefully before selecting.</small></div>
+  <div class="field" style="grid-column:1/-1"><label for="existingGuardian">Link an existing guardian (optional)</label><select id="existingGuardian"><option value="">Create a new guardian / no guardian recorded</option></select><small style="color:#667789">Choose an existing guardian when this pupil belongs to a family already registered. Check the name and phone number carefully before selecting.</small><small id="guardianSelectionStatus" role="status" style="display:block;margin-top:6px;font-weight:700;color:#8a5b00">No existing guardian selected.</small></div>
   <div class="field"><label for="parentName">Parent/guardian name</label><input id="parentName"></div>
   <div class="field"><label for="relationship">Relationship</label><select id="relationship"><option value="">Select</option><option>Mother</option><option>Father</option><option>Guardian</option><option>Other</option></select></div>
   <div class="field"><label for="phone">Primary phone</label><input id="phone" type="tel" placeholder="e.g. 024 XXX XXXX"></div>
@@ -530,7 +530,9 @@ load();render();
     if (!select) return;
     const guardianId = select.value || '';
     form.dataset.guardianId = guardianId;
-    const guardian = cloudGuardians.find(g => g.id === guardianId);
+    const guardian = cloudGuardians.find(g => String(g.id) === String(guardianId));
+    const selectionStatus = $('guardianSelectionStatus');
+    if (selectionStatus) selectionStatus.textContent = guardian ? 'Selected guardian: ' + guardian.full_name + (guardian.phone ? ' · ' + guardian.phone : '') : 'No existing guardian selected. A new guardian can be entered below, or leave blank.';
     const values = guardian ? {
       parentName: guardian.full_name || '', relationship: guardian.relationship || '',
       phone: guardian.phone || '', phone2: guardian.alternative_phone || '', address: guardian.address || ''
@@ -559,6 +561,12 @@ load();render();
     const cloudId = form.dataset.cloudId || null;
     const guardianSelect = $('existingGuardian');
     const guardianId = guardianSelect ? (guardianSelect.value || null) : (form.dataset.guardianId || null);
+    const recordedGuardianId = form.dataset.guardianId || null;
+    if (guardianSelect && recordedGuardianId !== guardianId) {
+      setStatus('Save stopped: the guardian selection did not synchronise with the form. Please close and reopen the form; no save was attempted.', false);
+      alert('The guardian selection has not synchronised. No save was attempted. Please close and reopen the form.');
+      return;
+    }
     const selectedGuardian = guardianId ? cloudGuardians.find(g => String(g.id) === String(guardianId)) : null;
     if (guardianId && !selectedGuardian) {
       alert('The selected guardian is not available in the current registry list. Refresh the page and select the guardian again.');
@@ -589,6 +597,7 @@ load();render();
     const submit = form.querySelector('button[type="submit"]');
     submit.disabled = true; submit.textContent = 'Saving securely…';
     try {
+      setStatus(guardianId ? 'Saving pupil and linking selected guardian: ' + selectedGuardian.full_name + '…' : 'Saving pupil without an existing guardian…', false);
       const result = await db.rpc('staff_save_student_registration', {
         p_student: payload,
         p_student_id: cloudId,
@@ -632,7 +641,7 @@ load();render();
         ? 'This admission number is already in use. Please enter a different admission number.'
         : 'Registration could not be completed. Please check the details and try again. If the problem continues, contact the proprietor.';
       alert(userMessage);
-      setStatus(userMessage, false);
+      setStatus(userMessage + (error?.message ? ' Details: ' + error.message : ''), false);
     } finally {
       submit.disabled = false; submit.textContent = 'Save student record';
     }
