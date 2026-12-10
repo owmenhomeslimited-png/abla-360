@@ -692,9 +692,11 @@ load();render();
     if (status) status.textContent = 'Opening the camera…';
     cameraInput?.click();
   });
-  $('chooseStudentPhoto')?.addEventListener('click', () => {
+  $('chooseStudentPhoto')?.addEventListener('click', event => {
+    event.preventDefault();
     const status = $('studentPhotoStatus');
     if (status) status.textContent = 'Opening your phone gallery…';
+    galleryInput?.click();
   });
   const handleStudentPhoto = async event => {
     const input = event.currentTarget;
