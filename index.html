@@ -721,29 +721,9 @@ load();render();
 
     photoButtons.forEach(button => { if (button) { button.disabled = true; button.textContent = 'Uploading…'; } });
     try {
-      // Compress camera captures only. Gallery uploads retain their original file.
-      // Resize during bitmap decoding so a full-resolution canvas is not created first.
-      if (input === cameraInput && file.size > 1500 * 1024) {
-        if (status) status.textContent = 'Reducing camera photo size safely…';
-        if (typeof createImageBitmap !== 'function') {
-          throw new Error('This browser cannot safely resize the camera photo. Please use the Gallery option for this picture.');
-        }
-        const bitmap = await createImageBitmap(file, { resizeWidth: 1600, resizeQuality: 'high' });
-        const canvas = document.createElement('canvas');
-        canvas.width = bitmap.width;
-        canvas.height = bitmap.height;
-        const context = canvas.getContext('2d', { alpha: false });
-        if (!context) { bitmap.close(); throw new Error('Could not prepare the camera photograph.'); }
-        context.drawImage(bitmap, 0, 0);
-        bitmap.close();
-        const compressed = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.78));
-        canvas.width = 1;
-        canvas.height = 1;
-        if (!compressed) throw new Error('Could not compress the camera photograph. Please try again.');
-        uploadFile = new File([compressed], 'student-photo.jpg', { type: 'image/jpeg', lastModified: Date.now() });
-        uploadType = 'image/jpeg';
-        extension = 'jpg';
-      }
+      // Do not decode or re-render camera images in the browser.
+      // Android devices with limited memory can terminate the page during bitmap processing.
+      // Upload the captured file directly; gallery behaviour remains unchanged.
       const path = pupil.cloudId + '/profile.' + extension;
       if (status) status.textContent = 'Uploading the photograph securely…';
       const upload = await db.storage.from('student-photos').upload(path,uploadFile,{upsert:true,contentType:uploadType,cacheControl:'3600'});
