@@ -593,9 +593,17 @@ load();render();
       if (!result.data || result.data.success !== true || !result.data.student_id) {
         throw new Error('The database did not confirm a completed registration.');
       }
+      if (guardianId && result.data.guardian_id !== guardianId) {
+        throw new Error('The database saved the pupil but did not confirm the selected guardian link. The form has not reported success. Please contact the proprietor before retrying.');
+      }
+      if (!guardianId && result.data.guardian_id) {
+        throw new Error('The database returned an unexpected guardian link. Please contact the proprietor before continuing.');
+      }
 
       $('formModal').classList.remove('show');
-      setStatus('Registration saved successfully. Refreshing the cloud registry…', true);
+      setStatus(guardianId
+        ? 'Pupil and selected existing guardian link both confirmed by the database. Refreshing the cloud registry…'
+        : 'Pupil registration saved successfully. Refreshing the cloud registry…', true);
       await loadCloud();
     } catch (error) {
       const errorText = [error?.message, error?.details, error?.constraint].filter(Boolean).join(' ');
