@@ -8,7 +8,7 @@ bar.style.cssText='position:fixed;left:10px;right:10px;bottom:10px;z-index:10000
 function status(){
  const online=navigator.onLine;
  bar.textContent=online?'ABLA 360 · Online':'ABLA 360 · Offline — cached pages available; changes need connection unless marked as saved offline';
- bar.style.background=online?'#10243a':'#805d0b';
+ bar.style.background=online?'#16803c':'#805d0b';
 }
 window.addEventListener('online',status);
 window.addEventListener('offline',status);
