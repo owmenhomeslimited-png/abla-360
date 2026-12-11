@@ -5,6 +5,7 @@ on:
     paths:
       - .github/workflows/deploy-staff-management.yml
       - ABLA_360_Staff_Management.html
+      - supabase/functions/staff-management/index.ts
 
 jobs:
   deploy:
