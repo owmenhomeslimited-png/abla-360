@@ -239,4 +239,33 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.13),transpare
  }
 })();
 </script>
+<script>
+(function(){
+ const track=document.querySelector('.abla-ticker-track');
+ if(!track||!window.supabase)return;
+ const fallback=track.innerHTML;
+ const addItem=text=>{const item=document.createElement('span');item.textContent=String(text??'').slice(0,200);track.appendChild(item);};
+ const addDot=()=>{const dot=document.createElement('b');dot.textContent=' • ';track.appendChild(dot);};
+ const setTicker=announcements=>{
+  track.replaceChildren();
+  addItem('ABLA 360 · SCHOOL NOTICES');
+  announcements.forEach(a=>{addDot();addItem(a.title);});
+  addDot();addItem('Check the Parent Portal for the full announcement');
+  if(!announcements.length)track.innerHTML=fallback;
+ };
+ try{
+  const client=window.supabase.createClient('https://ffpxqqwtxfffmvmacweo.supabase.co','sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og');
+  client.auth.getSession().then(async({data,error})=>{
+   if(error||!data.session)return;
+   try{
+    const {data:profile,error:profileError}=await client.from('staff_profiles').select('role,is_active').eq('user_id',data.session.user.id).maybeSingle();
+    if(profileError||!profile||!profile.is_active||!['proprietor','administrator'].includes(profile.role))return;
+    const {data:rows,error:historyError}=await client.rpc('staff_portal_announcement_history');
+    if(historyError||!Array.isArray(rows))return;
+    setTicker(rows.filter(a=>a.audience==='all_parents').slice(0,6));
+   }catch(e){}
+  });
+ }catch(e){}
+})();
+</script>
 </body></html>
