@@ -72,6 +72,16 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.13),transpare
 @media(prefers-reduced-motion:reduce){.abla-ticker-track,.live-dot,.abla-ticker-tag:before,.metric{animation:none!important}.module{transition:none}}
 @media(max-width:560px){.abla-motion-ticker{min-height:44px}.abla-ticker-tag{height:44px;padding:0 11px}.abla-ticker-track{animation-duration:34s}.abla-ticker-track span{font-size:11px}}
 
+
+/* Lightweight live connection status */
+.connection-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0 2px;padding:10px 13px;border:1px solid #293247;border-radius:12px;background:rgba(21,29,48,.82);font-size:11px}
+.connection-state{display:flex;align-items:center;gap:9px;color:#e5e7eb;font-weight:750}
+.connection-dot{width:8px;height:8px;border-radius:50%;background:#fbbf24;flex:0 0 8px}
+.connection-dot.is-online{background:#34d399;box-shadow:0 0 10px rgba(52,211,153,.45)}
+.connection-dot.is-offline{background:#fb7185}
+.connection-detail{color:#9ca3af;font-size:10px}
+@media(max-width:560px){.connection-strip{align-items:flex-start;flex-direction:column;gap:4px}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#10243a"><script src="./offline.js" defer></script></head>
@@ -117,6 +127,11 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.13),transpare
    <span>School records and figures are shown only when verified source data is available</span>
    <span><b>ABLA 360</b> · Your connected school workspace</span>
   </div></div>
+ </section>
+
+ <section class="connection-strip" aria-label="System connection status" aria-live="polite">
+  <div class="connection-state"><span class="connection-dot" id="connection-dot"></span><span id="connection-label">Checking server connection…</span></div>
+  <span class="connection-detail" id="connection-last">Last successful connection: Not recorded on this device</span>
  </section>
  <div class="section-head"><div><h2>School at a glance</h2><p>Connected figures update when this dashboard is opened.</p></div><span class="subtle-link">SYSTEM OVERVIEW</span></div>
  <section class="metrics" aria-label="School overview metrics">
@@ -267,4 +282,48 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.13),transpare
  }catch(e){}
 })();
 </script>
+
+<script>
+(function(){
+ const label=document.getElementById('connection-label');
+ const dot=document.getElementById('connection-dot');
+ const last=document.getElementById('connection-last');
+ if(!label||!dot||!last)return;
+ const url='https://ffpxqqwtxfffmvmacweo.supabase.co/auth/v1/health';
+ const key='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
+ const stampKey='abla360_last_server_connection';
+ const showLast=()=>{
+  try{
+   const saved=localStorage.getItem(stampKey);
+   last.textContent='Last successful server connection: '+(saved?new Date(saved).toLocaleString('en-GB'):'Not recorded on this device');
+  }catch(e){last.textContent='Last successful server connection: Not available';}
+ };
+ const setState=(state,message)=>{
+  label.textContent=message;
+  dot.classList.toggle('is-online',state==='online');
+  dot.classList.toggle('is-offline',state==='offline');
+ };
+ async function checkServer(){
+  if(!navigator.onLine){setState('offline','Device is offline · some features may be unavailable');showLast();return;}
+  setState('checking','Checking ABLA 360 server…');
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),7000);
+  try{
+   const response=await fetch(url,{method:'GET',headers:{apikey:key},cache:'no-store',signal:controller.signal});
+   if(!response.ok)throw new Error('Server health check returned '+response.status);
+   setState('online','ABLA 360 server reachable');
+   try{localStorage.setItem(stampKey,new Date().toISOString());}catch(e){}
+  }catch(e){
+   setState('offline','Internet available · ABLA 360 server not confirmed');
+  }finally{
+   clearTimeout(timeout);
+   showLast();
+  }
+ }
+ window.addEventListener('online',checkServer);
+ window.addEventListener('offline',()=>{setState('offline','Device is offline · some features may be unavailable');showLast();});
+ checkServer();
+})();
+</script>
+
 </body></html>
