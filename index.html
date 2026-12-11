@@ -39,6 +39,38 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 9px
 #studentCameraModal #studentCameraReviewActions{padding:10px 8px;background:#071326;border:1px solid #344761;border-radius:14px}
 #studentCameraModal #studentCameraReviewActions button{min-height:48px}
 @media(max-width:480px){#studentCameraModal .camera-dialog{margin:4px auto;padding:12px;border-radius:16px}#studentCameraModal .camera-stage{max-height:54vh}#studentCameraModal #studentCameraLiveActions button{font-size:11px;padding:8px 5px}}
+
+/* Modern camera sample: immersive preview with clear bottom controls */
+#studentCameraModal{padding:8px;background:rgba(3,10,25,.94);backdrop-filter:blur(8px)}
+#studentCameraModal .camera-dialog{max-width:430px;margin:4px auto;padding:15px;background:linear-gradient(160deg,#10295c 0%,#08162e 100%);border:1px solid #294879;border-radius:22px;box-shadow:0 24px 70px #0009;color:#fff}
+#studentCameraModal .camera-heading{align-items:center;margin:0 2px 12px}
+#studentCameraModal .camera-heading h2{color:#fff;font-size:20px}
+#studentCameraModal .camera-heading p{color:#d3def0}
+#studentCameraModal .camera-kicker{color:#f0ce78}
+#studentCameraModal .camera-heading .close{background:#203b68;color:#fff;border:1px solid #54709a;border-radius:50%;width:38px;height:38px}
+#studentCameraModal .camera-stage{aspect-ratio:4/5;max-height:58vh;border:1px solid #45618d;border-radius:17px;background:#050b16}
+#studentCameraModal .camera-frame-guide{inset:8% 10%;border:0;border-radius:0;box-shadow:none;background:
+linear-gradient(#fff,#fff) left top/34px 3px no-repeat,
+linear-gradient(#fff,#fff) left top/3px 34px no-repeat,
+linear-gradient(#fff,#fff) right top/34px 3px no-repeat,
+linear-gradient(#fff,#fff) right top/3px 34px no-repeat,
+linear-gradient(#fff,#fff) left bottom/34px 3px no-repeat,
+linear-gradient(#fff,#fff) left bottom/3px 34px no-repeat,
+linear-gradient(#fff,#fff) right bottom/34px 3px no-repeat,
+linear-gradient(#fff,#fff) right bottom/3px 34px no-repeat;
+filter:drop-shadow(0 1px 3px #0008);pointer-events:none}
+#studentCameraModal .camera-message{color:#e5edf9;min-height:32px;margin:10px 2px;font-size:12px}
+#studentCameraModal #studentCameraLiveActions{display:flex;align-items:center;justify-content:space-around;gap:8px;padding:9px 5px;background:#071326;border:1px solid #304a73;border-radius:16px}
+#studentCameraModal #studentCameraLiveActions button{min-width:0;min-height:64px;padding:8px 5px;border-radius:13px;font-size:12px;font-weight:700}
+#studentCameraModal #cancelStudentCamera{order:1;flex:1;background:#20385d;color:#fff;border:1px solid #526d95}
+#studentCameraModal #captureStudentPhoto{order:2;flex:1.25;min-height:76px;background:#0866f5;color:#fff;border:4px solid #d8e6ff;border-radius:50%;box-shadow:0 0 0 3px #287cff;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+#studentCameraModal #captureStudentPhoto span{font-size:25px;line-height:1.1}
+#studentCameraModal #captureStudentPhoto small{font-size:11px;font-weight:800}
+#studentCameraModal #switchStudentCamera{order:3;flex:1;background:#20385d;color:#fff;border:1px solid #526d95}
+#studentCameraModal #studentCameraReviewStage{background:#f4f7fc;border:2px solid #d6e2f5}
+#studentCameraModal #studentCameraReviewActions{padding:10px 5px;background:#071326;border:1px solid #304a73;border-radius:15px}
+#studentCameraModal #studentCameraReviewActions button{min-height:50px;border-radius:12px}
+@media(max-width:480px){#studentCameraModal .camera-dialog{margin:2px auto;padding:12px;border-radius:18px}#studentCameraModal .camera-stage{max-height:56vh}#studentCameraModal #studentCameraLiveActions button{font-size:11px}}
 </style>
 </head>
 <body>
@@ -166,7 +198,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 9px
  <div class="field"><label for="notes">Other important notes</label><textarea id="notes" rows="3"></textarea></div>
  <div class="formactions"><button type="button" class="secondary" id="cancelForm">Cancel</button><button type="submit" class="gold">Save student record</button></div>
 </form></div></div>
-<div class="modal" id="studentCameraModal" aria-label="Take pupil photograph"><div class="dialog camera-dialog"><div class="camera-heading"><div><span class="camera-kicker">ABLA 360 · STUDENT REGISTRY</span><h2>Capture pupil photograph</h2><p>Position the pupil's face inside the portrait frame.</p></div><button class="close" type="button" id="closeStudentCamera" aria-label="Close camera">✕</button></div><div class="camera-stage" id="studentCameraLiveStage"><video id="studentCameraVideo" autoplay playsinline muted></video><span class="camera-frame-guide" aria-hidden="true"></span></div><div class="camera-stage camera-review-stage" id="studentCameraReviewStage" hidden><img id="studentCameraReviewImage" alt="Captured pupil photograph preview"></div><p id="studentCameraMessage" class="camera-message" role="status" aria-live="polite">Keep the pupil's face centred and look towards the camera.</p><div class="camera-actions" id="studentCameraLiveActions"><button type="button" class="secondary" id="cancelStudentCamera">Cancel</button><button type="button" class="secondary" id="switchStudentCamera">↻ Switch Camera</button><button type="button" class="gold" id="captureStudentPhoto">● Capture</button></div><div class="camera-actions" id="studentCameraReviewActions" hidden><button type="button" class="secondary" id="retakeStudentPhoto">Retake</button><button type="button" class="gold" id="useStudentPhoto">Use Photo</button></div></div></div>
+<div class="modal" id="studentCameraModal" aria-label="Take pupil photograph"><div class="dialog camera-dialog"><div class="camera-heading"><div><span class="camera-kicker">ABLA 360 · STUDENT REGISTRY</span><h2>Capture pupil photograph</h2><p>Position the pupil's face inside the portrait frame.</p></div><button class="close" type="button" id="closeStudentCamera" aria-label="Close camera">✕</button></div><div class="camera-stage" id="studentCameraLiveStage"><video id="studentCameraVideo" autoplay playsinline muted></video><span class="camera-frame-guide" aria-hidden="true"></span></div><div class="camera-stage camera-review-stage" id="studentCameraReviewStage" hidden><img id="studentCameraReviewImage" alt="Captured pupil photograph preview"></div><p id="studentCameraMessage" class="camera-message" role="status" aria-live="polite">Keep the pupil's face centred and look towards the camera.</p><div class="camera-actions" id="studentCameraLiveActions"><button type="button" class="secondary" id="cancelStudentCamera">Cancel</button><button type="button" class="secondary" id="switchStudentCamera">↻ Switch Camera</button><button type="button" class="gold" id="captureStudentPhoto"><span aria-hidden="true">📷</span><small>Capture</small></button></div><div class="camera-actions" id="studentCameraReviewActions" hidden><button type="button" class="secondary" id="retakeStudentPhoto">Retake</button><button type="button" class="gold" id="useStudentPhoto">Use Photo</button></div></div></div>
  <div class="modal" id="profileModal"><div class="dialog"><div class="dialoghead"><h2>Student 360 Profile</h2><button class="close" id="closeProfile">✕</button></div><div id="profileContent"></div><section id="studentPhotoControls" aria-label="Pupil photograph" style="display:flex;flex-direction:column;align-items:center;gap:10px;margin:16px 0;padding:18px 14px;background:#f7f9fb;border:1px solid #e1e7ed;border-radius:12px"><div style="width:100%;text-align:center"><b style="display:block;color:#263746;font-size:15px;margin-bottom:3px">Pupil photograph</b><small style="color:#667789">Capture a new photograph or upload an existing picture.</small></div><div id="studentPhotoFrame" style="width:164px;height:184px;display:grid;place-items:center;padding:8px;background:#fff;border:1px solid #dce4eb;border-radius:12px;box-shadow:0 3px 12px #10243a0d"><div id="studentPhotoPreview" class="photo-placeholder">No photograph<br>uploaded</div></div><div style="display:flex;justify-content:center;gap:9px;flex-wrap:wrap;width:100%"><button type="button" class="gold" id="takeStudentPhoto" style="min-width:138px">Take Photo</button><label class="secondary" id="chooseStudentPhoto" for="studentPhotoGallery" role="button" tabindex="0" style="display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:9px;cursor:pointer;margin:0;font-size:14px;min-width:138px">Upload Picture</label></div><small id="studentPhotoStatus" role="status" aria-live="polite" style="display:block;text-align:center;color:#667789;max-width:420px">Photos are stored privately.</small><input type="file" id="studentPhotoCamera" accept="image/*" capture="environment" hidden><input type="file" id="studentPhotoGallery" accept="image/jpeg,image/png,image/webp" hidden></section><div class="formactions"><button class="danger" id="deleteStudent">Delete record</button><button class="secondary" id="editStudent">Edit record</button><button class="gold" id="printProfile">Print profile</button></div></div></div>
 <script>
 (function(){
