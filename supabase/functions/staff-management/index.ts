@@ -86,7 +86,7 @@ Deno.serve(async (req: Request) => {
     if (!validUuid(payload.staff_id)) return reply(400, { error: "Select a valid staff account." });
     const changes: Record<string, unknown> = {};
     const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : "";
-    if (payload.email !== undefined && (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254)) {
+    if (payload.email !== undefined && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)) {
       return reply(400, { error: "Enter a valid email address." });
     }
     if (payload.role !== undefined) {
