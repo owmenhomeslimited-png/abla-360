@@ -148,7 +148,7 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.13),transpare
    <a class="quick-link" href="./ABLA_360_Daily_Teaching_Confirmation.html"><span class="quick-icon">✓</span><span><strong>Review teaching reports</strong><small>Open daily confirmations</small></span></a>
    <a class="quick-link" href="./ABLA_360_Staff_Communications.html"><span class="quick-icon">✉</span><span><strong>Open communications</strong><small>Announcements and messages</small></span></a>
    <a class="quick-link" href="./ABLA_360_Invoices_Integrated_Fixed.html"><span class="quick-icon">₵</span><span><strong>Open invoice workspace</strong><small>Access invoice tools</small></span></a>
-  </div><div class="notice"><strong>Connection status</strong>This dashboard currently provides navigation and a school-wide overview layout. Figures will be displayed only after their source modules are securely connected and verified.</div></aside>
+  </div><div class="notice"><strong>Live overview</strong>Figures are read from connected school records when available. If a figure cannot be verified, ABLA 360 will show its connection status rather than invent a total.</div></aside>
  </section>
  <footer class="footer"><span>© Ampontuah Best Link Academy · ABLA 360</span><span>Inspiring Learning, Shaping Individuals</span></footer>
 </main>
@@ -173,7 +173,6 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.13),transpare
  const date=document.getElementById('today-date');
  date.textContent=new Intl.DateTimeFormat('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).format(new Date());
 })();
-(function(){
 (function(){
  const $=id=>document.getElementById(id);
  const animateValue=(el,value)=>{
