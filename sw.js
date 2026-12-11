@@ -1,0 +1,65 @@
+const CACHE_VERSION='abla360-shell-v1';
+const SHELL=[
+  './',
+  './index.html',
+  './ABLA_360_Central_Dashboard.html',
+  './ABLA_360_Daily_Teaching_Confirmation.html',
+  './ABLA_360_School_Calendar.html',
+  './ABLA_360_Academic_Calendar.html',
+  './ABLA_360_Staff_Communications.html',
+  './ABLA_360_Staff_Management.html',
+  './manifest.webmanifest',
+  './icons/abla-192.svg',
+  './icons/abla-512.svg'
+];
+self.addEventListener('install',event=>{
+  event.waitUntil((async()=>{
+    const cache=await caches.open(CACHE_VERSION);
+    await Promise.all(SHELL.map(async path=>{
+      try{
+        const response=await fetch(path,{cache:'reload'});
+        if(response.ok && response.type==='basic') await cache.put(path,response);
+      }catch(_){}
+    }));
+    await self.skipWaiting();
+  })());
+});
+self.addEventListener('activate',event=>{
+  event.waitUntil((async()=>{
+    const keys=await caches.keys();
+    await Promise.all(keys.filter(key=>key.startsWith('abla360-')&&key!==CACHE_VERSION).map(key=>caches.delete(key)));
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('fetch',event=>{
+  const request=event.request;
+  const url=new URL(request.url);
+  if(request.method!=='GET'||url.origin!==self.location.origin) return;
+  if(url.pathname.includes('/rest/')||url.pathname.includes('/auth/')||url.pathname.includes('/storage/')) return;
+  if(request.mode==='navigate'){
+    event.respondWith((async()=>{
+      try{
+        const response=await fetch(request);
+        if(response.ok){
+          const cache=await caches.open(CACHE_VERSION);
+          await cache.put(request,response.clone());
+        }
+        return response;
+      }catch(_){
+        const cache=await caches.open(CACHE_VERSION);
+        return await cache.match(request)||await cache.match('./index.html')||new Response('ABLA 360 is offline. Open a page you have previously loaded.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
+      }
+    })());
+    return;
+  }
+  event.respondWith((async()=>{
+    const cache=await caches.open(CACHE_VERSION);
+    const cached=await cache.match(request);
+    if(cached) return cached;
+    try{
+      const response=await fetch(request);
+      if(response.ok&&response.type==='basic') await cache.put(request,response.clone());
+      return response;
+    }catch(_){return new Response('',{status:503});}
+  })());
+});
