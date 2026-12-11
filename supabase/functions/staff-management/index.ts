@@ -1,0 +1,102 @@
+// ABLA 360 Staff Management — server-side invitation and access control
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const reply = (status: number, body: Record<string, unknown>) =>
+  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+const validRoles = ["administrator", "teacher", "finance"];
+const validUuid = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return reply(405, { error: "Method not allowed." });
+
+  const authorization = req.headers.get("Authorization");
+  if (!authorization?.startsWith("Bearer ")) return reply(401, { error: "Please sign in first." });
+
+  const url = Deno.env.get("SUPABASE_URL");
+  const anon = Deno.env.get("SUPABASE_ANON_KEY");
+  if (!url || !anon) return reply(503, { error: "Server configuration is incomplete." });
+
+  const caller = createClient(url, anon, {
+    global: { headers: { Authorization: authorization } },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: authData, error: authError } = await caller.auth.getUser();
+  if (authError || !authData.user) return reply(401, { error: "Your session has expired. Please sign in again." });
+
+  const { data: profile, error: profileError } = await caller.from("staff_profiles")
+    .select("role,is_active").eq("user_id", authData.user.id).eq("is_active", true).maybeSingle();
+  if (profileError || profile?.role !== "proprietor") return reply(403, { error: "Only the active proprietor can manage staff accounts." });
+
+  let payload: { action?: string; full_name?: string; email?: string; role?: string; staff_id?: string; is_active?: boolean };
+  try { payload = await req.json(); } catch { return reply(400, { error: "A valid request is required." }); }
+
+  let secretKey: string | undefined;
+  try {
+    const secretMap = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}");
+    secretKey = secretMap.default;
+  } catch { /* handled below */ }
+  if (!secretKey) secretKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!secretKey) return reply(503, { error: "Secure staff administration is not configured on the server." });
+
+  const admin = createClient(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
+
+  if (payload.action === "list") {
+    const { data, error } = await admin.from("staff_profiles")
+      .select("id,user_id,full_name,role,is_active,created_at")
+      .order("created_at", { ascending: true });
+    if (error) return reply(500, { error: "Staff list could not be loaded." });
+    return reply(200, { staff: data || [] });
+  }
+
+  if (payload.action === "invite") {
+    const fullName = typeof payload.full_name === "string" ? payload.full_name.trim() : "";
+    const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : "";
+    const role = payload.role;
+    if (fullName.length < 2 || fullName.length > 120) return reply(400, { error: "Enter the staff member's full name." });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return reply(400, { error: "Enter a valid email address." });
+    if (!validRoles.includes(role || "")) return reply(400, { error: "Choose administrator, teacher or finance." });
+
+    const { data: invited, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
+      data: { full_name: fullName, school: "Ampontuah Best Link Academy" },
+    });
+    if (inviteError || !invited.user) {
+      return reply(400, { error: inviteError?.message || "The invitation could not be sent." });
+    }
+    const { error: upsertError } = await admin.from("staff_profiles").upsert({
+      user_id: invited.user.id, full_name: fullName, role, is_active: true,
+    }, { onConflict: "user_id" });
+    if (upsertError) {
+      await admin.auth.admin.deleteUser(invited.user.id);
+      return reply(500, { error: "The staff profile could not be created. The invited account was cancelled." });
+    }
+    return reply(200, { message: "Invitation sent. The staff member must use the email invitation to set up access.", invited: true });
+  }
+
+  if (payload.action === "update") {
+    if (!validUuid(payload.staff_id)) return reply(400, { error: "Select a valid staff account." });
+    const changes: Record<string, unknown> = {};
+    if (payload.role !== undefined) {
+      if (!validRoles.includes(payload.role)) return reply(400, { error: "Invalid staff role." });
+      changes.role = payload.role;
+    }
+    if (payload.is_active !== undefined) {
+      if (typeof payload.is_active !== "boolean") return reply(400, { error: "Invalid account status." });
+      changes.is_active = payload.is_active;
+    }
+    if (!Object.keys(changes).length) return reply(400, { error: "No changes were supplied." });
+    const { data: target, error: targetError } = await admin.from("staff_profiles").select("id,role")
+      .eq("id", payload.staff_id).maybeSingle();
+    if (targetError || !target) return reply(404, { error: "Staff account not found." });
+    if (target.role === "proprietor") return reply(403, { error: "The proprietor account is protected." });
+    const { error } = await admin.from("staff_profiles").update(changes).eq("id", payload.staff_id);
+    if (error) return reply(500, { error: "Staff access could not be updated." });
+    return reply(200, { message: "Staff access updated." });
+  }
+  return reply(400, { error: "Unsupported staff management action." });
+});
