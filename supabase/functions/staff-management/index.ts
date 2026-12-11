@@ -51,7 +51,11 @@ Deno.serve(async (req: Request) => {
       .select("id,user_id,full_name,role,is_active,created_at")
       .order("created_at", { ascending: true });
     if (error) return reply(500, { error: "Staff list could not be loaded." });
-    return reply(200, { staff: data || [] });
+    const staff = await Promise.all((data || []).map(async (member) => {
+      const { data: authResult } = await admin.auth.admin.getUserById(member.user_id);
+      return { ...member, email: authResult?.user?.email || "" };
+    }));
+    return reply(200, { staff });
   }
 
   if (payload.action === "invite") {
@@ -81,6 +85,10 @@ Deno.serve(async (req: Request) => {
   if (payload.action === "update") {
     if (!validUuid(payload.staff_id)) return reply(400, { error: "Select a valid staff account." });
     const changes: Record<string, unknown> = {};
+    const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : "";
+    if (payload.email !== undefined && (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254)) {
+      return reply(400, { error: "Enter a valid email address." });
+    }
     if (payload.role !== undefined) {
       if (!validRoles.includes(payload.role)) return reply(400, { error: "Invalid staff role." });
       changes.role = payload.role;
@@ -89,14 +97,23 @@ Deno.serve(async (req: Request) => {
       if (typeof payload.is_active !== "boolean") return reply(400, { error: "Invalid account status." });
       changes.is_active = payload.is_active;
     }
-    if (!Object.keys(changes).length) return reply(400, { error: "No changes were supplied." });
-    const { data: target, error: targetError } = await admin.from("staff_profiles").select("id,role")
+    const { data: target, error: targetError } = await admin.from("staff_profiles").select("id,user_id,role")
       .eq("id", payload.staff_id).maybeSingle();
     if (targetError || !target) return reply(404, { error: "Staff account not found." });
     if (target.role === "proprietor") return reply(403, { error: "The proprietor account is protected." });
-    const { error } = await admin.from("staff_profiles").update(changes).eq("id", payload.staff_id);
-    if (error) return reply(500, { error: "Staff access could not be updated." });
-    return reply(200, { message: "Staff access updated." });
+    if (payload.email !== undefined) {
+      const { data: currentAuth, error: currentAuthError } = await admin.auth.admin.getUserById(target.user_id);
+      if (currentAuthError || !currentAuth?.user) return reply(404, { error: "The linked authentication account could not be found." });
+      if ((currentAuth.user.email || "").toLowerCase() !== email) {
+        const { error: emailError } = await admin.auth.admin.updateUserById(target.user_id, { email });
+        if (emailError) return reply(400, { error: emailError.message || "The authentication email could not be updated." });
+      }
+    }
+    if (Object.keys(changes).length) {
+      const { error } = await admin.from("staff_profiles").update(changes).eq("id", payload.staff_id);
+      if (error) return reply(500, { error: "Staff access could not be updated." });
+    }
+    return reply(200, { message: payload.email !== undefined ? "Authentication email updated. The existing staff profile and role were preserved." : "Staff access updated." });
   }
   return reply(400, { error: "Unsupported staff management action." });
 });
