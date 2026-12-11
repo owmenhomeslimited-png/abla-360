@@ -26,6 +26,52 @@ main{max-width:1260px;margin:auto;padding:30px clamp(16px,4vw,48px) 56px}
 .abla-drawer-head{display:flex;align-items:center;justify-content:space-between;padding:20px 7px 18px;border-bottom:1px solid var(--line)}.abla-drawer-brand{display:flex;align-items:center;gap:10px}.abla-drawer-mark{width:39px;height:39px;border-radius:12px;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-weight:900;font-size:18px}.abla-drawer-brand strong,.abla-drawer-brand small,.abla-drawer-footer strong,.abla-drawer-footer small{display:block}.abla-drawer-brand strong{font-size:14px;color:var(--navy)}.abla-drawer-brand small{font-size:10px;color:var(--muted)}.abla-nav-close{width:34px;height:34px;border:0;border-radius:9px;background:#f0f3f6;color:#445366;font-size:23px;cursor:pointer}.abla-drawer-section{padding:18px 10px 7px;color:#96a0ab;font-size:9px;font-weight:850;letter-spacing:1.3px}.abla-nav-links>a{display:flex;align-items:center;gap:12px;padding:10px;border-radius:10px;text-decoration:none;color:#2a3949;font-size:12px;font-weight:650;min-height:42px}.abla-nav-links>a:hover,.abla-nav-links>a:focus-visible{background:#f1f5f8;outline:none}.abla-link-icon{width:29px;height:29px;display:grid;place-items:center;border-radius:9px;background:#edf2f6;color:var(--navy);font-size:15px}.abla-drawer-footer{margin-top:auto;border-top:1px solid var(--line);padding:15px 7px 3px;display:flex;gap:10px;align-items:center}.abla-footer-mark{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--navy);color:var(--gold);font-weight:900}.abla-drawer-footer strong{font-size:10px;color:var(--navy)}.abla-drawer-footer small{font-size:9px;color:var(--muted)}
 @media(max-width:850px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.content-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.topbar{height:60px;padding:0 14px}.brand-sub,.school-pill{display:none}main{padding-top:18px}.hero{border-radius:17px;padding:23px 19px}.hero h1{font-size:27px}.metrics{gap:9px}.metric{padding:13px;min-height:112px}.metric-value{font-size:17px}.content-grid{gap:11px}.panel{padding:14px}.module-grid{grid-template-columns:1fr}.section-head{margin-top:24px}}
+
+/* Dynamic command-centre visual layer */
+:root{--navy:#111827;--navy2:#1f2937;--gold:#7c3aed;--gold2:#a78bfa;--ink:#e5e7eb;--muted:#9ca3af;--bg:#0b1020;--line:#293247;--white:#151d30;--green:#34d399;--shadow:0 14px 38px rgba(0,0,0,.22)}
+body{background:radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.13),transparent 34%),radial-gradient(ellipse at 88% 12%,rgba(124,58,237,.13),transparent 30%),var(--bg);color:var(--ink)}
+.topbar{background:rgba(17,24,39,.92);border-color:#293247;backdrop-filter:blur(14px)}
+.brand-mark,.abla-drawer-mark,.abla-footer-mark{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff}
+.brand-name,.section-head h2,.panel-title h3,.metric-value,.module strong,.quick-link strong{color:#f3f4f6}
+.school-pill,.menu-toggle{background:#151d30;color:#c4b5fd;border-color:#34405a}
+.hero{background:linear-gradient(115deg,#172554 0%,#312e81 54%,#164e63 100%);box-shadow:0 18px 55px rgba(37,99,235,.18)}
+.hero:after{border-color:rgba(125,211,252,.25);box-shadow:0 0 0 34px rgba(125,211,252,.04),0 0 0 72px rgba(167,139,250,.035)}
+.eyebrow{color:#a5b4fc}
+.hero p,.hero-meta{color:#dbeafe}
+.meta-chip{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.15)}
+.metric,.panel{background:rgba(21,29,48,.92);border-color:#293247;box-shadow:var(--shadow)}
+.metric-icon,.module-icon,.quick-icon{background:#202b43;color:#93c5fd}
+.metric-label,.metric-note,.section-head p,.top-right,.panel-title span,.module small,.quick-link small,.footer{color:#9ca3af}
+.module,.quick-link{background:#172137;border-color:#2b3853}
+.module:hover{border-color:#818cf8;box-shadow:0 10px 26px rgba(79,70,229,.15)}
+.quick-link:hover{background:#202b43}
+.notice{background:#1e293b;border-color:#475569;color:#cbd5e1}
+.subtle-link{color:#a5b4fc}
+.abla-nav-links{background:#111827;border-color:#293247}
+.abla-drawer-head,.abla-drawer-footer{border-color:#293247}
+.abla-drawer-brand strong,.abla-drawer-footer strong{color:#f3f4f6}
+.abla-drawer-brand small,.abla-drawer-footer small,.abla-drawer-section{color:#9ca3af}
+.abla-nav-links>a{color:#e5e7eb}
+.abla-nav-links>a:hover,.abla-nav-links>a:focus-visible{background:#202b43}
+.abla-link-icon{background:#202b43;color:#93c5fd}
+.abla-nav-close{background:#202b43;color:#e5e7eb}
+.live-dot{box-shadow:0 0 0 0 rgba(52,211,153,.65);animation:livePulse 1.8s infinite}
+.metric{animation:cardRise .65s both}
+.metric:nth-child(2){animation-delay:.08s}.metric:nth-child(3){animation-delay:.16s}.metric:nth-child(4){animation-delay:.24s}
+@keyframes livePulse{70%{box-shadow:0 0 0 9px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+@keyframes cardRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.abla-motion-ticker{display:flex;align-items:center;gap:0;overflow:hidden;margin:17px 0 4px;border:1px solid #34405a;border-radius:13px;background:linear-gradient(90deg,#172554,#172137 55%,#312e81);min-height:48px;box-shadow:0 10px 28px rgba(0,0,0,.18)}
+.abla-ticker-tag{position:relative;z-index:2;flex:0 0 auto;padding:0 15px;height:48px;display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:white;font-size:10px;font-weight:900;letter-spacing:1px}
+.abla-ticker-tag:before{content:"";width:7px;height:7px;border-radius:50%;background:#67e8f9;box-shadow:0 0 12px #67e8f9;animation:livePulse 1.8s infinite}
+.abla-ticker-window{overflow:hidden;flex:1;white-space:nowrap}
+.abla-ticker-track{display:inline-flex;align-items:center;gap:34px;padding-left:20px;min-width:max-content;animation:tickerLTR 28s linear infinite}
+.abla-ticker-track span{color:#e0e7ff;font-size:12px;font-weight:650;letter-spacing:.2px}
+.abla-ticker-track b{color:#67e8f9;font-weight:900}
+.abla-motion-ticker:hover .abla-ticker-track{animation-play-state:paused}
+@keyframes tickerLTR{from{transform:translateX(-100%)}to{transform:translateX(100vw)}}
+@media(prefers-reduced-motion:reduce){.abla-ticker-track,.live-dot,.abla-ticker-tag:before,.metric{animation:none!important}.module{transition:none}}
+@media(max-width:560px){.abla-motion-ticker{min-height:44px}.abla-ticker-tag{height:44px;padding:0 11px}.abla-ticker-track{animation-duration:34s}.abla-ticker-track span{font-size:11px}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#10243a"><script src="./offline.js" defer></script></head>
@@ -63,6 +109,15 @@ main{max-width:1260px;margin:auto;padding:30px clamp(16px,4vw,48px) 56px}
 </nav>
 <main>
  <section class="hero"><div class="hero-content"><div class="eyebrow">Ampontuah Best Link Academy · School workspace</div><h1>Your school. One connected command centre.</h1><p>Welcome to ABLA 360 — your central place to navigate school operations, support teaching and learning, and stay connected with families.</p><div class="hero-meta"><span class="meta-chip"><i class="live-dot"></i> Workspace overview</span><span class="meta-chip">We Inspire, We Learn, We Link</span></div></div></section>
+ <section class="abla-motion-ticker" aria-label="ABLA 360 moving information strip">
+  <div class="abla-ticker-tag">LIVE DESK</div>
+  <div class="abla-ticker-window"><div class="abla-ticker-track">
+   <span><b>ABLA 360</b> · Your connected school workspace</span>
+   <span>Check Staff Communications for the latest authorised notices</span>
+   <span>School records and figures are shown only when verified source data is available</span>
+   <span><b>ABLA 360</b> · Your connected school workspace</span>
+  </div></div>
+ </section>
  <div class="section-head"><div><h2>School at a glance</h2><p>Connected figures update when this dashboard is opened.</p></div><span class="subtle-link">SYSTEM OVERVIEW</span></div>
  <section class="metrics" aria-label="School overview metrics">
   <article class="metric"><div class="metric-top"><span class="metric-label">Pupil enrolment</span><span class="metric-icon">♙</span></div><div class="metric-value" id="overviewPupils">Loading…</div><div class="metric-note" id="overviewPupilsNote">Reading this device’s Student Registry</div></article>
