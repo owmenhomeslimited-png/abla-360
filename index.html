@@ -214,14 +214,14 @@ function daysToBirthday(dob){if(!dob)return null;const d=new Date(dob+'T12:00:00
 function ageOnNextBirthday(dob){if(!dob)return '';const d=new Date(dob+'T12:00:00');const now=new Date();let y=now.getFullYear();if(new Date(y,d.getMonth(),d.getDate())<new Date(now.getFullYear(),now.getMonth(),now.getDate()))y++;return y-d.getFullYear()}
 function render(){
  $('total').textContent=students.length;$('active').textContent=students.filter(s=>s.status==='Active').length;
- const now=new Date(),m=now.getMonth();$('monthBirthdays').textContent=students.filter(s=>s.dob&&new Date(s.dob+'T12:00:00').getMonth()===m).length;
- $('upcoming').textContent=students.filter(s=>{const n=daysToBirthday(s.dob);return n!==null&&n<=30}).length;
+ const now=new Date(),m=now.getMonth();$('monthBirthdays').textContent=students.filter(s=>s.status==='Active'&&s.dob&&new Date(s.dob+'T12:00:00').getMonth()===m).length;
+ $('upcoming').textContent=students.filter(s=>s.status==='Active'&&(()=>{const n=daysToBirthday(s.dob);return n!==null&&n<=30})()).length;
  const q=$('search').value.trim().toLowerCase(),cl=$('classFilter').value;
  const list=students.filter(s=>(!cl||s.className===cl)&&(!q||[s.fullName,s.admission,s.className,s.parentName,s.phone].some(v=>(v||'').toLowerCase().includes(q)))).sort((a,b)=>a.fullName.localeCompare(b.fullName));
  $('shown').textContent=list.length+' record'+(list.length===1?'':'s');
  $('studentRows').innerHTML=list.map(s=>`<tr><td><div style="display:flex;align-items:center;gap:9px"><img class="student-photo" src="${esc(window.ablaStudentPhotoUrls?.[s.id]||'')}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'"><div><strong>${esc(s.fullName)}</strong><br><span style="color:#667789">${esc(s.parentName||'Parent not recorded')}</span></div></div></td><td>${esc(s.admission)}</td><td>${esc(s.className)}</td><td>${dateText(s.dob)}</td><td><span class="pill ${s.status==='Active'?'active':''}">${esc(s.status||'Active')}</span></td><td><button class="secondary viewBtn" data-id="${esc(s.id)}">View</button></td></tr>`).join('');
  $('empty').style.display=list.length?'none':'block';
- const b=students.map(s=>({...s,days:daysToBirthday(s.dob)})).filter(s=>s.days!==null&&s.days<=30).sort((a,b)=>a.days-b.days);
+ const b=students.map(s=>({...s,days:daysToBirthday(s.dob)})).filter(s=>s.status==='Active'&&s.days!==null&&s.days<=30).sort((a,b)=>a.days-b.days);
  $('birthdayRows').innerHTML=b.length?b.map(s=>`<div class="birthday"><b>${esc(s.fullName)}</b><small>${s.days===0?'Birthday today':s.days===1?'Tomorrow':'In '+s.days+' days'} · ${dateText(s.dob).replace(/,\s*\d{4}$/,'')}</small><div style="margin-top:7px"><span class="pill">Turning ${esc(ageOnNextBirthday(s.dob))}</span></div></div>`).join(''):'<div class="empty">No upcoming birthdays recorded. Add dates of birth to see the birthday calendar.</div>';
  document.querySelectorAll('.viewBtn').forEach(btn=>btn.addEventListener('click',()=>showProfile(btn.dataset.id)));
 }
