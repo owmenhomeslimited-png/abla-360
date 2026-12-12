@@ -98,6 +98,32 @@ filter:drop-shadow(0 1px 3px #0008);pointer-events:none}
   <div class="card"><div class="label">UPCOMING BIRTHDAYS</div><div class="num" id="upcoming">0</div><div class="sub">Next 30 days</div></div>
  </section>
  <section class="panel"><div class="panelhead"><h3>Find a student</h3><span class="pill">Instant search</span></div><div class="searchrow"><input id="search" placeholder="Search name, admission number, class or parent phone…" autocomplete="off"><select id="classFilter" style="max-width:180px"><option value="">All classes</option><option>Crèche</option><option>Nursery 1</option><option>Nursery 2</option><option>KG 1</option><option>KG 2</option><option>Class 1</option><option>Class 2</option><option>Class 3</option><option>Class 4</option><option>Class 5</option><option>Class 6</option></select></div></section>
+ <section class="panel" id="familyLinkModule" hidden>
+  <div class="panelhead"><div><div class="eyebrow">Family records · Leadership access</div><h3>Family Linking Centre</h3></div><span class="pill" id="familyLinkPupilCount">0 active pupils</span></div>
+  <p style="font-size:13px;color:#667789;margin:0 0 12px">Connect existing families to pupils without re-registering children. You can link one guardian to several pupils, or add another guardian to a pupil. Existing pupil, fee and payment records are not edited.</p>
+  <form id="familyLinkForm">
+   <div class="grid2">
+    <div class="field"><label for="familyGuardianMode">Guardian record</label><select id="familyGuardianMode"><option value="existing">Choose an existing guardian</option><option value="new">Register a new guardian</option></select></div>
+    <div class="field" id="familyExistingGuardianWrap"><label for="familyExistingGuardian">Existing guardian *</label><select id="familyExistingGuardian"><option value="">Loading guardians…</option></select></div>
+   </div>
+   <div id="familyNewGuardianFields" class="grid2" hidden>
+    <div class="field"><label for="familyNewGuardianName">Guardian full name *</label><input id="familyNewGuardianName" maxlength="160" autocomplete="name"></div>
+    <div class="field"><label for="familyNewGuardianRelationship">Relationship</label><select id="familyNewGuardianRelationship"><option value="">Select relationship</option><option>Mother</option><option>Father</option><option>Guardian</option><option>Other</option></select></div>
+    <div class="field"><label for="familyNewGuardianPhone">Primary phone</label><input id="familyNewGuardianPhone" type="tel" maxlength="40"></div>
+    <div class="field"><label for="familyNewGuardianPhone2">Alternative phone</label><input id="familyNewGuardianPhone2" type="tel" maxlength="40"></div>
+    <div class="field" style="grid-column:1/-1"><label for="familyNewGuardianAddress">Residential address / area</label><input id="familyNewGuardianAddress" maxlength="240"></div>
+   </div>
+   <div class="field"><label for="familyPupilSearch">Find pupils</label><input id="familyPupilSearch" placeholder="Type a pupil name, admission number or class"></div>
+   <div class="field"><label for="familyPupilSelect">Select one or more active pupils *</label><select id="familyPupilSelect" multiple size="8" style="min-height:170px;width:100%"></select><small style="color:#667789">On a phone, use your device's multi-select controls. Only active pupils are listed.</small></div>
+   <div class="field"><label style="display:flex;align-items:center;gap:9px;font-weight:600"><input id="familyMakePrimary" type="checkbox" style="width:auto"> Make this guardian the primary contact for each selected pupil</label><small style="color:#667789">Leave unticked to add this guardian without changing an existing primary contact.</small></div>
+   <div class="formactions"><button class="gold" id="familyLinkSubmit" type="submit">Link guardian to selected pupils</button></div>
+  </form>
+  <div id="familyLinkStatus" role="status" aria-live="polite" class="notice" style="margin-top:12px">Family links will appear here after the cloud records load.</div>
+  <div class="panel" style="padding:12px;margin-top:12px">
+   <div class="panelhead"><h3>Pupils without a guardian</h3><span class="pill" id="familyUnlinkedCount">0</span></div>
+   <div id="familyUnlinkedList" style="font-size:13px;color:#667789">Loading family links…</div>
+  </div>
+ </section>
  <section class="panel"><div class="panelhead"><h3>Student records</h3><span class="pill" id="shown">0 records</span></div><div class="tablewrap"><table><thead><tr><th>Student</th><th>Admission No.</th><th>Class</th><th>Date of birth</th><th>Status</th><th>Profile</th></tr></thead><tbody id="studentRows"></tbody></table><div class="empty" id="empty">No student records yet. Select “Register student” to add the first pupil.</div></div></section>
  <section class="panel"><div class="panelhead"><h3>Upcoming birthdays</h3><span class="pill">Next 30 days</span></div><div id="birthdayRows" class="birthdaylist"><div class="empty">No upcoming birthdays recorded.</div></div></section>
  <section class="panel" id="financeModule" hidden>
@@ -519,6 +545,8 @@ load();render();
   const localFields = ['admission','fullName','dob','gender','className','admissionDate','status','parentName','relationship','phone','phone2','address','interests','hobbies','talents','favourite','aspirations','learning','character','conduct','notes'];
   let cloudReady = false;
   let cloudGuardians = [];
+  let familyStudents = [];
+  let familyLinks = [];
 
   function setStatus(message, ok) {
     if (!statusBox) return;
@@ -561,6 +589,9 @@ load();render();
         localStorage.setItem(BACKUP_KEY, localStorage.getItem(KEY) || '[]');
       }
       cloudGuardians = guardiansRes.data || [];
+      familyStudents = (studentsRes.data || []).filter(s => s.enrolment_status === 'Active');
+      familyLinks = linksRes.data || [];
+      renderFamilyLinkOptions();
       const guardianSelect = $('existingGuardian');
       if (guardianSelect) {
         const selectedValue = guardianSelect.value;
@@ -592,6 +623,142 @@ load();render();
       setStatus('Could not load cloud records: ' + (error.message || String(error)) + '. Your device records have not been uploaded. Please report this message before entering data.', false);
     }
   }
+
+
+  function familyEscape(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function renderFamilyLinkOptions() {
+    const panel = $('familyLinkModule');
+    const profile = window.ablaStaffProfile;
+    const authorised = !!(profile && profile.is_active === true && ['proprietor','administrator'].includes(profile.role));
+    if (panel) panel.hidden = !authorised;
+    const guardianSelect = $('familyExistingGuardian');
+    if (guardianSelect) {
+      guardianSelect.innerHTML = '<option value="">Select an existing guardian</option>' +
+        cloudGuardians.slice().sort((a,b) => (a.full_name || '').localeCompare(b.full_name || '')).map(g =>
+          '<option value="' + familyEscape(g.id) + '">' + familyEscape(g.full_name || 'Unnamed guardian') +
+          (g.phone ? ' · ' + familyEscape(g.phone) : '') + '</option>').join('');
+    }
+    const pupilSelect = $('familyPupilSelect');
+    if (pupilSelect) {
+      const q = ($('familyPupilSearch')?.value || '').trim().toLowerCase();
+      pupilSelect.innerHTML = familyStudents
+        .filter(s => !q || [s.full_name,s.admission_number,s.class_name].some(v => String(v || '').toLowerCase().includes(q)))
+        .sort((a,b) => (a.full_name || '').localeCompare(b.full_name || ''))
+        .map(s => {
+          const linked = familyLinks.filter(l => l.student_id === s.id).length;
+          return '<option value="' + familyEscape(s.id) + '">' + familyEscape(s.full_name) + ' · ' +
+            familyEscape(s.admission_number) + ' · ' + familyEscape(s.class_name || '') +
+            (linked ? ' · ' + linked + ' guardian(s)' : ' · No guardian') + '</option>';
+        }).join('');
+    }
+    const count = $('familyLinkPupilCount');
+    if (count) count.textContent = familyStudents.length + ' active pupils';
+    const unlinked = familyStudents.filter(s => !familyLinks.some(l => l.student_id === s.id));
+    const unlinkedCount = $('familyUnlinkedCount');
+    if (unlinkedCount) unlinkedCount.textContent = String(unlinked.length);
+    const unlinkedList = $('familyUnlinkedList');
+    if (unlinkedList) {
+      unlinkedList.innerHTML = unlinked.length
+        ? '<div style="max-height:230px;overflow:auto">' + unlinked.map(s =>
+            '<div style="padding:7px 2px;border-bottom:1px solid #e7edf2"><b>' + familyEscape(s.full_name) +
+            '</b><span style="color:#667789"> · ' + familyEscape(s.admission_number) + ' · ' +
+            familyEscape(s.class_name || '') + '</span></div>').join('') + '</div>'
+        : '<span style="color:#16794b">All active pupils currently have at least one guardian linked.</span>';
+    }
+  }
+
+  $('familyGuardianMode')?.addEventListener('change', () => {
+    const isNew = $('familyGuardianMode').value === 'new';
+    $('familyExistingGuardianWrap').hidden = isNew;
+    $('familyNewGuardianFields').hidden = !isNew;
+  });
+  $('familyPupilSearch')?.addEventListener('input', renderFamilyLinkOptions);
+
+  $('familyLinkForm')?.addEventListener('submit', async event => {
+    event.preventDefault();
+    const profile = window.ablaStaffProfile;
+    if (!cloudReady || !profile || profile.is_active !== true || !['proprietor','administrator'].includes(profile.role)) {
+      $('familyLinkStatus').textContent = 'Only an authorised proprietor or administrator can manage family links.';
+      return;
+    }
+    const pupilIds = Array.from($('familyPupilSelect').selectedOptions).map(o => o.value);
+    if (!pupilIds.length) {
+      $('familyLinkStatus').textContent = 'Please select at least one active pupil.';
+      return;
+    }
+    const isNew = $('familyGuardianMode').value === 'new';
+    let guardianId = isNew ? null : ($('familyExistingGuardian').value || null);
+    if (!isNew && !guardianId) {
+      $('familyLinkStatus').textContent = 'Please select an existing guardian.';
+      return;
+    }
+    const guardianPayload = isNew ? {
+      full_name: $('familyNewGuardianName').value.trim(),
+      relationship: $('familyNewGuardianRelationship').value || null,
+      phone: $('familyNewGuardianPhone').value.trim() || null,
+      alternative_phone: $('familyNewGuardianPhone2').value.trim() || null,
+      address: $('familyNewGuardianAddress').value.trim() || null
+    } : null;
+    if (isNew && !guardianPayload.full_name) {
+      $('familyLinkStatus').textContent = 'Please enter the guardian full name.';
+      return;
+    }
+    const makePrimary = $('familyMakePrimary').checked;
+    const submit = $('familyLinkSubmit');
+    submit.disabled = true;
+    submit.textContent = 'Linking family records…';
+    let completed = 0;
+    let skipped = 0;
+    let createdGuardianId = null;
+    const failures = [];
+    $('familyLinkStatus').textContent = 'Checking and saving family relationships securely…';
+    try {
+      for (const studentId of pupilIds) {
+        const alreadyLinked = familyLinks.some(l => l.student_id === studentId && l.guardian_id === guardianId);
+        if (alreadyLinked && !makePrimary) { skipped++; continue; }
+        const result = await window.ablaSupabase.rpc('staff_link_guardian_to_student', {
+          p_student_id: studentId,
+          p_guardian_id: guardianId,
+          p_guardian: guardianId ? null : guardianPayload,
+          p_is_primary: makePrimary
+        });
+        if (result.error) throw result.error;
+        if (!result.data || result.data.success !== true || !result.data.guardian_id) {
+          throw new Error('The database did not confirm the guardian relationship.');
+        }
+        if (!guardianId) {
+          guardianId = result.data.guardian_id;
+          createdGuardianId = guardianId;
+        }
+        if (result.data.guardian_id !== guardianId) {
+          throw new Error('The returned guardian ID did not match the selected family record.');
+        }
+        completed++;
+      }
+      await loadCloud();
+      const guardianName = isNew ? guardianPayload.full_name :
+        (cloudGuardians.find(g => g.id === guardianId)?.full_name || 'selected guardian');
+      $('familyLinkStatus').textContent = 'Finished. ' + completed + ' pupil relationship(s) saved for ' +
+        guardianName + '; ' + skipped + ' already-linked relationship(s) skipped.' +
+        (createdGuardianId ? ' One new guardian record was created.' : '');
+      $('familyLinkForm').reset();
+      $('familyGuardianMode').value = 'existing';
+      $('familyExistingGuardianWrap').hidden = false;
+      $('familyNewGuardianFields').hidden = true;
+      renderFamilyLinkOptions();
+    } catch (error) {
+      $('familyLinkStatus').textContent = 'Stopped after ' + completed +
+        ' confirmed relationship(s). ' + (error.message || String(error)) +
+        ' Please refresh the family list before retrying; completed links have been retained.';
+      await loadCloud();
+    } finally {
+      submit.disabled = false;
+      submit.textContent = 'Link guardian to selected pupils';
+    }
+  });
 
   function applyGuardianSelection() {
     const select = $('existingGuardian');
