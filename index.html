@@ -754,6 +754,13 @@ load();render();
         ' confirmed relationship(s). ' + (error.message || String(error)) +
         ' Please refresh the family list before retrying; completed links have been retained.';
       await loadCloud();
+      if (createdGuardianId) {
+        $('familyGuardianMode').value = 'existing';
+        $('familyExistingGuardianWrap').hidden = false;
+        $('familyNewGuardianFields').hidden = true;
+        $('familyExistingGuardian').value = createdGuardianId;
+        $('familyLinkStatus').textContent += ' The new guardian is now selected so you can safely continue if any pupil still needs linking.';
+      }
     } finally {
       submit.disabled = false;
       submit.textContent = 'Link guardian to selected pupils';
