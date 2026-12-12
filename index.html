@@ -906,8 +906,12 @@ load();render();
 
   const csvPastePanel = $('csvPastePanel');
   const csvPasteText = $('csvPasteText');
-  $('csvPasteToggle')?.addEventListener('click', () => {
-    csvPastePanel.hidden = !csvPastePanel.hidden;
+  $('csvPasteToggle')?.addEventListener('click', async () => {
+    if (!cloudReady) { alert('Wait until the Student Registry shows Connected.'); return; }
+    const pasted = window.prompt('Paste the copied CSV content here, including the Admission No, Full Name and Class headings. Then tap OK.');
+    if (pasted === null) return;
+    if (!pasted.trim()) { alert('No CSV text was pasted.'); return; }
+    await importPupilsCsv(pasted);
   });
   csvImportButton?.addEventListener('click', () => {
     if (!cloudReady) { alert('Wait until the Student Registry shows Connected.'); return; }
