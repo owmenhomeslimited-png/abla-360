@@ -742,6 +742,9 @@ load();render();
   function parseStudentCsv(source) {
     const text = String(source || '').replace(/^\uFEFF/, '');
     const rows = [];
+    // Spreadsheet clipboard content is usually tab-separated; downloaded CSV files use commas.
+    const firstLine = text.split(/\r?\n/, 1)[0] || '';
+    const delimiter = firstLine.includes('\t') ? '\t' : ',';
     let row = [], field = '', quoted = false;
     for (let i = 0; i < text.length; i++) {
       const ch = text[i];
@@ -750,7 +753,7 @@ load();render();
         else if (ch === '"') quoted = false;
         else field += ch;
       } else if (ch === '"' && field.length === 0) quoted = true;
-      else if (ch === ',') { row.push(field); field = ''; }
+      else if (ch === delimiter) { row.push(field); field = ''; }
       else if (ch === '\n' || ch === '\r') {
         if (ch === '\r' && text[i + 1] === '\n') i++;
         row.push(field); field = '';
