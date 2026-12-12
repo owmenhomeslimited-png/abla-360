@@ -88,7 +88,8 @@ filter:drop-shadow(0 1px 3px #0008);pointer-events:none}
  <button id="ablaSignOut" class="secondary" type="button" hidden>Sign out</button>
 </section>
 <main id="ablaMain" hidden>
- <div class="topline"><div><div class="eyebrow">Student management · Phase 1</div><h2>Student Registry</h2></div><div class="actions"><button class="secondary" id="exportBtn">Export backup</button><button class="secondary" id="importBtn" disabled title="Cloud backup restore remains disabled">Import backup (disabled)</button><button class="secondary" id="importCsvBtn" type="button">Import pupils (CSV)</button><input type="file" id="importCsvFile" accept=".csv,text/csv" hidden><button class="gold" id="addBtn">＋ Register student</button><input type="file" id="importFile" accept=".json,application/json" hidden></div></div>
+ <div class="topline"><div><div class="eyebrow">Student management · Phase 1</div><h2>Student Registry</h2></div><div class="actions"><button class="secondary" id="exportBtn">Export backup</button><button class="secondary" id="importBtn" disabled title="Cloud backup restore remains disabled">Import backup (disabled)</button><button class="secondary" id="importCsvBtn" type="button">Import pupils (CSV)</button><button class="secondary" id="csvPasteToggle" type="button">Paste CSV instead</button><input type="file" id="importCsvFile" accept=".csv,text/csv" hidden><button class="gold" id="addBtn">＋ Register student</button><input type="file" id="importFile" accept=".json,application/json" hidden></div></div>
+ <section id="csvPastePanel" class="notice" hidden style="margin-top:12px"><b>Paste CSV instead</b><p>Open your CSV in WPS, copy all three columns including the headings, then paste the copied text below.</p><textarea id="csvPasteText" rows="8" style="width:100%;box-sizing:border-box" placeholder="Admission No,Full Name,Class"></textarea><div class="actions" style="margin-top:8px"><button class="gold" id="csvPasteImportBtn" type="button">Check and import pasted pupils</button><button class="secondary" id="csvPasteCancelBtn" type="button">Cancel</button></div></section>
  <div class="notice" id="cloudStatus"><b>Cloud status:</b> Checking authorised access and student records. Your earlier device records will be preserved separately and will not be uploaded automatically. Use fictional test records only during this stage.</div>
  <section class="cards">
   <div class="card"><div class="label">REGISTERED STUDENTS</div><div class="num" id="total">0</div><div class="sub">All saved student records</div></div>
@@ -797,8 +798,8 @@ load();render();
     return pupils;
   }
 
-  async function importPupilsCsv(file) {
-    if (!file) return;
+  async function importPupilsCsv(sourceText) {
+    if (!sourceText) return;
     const profile = window.ablaStaffProfile;
     if (!profile || profile.is_active !== true || !['proprietor','administrator'].includes(profile.role)) {
       alert('Only an active proprietor or administrator can import pupil records.');
@@ -811,7 +812,7 @@ load();render();
     csvImportButton.disabled = true;
     csvImportButton.textContent = 'Checking CSV…';
     try {
-      const pupils = parseStudentCsv(await file.text());
+      const pupils = parseStudentCsv(sourceText);
       if (pupils.length > 200) throw new Error('This import is limited to 200 pupils at a time.');
       const db = window.ablaSupabase;
       const existingResult = await db.from('students')
@@ -903,11 +904,28 @@ load();render();
     }
   }
 
+  const csvPastePanel = $('csvPastePanel');
+  const csvPasteText = $('csvPasteText');
+  $('csvPasteToggle')?.addEventListener('click', () => {
+    csvPastePanel.hidden = !csvPastePanel.hidden;
+  });
   csvImportButton?.addEventListener('click', () => {
     if (!cloudReady) { alert('Wait until the Student Registry shows Connected.'); return; }
     csvImportInput?.click();
   });
-  csvImportInput?.addEventListener('change', event => importPupilsCsv(event.currentTarget.files?.[0]));
+  csvImportInput?.addEventListener('change', async event => {
+    const file = event.currentTarget.files?.[0];
+    if (file) await importPupilsCsv(await file.text());
+  });
+  $('csvPasteImportBtn')?.addEventListener('click', async () => {
+    if (!cloudReady) { alert('Wait until the Student Registry shows Connected.'); return; }
+    const pasted = csvPasteText?.value || '';
+    if (!pasted.trim()) { alert('Paste the CSV rows into the box first.'); return; }
+    await importPupilsCsv(pasted);
+  });
+  $('csvPasteCancelBtn')?.addEventListener('click', () => {
+    csvPastePanel.hidden = true;
+  });
 
   // Until cloud deletion has been fully audited, prevent accidental local-only deletion.
   $('deleteStudent').onclick = () => alert('Cloud deletion is temporarily disabled while the audit and recovery safeguards are completed.');
