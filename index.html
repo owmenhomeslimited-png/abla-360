@@ -88,7 +88,7 @@ filter:drop-shadow(0 1px 3px #0008);pointer-events:none}
  <button id="ablaSignOut" class="secondary" type="button" hidden>Sign out</button>
 </section>
 <main id="ablaMain" hidden>
- <div class="topline"><div><div class="eyebrow">Student management · Phase 1</div><h2>Student Registry</h2></div><div class="actions"><button class="secondary" id="exportBtn">Export backup</button><button class="secondary" id="importBtn" disabled title="Cloud import will be enabled after migration safeguards are added">Import backup (temporarily unavailable)</button><button class="gold" id="addBtn">＋ Register student</button><input type="file" id="importFile" accept=".json,application/json" hidden></div></div>
+ <div class="topline"><div><div class="eyebrow">Student management · Phase 1</div><h2>Student Registry</h2></div><div class="actions"><button class="secondary" id="exportBtn">Export backup</button><button class="secondary" id="importBtn" disabled title="Cloud backup restore remains disabled">Import backup (disabled)</button><button class="secondary" id="importCsvBtn" type="button">Import pupils (CSV)</button><input type="file" id="importCsvFile" accept=".csv,text/csv" hidden><button class="gold" id="addBtn">＋ Register student</button><input type="file" id="importFile" accept=".json,application/json" hidden></div></div>
  <div class="notice" id="cloudStatus"><b>Cloud status:</b> Checking authorised access and student records. Your earlier device records will be preserved separately and will not be uploaded automatically. Use fictional test records only during this stage.</div>
  <section class="cards">
   <div class="card"><div class="label">REGISTERED STUDENTS</div><div class="num" id="total">0</div><div class="sub">All saved student records</div></div>
@@ -584,7 +584,7 @@ load();render();
       const previousJson = localStorage.getItem(KEY) || '[]';
       if (previousJson !== nextJson) localStorage.setItem(KEY, nextJson);
       cloudReady = true;
-      setStatus('Connected. Showing ' + records.length + ' cloud student record(s). Your previous device-only records are preserved in a separate local backup and have NOT been uploaded. Add a fictional test student first.', true);
+      setStatus('Connected. Showing ' + records.length + ' cloud student record(s). Your previous device-only records are preserved in a separate local backup and have NOT been uploaded.', true);
       if (previousJson !== nextJson) window.location.reload();
     } catch (error) {
       cloudReady = false;
@@ -732,6 +732,183 @@ load();render();
   }
 
   form.addEventListener('submit', saveCloudStudent, true);
+
+  // Secure CSV pupil import. Every record is created through the same authorised
+  // registration RPC as the individual registration form; no direct table inserts.
+  const csvImportButton = $('importCsvBtn');
+  const csvImportInput = $('importCsvFile');
+
+  function parseStudentCsv(source) {
+    const text = String(source || '').replace(/^\uFEFF/, '');
+    const rows = [];
+    let row = [], field = '', quoted = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (quoted) {
+        if (ch === '"' && text[i + 1] === '"') { field += '"'; i++; }
+        else if (ch === '"') quoted = false;
+        else field += ch;
+      } else if (ch === '"' && field.length === 0) quoted = true;
+      else if (ch === ',') { row.push(field); field = ''; }
+      else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && text[i + 1] === '\n') i++;
+        row.push(field); field = '';
+        if (row.some(value => String(value).trim() !== '')) rows.push(row);
+        row = [];
+      } else field += ch;
+    }
+    if (quoted) throw new Error('The CSV contains an unfinished quoted field.');
+    row.push(field);
+    if (row.some(value => String(value).trim() !== '')) rows.push(row);
+    if (rows.length < 2) throw new Error('The CSV must contain a header and at least one pupil.');
+    const normalise = value => String(value || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+    const headers = rows.shift().map(normalise);
+    const findColumn = names => headers.findIndex(header => names.includes(header));
+    const admissionIndex = findColumn(['admissionno','admissionnumber','systemid','studentid']);
+    const nameIndex = findColumn(['fullname','studentname','name']);
+    const classIndex = findColumn(['class','classname','grade']);
+    if ([admissionIndex,nameIndex,classIndex].some(index => index < 0)) {
+      throw new Error('Required CSV columns are Admission No, Full Name and Class.');
+    }
+    const classMap = {
+      n1:'Nursery 1', nursery1:'Nursery 1',
+      n2:'Nursery 2', nursery2:'Nursery 2',
+      kg2:'KG 2', kg2class:'KG 2',
+      'class2':'Class 2', 'class3':'Class 3', 'class4':'Class 4', 'class6':'Class 6',
+      creche:'Crèche', kg1:'KG 1', class1:'Class 1', class5:'Class 5'
+    };
+    const pupils = rows.map((values,index) => {
+      if (values.length !== headers.length) throw new Error('CSV row ' + (index + 2) + ' has a different number of columns from the header.');
+      const admission = String(values[admissionIndex] || '').trim().toUpperCase();
+      const fullName = String(values[nameIndex] || '').trim().replace(/\s+/g,' ');
+      const rawClass = String(values[classIndex] || '').trim();
+      const classKey = normalise(rawClass);
+      const className = classMap[classKey] || (/^(Nursery [12]|KG [12]|Class [1-6]|Crèche)$/i.test(rawClass) ? rawClass : '');
+      if (!/^ABLA-\d{3}$/.test(admission)) throw new Error('Invalid system ID on CSV row ' + (index + 2) + ': use the ABLA-001 format.');
+      if (!fullName) throw new Error('A pupil name is missing on CSV row ' + (index + 2) + '.');
+      if (!className) throw new Error('Unknown class on CSV row ' + (index + 2) + ': ' + rawClass);
+      return {admission,fullName,className};
+    });
+    const ids = new Set();
+    for (const pupil of pupils) {
+      if (ids.has(pupil.admission)) throw new Error('Duplicate system ID in the CSV: ' + pupil.admission);
+      ids.add(pupil.admission);
+    }
+    return pupils;
+  }
+
+  async function importPupilsCsv(file) {
+    if (!file) return;
+    const profile = window.ablaStaffProfile;
+    if (!profile || profile.is_active !== true || !['proprietor','administrator'].includes(profile.role)) {
+      alert('Only an active proprietor or administrator can import pupil records.');
+      return;
+    }
+    if (!cloudReady || !window.ablaSupabase) {
+      alert('The cloud registry is not ready. Please wait for the connected status and try again.');
+      return;
+    }
+    csvImportButton.disabled = true;
+    csvImportButton.textContent = 'Checking CSV…';
+    try {
+      const pupils = parseStudentCsv(await file.text());
+      if (pupils.length > 200) throw new Error('This import is limited to 200 pupils at a time.');
+      const db = window.ablaSupabase;
+      const existingResult = await db.from('students')
+        .select('id,admission_number,full_name,class_name')
+        .order('admission_number');
+      if (existingResult.error) throw existingResult.error;
+      const existingByAdmission = new Map((existingResult.data || []).map(student => [
+        String(student.admission_number || '').trim().toUpperCase(), student
+      ]));
+      const newPupils = [];
+      let alreadyRegistered = 0;
+      const conflicts = [];
+      for (const pupil of pupils) {
+        const existing = existingByAdmission.get(pupil.admission);
+        if (!existing) newPupils.push(pupil);
+        else if (String(existing.full_name || '').trim().toLowerCase() === pupil.fullName.toLowerCase() &&
+                 String(existing.class_name || '').trim().toLowerCase() === pupil.className.toLowerCase()) alreadyRegistered++;
+        else conflicts.push(pupil.admission);
+      }
+      if (conflicts.length) {
+        throw new Error('Import stopped before any changes. These IDs already belong to different pupil details: ' + conflicts.join(', ') + '. Please resolve them first.');
+      }
+      const summary = pupils.length + ' pupil row(s) checked.\n' +
+        newPupils.length + ' new record(s) will be registered.\n' +
+        alreadyRegistered + ' exact record(s) are already in the cloud and will be skipped.\n\n' +
+        'No guardian details, dates of birth or gender will be invented. Continue?';
+      if (!confirm(summary)) return;
+      let saved = 0;
+      const failures = [];
+      for (const pupil of newPupils) {
+        csvImportButton.textContent = 'Registering ' + (saved + failures.length + 1) + ' of ' + newPupils.length + '…';
+        const payload = {
+          admission_number: pupil.admission,
+          full_name: pupil.fullName,
+          date_of_birth: null,
+          gender: null,
+          class_name: pupil.className,
+          admission_date: null,
+          enrolment_status: 'Active',
+          interests: null,
+          hobbies: null,
+          talents: null,
+          favourite_subject_activity: null,
+          aspirations: null,
+          learning_preferences: null,
+          positive_character_observations: null,
+          conduct_development_notes: null,
+          other_notes: null
+        };
+        try {
+          const result = await db.rpc('staff_save_student_registration', {
+            p_student: payload,
+            p_student_id: null,
+            p_guardian: null,
+            p_guardian_id: null
+          });
+          if (result.error) throw result.error;
+          if (!result.data || result.data.success !== true || !result.data.student_id) {
+            throw new Error('The registration function did not confirm the saved pupil.');
+          }
+          if (result.data.guardian_id) {
+            throw new Error('The database returned an unexpected guardian link. Check this record before retrying.');
+          }
+          saved++;
+        } catch (error) {
+          failures.push(pupil.admission + ': ' + (error.message || String(error)));
+        }
+      }
+      if (saved > 0) {
+        setStatus('CSV registration finished: ' + saved + ' new pupil record(s) confirmed; ' +
+          alreadyRegistered + ' already registered; ' + failures.length + ' requiring attention. Refreshing cloud records…', failures.length === 0);
+        await loadCloud();
+      } else {
+        setStatus('No new pupil records were confirmed. ' + alreadyRegistered + ' exact record(s) were already registered; ' +
+          failures.length + ' require attention.', failures.length === 0);
+      }
+      const report = 'CSV import result\n\nNew registrations confirmed: ' + saved +
+        '\nAlready registered and skipped: ' + alreadyRegistered +
+        '\nNeeds attention: ' + failures.length +
+        (failures.length ? '\n\n' + failures.join('\n') : '');
+      alert(report);
+    } catch (error) {
+      setStatus('CSV import stopped. No unverified records were added. Please review the message.', false);
+      alert('CSV import could not proceed: ' + (error.message || String(error)));
+    } finally {
+      csvImportButton.disabled = false;
+      csvImportButton.textContent = 'Import pupils (CSV)';
+      csvImportInput.value = '';
+    }
+  }
+
+  csvImportButton?.addEventListener('click', () => {
+    if (!cloudReady) { alert('Wait until the Student Registry shows Connected.'); return; }
+    csvImportInput?.click();
+  });
+  csvImportInput?.addEventListener('change', event => importPupilsCsv(event.currentTarget.files?.[0]));
+
   // Until cloud deletion has been fully audited, prevent accidental local-only deletion.
   $('deleteStudent').onclick = () => alert('Cloud deletion is temporarily disabled while the audit and recovery safeguards are completed.');
   $('importBtn').onclick = () => alert('Backup import is temporarily disabled during the first cloud-sync test. Export remains available.');
