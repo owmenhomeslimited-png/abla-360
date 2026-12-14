@@ -242,7 +242,7 @@ function render(){
  $('total').textContent=students.length;$('active').textContent=students.filter(s=>s.status==='Active').length;
  const now=new Date(),m=now.getMonth();$('monthBirthdays').textContent=students.filter(s=>s.status==='Active'&&s.dob&&new Date(s.dob+'T12:00:00').getMonth()===m).length;
  $('upcoming').textContent=students.filter(s=>s.status==='Active'&&(()=>{const n=daysToBirthday(s.dob);return n!==null&&n<=30})()).length;
- const normaliseSearch = value => String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/\\s+/g, ' ').trim();
+ const normaliseSearch = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
  const queryTokens = normaliseSearch($('search').value).split(' ').filter(Boolean), cl=$('classFilter').value;
  const list=students.filter(s=>{
   if (cl && s.className !== cl) return false;
