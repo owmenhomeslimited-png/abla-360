@@ -242,8 +242,13 @@ function render(){
  $('total').textContent=students.length;$('active').textContent=students.filter(s=>s.status==='Active').length;
  const now=new Date(),m=now.getMonth();$('monthBirthdays').textContent=students.filter(s=>s.status==='Active'&&s.dob&&new Date(s.dob+'T12:00:00').getMonth()===m).length;
  $('upcoming').textContent=students.filter(s=>s.status==='Active'&&(()=>{const n=daysToBirthday(s.dob);return n!==null&&n<=30})()).length;
- const q=$('search').value.trim().toLowerCase(),cl=$('classFilter').value;
- const list=students.filter(s=>(!cl||s.className===cl)&&(!q||[s.fullName,s.admission,s.className,s.parentName,s.phone].some(v=>(v||'').toLowerCase().includes(q)))).sort((a,b)=>a.fullName.localeCompare(b.fullName));
+ const normaliseSearch = value => String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/\\s+/g, ' ').trim();
+ const queryTokens = normaliseSearch($('search').value).split(' ').filter(Boolean), cl=$('classFilter').value;
+ const list=students.filter(s=>{
+  if (cl && s.className !== cl) return false;
+  const searchable = normaliseSearch([s.fullName,s.admission,s.className,s.parentName,s.phone].join(' '));
+  return queryTokens.every(token => searchable.includes(token));
+ }).sort((a,b)=>(a.fullName || '').localeCompare(b.fullName || ''));
  $('shown').textContent=list.length+' record'+(list.length===1?'':'s');
  $('studentRows').innerHTML=list.map(s=>`<tr><td><div style="display:flex;align-items:center;gap:9px"><img class="student-photo" src="${esc(window.ablaStudentPhotoUrls?.[s.id]||'')}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'"><div><strong>${esc(s.fullName)}</strong><br><span style="color:#667789">${esc(s.parentName||'Parent not recorded')}</span></div></div></td><td>${esc(s.admission)}</td><td>${esc(s.className)}</td><td>${dateText(s.dob)}</td><td><span class="pill ${s.status==='Active'?'active':''}">${esc(s.status||'Active')}</span></td><td><button class="secondary viewBtn" data-id="${esc(s.id)}">View</button></td></tr>`).join('');
  $('empty').style.display=list.length?'none':'block';
