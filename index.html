@@ -850,31 +850,28 @@ load();render();
       if (!result.data || result.data.success !== true || !result.data.student_id) {
         throw new Error('The database did not confirm a completed registration.');
       }
-      // The database must return exactly the guardian ID the user selected (including null).
-      if ((result.data.guardian_id || null) !== guardianId) {
-        throw new Error(guardianId
-          ? 'The pupil was saved, but the database did not return the selected guardian ID. The form will remain open; do not submit again.'
-          : 'The database returned a guardian ID although none was selected. The form will remain open; do not submit again.');
+      // The SECURITY DEFINER registration function performs the pupil and guardian
+      // writes in one transaction and returns the authoritative IDs. Do not perform
+      // a second RLS-protected read here: a readback failure must not misreport a
+      // completed save as a failed registration.
+      const returnedGuardianId = result.data.guardian_id || null;
+      if (guardianId && returnedGuardianId !== guardianId) {
+        throw new Error('The pupil save returned an unexpected guardian ID. Please ask the proprietor to verify the record before retrying.');
+      }
+      if (!guardianId && guardianPayload && !returnedGuardianId) {
+        throw new Error('The pupil was saved, but the new guardian ID was not returned. Please ask the proprietor to verify the family link before retrying.');
+      }
+      if (!guardianId && !guardianPayload && returnedGuardianId) {
+        throw new Error('The pupil save returned an unexpected guardian ID. Please ask the proprietor to verify the record before retrying.');
       }
 
-      // Verify the exact selected guardian relationship in the database before closing the form.
-      if (guardianId) {
-        const linkCheck = await db.from('student_guardians')
-          .select('student_id,guardian_id,is_primary')
-          .eq('student_id', result.data.student_id)
-          .eq('guardian_id', guardianId)
-          .maybeSingle();
-        if (linkCheck.error) throw linkCheck.error;
-        if (!linkCheck.data || linkCheck.data.is_primary !== true) {
-          throw new Error('The pupil record was saved, but the selected guardian relationship is missing from the database. The form will remain open; do not submit again.');
-        }
-      }
-
+      // The RPC has confirmed the transaction. Close the form before refreshing
+      // the local cloud view so a refresh issue cannot be mistaken for a save failure.
       $('formModal').classList.remove('show');
+      setStatus(returnedGuardianId
+        ? 'Saved successfully: pupil and guardian relationship confirmed by the database.'
+        : 'Saved successfully: pupil record confirmed by the database.', true);
       await loadCloud();
-      setStatus(guardianId
-        ? 'Saved successfully: pupil and selected guardian relationship verified.'
-        : 'Saved successfully: pupil record saved with no guardian selected.', true);
     } catch (error) {
       const errorText = [error?.message, error?.details, error?.constraint].filter(Boolean).join(' ');
       const isDuplicateAdmission = error?.code === '23505' &&
