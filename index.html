@@ -280,6 +280,11 @@ $('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({app:'ABLA 360',
 $('importBtn').onclick=()=>$('importFile').click();
 $('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());const incoming=Array.isArray(data)?data:data.students;if(!Array.isArray(incoming)||!incoming.every(validRecord))throw Error('The file does not contain valid ABLA 360 student records.');if(!confirm('Import '+incoming.length+' records? Existing records with the same admission number will be replaced.'))return;const map=new Map(students.map(s=>[s.admission.toLowerCase(),s]));incoming.forEach(s=>map.set(s.admission.toLowerCase(),s));students=[...map.values()];save();alert('Backup imported successfully.');}catch(err){alert('Import failed: '+err.message)}finally{e.target.value=''}};
 load();render();
+ window.addEventListener('abla:students-updated', event => {
+  if (!Array.isArray(event.detail)) return;
+  students = event.detail.filter(validRecord);
+  render();
+ });
 })();
 (function () {
   const suggestions = {
@@ -571,10 +576,11 @@ load();render();
     };
   }
 
-  async function loadCloud() {
+  async function loadCloud(options = {}) {
     const db = window.ablaSupabase;
-    if (!db) return;
-    setStatus('Connecting to the ABLA 360 cloud database…', false);
+    if (!db) return false;
+    const silent = options.silent === true;
+    if (!silent) setStatus('Connecting to the ABLA 360 cloud database…', false);
     try {
       const [studentsRes, linksRes, guardiansRes] = await Promise.all([
         db.from('students').select('*').order('full_name'),
@@ -616,11 +622,13 @@ load();render();
       const previousJson = localStorage.getItem(KEY) || '[]';
       if (previousJson !== nextJson) localStorage.setItem(KEY, nextJson);
       cloudReady = true;
-      setStatus('Connected. Showing ' + records.length + ' cloud student record(s). Your previous device-only records are preserved in a separate local backup and have NOT been uploaded.', true);
-      if (previousJson !== nextJson) window.location.reload();
+      window.dispatchEvent(new CustomEvent('abla:students-updated', { detail: records }));
+      if (!silent) setStatus('Connected. Showing ' + records.length + ' cloud student record(s). Your previous device-only records are preserved in a separate local backup and have NOT been uploaded.', true);
+      return true;
     } catch (error) {
       cloudReady = false;
       setStatus('Could not load cloud records: ' + (error.message || String(error)) + '. Your device records have not been uploaded. Please report this message before entering data.', false);
+      return false;
     }
   }
 
@@ -865,13 +873,15 @@ load();render();
         throw new Error('The pupil save returned an unexpected guardian ID. Please ask the proprietor to verify the record before retrying.');
       }
 
-      // The RPC has confirmed the transaction. Close the form before refreshing
-      // the local cloud view so a refresh issue cannot be mistaken for a save failure.
+      // Refresh the in-memory pupil list without reloading the page, then show
+      // a confirmation that remains visible after the cloud refresh.
       $('formModal').classList.remove('show');
-      setStatus(returnedGuardianId
-        ? 'Saved successfully: pupil and guardian relationship confirmed by the database.'
-        : 'Saved successfully: pupil record confirmed by the database.', true);
-      await loadCloud();
+      const refreshed = await loadCloud({ silent: true });
+      setStatus(refreshed
+        ? (returnedGuardianId
+          ? 'Saved successfully: pupil and guardian relationship confirmed by the database.'
+          : 'Saved successfully: pupil record confirmed by the database.')
+        : 'Pupil save confirmed by the database, but the registry could not refresh. Please refresh the page before making another change.', refreshed);
     } catch (error) {
       const errorText = [error?.message, error?.details, error?.constraint].filter(Boolean).join(' ');
       const isDuplicateAdmission = error?.code === '23505' &&
