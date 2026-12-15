@@ -35,7 +35,7 @@ main{max-width:1100px;margin:22px auto;padding:0 16px 40px}
 label{display:block;font-size:12px;font-weight:700;color:#425466;margin:0 0 5px}
 input,select,textarea{width:100%;border:1px solid #cbd6df;border-radius:8px;padding:11px;background:#fff;color:var(--ink)}
 input:focus,select:focus,textarea:focus{outline:2px solid #e8c96f;border-color:var(--gold)}
-input[type=time]{min-height:44px}
+.time-picker{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}.time-picker select{min-height:44px}
 .hint{font-size:11px;color:var(--muted);margin-top:5px}
 button{cursor:pointer;border:0;border-radius:9px;padding:10px 14px;background:var(--navy);color:#fff;font-weight:700;font-size:14px}
 button.secondary,.secondary{background:#fff;color:var(--navy);border:1px solid var(--line)}
@@ -65,9 +65,9 @@ button:disabled{opacity:.6;cursor:wait}
    <p class="sub">No times are pre-filled. Save the actual school rules when they are confirmed.</p>
    <form id="settingsForm">
     <div class="grid">
-     <div class="field"><label for="startTime">Official opening time</label><input id="startTime" type="time" required><div class="hint">The time used to begin calculating lateness.</div></div>
+     <div class="field"><label>Official opening time</label><div class="time-picker"><select id="startHour" aria-label="Official opening time hour" required><option value="">Hour</option><option value="01">1</option><option value="02">2</option><option value="03">3</option><option value="04">4</option><option value="05">5</option><option value="06">6</option><option value="07">7</option><option value="08">8</option><option value="09">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select><select id="startMinute" aria-label="Official opening time minute" required><option value="">Minute</option><option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option><option value="32">32</option><option value="33">33</option><option value="34">34</option><option value="35">35</option><option value="36">36</option><option value="37">37</option><option value="38">38</option><option value="39">39</option><option value="40">40</option><option value="41">41</option><option value="42">42</option><option value="43">43</option><option value="44">44</option><option value="45">45</option><option value="46">46</option><option value="47">47</option><option value="48">48</option><option value="49">49</option><option value="50">50</option><option value="51">51</option><option value="52">52</option><option value="53">53</option><option value="54">54</option><option value="55">55</option><option value="56">56</option><option value="57">57</option><option value="58">58</option><option value="59">59</option></select><select id="startPeriod" aria-label="Official opening time AM or PM" required><option value="">AM/PM</option><option value="AM">AM</option><option value="PM">PM</option></select></div><div class="hint">The time used to begin calculating lateness.</div></div>
      <div class="field"><label for="graceMinutes">Lateness grace period (minutes)</label><input id="graceMinutes" type="number" min="0" max="240" step="1" inputmode="numeric" placeholder="e.g. 10" required><div class="hint">Pupils arriving after opening time plus this period are marked late.</div></div>
-     <div class="field"><label for="endTime">Official closing time</label><input id="endTime" type="time" required><div class="hint">Used to identify early departures.</div></div>
+     <div class="field"><label>Official closing time</label><div class="time-picker"><select id="endHour" aria-label="Official closing time hour" required><option value="">Hour</option><option value="01">1</option><option value="02">2</option><option value="03">3</option><option value="04">4</option><option value="05">5</option><option value="06">6</option><option value="07">7</option><option value="08">8</option><option value="09">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select><select id="endMinute" aria-label="Official closing time minute" required><option value="">Minute</option><option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option><option value="32">32</option><option value="33">33</option><option value="34">34</option><option value="35">35</option><option value="36">36</option><option value="37">37</option><option value="38">38</option><option value="39">39</option><option value="40">40</option><option value="41">41</option><option value="42">42</option><option value="43">43</option><option value="44">44</option><option value="45">45</option><option value="46">46</option><option value="47">47</option><option value="48">48</option><option value="49">49</option><option value="50">50</option><option value="51">51</option><option value="52">52</option><option value="53">53</option><option value="54">54</option><option value="55">55</option><option value="56">56</option><option value="57">57</option><option value="58">58</option><option value="59">59</option></select><select id="endPeriod" aria-label="Official closing time AM or PM" required><option value="">AM/PM</option><option value="AM">AM</option><option value="PM">PM</option></select></div><div class="hint">Used to identify early departures.</div></div>
     </div>
     <div class="actions"><button id="saveBtn" type="submit">Save attendance rules</button><button id="refreshBtn" class="secondary" type="button">Refresh settings</button></div>
    </form>
@@ -99,7 +99,10 @@ button:disabled{opacity:.6;cursor:wait}
  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
  const $=id=>document.getElementById(id);
  const message=(text,kind='')=>{const el=$('message');el.textContent=text;el.className='status'+(kind?' '+kind:'')};
- const fmtTime=value=>value?String(value).slice(0,5):'Not configured';
+ const to24=(prefix)=>{const h=$(`${prefix}Hour`).value,m=$(`${prefix}Minute`).value,p=$(`${prefix}Period`).value;if(!h||!m||!p)return '';let hour=Number(h)%12;if(p==='PM')hour+=12;return String(hour).padStart(2,'0')+':'+m;};
+ const setPicker=(prefix,value)=>{if(!value)return;const parts=String(value).slice(0,5).split(':');if(parts.length!==2)return;const raw=Number(parts[0]);$(prefix+'Hour').value=String(raw%12||12).padStart(2,'0');$(prefix+'Minute').value=parts[1];$(prefix+'Period').value=raw>=12?'PM':'AM';};
+ const fmtTime=value=>{if(!value)return 'Not configured';const parts=String(value).slice(0,5).split(':');if(parts.length!==2)return 'Not configured';const raw=Number(parts[0]),hour=raw%12||12;return hour+':'+parts[1]+' '+(raw>=12?'PM':'AM');};
+ const clearPicker=prefix=>{['Hour','Minute','Period'].forEach(part=>$(prefix+part).value='');};
  async function load(){
   $('refreshBtn').disabled=true;
   try{
@@ -109,14 +112,14 @@ button:disabled{opacity:.6;cursor:wait}
    const {data,error}=await db.rpc('staff_get_attendance_settings');
    if(error)throw error;
    if(!data||data.configured!==true){
-    $('startTime').value='';$('graceMinutes').value='';$('endTime').value='';
+    clearPicker('start');clearPicker('end');$('graceMinutes').value='';
     $('currentStart').textContent='Not configured';$('currentGrace').textContent='Not configured';$('currentEnd').textContent='Not configured';$('currentUpdated').textContent='Not yet configured';
     message('Settings have not yet been configured. Enter the approved school times and save them.','warn');
     return;
    }
-   $('startTime').value=fmtTime(data.school_day_start_time)==='Not configured'?'':fmtTime(data.school_day_start_time);
+   setPicker('start',data.school_day_start_time);
    $('graceMinutes').value=data.late_after_minutes??'';
-   $('endTime').value=fmtTime(data.school_day_end_time)==='Not configured'?'':fmtTime(data.school_day_end_time);
+   setPicker('end',data.school_day_end_time);
    $('currentStart').textContent=fmtTime(data.school_day_start_time);
    $('currentGrace').textContent=data.late_after_minutes==null?'Not configured':data.late_after_minutes+' minutes';
    $('currentEnd').textContent=fmtTime(data.school_day_end_time);
@@ -127,7 +130,7 @@ button:disabled{opacity:.6;cursor:wait}
  }
  $('settingsForm').addEventListener('submit',async e=>{
   e.preventDefault();
-  const start=$('startTime').value,end=$('endTime').value,grace=Number($('graceMinutes').value);
+  const start=to24('start'),end=to24('end'),grace=Number($('graceMinutes').value);
   if(!start||!end||!Number.isInteger(grace)||grace<0||grace>240){message('Enter valid opening and closing times and a grace period from 0 to 240 minutes.','error');return;}
   if(start>=end){message('Closing time must be later than opening time.','error');return;}
   $('saveBtn').disabled=true;message('Saving attendance rules…');
