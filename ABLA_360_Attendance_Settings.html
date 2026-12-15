@@ -32,17 +32,68 @@ main{max-width:1260px;padding:30px clamp(16px,4vw,48px) 56px}
 @keyframes livePulse{70%{box-shadow:0 0 0 9px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}@keyframes cardRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:560px){.topbar{height:60px;padding:0 14px}.brand-sub,.school-pill{display:none}main{padding:18px 14px 40px}.hero{border-radius:17px;padding:23px 19px}.hero h1{font-size:27px}.panel{padding:15px}.grid{grid-template-columns:1fr}.top-right{font-size:10px}}@media(prefers-reduced-motion:reduce){.live-dot,.panel{animation:none!important}}
 
+
+/* Shared ABLA 360 header and navigation — matched to the central dashboard */
+.top-left,.top-right,.brand{display:flex;align-items:center;gap:13px}
+.topbar{height:66px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,4vw,48px);position:sticky;top:0;z-index:50}
+.menu-toggle{width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:12px;font-size:20px;color:var(--navy);cursor:pointer}
+.brand-mark{width:37px;height:37px;border-radius:11px;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-weight:900;font-size:18px}
+.brand-name{font-size:15px;font-weight:850;letter-spacing:.4px;color:var(--navy)}
+.brand-sub{font-size:10px;color:var(--muted);letter-spacing:.5px}
+.school-pill{border:1px solid var(--line);border-radius:30px;padding:7px 11px;background:#fff}
+#abla360-global-nav{position:fixed;inset:0;z-index:1000;pointer-events:none;font-family:inherit}
+.abla-nav-backdrop{position:absolute;inset:0;background:rgba(7,18,30,.48);opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s ease;pointer-events:none}
+.abla-nav-backdrop.is-open{opacity:1;visibility:visible;pointer-events:auto}
+.abla-nav-links{position:absolute;left:0;top:0;height:100%;height:100dvh;width:min(330px,87vw);background:#fff;box-shadow:14px 0 42px rgba(0,0,0,.2);padding:0 15px 16px;display:flex;flex-direction:column;overflow-y:auto;transform:translateX(-105%);visibility:hidden;transition:transform .28s ease,visibility .28s ease;pointer-events:auto}
+.abla-nav-links.is-open{transform:translateX(0);visibility:visible}
+.abla-drawer-head{display:flex;align-items:center;justify-content:space-between;padding:20px 7px 18px;border-bottom:1px solid var(--line)}
+.abla-drawer-brand{display:flex;align-items:center;gap:10px}
+.abla-drawer-mark{width:39px;height:39px;border-radius:12px;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-weight:900;font-size:18px}
+.abla-drawer-brand strong,.abla-drawer-brand small,.abla-drawer-footer strong,.abla-drawer-footer small{display:block}
+.abla-drawer-brand strong{font-size:14px;color:var(--navy)}
+.abla-drawer-brand small{font-size:10px;color:var(--muted)}
+.abla-nav-close{width:34px;height:34px;border:0;border-radius:9px;background:#f0f3f6;color:#445366;font-size:23px;cursor:pointer}
+.abla-drawer-section{padding:18px 10px 7px;color:#96a0ab;font-size:9px;font-weight:850;letter-spacing:1.3px}
+.abla-nav-links>a{display:flex;align-items:center;gap:12px;padding:10px;border-radius:10px;text-decoration:none;color:#2a3949;font-size:12px;font-weight:650;min-height:42px}
+.abla-nav-links>a:hover,.abla-nav-links>a:focus-visible{background:#f1f5f8;outline:none}
+.abla-link-icon{width:29px;height:29px;display:grid;place-items:center;border-radius:9px;background:#edf2f6;color:var(--navy);font-size:15px}
+.abla-drawer-footer{margin-top:auto;border-top:1px solid var(--line);padding:15px 7px 3px;display:flex;gap:10px;align-items:center}
+.abla-footer-mark{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--navy);color:var(--gold);font-weight:900}
+.abla-drawer-footer strong{font-size:10px;color:var(--navy)}
+.abla-drawer-footer small{font-size:9px;color:var(--muted)}
+@media(max-width:560px){.topbar{height:60px;padding:0 14px}.brand-sub,.school-pill{display:none}}
+
 </style>
 <link rel="manifest" href="./manifest.webmanifest"><script src="./offline.js" defer></script>
 </head>
 <body>
 <header class="topbar"><div class="top-left"><button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="abla-nav-links">☰</button><div class="brand"><div class="brand-mark">A</div><div><div class="brand-name">ABLA 360</div><div class="brand-sub">SCHOOL MANAGEMENT</div></div></div></div><div class="top-right"><span class="school-pill">AMPONTUAH BEST LINK ACADEMY</span><span id="today-date"></span></div></header>
-<nav id="abla360-global-nav" aria-label="ABLA 360 navigation"><div class="abla-nav-backdrop" id="abla-nav-backdrop"></div><aside class="abla-nav-links" id="abla-nav-links" aria-label="Main menu">
-<div class="abla-drawer-head"><div class="abla-drawer-brand"><span class="abla-drawer-mark">A</span><span><strong>ABLA 360</strong><small>School workspace</small></span></div><button class="abla-nav-close" type="button" aria-label="Close menu">×</button></div>
-<div class="abla-drawer-section">OVERVIEW</div><a href="./ABLA_360_Central_Dashboard.html"><span class="abla-link-icon">⌂</span>Dashboard</a><div class="abla-drawer-section">LEADERSHIP</div><a href="./ABLA_360_Staff_Management.html"><span class="abla-link-icon">♙</span>Staff Management</a>
-<div class="abla-drawer-section">ACADEMIC &amp; SCHOOL</div><a href="./index.html"><span class="abla-link-icon">▣</span>Student Registry</a><a href="./ABLA_360_Attendance_Settings.html"><span class="abla-link-icon">◷</span>Attendance Settings</a><a href="./ABLA_360_Daily_Teaching_Confirmation.html"><span class="abla-link-icon">✓</span>Teaching Confirmation</a><a href="./ABLA_360_School_Calendar.html"><span class="abla-link-icon">▦</span>School Calendar</a><a href="./ABLA_360_Academic_Calendar.html"><span class="abla-link-icon">▤</span>Academic Calendar</a><a href="./ABLA_360_Academic_Performance_Report_Cards.html"><span class="abla-link-icon">▥</span>Academic Performance &amp; Report Cards</a><a href="./ABLA_360_Staff_Communications.html"><span class="abla-link-icon">✉</span>Staff Communications</a>
-<div class="abla-drawer-section">FINANCE &amp; FAMILY</div><a href="./ABLA_360_Invoices_Integrated_Fixed.html"><span class="abla-link-icon">▧</span>Invoices</a><a href="./ABLA_360_Family_Statements_Integrated.html"><span class="abla-link-icon">▤</span>Family Statements</a><a href="./ABLA_360_Parent_Portal.html"><span class="abla-link-icon">♧</span>Parent Portal</a><a href="./ABLA_360_Finance_Recording.html"><span class="abla-link-icon">₵</span>Finance Recording</a><a href="./ABLA_360_Financial_Year_Setup.html"><span class="abla-link-icon">₵</span>Financial Year Setup</a><a href="./ABLA_360_Finance_Control_Centre.html"><span class="abla-link-icon">▤</span>Finance Control Centre</a>
-<div class="abla-drawer-footer"><span class="abla-footer-mark">A</span><span><strong>Ampontuah Best Link Academy</strong><small>We Inspire, We Learn, We Link</small></span></div></aside></nav>
+<nav id="abla360-global-nav" aria-label="ABLA 360 navigation">
+ <div class="abla-nav-backdrop" id="abla-nav-backdrop"></div>
+ <aside class="abla-nav-links" id="abla-nav-links" aria-label="Main menu">
+  <div class="abla-drawer-head"><div class="abla-drawer-brand"><span class="abla-drawer-mark">A</span><span><strong>ABLA 360</strong><small>School workspace</small></span></div><button class="abla-nav-close" type="button" aria-label="Close menu">×</button></div>
+  <div class="abla-drawer-section">OVERVIEW</div>
+  <a href="./ABLA_360_Central_Dashboard.html"><span class="abla-link-icon">⌂</span>Dashboard</a>
+  <div class="abla-drawer-section">LEADERSHIP</div>
+  <a href="./ABLA_360_Staff_Management.html"><span class="abla-link-icon">♙</span>Staff Management</a>
+  <div class="abla-drawer-section">ACADEMIC & SCHOOL</div>
+  <a href="./index.html"><span class="abla-link-icon">▣</span>Student Registry</a>
+  <a href="./ABLA_360_Attendance_Settings.html"><span class="abla-link-icon">◷</span>Attendance Settings</a>
+  <a href="./ABLA_360_Daily_Teaching_Confirmation.html"><span class="abla-link-icon">✓</span>Teaching Confirmation</a>
+  <a href="./ABLA_360_School_Calendar.html"><span class="abla-link-icon">▦</span>School Calendar</a>
+  <a href="./ABLA_360_Academic_Calendar.html"><span class="abla-link-icon">▤</span>Academic Calendar</a>
+  <a href="./ABLA_360_Academic_Performance_Report_Cards.html"><span class="abla-link-icon">▥</span>Academic Performance &amp; Report Cards</a>
+  <a href="./ABLA_360_Staff_Communications.html"><span class="abla-link-icon">✉</span>Staff Communications</a>
+  <div class="abla-drawer-section">FINANCE & FAMILY</div>
+  <a href="./ABLA_360_Invoices_Integrated_Fixed.html"><span class="abla-link-icon">▧</span>Invoices</a>
+  <a href="./ABLA_360_Family_Statements_Integrated.html"><span class="abla-link-icon">▤</span>Family Statements</a>
+  <a href="./ABLA_360_Parent_Portal.html"><span class="abla-link-icon">♧</span>Parent Portal</a>
+  <a href="./ABLA_360_Finance_Recording.html"><span class="abla-link-icon">₵</span>Finance Recording</a>
+  <a href="./ABLA_360_Financial_Year_Setup.html"><span class="abla-link-icon">₵</span>Financial Year Setup</a>
+  <a href="./ABLA_360_Finance_Control_Centre.html"><span class="abla-link-icon">▤</span>Finance Control Centre</a>
+  <div class="abla-drawer-footer"><span class="abla-footer-mark">A</span><span><strong>Ampontuah Best Link Academy</strong><small>We Inspire, We Learn, We Link</small></span></div>
+ </aside>
+</nav>
 <main>
  <section class="hero"><div class="hero-content"><div class="eyebrow">School operations · Attendance management</div><h1>Attendance Settings</h1><p>Configure the official school day, lateness grace period and closing time. These rules guide pupil arrival and departure records across ABLA 360.</p><div class="hero-meta"><span class="meta-chip"><i class="live-dot"></i> Attendance configuration</span><span class="meta-chip">Authorised leadership access</span></div></div></section>
  <div id="message" class="status">Connecting securely to ABLA 360…</div>
@@ -73,12 +124,92 @@ main{max-width:1260px;padding:30px clamp(16px,4vw,48px) 56px}
  </div>
  <div class="foot">© Ampontuah Best Link Academy · ABLA 360</div>
 </main>
-<script>(function(){
-const b=document.querySelector('.menu-toggle'),m=document.getElementById('abla-nav-links'),o=document.getElementById('abla-nav-backdrop'),x=document.querySelector('.abla-nav-close');
-function toggle(open){m.classList.toggle('is-open',open);o.classList.toggle('is-open',open);b.setAttribute('aria-expanded',String(open));m.setAttribute('aria-hidden',String(!open));document.body.style.overflow=open?'hidden':'';if(open)x.focus();else b.focus();}
-m.setAttribute('aria-hidden','true');b.addEventListener('click',()=>toggle(true));x.addEventListener('click',()=>toggle(false));o.addEventListener('click',()=>toggle(false));m.addEventListener('click',e=>{if(e.target.closest('a'))toggle(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contains('is-open'))toggle(false)});
-document.getElementById('today-date').textContent=new Intl.DateTimeFormat('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).format(new Date());
-})();</script>
+<script>
+(function(){
+ const menuButton=document.querySelector('.menu-toggle');
+ const menu=document.getElementById('abla-nav-links');
+ const backdrop=document.getElementById('abla-nav-backdrop');
+ const closeButton=document.querySelector('.abla-nav-close');
+ function setMenu(open){
+  menu.classList.toggle('is-open',open);backdrop.classList.toggle('is-open',open);
+  menuButton.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-hidden',String(!open));
+  document.body.style.overflow=open?'hidden':'';
+  if(open)closeButton.focus();else menuButton.focus();
+ }
+ menu.setAttribute('aria-hidden','true');
+ menuButton.addEventListener('click',()=>setMenu(true));
+ closeButton.addEventListener('click',()=>setMenu(false));
+ backdrop.addEventListener('click',()=>setMenu(false));
+ menu.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('is-open'))setMenu(false)});
+ const date=document.getElementById('today-date');
+ date.textContent=new Intl.DateTimeFormat('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).format(new Date());
+})();
+(function(){
+ const $=id=>document.getElementById(id);
+ const animateValue=(el,value)=>{
+  const match=String(value).match(/-?\d[\d,]*(?:\.\d+)?/);
+  if(!match||window.matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=value;return;}
+  const target=Number(match[0].replace(/,/g,''));
+  if(!Number.isFinite(target)){el.textContent=value;return;}
+  const decimals=(match[0].split('.')[1]||'').length;
+  const prefix=String(value).slice(0,match.index),suffix=String(value).slice(match.index+match[0].length);
+  const start=performance.now(),duration=650;
+  const frame=now=>{
+   const progress=Math.min(1,(now-start)/duration);
+   const eased=1-Math.pow(1-progress,3);
+   const current=target*eased;
+   const formatted=current.toLocaleString('en-GH',{minimumFractionDigits:decimals,maximumFractionDigits:decimals});
+   el.textContent=prefix+formatted+suffix;
+   if(progress<1)requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+ };
+ const set=(id,value,note)=>{if($(id)){if(['overviewPupils','overviewFees','overviewTeaching'].includes(id))animateValue($(id),value);else $(id).textContent=value;}if(note&&$(id+'Note'))$(id+'Note').textContent=note;};
+ // The Student Registry currently stores records in this browser, not in the shared cloud database.
+ try{
+  const raw=JSON.parse(localStorage.getItem('abla360_students_v1')||'[]');
+  const pupils=Array.isArray(raw)?raw.filter(s=>s&&typeof s.fullName==='string'&&typeof s.admission==='string'):[];
+  const active=pupils.filter(s=>(s.status||'Active')==='Active').length;
+  set('overviewPupils',String(pupils.length),active+' active · '+pupils.length+' saved on this device');
+ }catch(e){set('overviewPupils','Unavailable','Could not read this device’s Student Registry');}
+ // Finance and teaching summaries are read-only and use the signed-in ABLA staff session.
+ try{
+  const db=window.supabase.createClient('https://ffpxqqwtxfffmvmacweo.supabase.co','sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og');
+  db.auth.getSession().then(async({data,error})=>{
+   if(error||!data.session){
+    set('overviewFees','Sign in required','Open Finance Recording and sign in to load figures');
+    set('overviewTeaching','Sign in required','Open Teaching Confirmation and sign in to load reports');
+    return;
+   }
+   try{
+    let total=0,rows=[],from=0,chunk=1000;
+    while(true){
+     const q=await db.from('payments').select('amount,receipt_number').order('received_at',{ascending:false}).range(from,from+chunk-1);
+     if(q.error)throw q.error;
+     const batch=q.data||[];rows=rows.concat(batch);
+     if(batch.length<chunk)break;
+     from+=chunk;
+    }
+    const genuine=rows.filter(x=>!String(x.receipt_number||'').startsWith('ABLA-TEST-'));
+    total=genuine.reduce((sum,x)=>sum+(Number(x.amount)||0),0);
+    set('overviewFees','GHS '+total.toLocaleString('en-GH',{minimumFractionDigits:2,maximumFractionDigits:2}),genuine.length+' genuine receipt(s) recorded · test receipts excluded');
+   }catch(e){set('overviewFees','Unavailable','Finance records could not be read for this account');}
+   try{
+    const [approved,pending]=await Promise.all([
+     db.from('school_calendar_day_confirmations').select('id',{count:'exact',head:true}).eq('review_status','approved'),
+     db.from('school_calendar_day_confirmations').select('id',{count:'exact',head:true}).eq('review_status','pending')
+    ]);
+    if(approved.error||pending.error)throw approved.error||pending.error;
+    set('overviewTeaching',String(approved.count||0)+' approved',(pending.count||0)+' awaiting leadership review');
+   }catch(e){set('overviewTeaching','Unavailable','Teaching reports could not be read for this account');}
+  });
+ }catch(e){
+  set('overviewFees','Unavailable','Finance connection could not be started');
+  set('overviewTeaching','Unavailable','Teaching reports connection could not be started');
+ }
+})();
+</script>
 <script>
 (() => {
  const SUPABASE_URL='https://ffpxqqwtxfffmvmacweo.supabase.co';
