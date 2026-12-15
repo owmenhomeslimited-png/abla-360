@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111827">
+<title>ABLA 360 — Attendance Settings</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#0b1020;--panel:#151d30;--panel2:#1b2740;--line:#293247;--ink:#eef2ff;--muted:#9ca3af;--blue:#6366f1;--cyan:#67e8f9;--green:#34d399;--amber:#fbbf24;--red:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#1d2c5555,transparent 38%),var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+.top{position:sticky;top:0;z-index:5;background:#111827ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:13px 18px}.topin{max-width:1050px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:850;letter-spacing:.4px}.brand small{display:block;color:var(--muted);font-size:10px;font-weight:600;letter-spacing:1px}.top a{color:#c7d2fe;text-decoration:none;border:1px solid #394563;border-radius:9px;padding:8px 11px;font-size:12px}
+main{max-width:1050px;margin:28px auto;padding:0 16px 50px}.eyebrow{color:#a5b4fc;font-size:10px;letter-spacing:1.6px;font-weight:850;text-transform:uppercase}h1{font-size:clamp(25px,4vw,34px);margin:7px 0;color:#f8fafc}p{color:var(--muted)}.intro{max-width:700px;margin:0 0 22px}
+.status{padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin:16px 0;color:#cbd5e1}.status.good{border-color:#166b51;background:#102b29}.status.warn{border-color:#76591b;background:#2a2415}.status.error{border-color:#7f3043;background:#301923}
+.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(240px,.8fr);gap:15px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:20px;box-shadow:0 14px 35px #0003}.panel h2{margin:0 0 5px;font-size:17px}.sub{font-size:12px;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{margin-bottom:14px}label{display:block;color:#cbd5e1;font-size:12px;font-weight:750;margin:0 0 6px}input{width:100%;border:1px solid #3a4762;border-radius:10px;background:#0e172a;color:#fff;padding:12px;font:inherit;font-size:16px}input:focus{outline:2px solid #818cf8;border-color:#818cf8}input[type=time]{min-height:46px}.hint{font-size:11px;color:var(--muted);margin-top:5px}
+button{border:0;border-radius:10px;padding:12px 16px;background:linear-gradient(120deg,#4f46e5,#2563eb);color:white;font-weight:800;font-size:13px;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:8px}.secondary{background:#26334d;border:1px solid #405071}.facts{display:grid;gap:10px;margin-top:15px}.fact{padding:12px;border-radius:11px;background:var(--panel2);border:1px solid #2b3853}.fact b{display:block;font-size:12px;color:#e0e7ff}.fact span{font-size:12px;color:var(--muted)}.role-note{font-size:11px;color:#a5b4fc;margin-top:14px}.foot{margin-top:22px;text-align:center;font-size:10px;color:#64748b}
+@media(max-width:720px){.layout{grid-template-columns:1fr}.panel{padding:16px}}@media(max-width:460px){.grid{grid-template-columns:1fr}.topin{align-items:flex-start}}
+</style>
+<link rel="manifest" href="./manifest.webmanifest"><script src="./offline.js" defer></script>
+</head>
+<body>
+<header class="top"><div class="topin"><div class="brand">ABLA 360 <small>SCHOOL OPERATIONS</small></div><a href="./ABLA_360_Central_Dashboard.html">← Dashboard</a></div></header>
+<main>
+ <div class="eyebrow">Attendance management · Configuration</div>
+ <h1>Attendance Settings</h1>
+ <p class="intro">Set the school’s official attendance times and lateness grace period. These rules are applied when staff record pupil arrivals. Changes are restricted to the proprietor and authorised administrators.</p>
+ <div id="message" class="status">Connecting securely to ABLA 360…</div>
+ <div class="layout">
+  <section class="panel">
+   <h2>School day rules</h2>
+   <p class="sub">No times are pre-filled. Save the actual school rules when they are confirmed.</p>
+   <form id="settingsForm">
+    <div class="grid">
+     <div class="field"><label for="startTime">Official opening time</label><input id="startTime" type="time" required><div class="hint">The time used to begin calculating lateness.</div></div>
+     <div class="field"><label for="graceMinutes">Lateness grace period (minutes)</label><input id="graceMinutes" type="number" min="0" max="240" step="1" inputmode="numeric" placeholder="e.g. 10" required><div class="hint">Pupils arriving after opening time plus this period are marked late.</div></div>
+     <div class="field"><label for="endTime">Official closing time</label><input id="endTime" type="time" required><div class="hint">Used to identify early departures.</div></div>
+    </div>
+    <div class="actions"><button id="saveBtn" type="submit">Save attendance rules</button><button id="refreshBtn" class="secondary" type="button">Refresh settings</button></div>
+   </form>
+   <div class="role-note">Every successful change is recorded in ABLA 360’s audit log with the responsible staff account.</div>
+  </section>
+  <aside class="panel">
+   <h2>Current configuration</h2>
+   <p class="sub">Live values returned by the attendance settings service.</p>
+   <div class="facts">
+    <div class="fact"><b>Opening time</b><span id="currentStart">Not configured</span></div>
+    <div class="fact"><b>Grace period</b><span id="currentGrace">Not configured</span></div>
+    <div class="fact"><b>Closing time</b><span id="currentEnd">Not configured</span></div>
+    <div class="fact"><b>Last updated</b><span id="currentUpdated">Not yet configured</span></div>
+   </div>
+  </aside>
+ </div>
+ <div class="foot">© Ampontuah Best Link Academy · ABLA 360</div>
+</main>
+<script>
+(() => {
+ const SUPABASE_URL='https://ffpxqqwtxfffmvmacweo.supabase.co';
+ const SUPABASE_KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
+ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ const $=id=>document.getElementById(id);
+ const message=(text,kind='')=>{const el=$('message');el.textContent=text;el.className='status'+(kind?' '+kind:'')};
+ const fmtTime=value=>value?String(value).slice(0,5):'Not configured';
+ async function load(){
+  $('refreshBtn').disabled=true;
+  try{
+   const {data:sessionData,error:sessionError}=await db.auth.getSession();
+   if(sessionError)throw sessionError;
+   if(!sessionData.session){message('Please sign in to ABLA 360 first, then return to Attendance Settings.','warn');return;}
+   const {data,error}=await db.rpc('staff_get_attendance_settings');
+   if(error)throw error;
+   if(!data||data.configured!==true){
+    $('startTime').value='';$('graceMinutes').value='';$('endTime').value='';
+    $('currentStart').textContent='Not configured';$('currentGrace').textContent='Not configured';$('currentEnd').textContent='Not configured';$('currentUpdated').textContent='Not yet configured';
+    message('Settings have not yet been configured. Enter the approved school times and save them.','warn');
+    return;
+   }
+   $('startTime').value=fmtTime(data.school_day_start_time)==='Not configured'?'':fmtTime(data.school_day_start_time);
+   $('graceMinutes').value=data.late_after_minutes??'';
+   $('endTime').value=fmtTime(data.school_day_end_time)==='Not configured'?'':fmtTime(data.school_day_end_time);
+   $('currentStart').textContent=fmtTime(data.school_day_start_time);
+   $('currentGrace').textContent=data.late_after_minutes==null?'Not configured':data.late_after_minutes+' minutes';
+   $('currentEnd').textContent=fmtTime(data.school_day_end_time);
+   $('currentUpdated').textContent=data.updated_at?new Date(data.updated_at).toLocaleString('en-GB'):'Not recorded';
+   message('Attendance settings loaded securely.','good');
+  }catch(e){message(e.message||'Could not load attendance settings. Check your sign-in and permissions.','error');}
+  finally{$('refreshBtn').disabled=false;}
+ }
+ $('settingsForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const start=$('startTime').value,end=$('endTime').value,grace=Number($('graceMinutes').value);
+  if(!start||!end||!Number.isInteger(grace)||grace<0||grace>240){message('Enter valid opening and closing times and a grace period from 0 to 240 minutes.','error');return;}
+  if(start>=end){message('Closing time must be later than opening time.','error');return;}
+  $('saveBtn').disabled=true;message('Saving attendance rules…');
+  try{
+   const {data,error}=await db.rpc('staff_update_attendance_settings',{p_start_time:start,p_late_after_minutes:grace,p_end_time:end});
+   if(error)throw error;
+   if(!data||data.success!==true)throw new Error('The settings service did not confirm the update.');
+   message('Attendance rules saved successfully. The change has been recorded in the audit log.','good');
+   await load();
+  }catch(e){message(e.message||'Could not save attendance settings.','error');}
+  finally{$('saveBtn').disabled=false;}
+ });
+ $('refreshBtn').addEventListener('click',load);
+ db.auth.onAuthStateChange((_event,session)=>{if(session)load();});
+ load();
+})();
+</script>
+</body>
+</html>
