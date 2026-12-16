@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10243a">
+<title>ABLA 360 — Classroom Attendance</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="manifest" href="./manifest.webmanifest"><script src="./offline.js" defer></script>
+<style>
+:root{--navy:#10243a;--navy2:#193a56;--gold:#d6b66f;--ink:#1b2938;--muted:#728092;--bg:#f4f6f9;--line:#e5eaf0;--white:#fff;--green:#19845a;--amber:#89691f;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}button,input,select,textarea{font:inherit}
+.top{background:var(--navy);color:#fff;padding:18px max(18px,calc((100% - 1160px)/2));border-bottom:4px solid var(--gold)}.brand{display:flex;align-items:center;gap:12px;max-width:1160px;margin:auto}.mark{width:42px;height:42px;border:2px solid var(--gold);border-radius:12px;display:grid;place-items:center;color:var(--gold);font-weight:900;font-size:18px}.brand h1{font-size:20px;margin:0}.brand p{margin:2px 0 0;color:#d6e0e8;font-size:12px}
+main{max-width:1160px;margin:22px auto;padding:0 16px 40px}.hero{margin-bottom:18px}.eyebrow{color:var(--amber);font-size:10px;letter-spacing:1.3px;font-weight:800;text-transform:uppercase}.hero h2{font-size:clamp(25px,4vw,32px);line-height:1.2;margin:7px 0;color:var(--navy)}.hero p{color:var(--muted);max-width:800px;margin:0;font-size:14px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px;margin-bottom:16px;box-shadow:0 8px 28px rgba(16,36,58,.06)}.panel h3{color:var(--navy);margin:2px 0 5px;font-size:18px}.sub{color:var(--muted);font-size:13px;margin:0 0 15px}
+.status{font-size:13px;margin:12px 0;padding:10px 12px;border-radius:9px;background:#eef3f7;color:#425466;border:1px solid var(--line)}.status.good{border-color:#b8e0c7;background:#edf8f1;color:#176b43}.status.warn{border-color:#efdfb7;background:#fff8e8;color:#89691f}.status.error{border-color:#f2cbc6;background:#fff0ef;color:var(--red)}
+.auth{max-width:560px;margin:18px auto}.auth a{color:var(--navy);font-weight:700}.toolbar{display:grid;grid-template-columns:minmax(220px,1fr) auto auto;gap:12px;align-items:end}.field label{display:block;font-size:12px;font-weight:700;color:#425466;margin:0 0 5px}.field input,.field select,.pupil select,.pupil textarea{width:100%;border:1px solid #cbd6df;border-radius:8px;padding:10px;background:#fff;color:var(--ink)}
+button{cursor:pointer;border:0;border-radius:9px;padding:10px 15px;background:var(--navy);color:#fff;font-weight:700}button.secondary{background:#fff;color:var(--navy);border:1px solid var(--line)}button:disabled{opacity:.6;cursor:wait}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}.metric{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px}.metric small{display:block;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.5px}.metric strong{display:block;color:var(--navy);font-size:24px;margin-top:3px}
+.class-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px}.class-head h3{margin:0;color:var(--navy);font-size:18px}.class-head span{font-size:12px;color:var(--muted)}
+.pupil-list{display:grid;gap:9px}.pupil{display:grid;grid-template-columns:minmax(180px,1.2fr) minmax(145px,.75fr) minmax(180px,1fr) auto;gap:10px;align-items:center;padding:11px;border:1px solid #edf1f4;border-radius:10px;background:#fff}.pupil-name{font-weight:750;color:var(--navy)}.pupil-meta{font-size:11px;color:var(--muted)}.pupil select{min-width:0}.pupil textarea{min-height:40px;resize:vertical;font-size:12px}.pupil button{white-space:nowrap;padding:9px 12px;font-size:12px}.saved{font-size:10px;color:var(--green);font-weight:700;margin-top:3px}.gate{font-size:10px;color:#48637b;margin-top:3px}.empty{text-align:center;padding:28px;color:var(--muted)}.note{font-size:12px;color:var(--muted);margin-top:12px}.foot{text-align:center;color:var(--muted);font-size:11px;margin:22px 0}
+@media(max-width:780px){.toolbar{grid-template-columns:1fr 1fr}.toolbar .field{grid-column:1/-1}.cards{grid-template-columns:repeat(2,1fr)}.pupil{grid-template-columns:1fr 1fr}.pupil .identity{grid-column:1/-1}.pupil .notes{grid-column:1/-1}.pupil button{width:100%}}
+@media(max-width:430px){.toolbar{grid-template-columns:1fr}.toolbar .field{grid-column:auto}.pupil{grid-template-columns:1fr}.pupil .identity,.pupil .notes{grid-column:auto}.pupil button{width:100%}.panel{padding:14px}}
+</style></head>
+<body>
+<nav id="abla360-global-nav" aria-label="ABLA 360 system navigation" style="position:sticky;top:0;z-index:9999;background:#101d35;color:#fff;padding:10px 12px;border-bottom:3px solid #d6b66f;font-family:Arial,sans-serif"><div style="max-width:1200px;margin:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><strong style="color:#f0cf79;margin-right:8px">ABLA 360</strong><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Central_Dashboard.html">Dashboard</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./index.html">Student Registry</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Attendance_Settings.html">Attendance Settings</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Attendance_Discrepancy_Report.html">Attendance Discrepancies</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Staff_Communications.html">Staff Communications</a></div></nav>
+<header class="top"><div class="brand"><div class="mark">A</div><div><h1>ABLA 360</h1><p>AMPONTUAH BEST LINK ACADEMY · WE INSPIRE, WE LEARN, WE LINK.</p></div></div></header>
+<main>
+<section class="hero"><div class="eyebrow">School operations · Daily pupil attendance</div><h2>Classroom Attendance</h2><p>Confirm each pupil's classroom attendance for today. Your assigned classes and active pupils are supplied by the secure attendance service. Gate arrival information is shown for comparison and is never overwritten by classroom confirmation.</p></section>
+<section id="authPanel" class="panel auth" hidden><h3>ABLA 360 sign-in required</h3><p class="sub">Sign in through the Student Registry, then return to this screen.</p><div class="status warn" id="authMessage">No active ABLA 360 session was found.</div><a href="./index.html">Open Student Registry sign-in</a></section>
+<section id="app" hidden>
+<div id="message" class="status">Checking your ABLA 360 access…</div>
+<section class="panel">
+<h3>Today's class register</h3><p class="sub">This is the current school day in Ghana. Only classes assigned to your staff account are displayed.</p>
+<div class="toolbar"><div class="field"><label for="search">Find a pupil</label><input id="search" type="search" placeholder="Search pupil name or admission number"></div><button id="refresh" class="secondary" type="button">Refresh register</button><button id="clearSearch" class="secondary" type="button">Clear search</button></div>
+<div class="note" id="dateLabel"></div>
+</section>
+<div class="cards"><div class="metric"><small>ASSIGNED CLASSES</small><strong id="classCount">—</strong></div><div class="metric"><small>ACTIVE PUPILS</small><strong id="pupilCount">—</strong></div><div class="metric"><small>CONFIRMED</small><strong id="confirmedCount">—</strong></div><div class="metric"><small>AWAITING CONFIRMATION</small><strong id="pendingCount">—</strong></div></div>
+<div id="roster"></div>
+<p class="note">Attendance choices: Present, Absent, Sick, Excused and Authorised leave. If you change a previously confirmed status, ABLA 360 will ask for a reason. Each confirmation is recorded in the attendance history.</p>
+</section>
+<div class="foot">© Ampontuah Best Link Academy · ABLA 360</div>
+</main>
+<script>
+(() => {
+ const SUPABASE_URL='https://ffpxqqwtxfffmvmacweo.supabase.co';
+ const SUPABASE_KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
+ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ const $=id=>document.getElementById(id);
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const message=(s,k='')=>{const el=$('message');el.textContent=s;el.className='status'+(k?' '+k:'');};
+ const todayGhana=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Accra',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ let rows=[],busy=false;
+ const fields=(r)=>({
+  id:r.student_id??r.pupil_id??r.id,
+  name:r.full_name??r.pupil_name??r.student_name??'Unnamed pupil',
+  admission:r.admission_number??r.student_admission_number??'',
+  className:r.class_name??r.classroom_class_name??'Unassigned class',
+  status:r.classroom_status??'',
+  notes:r.classroom_notes??'',
+  confirmed:r.classroom_confirmed_at??null,
+  arrival:r.arrival_at??null,
+  arrivalMethod:r.arrival_method??null,
+  attendance:r.attendance_status??null
+ });
+ const statuses=[['','Select status'],['present','Present'],['absent','Absent'],['sick','Sick'],['excused','Excused'],['authorised_leave','Authorised leave']];
+ function metrics(){
+  const f=rows.map(fields);$('pupilCount').textContent=f.length;
+  $('classCount').textContent=new Set(f.map(x=>x.className)).size;
+  $('confirmedCount').textContent=f.filter(x=>!!x.status).length;
+  $('pendingCount').textContent=f.filter(x=>!x.status).length;
+ }
+ function render(){
+  const q=$('search').value.trim().toLowerCase();
+  const grouped=new Map();
+  rows.map(fields).filter(p=>!q||(p.name+' '+p.admission+' '+p.className).toLowerCase().includes(q)).forEach(p=>{if(!grouped.has(p.className))grouped.set(p.className,[]);grouped.get(p.className).push(p);});
+  if(!grouped.size){$('roster').innerHTML='<section class="panel empty">'+(rows.length?'No pupils match your search.':'No pupils or assigned classes were returned for today. If this is unexpected, ask an administrator to verify your class assignment and today\'s instructional calendar.')+'</section>';return;}
+  $('roster').innerHTML=[...grouped.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([cls,pupils])=>'<section class="panel"><div class="class-head"><h3>'+esc(cls)+'</h3><span>'+pupils.length+' active pupil(s)</span></div><div class="pupil-list">'+pupils.map(p=>{
+   const opts=statuses.map(([v,l])=>'<option value="'+v+'" '+(p.status===v?'selected':'')+'>'+l+'</option>').join('');
+   const gate=p.arrival?'Gate arrival recorded · '+esc(new Date(p.arrival).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}))+(p.arrivalMethod?' · '+esc(p.arrivalMethod.toUpperCase()):''):'No gate arrival recorded';
+   return '<article class="pupil" data-student="'+esc(p.id)+'"><div class="identity"><div class="pupil-name">'+esc(p.name)+'</div><div class="pupil-meta">'+esc(p.admission)+' · '+esc(p.className)+'</div><div class="gate">'+gate+'</div>'+(p.confirmed?'<div class="saved">Classroom confirmed</div>':'')+'</div><div><label>Classroom status</label><select class="status-choice" aria-label="Classroom status for '+esc(p.name)+'">'+opts+'</select></div><div class="notes"><label>Teacher note (optional)</label><textarea class="pupil-note" maxlength="1000" rows="1" placeholder="Add a brief note">'+esc(p.notes)+'</textarea></div><button class="save-one" type="button">Save confirmation</button></article>';
+  }).join('')+'</div></section>').join('');
+  document.querySelectorAll('.save-one').forEach(btn=>btn.addEventListener('click',()=>saveOne(btn)));
+ }
+ async function load(){
+  if(busy)return;busy=true;$('refresh').disabled=true;message('Loading your assigned class register…');
+  try{
+   const {data:sessionData,error:sessionError}=await db.auth.getSession();if(sessionError)throw sessionError;
+   if(!sessionData.session){$('app').hidden=true;$('authPanel').hidden=false;return;}
+   const {data,error}=await db.rpc('staff_class_attendance_roster_v1');if(error)throw error;
+   rows=Array.isArray(data)?data:(data?[data]:[]);
+   $('dateLabel').textContent='School date: '+new Date(todayGhana()+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+   metrics();render();message('Class register loaded securely. '+rows.length+' active pupil record(s) returned.','good');
+  }catch(e){rows=[];metrics();$('roster').innerHTML='';message(e?.message||'Could not load your assigned class register.','error');}
+  finally{busy=false;$('refresh').disabled=false;}
+ }
+ async function saveOne(btn){
+  const card=btn.closest('.pupil'),studentId=card.dataset.student,choice=card.querySelector('.status-choice').value,note=card.querySelector('.pupil-note').value.trim();
+  if(!choice){message('Choose a classroom status before saving.','warn');return;}
+  const existing=rows.map(fields).find(p=>String(p.id)===String(studentId));
+  let reason=null;
+  if(existing?.status&&existing.status!==choice){
+   reason=prompt('You are changing a previously confirmed classroom status. Enter the reason for this correction (at least 3 characters):');
+   if(reason===null)return;
+   reason=reason.trim();if(reason.length<3||reason.length>250){message('The correction reason must be between 3 and 250 characters.','error');return;}
+  }
+  btn.disabled=true;btn.textContent='Saving…';
+  try{
+   const {data,error}=await db.rpc('staff_class_attendance_confirm_v1',{p_student_id:studentId,p_classroom_status:choice,p_classroom_notes:note||null,p_reason:reason});
+   if(error)throw error;
+   const result=Array.isArray(data)?data[0]:data;
+   if(result&&result.success===false)throw new Error(result.message||'The attendance service did not confirm the save.');
+   message('Classroom attendance saved for '+(existing?.name||'the pupil')+'.','good');
+   await load();
+  }catch(e){message(e?.message||'Could not save this classroom confirmation.','error');btn.disabled=false;btn.textContent='Save confirmation';}
+ }
+ $('refresh').addEventListener('click',load);$('search').addEventListener('input',render);$('clearSearch').addEventListener('click',()=>{$('search').value='';render();});
+ db.auth.onAuthStateChange((_event,session)=>{if(!session){$('app').hidden=true;$('authPanel').hidden=false;$('authMessage').textContent='Your ABLA 360 session has ended. Sign in again to continue.';}});
+ (async()=>{const {data,error}=await db.auth.getSession();if(error){$('authPanel').hidden=false;$('authMessage').textContent=error.message;return;}if(!data.session){$('authPanel').hidden=false;return;}$('app').hidden=false;await load();})();
+})();
+</script></body></html>
