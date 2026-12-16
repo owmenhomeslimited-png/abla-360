@@ -59,9 +59,9 @@ button{cursor:pointer;border:0;border-radius:9px;padding:10px 15px;background:va
 </main>
 <script>
 (() => {
- const URL='https://ffpxqqwtxfffmvmacweo.supabase.co';
+ const SUPABASE_URL='https://ffpxqqwtxfffmvmacweo.supabase.co';
  const KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
- const db=window.supabase.createClient(URL,KEY);
+ const db=window.supabase.createClient(SUPABASE_URL,KEY);
  const $=id=>document.getElementById(id);
  const message=(s,k='')=>{const el=$('message');el.textContent=s;el.className='status'+(k?' '+k:'');};
  const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
