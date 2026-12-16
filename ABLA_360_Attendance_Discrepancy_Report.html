@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10243a">
+<title>ABLA 360 — Attendance Discrepancy Report</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#10243a;--navy2:#193a56;--gold:#d6b66f;--ink:#1b2938;--muted:#728092;--bg:#f4f6f9;--line:#e5eaf0;--white:#fff;--green:#19845a;--amber:#89691f;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+button,input{font:inherit}.top{background:var(--navy);color:#fff;padding:18px max(18px,calc((100% - 1160px)/2));border-bottom:4px solid var(--gold)}
+.brand{display:flex;align-items:center;gap:12px;max-width:1160px;margin:auto}.mark{width:42px;height:42px;border:2px solid var(--gold);border-radius:12px;display:grid;place-items:center;color:var(--gold);font-weight:900;font-size:18px}.brand h1{font-size:20px;margin:0}.brand p{margin:2px 0 0;color:#d6e0e8;font-size:12px}
+main{max-width:1160px;margin:22px auto;padding:0 16px 40px}
+.hero{margin-bottom:18px}.eyebrow{color:var(--amber);font-size:10px;letter-spacing:1.3px;font-weight:800;text-transform:uppercase}.hero h2{font-size:clamp(25px,4vw,32px);line-height:1.2;margin:7px 0;color:var(--navy)}.hero p{color:var(--muted);max-width:780px;margin:0;font-size:14px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px;margin-bottom:16px;box-shadow:0 8px 28px rgba(16,36,58,.06)}.panel h3{color:var(--navy);margin:2px 0 5px;font-size:18px}.sub{color:var(--muted);font-size:13px;margin:0 0 15px}
+.status{font-size:13px;margin:12px 0;padding:10px 12px;border-radius:9px;background:#eef3f7;color:#425466;border:1px solid var(--line)}.status.good{border-color:#b8e0c7;background:#edf8f1;color:#176b43}.status.warn{border-color:#efdfb7;background:#fff8e8;color:#89691f}.status.error{border-color:#f2cbc6;background:#fff0ef;color:var(--red)}
+.auth{max-width:560px;margin:18px auto}.auth a{color:var(--navy);font-weight:700}
+.filters{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}.field label{display:block;font-size:12px;font-weight:700;color:#425466;margin:0 0 5px}.field input{width:100%;border:1px solid #cbd6df;border-radius:8px;padding:11px;background:#fff;color:var(--ink)}
+button{cursor:pointer;border:0;border-radius:9px;padding:10px 15px;background:var(--navy);color:#fff;font-weight:700}button.secondary{background:#fff;color:var(--navy);border:1px solid var(--line)}button:disabled{opacity:.6;cursor:wait}
+.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}.card small{display:block;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.4px}.card strong{display:block;color:var(--navy);font-size:26px;margin-top:4px}
+.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:980px}th,td{text-align:left;padding:10px 9px;border-bottom:1px solid #edf1f4;vertical-align:top;font-size:12px}th{font-size:10px;text-transform:uppercase;color:var(--muted);letter-spacing:.5px;white-space:nowrap}td strong{color:var(--navy)}.tag{display:inline-block;padding:4px 7px;border-radius:20px;background:#fff3df;color:#795616;font-size:10px;font-weight:800;white-space:nowrap}.empty{text-align:center;padding:30px;color:var(--muted)}
+.note{font-size:12px;color:var(--muted);margin-top:10px}.foot{text-align:center;color:var(--muted);font-size:11px;margin:22px 0}
+@media(max-width:700px){.filters{grid-template-columns:1fr 1fr}.filters .actions{grid-column:1/-1}.cards{grid-template-columns:repeat(2,1fr)}main{margin-top:16px}.panel{padding:14px}}
+@media(max-width:430px){.filters{grid-template-columns:1fr}.filters .actions{grid-column:auto}.cards{gap:8px}.card{padding:11px}}
+</style>
+<link rel="manifest" href="./manifest.webmanifest"><script src="./offline.js" defer></script>
+</head>
+<body>
+<nav id="abla360-global-nav" aria-label="ABLA 360 system navigation" style="position:sticky;top:0;z-index:9999;background:#101d35;color:#fff;padding:10px 12px;border-bottom:3px solid #d6b66f;font-family:Arial,sans-serif"><div style="max-width:1200px;margin:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><strong style="color:#f0cf79;margin-right:8px">ABLA 360</strong><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Central_Dashboard.html">Dashboard</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./index.html">Student Registry</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Attendance_Settings.html">Attendance Settings</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Attendance_Discrepancy_Report.html">Attendance Discrepancies</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Staff_Communications.html">Staff Communications</a></div></nav>
+<header class="top"><div class="brand"><div class="mark">A</div><div><h1>ABLA 360</h1><p>AMPONTUAH BEST LINK ACADEMY · WE INSPIRE, WE LEARN, WE LINK.</p></div></div></header>
+<main>
+<section class="hero"><div class="eyebrow">School operations · Leadership oversight</div><h2>Attendance Discrepancy Report</h2><p>Review differences between classroom confirmation and gate attendance. This report is restricted to active proprietors and administrators. It displays recorded evidence without automatically changing either attendance source.</p></section>
+<section id="authPanel" class="panel auth" hidden><h3>Leadership sign-in required</h3><p class="sub">Sign in to ABLA 360 with your authorised proprietor or administrator account, then return to this report.</p><div class="status warn" id="authMessage">No active ABLA 360 session was found.</div><a href="./index.html">Open Student Registry sign-in</a></section>
+<section id="reportApp" hidden>
+<div id="message" class="status">Checking your ABLA 360 access…</div>
+<section class="panel">
+<h3>Report period</h3><p class="sub">Choose the dates to inspect. Only scheduled instructional days are included by the reporting service.</p>
+<div class="filters">
+<div class="field"><label for="startDate">From date</label><input id="startDate" type="date" required></div>
+<div class="field"><label for="endDate">To date</label><input id="endDate" type="date" required></div>
+<div class="actions"><button id="runBtn" type="button">Run report</button><button id="todayBtn" class="secondary" type="button">Today</button></div>
+</div>
+</section>
+<div class="cards">
+<div class="card"><small>TOTAL DISCREPANCIES</small><strong id="totalCount">—</strong></div>
+<div class="card"><small>CLASSROOM PRESENT · NO GATE ARRIVAL</small><strong id="classPresentCount">—</strong></div>
+<div class="card"><small>GATE / CLASSROOM CONFLICTS</small><strong id="conflictCount">—</strong></div>
+<div class="card"><small>ARRIVED · NO CLASS CONFIRMATION</small><strong id="noClassCount">—</strong></div>
+</div>
+<section class="panel">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px"><div><h3>Discrepancy details</h3><p class="sub" style="margin:3px 0 0">Each row is an existing pupil attendance record. No sample records are created.</p></div><button id="exportBtn" class="secondary" type="button" disabled>Export CSV</button></div>
+<div class="tablewrap"><table><thead><tr><th>Date</th><th>Pupil</th><th>Class</th><th>Discrepancy</th><th>Classroom record</th><th>Classroom teacher</th><th>Gate arrival</th><th>Gate operator</th><th>Departure</th></tr></thead><tbody id="reportRows"><tr><td colspan="9" class="empty">Run the report to view results.</td></tr></tbody></table></div>
+<p class="note">A late arrival is not automatically treated as a discrepancy. Classroom and gate records remain separate evidence fields on the same daily attendance record.</p>
+</section>
+</section>
+<div class="foot">© Ampontuah Best Link Academy · ABLA 360</div>
+</main>
+<script>
+(() => {
+ const URL='https://ffpxqqwtxfffmvmacweo.supabase.co';
+ const KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
+ const db=window.supabase.createClient(URL,KEY);
+ const $=id=>document.getElementById(id);
+ const message=(s,k='')=>{const el=$('message');el.textContent=s;el.className='status'+(k?' '+k:'');};
+ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const fmtDate=v=>v?new Date(v+'T00:00:00').toLocaleDateString('en-GB'):'—';
+ const fmtDateTime=v=>v?new Date(v).toLocaleString('en-GB'):'—';
+ let rows=[];
+ function setToday(){const t=today();$('startDate').value=t;$('endDate').value=t;}
+ function updateCounts(data){
+  $('totalCount').textContent=data.length;
+  $('classPresentCount').textContent=data.filter(x=>x.discrepancy_type==='CLASSROOM_PRESENT_NO_GATE_ARRIVAL').length;
+  $('conflictCount').textContent=data.filter(x=>['GATE_CLASSROOM_STATUS_CONFLICT','ARRIVED_AFTER_CLASSROOM_ABSENCE'].includes(x.discrepancy_type)).length;
+  $('noClassCount').textContent=data.filter(x=>x.discrepancy_type==='ARRIVED_NO_CLASSROOM_CONFIRMATION').length;
+ }
+ function render(data){
+  if(!data.length){$('reportRows').innerHTML='<tr><td colspan="9" class="empty">No discrepancies were returned for this period.</td></tr>';return;}
+  $('reportRows').innerHTML=data.map(r=>'<tr>'+
+   '<td>'+esc(fmtDate(r.attendance_date))+'</td>'+
+   '<td><strong>'+esc(r.pupil_name)+'</strong><br><span style="color:#728092">'+esc(r.admission_number)+'</span></td>'+
+   '<td>'+esc(r.class_name)+'</td>'+
+   '<td><span class="tag">'+esc(r.discrepancy_type.replaceAll('_',' '))+'</span><br>'+esc(r.discrepancy_description)+'</td>'+
+   '<td>'+esc(r.classroom_status||'Not confirmed')+(r.classroom_confirmed_at?'<br>'+esc(fmtDateTime(r.classroom_confirmed_at)):'')+(r.classroom_notes?'<br><span style="color:#728092">'+esc(r.classroom_notes)+'</span>':'')+'</td>'+
+   '<td>'+esc(r.classroom_teacher||'—')+'</td>'+
+   '<td>'+esc(fmtDateTime(r.arrival_at))+(r.arrival_method?'<br>'+esc(r.arrival_method):'')+'</td>'+
+   '<td>'+esc(r.gate_operator||'—')+'</td>'+
+   '<td>'+esc(fmtDateTime(r.departure_at))+(r.departure_method?'<br>'+esc(r.departure_method):'')+(r.departure_operator?'<br>'+esc(r.departure_operator):'')+'</td></tr>').join('');
+ }
+ function csv(){
+  const cols=['attendance_date','admission_number','pupil_name','class_name','discrepancy_type','discrepancy_description','classroom_status','classroom_teacher','classroom_notes','arrival_at','arrival_method','gate_operator','departure_at','departure_method','departure_operator','record_reference'];
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const body=[cols.join(','),...rows.map(r=>cols.map(c=>q(r[c])).join(','))].join('\r\n');
+  const blob=new Blob([body],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ABLA360_Attendance_Discrepancies_'+$('startDate').value+'_to_'+$('endDate').value+'.csv';a.click();URL.revokeObjectURL(a.href);
+ }
+ async function run(){
+  const from=$('startDate').value,to=$('endDate').value;
+  if(!from||!to||to<from){message('Choose a valid date range. The end date must not be earlier than the start date.','error');return;}
+  $('runBtn').disabled=true;$('exportBtn').disabled=true;message('Loading attendance discrepancy report…');
+  try{
+   const {data,error}=await db.rpc('staff_attendance_discrepancy_report_v1',{p_start_date:from,p_end_date:to});
+   if(error)throw error;
+   rows=Array.isArray(data)?data:[];
+   updateCounts(rows);render(rows);$('exportBtn').disabled=rows.length===0;
+   message('Report loaded securely. '+rows.length+' discrepancy record(s) returned.','good');
+  }catch(e){
+   rows=[];updateCounts([]);$('reportRows').innerHTML='<tr><td colspan="9" class="empty">The report could not be loaded.</td></tr>';
+   const m=e?.message||'Unknown error';
+   message(m.includes('Only active proprietors')?'Access denied. Sign in with an active proprietor or administrator account.':'Could not load report: '+m,'error');
+  }finally{$('runBtn').disabled=false;}
+ }
+ async function init(){
+  setToday();
+  try{
+   const {data,error}=await db.auth.getSession();if(error)throw error;
+   if(!data.session){$('authPanel').hidden=false;return;}
+   $('reportApp').hidden=false;
+   await run();
+  }catch(e){$('authPanel').hidden=false;$('authMessage').textContent=e?.message||'Could not check your sign-in session.';}
+ }
+ $('runBtn').addEventListener('click',run);
+ $('todayBtn').addEventListener('click',()=>{setToday();run();});
+ $('exportBtn').addEventListener('click',csv);
+ db.auth.onAuthStateChange((_event,session)=>{if(!session){$('reportApp').hidden=true;$('authPanel').hidden=false;$('authMessage').textContent='Your ABLA 360 session has ended. Sign in again to continue.';}});
+ init();
+})();
+</script>
+</body>
+</html>
