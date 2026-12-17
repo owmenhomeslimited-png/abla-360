@@ -76,12 +76,18 @@ function getEncryptionKey(): Uint8Array {
   return key;
 }
 
+function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  return copy.buffer;
+}
+
 async function importAesKey(raw: Uint8Array): Promise<CryptoKey> {
-  return await crypto.subtle.importKey("raw", raw, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+  return await crypto.subtle.importKey("raw", toArrayBuffer(raw), { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
 }
 
 async function sha256(bytes: Uint8Array): Promise<Uint8Array> {
-  return new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  return new Uint8Array(await crypto.subtle.digest("SHA-256", toArrayBuffer(bytes)));
 }
 
 async function createCredentialData(studentId: string, key: CryptoKey) {
@@ -91,9 +97,9 @@ async function createCredentialData(studentId: string, key: CryptoKey) {
   const nonce = crypto.getRandomValues(new Uint8Array(12));
   const aad = new TextEncoder().encode(`${studentId}:${toHex(tokenHash)}`);
   const encrypted = new Uint8Array(await crypto.subtle.encrypt(
-    { name: "AES-GCM", iv: nonce, additionalData: aad, tagLength: 128 },
+    { name: "AES-GCM", iv: toArrayBuffer(nonce), additionalData: toArrayBuffer(aad), tagLength: 128 },
     key,
-    new TextEncoder().encode(token),
+    toArrayBuffer(new TextEncoder().encode(token)),
   ));
   return { token, tokenHash, nonce, encrypted };
 }
@@ -372,9 +378,9 @@ Deno.serve(async (req: Request) => {
           const nonce = fromPgBytea(row.encryption_nonce);
           const aad = new TextEncoder().encode(`${row.pupil_id}:${toHex(tokenHash)}`);
           const plaintext = await crypto.subtle.decrypt(
-            { name: "AES-GCM", iv: nonce, additionalData: aad, tagLength: 128 },
+            { name: "AES-GCM", iv: toArrayBuffer(nonce), additionalData: toArrayBuffer(aad), tagLength: 128 },
             key,
-            ciphertext,
+            toArrayBuffer(ciphertext),
           );
           const token = new TextDecoder().decode(plaintext);
           const verifiedHash = await sha256(new TextEncoder().encode(token));
@@ -424,9 +430,9 @@ Deno.serve(async (req: Request) => {
         `${row.pupil_id}:${toHex(tokenHash)}`,
       );
       const plaintext = await crypto.subtle.decrypt(
-        { name: "AES-GCM", iv: nonce, additionalData: aad, tagLength: 128 },
+        { name: "AES-GCM", iv: toArrayBuffer(nonce), additionalData: toArrayBuffer(aad), tagLength: 128 },
         key,
-        ciphertext,
+        toArrayBuffer(ciphertext),
       );
       const token = new TextDecoder().decode(plaintext);
       const verifiedHash = await sha256(new TextEncoder().encode(token));
@@ -452,7 +458,7 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    const credential = await createCredentialData(payload.student_id, key);
+    const credential = await createCredentialData(payload.student_id!, key);
     const rpcName = payload.action === "replace"
       ? "staff_replace_student_qr_credential_encrypted"
       : "staff_store_student_qr_credential";
