@@ -94,8 +94,9 @@ filter:drop-shadow(0 1px 3px #0008);pointer-events:none}
  <section class="panel" id="qrCredentialPanel" hidden>
   <div class="panelhead"><div><div class="eyebrow">Secure attendance identity</div><h3>Pupil QR Credentials</h3></div><span class="pill">Leadership access</span></div>
   <p style="font-size:13px;color:#728092;margin:0 0 12px">Ensure every active pupil has one active QR credential. New and reactivated active pupils are checked automatically after registration. Withdrawal automatically revokes active credentials.</p>
-  <div class="actions"><button class="gold" type="button" id="issueMissingQrBtn">Issue missing QR credentials</button><a class="button secondary" href="./ABLA_360_Pupil_QR_Cards.html" style="display:inline-block;text-decoration:none">Open printable QR cards</a></div>
-  <div id="qrCredentialMessage" role="status" style="font-size:13px;margin-top:12px;color:#425466">QR credential status has not been checked.</div>
+  <div class="actions"><button class="secondary" type="button" id="checkQrEncryptionBtn">Check QR encryption</button><button class="gold" type="button" id="issueMissingQrBtn">Issue missing QR credentials</button><a class="button secondary" href="./ABLA_360_Pupil_QR_Cards.html" style="display:inline-block;text-decoration:none">Open printable QR cards</a></div>
+  <div id="qrEncryptionMessage" role="status" style="font-size:13px;margin-top:12px;color:#425466">Encryption readiness has not been checked.</div>
+  <div id="qrCredentialMessage" role="status" style="font-size:13px;margin-top:8px;color:#425466">QR credential status has not been checked.</div>
  </section>
  <section class="cards">
   <div class="card"><div class="label">REGISTERED STUDENTS</div><div class="num" id="total">0</div><div class="sub">All saved student records</div></div>
@@ -824,6 +825,40 @@ load();render();
     if (!data || data.error) throw new Error(data?.error || 'The QR service returned no result.');
     return data;
   }
+
+  async function checkQrEncryption() {
+    const button = $('checkQrEncryptionBtn');
+    const message = $('qrEncryptionMessage');
+    if (!button || !message) return;
+    const profile = window.ablaStaffProfile;
+    if (!profile || profile.is_active !== true ||
+        !['proprietor', 'administrator'].includes(profile.role)) {
+      message.textContent = 'Only active school leadership can check QR encryption.';
+      return;
+    }
+    button.disabled = true;
+    button.textContent = 'Checking…';
+    message.textContent = 'Testing the server-side QR encryption configuration…';
+    try {
+      const result = await invokeQrAction({ action: 'health' });
+      const valid = result.encryption_key_configured === true &&
+        result.encryption_key_base64_valid === true &&
+        result.encryption_key_decoded_bytes === 32;
+      message.textContent = valid
+        ? 'QR encryption is ready. The server confirms the key is configured and valid (AES-256, 32 bytes). No QR credentials were issued.'
+        : 'QR encryption is not ready. Please ask the system administrator to review the server configuration. No QR credentials were issued.';
+      message.style.color = valid ? '#176b42' : '#a33a32';
+    } catch (error) {
+      message.textContent = 'Encryption check failed. ' +
+        (error.message || 'Please refresh and sign in again.');
+      message.style.color = '#a33a32';
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Check QR encryption';
+    }
+  }
+
+  $('checkQrEncryptionBtn')?.addEventListener('click', checkQrEncryption);
 
   async function runBulkQrIssuance() {
     const button = $('issueMissingQrBtn');
