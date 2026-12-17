@@ -1,6 +1,8 @@
 name: Validate ABLA 360 QR Release
 
 on:
+  push:
+    branches: [attendance-qr-release]
   pull_request:
     branches: [main]
     paths:
