@@ -1174,7 +1174,7 @@ load();render();
       if (saved > 0) {
         setStatus('CSV registration finished: ' + saved + ' new pupil record(s) confirmed; ' +
           alreadyRegistered + ' already registered; ' + failures.length + ' requiring attention.' +
-          qrSummary + ' Refreshing cloud records…', failures.length === 0 && !qrSummary.includes('pending'));
+          qrSummary + ' Refreshing cloud records…', failures.length === 0 && !qrSummary.includes('pending') && !qrSummary.includes('requiring attention'));
         await loadCloud();
       } else {
         setStatus('No new pupil records were confirmed. ' + alreadyRegistered + ' exact record(s) were already registered; ' +
