@@ -91,6 +91,13 @@ filter:drop-shadow(0 1px 3px #0008);pointer-events:none}
  <div class="topline"><div><div class="eyebrow">Student management · Phase 1</div><h2>Student Registry</h2></div><div class="actions"><button class="secondary" id="exportBtn">Export backup</button><button class="secondary" id="importBtn" disabled title="Cloud backup restore remains disabled">Import backup (disabled)</button><button class="secondary" id="importCsvBtn" type="button">Import pupils (CSV)</button><button class="secondary" id="csvPasteToggle" type="button" onclick="document.getElementById('csvPastePanel').hidden=false;document.getElementById('csvPasteText').focus()">Paste CSV instead</button><input type="file" id="importCsvFile" accept=".csv,text/csv" hidden><button class="gold" id="addBtn">＋ Register student</button><input type="file" id="importFile" accept=".json,application/json" hidden></div></div>
  <section id="csvPastePanel" class="notice" hidden style="margin-top:12px"><b>Paste CSV instead</b><p>Open your CSV in WPS, copy all three columns including the headings, then paste the copied text below.</p><textarea id="csvPasteText" rows="8" style="width:100%;box-sizing:border-box" placeholder="Admission No,Full Name,Class"></textarea><div class="actions" style="margin-top:8px"><button class="gold" id="csvPasteImportBtn" type="button">Check and import pasted pupils</button><button class="secondary" id="csvPasteCancelBtn" type="button" onclick="document.getElementById('csvPastePanel').hidden=true">Cancel</button></div></section>
  <div class="notice" id="cloudStatus"><b>Cloud status:</b> Checking authorised access and student records. Your earlier device records will be preserved separately and will not be uploaded automatically. Use fictional test records only during this stage.</div>
+ <section class="panel" id="qrCredentialPanel" hidden>
+  <div class="panelhead"><div><div class="eyebrow">Secure attendance identity</div><h3>Pupil QR Credentials</h3></div><span class="pill">Leadership access</span></div>
+  <p style="font-size:13px;color:#728092;margin:0 0 12px">Ensure every active pupil has one active QR credential. New and reactivated active pupils are checked automatically after registration. Withdrawal automatically revokes active credentials.</p>
+  <div class="actions"><button class="secondary" type="button" id="checkQrEncryptionBtn">Check QR encryption</button><button class="gold" type="button" id="issueMissingQrBtn">Issue missing QR credentials</button><a class="button secondary" href="./ABLA_360_Pupil_QR_Cards.html" style="display:inline-block;text-decoration:none">Open printable QR cards</a></div>
+  <div id="qrEncryptionMessage" role="status" style="font-size:13px;margin-top:12px;color:#425466">Encryption readiness has not been checked.</div>
+  <div id="qrCredentialMessage" role="status" style="font-size:13px;margin-top:8px;color:#425466">QR credential status has not been checked.</div>
+ </section>
  <section class="cards">
   <div class="card"><div class="label">REGISTERED STUDENTS</div><div class="num" id="total">0</div><div class="sub">All saved student records</div></div>
   <div class="card"><div class="label">ACTIVE STUDENTS</div><div class="num" id="active">0</div><div class="sub">Currently enrolled</div></div>
@@ -803,6 +810,90 @@ load();render();
 
   $('existingGuardian')?.addEventListener('change', applyGuardianSelection);
 
+  function updateQrPanelVisibility() {
+    const profile = window.ablaStaffProfile;
+    const panel = $('qrCredentialPanel');
+    if (panel) panel.hidden = !(profile && profile.is_active === true &&
+      ['proprietor', 'administrator'].includes(profile.role));
+  }
+
+  async function invokeQrAction(body) {
+    const db = window.ablaSupabase;
+    if (!db || !db.functions) throw new Error('The secure QR service is not available in this session.');
+    const { data, error } = await db.functions.invoke('attendance-qr', { body });
+    if (error) throw error;
+    if (!data || data.error) throw new Error(data?.error || 'The QR service returned no result.');
+    return data;
+  }
+
+  async function checkQrEncryption() {
+    const button = $('checkQrEncryptionBtn');
+    const message = $('qrEncryptionMessage');
+    if (!button || !message) return;
+    const profile = window.ablaStaffProfile;
+    if (!profile || profile.is_active !== true ||
+        !['proprietor', 'administrator'].includes(profile.role)) {
+      message.textContent = 'Only active school leadership can check QR encryption.';
+      return;
+    }
+    button.disabled = true;
+    button.textContent = 'Checking…';
+    message.textContent = 'Testing the server-side QR encryption configuration…';
+    try {
+      const result = await invokeQrAction({ action: 'health' });
+      const valid = result.encryption_key_configured === true &&
+        result.encryption_key_base64_valid === true &&
+        result.encryption_key_decoded_bytes === 32;
+      message.textContent = valid
+        ? 'QR encryption is ready. The server confirms the key is configured and valid (AES-256, 32 bytes). No QR credentials were issued.'
+        : 'QR encryption is not ready. Please ask the system administrator to review the server configuration. No QR credentials were issued.';
+      message.style.color = valid ? '#176b42' : '#a33a32';
+    } catch (error) {
+      message.textContent = 'Encryption check failed. ' +
+        (error.message || 'Please refresh and sign in again.');
+      message.style.color = '#a33a32';
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Check QR encryption';
+    }
+  }
+
+  $('checkQrEncryptionBtn')?.addEventListener('click', checkQrEncryption);
+
+  async function runBulkQrIssuance() {
+    const button = $('issueMissingQrBtn');
+    const message = $('qrCredentialMessage');
+    if (!button || !message) return;
+    const profile = window.ablaStaffProfile;
+    if (!profile || profile.is_active !== true ||
+        !['proprietor', 'administrator'].includes(profile.role)) {
+      message.textContent = 'Only active school leadership can issue pupil QR credentials.';
+      return;
+    }
+    button.disabled = true;
+    button.textContent = 'Issuing credentials…';
+    message.textContent = 'Checking every active pupil and issuing credentials only where missing…';
+    try {
+      const result = await invokeQrAction({ action: 'bulk_issue' });
+      message.textContent = 'Completed: ' + result.issued + ' issued; ' +
+        result.already_had_credentials + ' already had active credentials; ' +
+        result.failed + ' require attention out of ' + result.total_active_pupils + ' active pupils.';
+      if (result.failed > 0) {
+        const details = (result.failures || []).map(item =>
+          (item.admission_number || 'No admission number') + ' — ' +
+          (item.full_name || 'Unnamed pupil') + ' (' + item.stage + ')'
+        ).join('\\n');
+        if (details) alert('Some QR credentials need attention:\\n\\n' + details);
+      }
+    } catch (error) {
+      message.textContent = 'QR issuance could not be completed. ' +
+        (error.message || 'Please retry after the QR service is available.');
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Issue missing QR credentials';
+    }
+  }
+
   async function saveCloudStudent(event) {
     event.preventDefault();
     event.stopImmediatePropagation();
@@ -878,6 +969,18 @@ load();render();
         throw new Error('The pupil save returned an unexpected guardian ID. Please ask the proprietor to verify the record before retrying.');
       }
 
+      let qrIssued = false;
+      let qrPendingMessage = '';
+      if (record.status === 'Active') {
+        try {
+          const qrResult = await invokeQrAction({ action: 'issue', student_id: result.data.student_id });
+          qrIssued = qrResult.already_issued !== true;
+        } catch (qrError) {
+          // The pupil registration has already committed. Never ask staff to repeat it.
+          qrPendingMessage = ' QR credential is pending; use the QR Credentials panel to retry.';
+        }
+      }
+
       // Refresh the in-memory pupil list without reloading the page, then show
       // a confirmation that remains visible after the cloud refresh.
       $('formModal').classList.remove('show');
@@ -885,8 +988,10 @@ load();render();
       setStatus(refreshed
         ? (returnedGuardianId
           ? 'Saved successfully: pupil and guardian relationship confirmed by the database.'
-          : 'Saved successfully: pupil record confirmed by the database.')
-        : 'Pupil save confirmed by the database, but the registry could not refresh. Please refresh the page before making another change.', refreshed);
+          : 'Saved successfully: pupil record confirmed by the database.') +
+            (qrIssued ? ' QR credential issued automatically.' : qrPendingMessage)
+        : 'Pupil save confirmed by the database, but the registry could not refresh. Please refresh the page before making another change.',
+        refreshed && !qrPendingMessage);
     } catch (error) {
       const errorText = [error?.message, error?.details, error?.constraint].filter(Boolean).join(' ');
       const isDuplicateAdmission = error?.code === '23505' &&
@@ -919,6 +1024,13 @@ load();render();
   }
 
   form.addEventListener('submit', saveCloudStudent, true);
+  $('issueMissingQrBtn')?.addEventListener('click', runBulkQrIssuance);
+  window.addEventListener('abla:staff-ready', updateQrPanelVisibility);
+  window.addEventListener('abla:staff-signed-out', () => {
+    const panel = $('qrCredentialPanel');
+    if (panel) panel.hidden = true;
+  });
+  updateQrPanelVisibility();
 
   // Secure CSV pupil import. Every record is created through the same authorised
   // registration RPC as the individual registration form; no direct table inserts.
@@ -1083,9 +1195,21 @@ load();render();
           failures.push(pupil.admission + ': ' + (error.message || String(error)));
         }
       }
+      let qrSummary = '';
+      if (saved > 0) {
+        try {
+          const qrResult = await invokeQrAction({ action: 'bulk_issue' });
+          qrSummary = ' QR credentials: ' + qrResult.issued + ' issued, ' +
+            qrResult.already_had_credentials + ' already active, ' + qrResult.failed + ' requiring attention.';
+        } catch (qrError) {
+          qrSummary = ' QR issuance is pending; use the QR Credentials panel to retry.';
+        }
+      }
       if (saved > 0) {
         setStatus('CSV registration finished: ' + saved + ' new pupil record(s) confirmed; ' +
-          alreadyRegistered + ' already registered; ' + failures.length + ' requiring attention. Refreshing cloud records…', failures.length === 0);
+          alreadyRegistered + ' already registered; ' + failures.length + ' requiring attention.' +
+          qrSummary + ' Refreshing cloud records…',
+          failures.length === 0 && !qrSummary.includes('pending') && !qrSummary.includes('requiring attention'));
         await loadCloud();
       } else {
         setStatus('No new pupil records were confirmed. ' + alreadyRegistered + ' exact record(s) were already registered; ' +

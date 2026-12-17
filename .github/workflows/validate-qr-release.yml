@@ -1,0 +1,64 @@
+name: Validate ABLA 360 QR Release
+
+on:
+  push:
+    branches: [attendance-qr-release]
+  pull_request:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "ABLA_360_Pupil_QR_Cards.html"
+      - "supabase/functions/attendance-qr/**"
+      - "supabase/migrations/**"
+      - "supabase/config.toml"
+      - ".github/workflows/validate-qr-release.yml"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out release
+        uses: actions/checkout@v4
+
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Type-check QR Edge Function
+        run: deno check supabase/functions/attendance-qr/index.ts
+
+      - name: Check inline browser JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.capture = False
+                  self.external = False
+                  self.parts = []
+                  self.scripts = []
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      self.capture = True
+                      self.external = any(k.lower() == "src" for k, _ in attrs)
+                      self.parts = []
+              def handle_data(self, data):
+                  if self.capture and not self.external:
+                      self.parts.append(data)
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.capture:
+                      if "".join(self.parts).strip():
+                          self.scripts.append("".join(self.parts))
+                      self.capture = False
+          for filename in ["index.html", "ABLA_360_Pupil_QR_Cards.html"]:
+              parser = Scripts()
+              parser.feed(Path(filename).read_text(encoding="utf-8"))
+              for i, source in enumerate(parser.scripts, 1):
+                  Path(f"/tmp/{Path(filename).stem}-{i}.js").write_text(source, encoding="utf-8")
+          PY
+          for file in /tmp/index-*.js /tmp/ABLA_360_Pupil_QR_Cards-*.js; do
+            [ -f "$file" ] && node --check "$file"
+          done
