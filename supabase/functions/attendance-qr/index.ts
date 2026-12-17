@@ -193,7 +193,7 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    if (!isBulkIssue) {
+    if (!isBulkIssue && !isBulkReprint) {
       const { data: targetStudent, error: targetStudentError } = await supabase
         .from("students")
         .select("id, enrolment_status")
