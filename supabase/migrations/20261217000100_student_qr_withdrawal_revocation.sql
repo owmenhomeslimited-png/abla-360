@@ -46,12 +46,12 @@ BEGIN
        SET revoked_at = now()
      WHERE q.student_id = p_student_id
        AND q.revoked_at IS NULL
-    RETURNING q.credential_id, q.student_id
+    RETURNING q.id, q.student_id
   ),
   audited AS (
     INSERT INTO abla_private.student_qr_credential_events
       (credential_id, student_id, event_type, reason, actor_user_id)
-    SELECT r.credential_id, r.student_id, 'revoked', btrim(p_reason), auth.uid()
+    SELECT r.id, r.student_id, 'revoked', btrim(p_reason), auth.uid()
     FROM revoked r
     RETURNING event_id
   )
@@ -92,11 +92,11 @@ BEGIN
        SET revoked_at = now()
      WHERE q.student_id = v_student_id
        AND q.revoked_at IS NULL
-    RETURNING q.credential_id, q.student_id
+    RETURNING q.id, q.student_id
   )
   INSERT INTO abla_private.student_qr_credential_events
     (credential_id, student_id, event_type, reason, actor_user_id)
-  SELECT r.credential_id, r.student_id, 'revoked', v_reason, auth.uid()
+  SELECT r.id, r.student_id, 'revoked', v_reason, auth.uid()
   FROM revoked r;
 
   IF TG_OP = 'DELETE' THEN
@@ -113,8 +113,7 @@ FOR EACH ROW
 WHEN (OLD.enrolment_status = 'Active' AND NEW.enrolment_status IS DISTINCT FROM 'Active')
 EXECUTE FUNCTION abla_private.auto_revoke_student_qr_credentials();
 
-DROP TRIGGER IF EXISTS students_auto_revoke_qr_before_delete ON public.students;
-CREATE TRIGGER students_auto_revoke_qr_before_delete
+DROP TRIGGER IF EXISTS students_auto_revoke_qr_before_delete ON public.students
 BEFORE DELETE ON public.students
 FOR EACH ROW
 EXECUTE FUNCTION abla_private.auto_revoke_student_qr_credentials();
