@@ -187,6 +187,24 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
+    if (!isBulkIssue) {
+      const { data: targetStudent, error: targetStudentError } = await supabase
+        .from("students")
+        .select("id, enrolment_status")
+        .eq("id", payload.student_id)
+        .maybeSingle();
+
+      if (targetStudentError) {
+        return reply(400, { error: "Could not verify the pupil's current enrolment status." });
+      }
+      if (!targetStudent) {
+        return reply(404, { error: "The pupil record was not found." });
+      }
+      if (targetStudent.enrolment_status !== "Active") {
+        return reply(409, { error: "QR credentials can only be issued, replaced or reprinted for active pupils." });
+      }
+    }
+
     const rawKey = getEncryptionKey();
     const key = await importAesKey(rawKey);
 
