@@ -239,7 +239,9 @@ button{border:0;border-radius:8px;padding:11px 15px;font:700 14px system-ui;curs
    }
    return sheets;
   };
-  $('cardsGrid').replaceChildren(...makeSheets('front'),...makeSheets('back'));
+  const fronts=makeSheets('front'),backs=makeSheets('back'),ordered=[];
+  for(let i=0;i<fronts.length;i++){ordered.push(fronts[i]);if(backs[i])ordered.push(backs[i]);}
+  $('cardsGrid').replaceChildren(...ordered);
  }
  $('prepareBtn').addEventListener('click',async()=>{
   if(!staffProfile||!['proprietor','administrator'].includes(staffProfile.role)){ $('status').textContent='Authorised leadership access is required.';return;}
