@@ -173,10 +173,11 @@ Deno.serve(async (req: Request) => {
     });
   }
 
-  if (!["issue", "replace", "reprint"].includes(payload.action ?? "")) {
+  if (!["issue", "replace", "reprint", "bulk_issue"].includes(payload.action ?? "")) {
     return reply(400, { error: "Unsupported QR action." });
   }
-  if (!isUuid(payload.student_id)) {
+  const isBulkIssue = payload.action === "bulk_issue";
+  if (!isBulkIssue && !isUuid(payload.student_id)) {
     return reply(400, { error: "A valid student_id is required." });
   }
   if (payload.action === "replace" &&
@@ -188,6 +189,108 @@ Deno.serve(async (req: Request) => {
   try {
     const rawKey = getEncryptionKey();
     const key = await importAesKey(rawKey);
+
+    if (payload.action === "bulk_issue") {
+      const { data: students, error: studentsError, count } = await supabase
+        .from("students")
+        .select("id, admission_number, full_name, class_name", { count: "exact" })
+        .eq("enrolment_status", "Active")
+        .order("full_name")
+        .range(0, 249);
+
+      if (studentsError) {
+        return reply(400, { error: "Could not load the active pupil register for QR issuance." });
+      }
+      if ((count ?? 0) > 250) {
+        return reply(413, {
+          error: "The active pupil register exceeds the safe batch limit. Process the register in smaller batches.",
+          active_pupil_count: count,
+          batch_limit: 250,
+        });
+      }
+
+      let issued = 0;
+      let skipped = 0;
+      const failures: Array<{ admission_number: string | null; full_name: string | null; stage: string }> = [];
+
+      for (const student of students ?? []) {
+        const { data: existing, error: existingError } = await supabase.rpc(
+          "staff_get_student_qr_credential_ciphertext",
+          { p_student_id: student.id },
+        );
+
+        if (existingError) {
+          failures.push({
+            admission_number: student.admission_number ?? null,
+            full_name: student.full_name ?? null,
+            stage: "credential_check",
+          });
+          continue;
+        }
+        if (!Array.isArray(existing)) {
+          failures.push({
+            admission_number: student.admission_number ?? null,
+            full_name: student.full_name ?? null,
+            stage: "credential_check_result",
+          });
+          continue;
+        }
+        if (existing.length === 1) {
+          skipped++;
+          continue;
+        }
+        if (existing.length > 1) {
+          failures.push({
+            admission_number: student.admission_number ?? null,
+            full_name: student.full_name ?? null,
+            stage: "multiple_active_credentials",
+          });
+          continue;
+        }
+
+        const credential = await createCredentialData(student.id, key);
+        const { data: stored, error: storeError } = await supabase.rpc(
+          "staff_store_student_qr_credential",
+          {
+            p_student_id: student.id,
+            p_token_hash: toPgBytea(credential.tokenHash),
+            p_encrypted_token: toPgBytea(credential.encrypted),
+            p_encryption_nonce: toPgBytea(credential.nonce),
+          },
+        );
+
+        if (storeError || !Array.isArray(stored) || stored.length !== 1) {
+          // A concurrent issuer may have won the unique-active-credential race.
+          const { data: afterRace, error: afterRaceError } = await supabase.rpc(
+            "staff_get_student_qr_credential_ciphertext",
+            { p_student_id: student.id },
+          );
+          if (!afterRaceError && Array.isArray(afterRace) && afterRace.length === 1) {
+            skipped++;
+          } else {
+            failures.push({
+              admission_number: student.admission_number ?? null,
+              full_name: student.full_name ?? null,
+              stage: "credential_storage",
+            });
+          }
+          continue;
+        }
+
+        issued++;
+      }
+
+      return reply(failures.length ? 207 : 200, {
+        action: "bulk_issue",
+        total_active_pupils: count ?? (students?.length ?? 0),
+        processed: students?.length ?? 0,
+        issued,
+        already_had_credentials: skipped,
+        failed: failures.length,
+        failures,
+        note: "QR tokens remain encrypted in the database. No raw QR tokens are returned by bulk issuance.",
+      });
+    }
 
     if (payload.action === "reprint") {
       const { data, error } = await supabase.rpc(
