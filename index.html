@@ -923,6 +923,17 @@ load();render();
       // writes in one transaction and returns the authoritative IDs. Do not perform
       // a second RLS-protected read here: a readback failure must not misreport a
       // completed save as a failed registration.
+      const returnedGuardianId = result.data.guardian_id || null;
+      if (guardianId && returnedGuardianId !== guardianId) {
+        throw new Error('The pupil save returned an unexpected guardian ID. Please ask the proprietor to verify the record before retrying.');
+      }
+      if (!guardianId && guardianPayload && !returnedGuardianId) {
+        throw new Error('The pupil was saved, but the new guardian ID was not returned. Please ask the proprietor to verify the family link before retrying.');
+      }
+      if (!guardianId && !guardianPayload && returnedGuardianId) {
+        throw new Error('The pupil save returned an unexpected guardian ID. Please ask the proprietor to verify the record before retrying.');
+      }
+
       let qrIssued = false;
       let qrPendingMessage = '';
       if (!cloudId && record.status === 'Active') {
@@ -934,17 +945,6 @@ load();render();
           // must never cause the user to repeat a successful pupil registration.
           qrPendingMessage = ' QR credential is pending; use the QR Credentials panel to retry.';
         }
-      }
-
-      const returnedGuardianId = result.data.guardian_id || null;
-      if (guardianId && returnedGuardianId !== guardianId) {
-        throw new Error('The pupil save returned an unexpected guardian ID. Please ask the proprietor to verify the record before retrying.');
-      }
-      if (!guardianId && guardianPayload && !returnedGuardianId) {
-        throw new Error('The pupil was saved, but the new guardian ID was not returned. Please ask the proprietor to verify the family link before retrying.');
-      }
-      if (!guardianId && !guardianPayload && returnedGuardianId) {
-        throw new Error('The pupil save returned an unexpected guardian ID. Please ask the proprietor to verify the record before retrying.');
       }
 
       // Refresh the in-memory pupil list without reloading the page, then show
