@@ -1,5 +1,6 @@
 -- ABLA 360: QR credential revocation on pupil withdrawal.
 -- Existing credentials are retained for audit; only revoked_at is set.
+-- Hard deletion of pupils remains blocked by the existing restrictive FK.
 
 CREATE TABLE IF NOT EXISTS abla_private.student_qr_credential_events (
   event_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -13,6 +14,24 @@ CREATE TABLE IF NOT EXISTS abla_private.student_qr_credential_events (
 
 ALTER TABLE abla_private.student_qr_credential_events ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE abla_private.student_qr_credential_events FROM PUBLIC, anon, authenticated;
+
+-- Revoke any legacy active credential belonging to a pupil who is not Active.
+WITH revoked AS (
+  UPDATE abla_private.student_qr_credentials q
+     SET revoked_at = now(),
+         revocation_reason = 'Automatically revoked during QR lifecycle rollout because enrolment status was not Active.'
+    FROM public.students s
+   WHERE s.id = q.student_id
+     AND s.enrolment_status IS DISTINCT FROM 'Active'
+     AND q.revoked_at IS NULL
+  RETURNING q.id, q.student_id
+)
+INSERT INTO abla_private.student_qr_credential_events
+  (credential_id, student_id, event_type, reason, actor_user_id)
+SELECT r.id, r.student_id, 'revoked',
+       'Automatically revoked during QR lifecycle rollout because enrolment status was not Active.',
+       NULL
+FROM revoked r;
 
 CREATE OR REPLACE FUNCTION public.staff_revoke_student_qr_credential(
   p_student_id uuid,
@@ -43,7 +62,8 @@ BEGIN
 
   WITH revoked AS (
     UPDATE abla_private.student_qr_credentials q
-       SET revoked_at = now()
+       SET revoked_at = now(),
+           revocation_reason = btrim(p_reason)
      WHERE q.student_id = p_student_id
        AND q.revoked_at IS NULL
     RETURNING q.id, q.student_id
@@ -71,37 +91,26 @@ SECURITY DEFINER
 SET search_path = ''
 AS $function$
 DECLARE
-  v_student_id uuid;
   v_reason text;
 BEGIN
-  IF TG_OP = 'DELETE' THEN
-    v_student_id := OLD.id;
-    v_reason := 'Automatically revoked because the pupil record was deleted.';
-  ELSE
-    IF OLD.enrolment_status = 'Active' AND NEW.enrolment_status IS DISTINCT FROM 'Active' THEN
-      v_student_id := NEW.id;
-      v_reason := 'Automatically revoked because enrolment status changed from Active to ' ||
-        coalesce(NEW.enrolment_status, 'NULL') || '.';
-    ELSE
-      RETURN NEW;
-    END IF;
+  IF OLD.enrolment_status = 'Active' AND NEW.enrolment_status IS DISTINCT FROM 'Active' THEN
+    v_reason := 'Automatically revoked because enrolment status changed from Active to ' ||
+      coalesce(NEW.enrolment_status, 'NULL') || '.';
+
+    WITH revoked AS (
+      UPDATE abla_private.student_qr_credentials q
+         SET revoked_at = now(),
+             revocation_reason = v_reason
+       WHERE q.student_id = NEW.id
+         AND q.revoked_at IS NULL
+      RETURNING q.id, q.student_id
+    )
+    INSERT INTO abla_private.student_qr_credential_events
+      (credential_id, student_id, event_type, reason, actor_user_id)
+    SELECT r.id, r.student_id, 'revoked', v_reason, auth.uid()
+    FROM revoked r;
   END IF;
 
-  WITH revoked AS (
-    UPDATE abla_private.student_qr_credentials q
-       SET revoked_at = now()
-     WHERE q.student_id = v_student_id
-       AND q.revoked_at IS NULL
-    RETURNING q.id, q.student_id
-  )
-  INSERT INTO abla_private.student_qr_credential_events
-    (credential_id, student_id, event_type, reason, actor_user_id)
-  SELECT r.id, r.student_id, 'revoked', v_reason, auth.uid()
-  FROM revoked r;
-
-  IF TG_OP = 'DELETE' THEN
-    RETURN OLD;
-  END IF;
   RETURN NEW;
 END;
 $function$;
@@ -111,10 +120,4 @@ CREATE TRIGGER students_auto_revoke_qr_on_withdrawal
 AFTER UPDATE OF enrolment_status ON public.students
 FOR EACH ROW
 WHEN (OLD.enrolment_status = 'Active' AND NEW.enrolment_status IS DISTINCT FROM 'Active')
-EXECUTE FUNCTION abla_private.auto_revoke_student_qr_credentials();
-
-DROP TRIGGER IF EXISTS students_auto_revoke_qr_before_delete ON public.students;
-CREATE TRIGGER students_auto_revoke_qr_before_delete
-BEFORE DELETE ON public.students
-FOR EACH ROW
 EXECUTE FUNCTION abla_private.auto_revoke_student_qr_credentials();
