@@ -113,7 +113,8 @@ FOR EACH ROW
 WHEN (OLD.enrolment_status = 'Active' AND NEW.enrolment_status IS DISTINCT FROM 'Active')
 EXECUTE FUNCTION abla_private.auto_revoke_student_qr_credentials();
 
-DROP TRIGGER IF EXISTS students_auto_revoke_qr_before_delete ON public.students
+DROP TRIGGER IF EXISTS students_auto_revoke_qr_before_delete ON public.students;
+CREATE TRIGGER students_auto_revoke_qr_before_delete
 BEFORE DELETE ON public.students
 FOR EACH ROW
 EXECUTE FUNCTION abla_private.auto_revoke_student_qr_credentials();
