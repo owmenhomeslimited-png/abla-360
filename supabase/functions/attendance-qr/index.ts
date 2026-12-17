@@ -317,7 +317,8 @@ Deno.serve(async (req: Request) => {
         issued++;
       }
 
-      return reply(200, {\n        partial_success: failures.length > 0,
+      return reply(200, {
+        partial_success: failures.length > 0,
         action: "bulk_issue",
         total_active_pupils: count ?? (students?.length ?? 0),
         processed: students?.length ?? 0,
