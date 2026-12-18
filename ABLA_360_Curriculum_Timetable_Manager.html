@@ -13,7 +13,7 @@
 <main id="app" class="hidden">
 <div class="hero"><div><div class="eyebrow">ACADEMIC OPERATIONS</div><h1>Curriculum & Timetable Centre</h1><div class="muted">Manage classes, curriculum subjects, teacher allocations and printable weekly timetables.</div></div><div class="context" id="termContext">Loading academic term…</div></div>
 <div class="grid"><div class="stat"><b id="classCount">—</b><span>Configured classes</span></div><div class="stat"><b id="subjectCount">—</b><span>Class subject assignments</span></div></div>
-<nav class="tabs no-print"><button class="tab active" data-tab="curriculum">Curriculum & Subjects</button><button class="tab" data-tab="teachers">Teacher Allocation</button><button class="tab" data-tab="periods">Period Setup</button><button class="tab" data-tab="timetable">Timetable Builder & Print</button></nav>
+<nav class="tabs no-print"><button class="tab active" data-tab="curriculum">Curriculum & Subjects</button><button class="tab" data-tab="teachers">Teacher Allocation</button><button class="tab" data-tab="periods">Period Setup</button><button class="tab" data-tab="combined">Combined Lessons</button><button class="tab" data-tab="timetable">Timetable Builder & Print</button></nav>
 <section id="curriculum" class="section active">
 <div class="panel"><h2>Configured curriculum</h2><p>Official curriculum items and ABLA school-level subjects are clearly distinguished. Computing is a separate ABLA subject in Primary 1–3.</p><div class="table-wrap"><table><thead><tr><th>Class</th><th>Subjects / learning areas</th><th>Count</th></tr></thead><tbody id="curriculumRows"></tbody></table></div></div>
 <div class="panel"><h2>Subject catalogue</h2><p>Current curriculum register. Use class applicability to review which subjects are attached to each level.</p><div class="table-wrap"><table><thead><tr><th>Subject / area</th><th>Framework</th><th>Classification</th><th>Status</th></tr></thead><tbody id="subjectRows"></tbody></table></div></div>
@@ -23,6 +23,24 @@
 </section>
 <section id="periods" class="section">
 <div class="panel"><h2>School day periods</h2><p>Set lesson times, assembly, breaks, lunch and closing. These time blocks are reused by all class timetables for the academic year.</p><form id="periodForm" class="row"><div class="field"><label>Period name</label><input id="periodName" required placeholder="e.g. Period 1"></div><div class="field"><label>Order</label><input id="periodOrder" type="number" min="1" required></div><div class="field"><label>Start</label><input id="periodStart" type="time" required></div><div class="field"><label>End</label><input id="periodEnd" type="time" required></div><div class="field"><label>Type</label><select id="periodType"><option value="lesson">Lesson</option><option value="assembly">Assembly</option><option value="break">Break</option><option value="lunch">Lunch</option><option value="activity">Activity</option><option value="closing">Closing</option></select></div><div class="field"><label>Applies to days (select one or more)</label><select id="periodDays" multiple size="5" required><option value="1" selected>Monday</option><option value="2" selected>Tuesday</option><option value="3" selected>Wednesday</option><option value="4" selected>Thursday</option><option value="5" selected>Friday</option></select></div><input id="periodEditId" type="hidden"><div class="actions"><button class="btn" id="periodSave">Add period</button><button class="btn secondary hidden" type="button" id="periodCancel">Cancel edit</button></div></form><div id="periodStatus" class="status"></div><div class="table-wrap"><table><thead><tr><th>Order</th><th>Period</th><th>Time</th><th>Type</th><th>Days</th><th>Action</th></tr></thead><tbody id="periodRows"></tbody></table></div></div>
+</section>
+<section id="combined" class="section">
+<div class="panel"><h2>Create a combined-class lesson</h2><p>Select two or more classes from any level. This creates one shared lesson without merging class registers or class-teacher assignments.</p>
+<form id="combinedForm" class="row">
+<div class="field"><label>Participating classes (select two or more)</label><select id="combinedClasses" multiple size="7" required></select></div>
+<div class="field"><label>Day</label><select id="combinedDay"><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option></select></div>
+<div class="field"><label>Lesson block</label><select id="combinedPeriod" required></select></div>
+<div class="field"><label>Starts</label><input id="combinedStart" type="time" required></div>
+<div class="field"><label>Ends</label><input id="combinedEnd" type="time" required></div>
+<div class="field"><label>Shared lesson / activity</label><input id="combinedTitle" required maxlength="120" placeholder="e.g. Music, Assembly, ICT practical"></div>
+<div class="field"><label>Shared teacher</label><select id="combinedTeacher" required></select></div>
+<div class="field"><label>Room (optional)</label><input id="combinedRoom" placeholder="e.g. School Hall"></div>
+<div class="field"><label>Note (optional)</label><input id="combinedNote" placeholder="Lesson details"></div>
+<div class="actions"><button class="btn" id="combinedSave">Save combined lesson as draft</button></div>
+</form>
+<div class="notice">A shared lesson appears on every selected class timetable and printout. Each class remains independent before and after the shared session. The shared teacher is booked only once.</div>
+<div id="combinedStatus" class="status"></div></div>
+<div class="panel"><h2>Combined lessons for this term</h2><p>Draft sessions can be published when ready. Archived sessions are retained for history.</p><div class="table-wrap"><table><thead><tr><th>Day & time</th><th>Shared lesson</th><th>Classes</th><th>Teacher / room</th><th>Status</th><th>Action</th></tr></thead><tbody id="combinedRows"></tbody></table></div></div>
 </section>
 <section id="timetable" class="section">
 <div class="panel no-print"><h2>Build or edit a class timetable</h2><p>Add several lessons inside each configured lesson block. Every lesson has its own start and end time; the class teacher is assigned automatically and overlapping class, teacher or room bookings are blocked.</p><div class="row"><div class="field"><label>Class</label><select id="ttClass"></select></div><div class="field"><label>Timetable version</label><select id="ttVersion"></select></div><div class="field"><label>Actions</label><div class="actions"><button class="btn" id="createDraft">Create new draft</button><button class="btn secondary" id="publishDraft">Publish</button><button class="btn secondary" id="printTimetable">Print / Save PDF</button></div></div></div><div id="ttStatus" class="status"></div></div>
@@ -35,7 +53,7 @@
 (()=>{'use strict';
 const URL='https://ffpxqqwtxfffmvmacweo.supabase.co',KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
 const $=id=>document.getElementById(id),days=['Monday','Tuesday','Wednesday','Thursday','Friday'];
-let db,profile,term,classes=[],subjects=[],staff=[],classSubjects=[],periods=[],assignments=[],classAssignments=[],timetable=null,entries=[],editingEntry=null,editingLegacyTeacherAssignmentId=null;
+let db,profile,term,classes=[],subjects=[],staff=[],classSubjects=[],periods=[],assignments=[],classAssignments=[],timetable=null,entries=[],combinedSessions=[],editingEntry=null,editingLegacyTeacherAssignmentId=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const msg=(id,text,error=false)=>{const el=$(id);if(el){el.textContent=text;el.className='status'+(error?' error':' ok')}};
 const opt=(value,label)=>'<option value="'+esc(value)+'">'+esc(label)+'</option>';
@@ -60,7 +78,9 @@ async function loadBase(){
  fillSelect('classTeacherClass',classes.map(c=>({value:c.id,label:c.class_name})),'Select class');
  fillSelect('classTeacherStaff',staff.map(s=>({value:s.id,label:s.full_name})),'Select teacher');
  fillSelect('entrySubject',[],'Select subject');
- updatePeriodOptions();
+ fillSelect('combinedClasses',classes.map(c=>({value:c.id,label:c.class_name})));
+ fillSelect('combinedTeacher',staff.map(s=>({value:s.id,label:s.full_name})),'Select shared teacher');
+ updatePeriodOptions();updateCombinedPeriodOptions();
  renderCurriculum();renderSubjects();await loadAssignments();await updateTeacherOptions();renderPeriods();
 }
 function renderCurriculum(){
@@ -93,6 +113,7 @@ async function loadTimetableVersions(){
 async function loadTimetable(){const id=$('ttVersion').value;if(!id){timetable=null;entries=[];renderTimetable();return}
  const ts=await rows(db.from('class_timetables').select('*').eq('id',id).single());timetable=ts;
  entries=await rows(db.from('class_timetable_entries').select('id,day_of_week,period_id,lesson_starts_at,lesson_ends_at,class_subject_id,teacher_assignment_id,class_teacher_assignment_id,room_label,lesson_note,school_timetable_periods(period_name,starts_at,ends_at,period_order),class_subjects(curriculum_subjects(subject_name)),academic_subject_teacher_assignments(staff_profiles(full_name)),academic_class_teacher_assignments(staff_profiles(full_name))').eq('timetable_id',id));
+ await loadCombinedSessions();
  $('ttState').textContent=ts.status.toUpperCase()+' · VERSION '+ts.version_number;
  $('publishDraft').disabled=ts.status==='published';
  $('entryForm').querySelectorAll('input,select,button').forEach(x=>{if(x.id!=='cancelEdit')x.disabled=ts.status!=='draft'});
@@ -102,6 +123,20 @@ async function loadTimetable(){const id=$('ttVersion').value;if(!id){timetable=n
 async function updateTeacherOptions(){if(editingLegacyTeacherAssignmentId){const current=entries.find(e=>e.id===editingEntry);$('entryTeacher').value='';$('entryTeacherDisplay').value=current?.academic_subject_teacher_assignments?.staff_profiles?.full_name||'Existing specialist teacher';return}const cls=$('ttClass').value;const assignment=classAssignments.find(a=>a.class_id===cls&&a.is_primary&&a.is_active);$('entryTeacher').value=assignment?.id||'';$('entryTeacherDisplay').value=assignment?.staff_profiles?.full_name||'No class teacher assigned — allocate one first'}
 function updatePeriodOptions(){const day=Number($('entryDay').value||1),current=$('entryPeriod').value;const list=periods.filter(p=>p.is_active&&p.period_type==='lesson'&&(p.days_of_week||[1,2,3,4,5]).includes(day));fillSelect('entryPeriod',list.map(p=>({value:p.id,label:p.period_name+' · '+p.starts_at.slice(0,5)+'–'+p.ends_at.slice(0,5)})),'Select lesson block');if(list.some(p=>p.id===current))$('entryPeriod').value=current}
 function setLessonTimesFromBlock(){const p=periods.find(x=>x.id===$('entryPeriod').value);if(!p)return;$('entryStart').value=p.starts_at.slice(0,5);$('entryEnd').value=p.ends_at.slice(0,5)}
+function updateCombinedPeriodOptions(){const day=Number($('combinedDay').value||1),current=$('combinedPeriod').value;const list=periods.filter(p=>p.is_active&&p.period_type==='lesson'&&(p.days_of_week||[1,2,3,4,5]).includes(day));fillSelect('combinedPeriod',list.map(p=>({value:p.id,label:p.period_name+' · '+p.starts_at.slice(0,5)+'–'+p.ends_at.slice(0,5)})),'Select lesson block');if(list.some(p=>p.id===current))$('combinedPeriod').value=current}
+function setCombinedTimesFromBlock(){const p=periods.find(x=>x.id===$('combinedPeriod').value);if(!p)return;$('combinedStart').value=p.starts_at.slice(0,5);$('combinedEnd').value=p.ends_at.slice(0,5)}
+$('combinedDay').addEventListener('change',updateCombinedPeriodOptions);$('combinedPeriod').addEventListener('change',setCombinedTimesFromBlock);
+async function loadCombinedSessions(){
+ const sessions=await rows(db.from('combined_class_timetable_sessions').select('id,day_of_week,lesson_starts_at,lesson_ends_at,session_title,staff_profile_id,room_label,lesson_note,status,period_id,staff_profiles(full_name)').eq('academic_term_id',term.id).order('day_of_week').order('lesson_starts_at'));
+ const ids=sessions.map(s=>s.id);let members=[];if(ids.length)members=await rows(db.from('combined_class_timetable_classes').select('session_id,class_id,academic_classes(class_name)').in('session_id',ids));
+ combinedSessions=sessions.map(s=>({...s,classes:members.filter(m=>m.session_id===s.id)}));
+ $('combinedRows').innerHTML=combinedSessions.map(s=>'<tr><td>'+days[s.day_of_week-1]+'<br>'+s.lesson_starts_at.slice(0,5)+'–'+s.lesson_ends_at.slice(0,5)+'</td><td><b>'+esc(s.session_title)+'</b>'+(s.lesson_note?'<br>'+esc(s.lesson_note):'')+'</td><td>'+esc(s.classes.map(c=>c.academic_classes.class_name).join(', '))+'</td><td>'+esc(s.staff_profiles?.full_name||'—')+(s.room_label?'<br>'+esc(s.room_label):'')+'</td><td><span class="pill">'+s.status.toUpperCase()+'</span></td><td><div class="actions">'+(s.status==='draft'?'<button class="btn" data-combined-publish="'+s.id+'">Publish</button>':'')+(s.status!=='archived'?'<button class="btn secondary" data-combined-archive="'+s.id+'">Archive</button>':'')+'<button class="btn danger" data-combined-delete="'+s.id+'">Delete</button></div></td></tr>').join('')||'<tr><td colspan="6">No combined lessons have been created for this term.</td></tr>';
+ document.querySelectorAll('[data-combined-publish]').forEach(b=>b.onclick=()=>setCombinedStatus(b.dataset.combinedPublish,'published'));
+ document.querySelectorAll('[data-combined-archive]').forEach(b=>b.onclick=()=>setCombinedStatus(b.dataset.combinedArchive,'archived'));
+ document.querySelectorAll('[data-combined-delete]').forEach(b=>b.onclick=async()=>{if(!confirm('Permanently delete this combined lesson?'))return;const {error}=await db.from('combined_class_timetable_sessions').delete().eq('id',b.dataset.combinedDelete);if(error)msg('combinedStatus',error.message,true);else{msg('combinedStatus','Combined lesson deleted.');await loadCombinedSessions();if(timetable)renderTimetable()}});
+}
+async function setCombinedStatus(id,status){const {error}=await db.rpc('set_combined_class_timetable_session_status',{p_session_id:id,p_status:status});if(error){msg('combinedStatus',error.message,true);return}msg('combinedStatus','Combined lesson '+status+'.');await loadCombinedSessions();if(timetable)renderTimetable()}
+$('combinedForm').addEventListener('submit',async e=>{e.preventDefault();const classIds=Array.from($('combinedClasses').selectedOptions).map(o=>o.value);if(classIds.length<2){msg('combinedStatus','Select at least two classes.',true);return}const {data,error}=await db.rpc('create_combined_class_timetable_session',{p_academic_term_id:term.id,p_day_of_week:Number($('combinedDay').value),p_period_id:$('combinedPeriod').value,p_lesson_starts_at:$('combinedStart').value,p_lesson_ends_at:$('combinedEnd').value,p_session_title:$('combinedTitle').value.trim(),p_staff_profile_id:$('combinedTeacher').value,p_class_ids:classIds,p_room_label:$('combinedRoom').value.trim()||null,p_lesson_note:$('combinedNote').value.trim()||null});if(error){msg('combinedStatus',error.message,true);return}msg('combinedStatus','Combined lesson saved as a draft.');$('combinedForm').reset();updateCombinedPeriodOptions();await loadCombinedSessions();if(timetable)renderTimetable()});
 $('entryPeriod').addEventListener('change',setLessonTimesFromBlock);
 $('entryDay').addEventListener('change',updatePeriodOptions);
 $('ttClass').addEventListener('change',async()=>{editingLegacyTeacherAssignmentId=null;setClassSubjects();await updateTeacherOptions();await loadTimetableVersions()});
@@ -119,12 +154,16 @@ function renderTimetable(){
   const schedule=[];
   periods.filter(p=>p.is_active&&p.period_type!=='lesson'&&(p.days_of_week||[1,2,3,4,5]).includes(day)).forEach(p=>schedule.push({kind:'fixed',start:p.starts_at,end:p.ends_at,name:p.period_name,type:p.period_type}));
   entries.filter(e=>e.day_of_week===day).forEach(e=>schedule.push({kind:'lesson',start:e.lesson_starts_at,end:e.lesson_ends_at,entry:e}));
+  combinedSessions.filter(s=>s.day_of_week===day&&s.classes.some(c=>c.class_id===timetable.class_id)&&(s.status==='published'||timetable.status==='draft')).forEach(s=>schedule.push({kind:'combined',start:s.lesson_starts_at,end:s.lesson_ends_at,session:s}));
   schedule.sort((a,b)=>a.start.localeCompare(b.start));
   html+='<td>';
   if(!schedule.length)html+='<span class="muted">—</span>';
   schedule.forEach(item=>{
    if(item.kind==='fixed'){
     html+='<div class="lesson" style="background:#f4f5f7;border-left-color:#8994a3"><b>'+esc(item.name)+'</b><small>'+esc(item.start.slice(0,5))+'–'+esc(item.end.slice(0,5))+' · '+esc(item.type)+'</small></div>';
+   }else if(item.kind==='combined'){
+    const s=item.session,labels=s.classes.map(c=>c.academic_classes.class_name).join(' + ');
+    html+='<div class="lesson" style="background:#fff4df;border-left-color:#b7791f"><b>SHARED · '+esc(s.session_title)+'</b><small>'+esc(item.start.slice(0,5))+'–'+esc(item.end.slice(0,5))+' · '+esc(s.staff_profiles?.full_name||'')+'</small><small>'+esc(labels)+'</small><small>'+(s.room_label?esc(s.room_label):'')+' · '+esc(s.status)+'</small></div>';
    }else{
     const lesson=item.entry,teacher=lesson.academic_class_teacher_assignments?.staff_profiles?.full_name||lesson.academic_subject_teacher_assignments?.staff_profiles?.full_name||'Class teacher not assigned';
     html+='<div class="lesson"><b>'+esc(lesson.class_subjects?.curriculum_subjects?.subject_name||'Subject')+'</b><small>'+esc(item.start.slice(0,5))+'–'+esc(item.end.slice(0,5))+' · '+esc(teacher)+'</small><small>'+esc(lesson.school_timetable_periods?.period_name||'')+(lesson.room_label?' · '+esc(lesson.room_label):'')+'</small><small>'+esc(lesson.lesson_note||'')+'</small>'+(timetable.status==='draft'?'<div class="actions no-print"><button class="btn secondary" data-edit="'+lesson.id+'">Edit</button><button class="btn danger" data-delete="'+lesson.id+'">×</button></div>':'')+'</div>';
@@ -137,8 +176,8 @@ function renderTimetable(){
  document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{if(!confirm('Remove this lesson?'))return;const {error}=await db.from('class_timetable_entries').delete().eq('id',b.dataset.delete);if(error)msg('ttStatus',error.message,true);else await loadTimetable()});
 }
 $('printTimetable').onclick=()=>{if(!timetable){msg('ttStatus','Select a timetable to print.',true);return}window.print()};
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))});
-async function verify(){const {data:{session}}=await db.auth.getSession();if(!session){$('auth').classList.remove('hidden');$('app').classList.add('hidden');return}const {data:p,error}=await db.from('staff_profiles').select('full_name,role,is_active').eq('user_id',session.user.id).maybeSingle();if(error||!p||!p.is_active||!['proprietor','administrator'].includes(p.role)){await db.auth.signOut();$('auth').classList.remove('hidden');$('app').classList.add('hidden');$('authStatus').textContent='Access denied. Only active proprietor or administrator accounts may manage academic settings.';return}profile=p;$('auth').classList.add('hidden');$('app').classList.remove('hidden');await loadBase();await loadTimetableVersions()}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));if(b.dataset.tab==='combined')loadCombinedSessions().catch(e=>msg('combinedStatus',e.message,true))});
+async function verify(){const {data:{session}}=await db.auth.getSession();if(!session){$('auth').classList.remove('hidden');$('app').classList.add('hidden');return}const {data:p,error}=await db.from('staff_profiles').select('full_name,role,is_active').eq('user_id',session.user.id).maybeSingle();if(error||!p||!p.is_active||!['proprietor','administrator'].includes(p.role)){await db.auth.signOut();$('auth').classList.remove('hidden');$('app').classList.add('hidden');$('authStatus').textContent='Access denied. Only active proprietor or administrator accounts may manage academic settings.';return}profile=p;$('auth').classList.add('hidden');$('app').classList.remove('hidden');await loadBase();await loadCombinedSessions();await loadTimetableVersions()}
 async function start(){db=window.supabase.createClient(URL,KEY);$('loginForm').onsubmit=async e=>{e.preventDefault();$('authStatus').textContent='Signing in…';const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('authStatus').textContent=error.message;return}await verify()};await verify()}
 start().catch(e=>msg('globalStatus',e.message,true));
 })();
