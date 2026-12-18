@@ -20,7 +20,7 @@ button{border:0;border-radius:8px;padding:11px 15px;font:700 14px system-ui;curs
 .pupil-card{width:100%;max-width:390px;justify-self:center;aspect-ratio:85.6/54;background:linear-gradient(135deg,#fff,#f8fafc);border:1px solid #c6d0da;border-radius:10px;padding:9px;display:grid;grid-template-columns:57px minmax(0,1fr) 83px;grid-template-rows:27px minmax(0,1fr) 13px;gap:5px 8px;position:relative;overflow:hidden;break-inside:avoid;box-shadow:0 5px 16px #10243a18}
 .pupil-card:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(180deg,var(--gold-light),var(--gold))}
 .card-brand{grid-column:1/-1;display:flex;align-items:center;gap:7px;min-width:0;border-bottom:1.5px solid var(--gold);padding:0 0 5px}
-.card-mark{flex:none;width:27px;height:27px;border:1px solid var(--gold);border-radius:7px;background:linear-gradient(145deg,var(--navy),var(--navy2));color:var(--gold-light);display:grid;place-items:center;font-size:15px;font-weight:950;box-shadow:0 2px 5px #10243a20}
+.card-mark{flex:none;width:34px;height:34px;object-fit:contain;object-position:center;display:block;border:0;border-radius:0;background:transparent;box-shadow:none}
 .card-school{font-size:8.5px;line-height:1.15;font-weight:950;color:var(--navy);letter-spacing:.3px;overflow-wrap:anywhere}.card-motto{font-size:5.8px;color:#788697;margin-top:2px;letter-spacing:.45px}
 .card-photo,.card-photo-empty{width:57px;height:67px;align-self:center;object-fit:cover;object-position:center 25%;border:1.5px solid var(--gold);border-radius:6px;background:#edf1f5}
 .card-photo-empty{display:grid;place-items:center;text-align:center;color:#718096;font-size:7px;font-weight:900;padding:4px;line-height:1.2}
@@ -31,7 +31,7 @@ button{border:0;border-radius:8px;padding:11px 15px;font:700 14px system-ui;curs
 .card-return{grid-column:1/-1;border-top:1px solid #e5eaf0;padding-top:3px;font-size:5.8px;color:#66778a;display:flex;justify-content:space-between;align-items:center;gap:5px;line-height:1.2}
 .pupil-card-back{width:100%;max-width:390px;justify-self:center;aspect-ratio:85.6/54;display:flex;flex-direction:column;justify-content:space-between;padding:11px 13px;background:radial-gradient(circle at 92% 12%,#315a79 0,transparent 36%),linear-gradient(135deg,#10243a,#1a3c59 72%,#10243a);color:#fff;border:1px solid var(--gold);border-radius:10px;position:relative;overflow:hidden;box-shadow:0 5px 16px #10243a20;break-inside:avoid}
 .pupil-card-back:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,var(--gold),var(--gold-light),var(--gold))}.pupil-card-back:after{content:"ABLA";position:absolute;right:8px;bottom:-18px;font-size:62px;font-weight:950;letter-spacing:-5px;color:#ffffff0b}
-.back-top,.back-main,.back-bottom{position:relative;z-index:1}.back-top{display:flex;align-items:center;gap:8px;border-bottom:1px solid #ffffff35;padding-bottom:7px}.back-top .card-mark{width:27px;height:27px}
+.back-top,.back-main,.back-bottom{position:relative;z-index:1}.back-top{display:flex;align-items:center;gap:8px;border-bottom:1px solid #ffffff35;padding-bottom:7px}.back-top .card-mark{width:34px;height:34px}
 .back-school{font-size:8.5px;font-weight:950;letter-spacing:.5px;color:var(--gold-light)}.back-subtitle{font-size:5.8px;color:#d7e1e9;letter-spacing:1px;margin-top:2px}
 .back-main{padding:5px 2px}.back-heading{font-size:9px;font-weight:950;letter-spacing:1px;color:#f5d991;text-transform:uppercase}.back-copy{font-size:6.7px;line-height:1.5;color:#f2f5f8;margin-top:5px;max-width:95%}
 .back-details{display:flex;gap:15px;margin-top:7px}.back-detail-label{font-size:5px;color:#c6d2dc;text-transform:uppercase;letter-spacing:.7px}.back-detail-value{font-size:7.5px;font-weight:900;color:#fff;margin-top:2px}
@@ -43,12 +43,12 @@ button{border:0;border-radius:8px;padding:11px 15px;font:700 14px system-ui;curs
  .card-sheet{display:grid;grid-template-columns:85.6mm 85.6mm;grid-template-rows:repeat(4,54mm);gap:4mm 5mm;padding:0;margin:0;max-width:none;background:#fff;border:0;border-radius:0;break-after:page;page-break-after:always}.card-sheet:last-child{break-after:auto;page-break-after:auto}.sheet-label{display:none}
  .pupil-card,.pupil-card-back{width:85.6mm;height:54mm;max-width:none;aspect-ratio:auto;border-radius:2mm;box-shadow:none;break-inside:avoid}
  .pupil-card{padding:2mm;grid-template-columns:15mm minmax(0,1fr) 21mm;grid-template-rows:7mm minmax(0,1fr) 4mm;gap:1mm 1.4mm;border:.35mm solid #aebbc9}.pupil-card:before{width:1mm}
- .card-brand{gap:1.5mm;padding-bottom:.7mm;border-bottom:.45mm solid var(--gold)}.card-mark{width:6mm;height:6mm;border-radius:1mm;font-size:9pt}.card-school{font-size:6.2pt}.card-motto{font-size:4pt}
+ .card-brand{gap:1.5mm;padding-bottom:.7mm;border-bottom:.45mm solid var(--gold)}.card-mark{width:7mm;height:7mm;border:0;border-radius:0;background:transparent;box-shadow:none}.card-school{font-size:6.2pt}.card-motto{font-size:4pt}
  .card-photo,.card-photo-empty{width:15mm;height:18mm;border-radius:1mm;border-width:.35mm}.card-photo-empty{font-size:4pt;padding:.5mm}
  .card-label{font-size:4.3pt}.card-name{font-size:7.2pt;line-height:1.08;margin-top:.6mm;max-height:16mm;overflow:hidden}.card-meta{font-size:5.3pt;line-height:1.3;margin-top:.8mm}
  .card-qr{padding-left:.8mm}.qr-target{width:19.5mm;height:19.5mm;min-width:19.5mm;min-height:19.5mm;padding:.3mm;border:.2mm solid #d9e0e7}.qr-caption{font-size:3.8pt;max-width:20mm;margin-top:.3mm}
  .card-return{padding-top:.5mm;font-size:3.8pt;line-height:1.1}
- .pupil-card-back{padding:2.5mm 3mm;border:.35mm solid var(--gold);print-color-adjust:exact;-webkit-print-color-adjust:exact}.pupil-card-back:before{height:1mm}.back-top{gap:1.6mm;padding-bottom:1.2mm}.back-top .card-mark{width:6mm;height:6mm}
+ .pupil-card-back{padding:2.5mm 3mm;border:.35mm solid var(--gold);print-color-adjust:exact;-webkit-print-color-adjust:exact}.pupil-card-back:before{height:1mm}.back-top{gap:1.6mm;padding-bottom:1.2mm}.back-top .card-mark{width:7mm;height:7mm}
  .back-school{font-size:6.2pt}.back-subtitle{font-size:4pt}.back-main{padding:1mm .4mm}.back-heading{font-size:6.8pt}.back-copy{font-size:5pt;margin-top:.8mm;line-height:1.4}
  .back-details{gap:4mm;margin-top:1.2mm}.back-detail-label{font-size:3.7pt}.back-detail-value{font-size:5.2pt;margin-top:.3mm}.back-bottom{padding-top:1mm;font-size:4pt;line-height:1.1}
 }
@@ -121,11 +121,12 @@ button{border:0;border-radius:8px;padding:11px 15px;font:700 14px system-ui;curs
   const node=document.createElement(tag);if(className)node.className=className;
   node.textContent=value??'';parent.appendChild(node);return node;
  }
+ function addCrest(parent){const img=document.createElement('img');img.className='card-mark';img.src='./file_000000007a3081f484553802f0bd6907.webp';img.alt='Ampontuah Best Link Academy official crest';img.decoding='async';parent.appendChild(img);return img;}
  function createCard(item,side){
   if(side==='back'){
    const card=document.createElement('article');card.className='pupil-card-back';
    const top=document.createElement('div');top.className='back-top';card.appendChild(top);
-   addText(top,'div','card-mark','A');
+   addCrest(top);
    const brand=document.createElement('div');top.appendChild(brand);
    addText(brand,'div','back-school','AMPONTUAH BEST LINK ACADEMY');
    addText(brand,'div','back-subtitle','WE INSPIRE, WE LEARN, WE LINK');
@@ -146,7 +147,7 @@ button{border:0;border-radius:8px;padding:11px 15px;font:700 14px system-ui;curs
   }
   const card=document.createElement('article');card.className='pupil-card';
   const brand=document.createElement('div');brand.className='card-brand';card.appendChild(brand);
-  addText(brand,'div','card-mark','A');
+  addCrest(brand);
   const brandText=document.createElement('div');brand.appendChild(brandText);
   addText(brandText,'div','card-school','AMPONTUAH BEST LINK ACADEMY');
   addText(brandText,'div','card-motto','WE INSPIRE, WE LEARN, WE LINK');
