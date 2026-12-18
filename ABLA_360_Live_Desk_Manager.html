@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ABLA 360 · Live Desk Manager</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#151f32;--line:#2b3850;--muted:#9aa8bd;--text:#f4f7fb;--accent:#7dd3fc;--good:#34d399;--warn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top right,#1e3150 0,transparent 36%),var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:18px clamp(16px,4vw,42px);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#0c1525eF}
+.brand{font-weight:900;letter-spacing:.08em}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.14em}
+a{color:var(--accent);text-decoration:none}main{width:min(1100px,calc(100% - 28px));margin:28px auto 60px}
+h1{font-size:clamp(25px,4vw,36px);margin:0 0 6px}h2{font-size:18px;margin:0 0 12px}.muted{color:var(--muted)}.intro{margin-bottom:22px}
+.panel{background:linear-gradient(145deg,#18243a,#111a2a);border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0;box-shadow:0 14px 40px #0003}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.field{display:flex;flex-direction:column;gap:5px;margin:10px 0}label{font-size:12px;font-weight:750;color:#dbeafe}
+input,textarea,select{width:100%;border:1px solid #3a4963;background:#0c1627;color:var(--text);border-radius:9px;padding:11px;font:inherit}textarea{min-height:90px;resize:vertical}
+button{border:0;border-radius:9px;padding:10px 14px;background:#2563eb;color:#fff;font-weight:800;cursor:pointer}button.secondary{background:#334155}button.danger{background:#7f1d1d}button:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.status{padding:10px 12px;border-radius:9px;background:#0c1627;color:var(--muted);margin:12px 0}.status.good{color:#a7f3d0}.status.error{color:#fecaca}
+.message{padding:13px;border:1px solid var(--line);border-radius:12px;margin:10px 0;background:#0d1728}.message-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.message strong{display:block}.meta{font-size:11px;color:var(--muted);margin-top:5px}.pill{display:inline-block;padding:3px 8px;border-radius:30px;background:#26364d;color:#bfdbfe;font-size:10px;font-weight:800}
+.hidden{display:none!important}.section-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<header><div class="brand">ABLA 360 <small>LIVE DESK MESSAGE MANAGER</small></div><div class="actions"><a href="./ABLA_360_Central_Dashboard.html">← Back to dashboard</a><button id="signout" class="secondary hidden" type="button">Sign out</button></div></header>
+<main>
+<section class="intro"><h1>Live Desk Manager</h1><div class="muted">Manage permanent system messages and time-limited school messages displayed in the dashboard ticker.</div></section>
+<section id="loginPanel" class="panel">
+<h2>Management sign in</h2><div class="muted">Only active proprietors and administrators can manage Live Desk messages.</div>
+<form id="loginForm"><div class="grid"><div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div></div><button type="submit">Sign in</button></form>
+</section>
+<div id="app" class="hidden">
+<div id="status" class="status" role="status">Loading message registers…</div>
+<section class="panel">
+<div class="section-head"><div><h2>Permanent system messages</h2><div class="muted">These remain available in rotation until management pauses or removes them.</div></div><span class="pill">NO EXPIRY</span></div>
+<form id="systemForm"><input id="systemId" type="hidden"><div class="field"><label for="systemText">Message</label><textarea id="systemText" maxlength="2000" required placeholder="Write a permanent school message…"></textarea></div><div class="grid"><div class="field"><label for="systemOrder">Rotation order</label><input id="systemOrder" type="number" min="0" step="1" value="100"></div><div class="field"><label for="systemActive">Display status</label><select id="systemActive"><option value="true">Active</option><option value="false">Paused</option></select></div></div><div class="actions"><button type="submit">Save system message</button><button id="systemReset" class="secondary" type="button">Clear form</button></div></form>
+<div id="systemList"></div>
+</section>
+<section class="panel">
+<div class="section-head"><div><h2>Configured school messages</h2><div class="muted">These join the same rotation and automatically stop appearing after expiry.</div></div><span class="pill">SCHEDULED / EXPIRING</span></div>
+<form id="managementForm"><input id="managementId" type="hidden"><div class="grid">
+<div class="field"><label for="managementTitle">Message title</label><input id="managementTitle" maxlength="200" required placeholder="e.g. PTA meeting reminder"></div>
+<div class="field"><label for="managementAudience">Audience</label><select id="managementAudience"><option value="all_staff">All active staff</option><option value="leadership_only">Leadership only</option></select></div>
+</div>
+<div class="field"><label for="managementText">Message</label><textarea id="managementText" maxlength="5000" required placeholder="Enter the message to display…"></textarea></div>
+<div class="grid">
+<div class="field"><label for="startsAt">Start date and time</label><input id="startsAt" type="datetime-local" required></div>
+<div class="field"><label for="expiresAt">Expiry date and time</label><input id="expiresAt" type="datetime-local" required></div>
+<div class="field"><label for="managementPriority">Priority</label><select id="managementPriority"><option value="0">Normal</option><option value="1">Important</option><option value="2">Urgent</option></select></div>
+<div class="field"><label for="managementEnabled">Display status</label><select id="managementEnabled"><option value="true">Enabled</option><option value="false">Paused</option></select></div>
+</div>
+<div class="actions"><button type="submit">Save configured message</button><button id="managementReset" class="secondary" type="button">Clear form</button></div></form>
+<div id="managementList"></div>
+</section>
+</div>
+</main>
+<script>
+(function(){
+ const URL='https://ffpxqqwtxfffmvmacweo.supabase.co';
+ const KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
+ const db=window.supabase.createClient(URL,KEY);
+ const $=id=>document.getElementById(id);
+ let currentUser=null, systemRows=[], managementRows=[];
+ const status=(message,type='')=>{$('status').textContent=message;$('status').className='status '+type;};
+ const localInput=value=>{const d=value?new Date(value):new Date();const offset=d.getTimezoneOffset();return new Date(d.getTime()-offset*60000).toISOString().slice(0,16);};
+ const isoValue=value=>new Date(value).toISOString();
+ const escapeText=value=>String(value??'');
+ function makeMessage(container,row,kind){
+  const card=document.createElement('article');card.className='message';
+  const head=document.createElement('div');head.className='message-head';
+  const copy=document.createElement('div');const title=document.createElement('strong');title.textContent=kind==='system'?row.message_text:row.title;
+  const body=document.createElement('div');body.className='meta';body.textContent=kind==='system'?'Permanent system message':row.message_text;
+  const pill=document.createElement('span');pill.className='pill';
+  if(kind==='system')pill.textContent=row.is_active?'ACTIVE':'PAUSED';
+  else {const now=Date.now();pill.textContent=!row.is_enabled?'PAUSED':new Date(row.expires_at).getTime()<=now?'EXPIRED':new Date(row.starts_at).getTime()>now?'SCHEDULED':'IN ROTATION';}
+  copy.append(title,body);head.append(copy,pill);card.append(head);
+  if(kind!=='system'){const meta=document.createElement('div');meta.className='meta';meta.textContent=row.audience.replace('_',' ')+' · '+new Date(row.starts_at).toLocaleString()+' → '+new Date(row.expires_at).toLocaleString()+' · Priority '+['Normal','Important','Urgent'][row.priority];card.append(meta);}
+  const actions=document.createElement('div');actions.className='actions';
+  const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='Edit';edit.addEventListener('click',()=>kind==='system'?editSystem(row):editManagement(row));
+  const toggle=document.createElement('button');toggle.type='button';toggle.className='secondary';toggle.textContent=(kind==='system'?row.is_active:row.is_enabled)?'Pause':'Activate';toggle.addEventListener('click',()=>toggleMessage(row,kind));
+  const remove=document.createElement('button');remove.type='button';remove.className='danger';remove.textContent='Delete';remove.addEventListener('click',()=>deleteMessage(row,kind));
+  actions.append(edit,toggle,remove);card.append(actions);container.append(card);
+ }
+ function render(){
+  $('systemList').replaceChildren();$('managementList').replaceChildren();
+  if(!systemRows.length)$('systemList').textContent='No permanent system messages yet.';
+  systemRows.forEach(r=>makeMessage($('systemList'),r,'system'));
+  if(!managementRows.length)$('managementList').textContent='No configured messages yet.';
+  managementRows.forEach(r=>makeMessage($('managementList'),r,'management'));
+ }
+ async function load(){
+  status('Loading message registers…');
+  const [s,m]=await Promise.all([
+   db.from('live_desk_system_messages').select('*').order('display_order').order('created_at'),
+   db.from('live_desk_management_messages').select('*').order('created_at',{ascending:false})
+  ]);
+  if(s.error||m.error){status('Could not load message registers: '+(s.error||m.error).message,'error');return;}
+  systemRows=s.data||[];managementRows=m.data||[];render();status('Message registers loaded. '+systemRows.length+' permanent and '+managementRows.length+' configured message(s).','good');
+ }
+ function editSystem(r){$('systemId').value=r.id;$('systemText').value=r.message_text;$('systemOrder').value=r.display_order;$('systemActive').value=String(r.is_active);$('systemText').focus();}
+ function editManagement(r){$('managementId').value=r.id;$('managementTitle').value=r.title;$('managementText').value=r.message_text;$('managementAudience').value=r.audience;$('startsAt').value=localInput(r.starts_at);$('expiresAt').value=localInput(r.expires_at);$('managementPriority').value=String(r.priority);$('managementEnabled').value=String(r.is_enabled);$('managementTitle').focus();}
+ async function toggleMessage(r,kind){const table=kind==='system'?'live_desk_system_messages':'live_desk_management_messages';const field=kind==='system'?'is_active':'is_enabled';const {error}=await db.from(table).update({[field]:!r[field]}).eq('id',r.id);if(error){status(error.message,'error');return;}await load();}
+ async function deleteMessage(r,kind){if(!confirm('Delete this message permanently?'))return;const table=kind==='system'?'live_desk_system_messages':'live_desk_management_messages';const {error}=await db.from(table).delete().eq('id',r.id);if(error){status(error.message,'error');return;}await load();}
+ $('systemForm').addEventListener('submit',async e=>{e.preventDefault();const id=$('systemId').value;const row={message_text:$('systemText').value.trim(),display_order:Number($('systemOrder').value)||0,is_active:$('systemActive').value==='true'};if(!row.message_text){status('Enter a message first.','error');return;}if(id)row.updated_at=new Date().toISOString();else row.created_by=currentUser.id;const q=id?db.from('live_desk_system_messages').update(row).eq('id',id):db.from('live_desk_system_messages').insert(row);const {error}=await q;if(error){status(error.message,'error');return;}$('systemForm').reset();$('systemId').value='';$('systemOrder').value='100';await load();});
+ $('managementForm').addEventListener('submit',async e=>{e.preventDefault();const id=$('managementId').value;let starts,expires;try{starts=isoValue($('startsAt').value);expires=isoValue($('expiresAt').value);}catch(_){status('Enter valid start and expiry dates.','error');return;}if(new Date(expires)<=new Date(starts)){status('Expiry must be later than the start date.','error');return;}const row={title:$('managementTitle').value.trim(),message_text:$('managementText').value.trim(),audience:$('managementAudience').value,starts_at:starts,expires_at:expires,priority:Number($('managementPriority').value),is_enabled:$('managementEnabled').value==='true',updated_by:currentUser.id};if(!row.title||!row.message_text){status('Enter both a title and message.','error');return;}const q=id?db.from('live_desk_management_messages').update(row).eq('id',id):db.from('live_desk_management_messages').insert({...row,created_by:currentUser.id});const {error}=await q;if(error){status(error.message,'error');return;}$('managementForm').reset();$('managementId').value='';$('startsAt').value=localInput(new Date());$('expiresAt').value=localInput(new Date(Date.now()+7*86400000));await load();});
+ $('systemReset').addEventListener('click',()=>{$('systemForm').reset();$('systemId').value='';$('systemOrder').value='100';});
+ $('managementReset').addEventListener('click',()=>{$('managementForm').reset();$('managementId').value='';$('startsAt').value=localInput(new Date());$('expiresAt').value=localInput(new Date(Date.now()+7*86400000));});
+ async function authorise(session){if(!session){$('loginPanel').classList.remove('hidden');$('app').classList.add('hidden');return;}const {data:p,error}=await db.from('staff_profiles').select('role,is_active').eq('user_id',session.user.id).maybeSingle();if(error||!p||!p.is_active||!['proprietor','administrator'].includes(p.role)){status('Access denied. An active proprietor or administrator account is required.','error');await db.auth.signOut();return;}currentUser=session.user;$('loginPanel').classList.add('hidden');$('app').classList.remove('hidden');$('signout').classList.remove('hidden');await load();}
+ $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){alert(error.message);return;}await authorise(data.session);});
+ $('signout').addEventListener('click',async()=>{await db.auth.signOut();location.reload();});
+ db.auth.getSession().then(({data})=>authorise(data.session));
+ db.auth.onAuthStateChange((_event,session)=>{if(!session){currentUser=null;$('app').classList.add('hidden');$('loginPanel').classList.remove('hidden');$('signout').classList.add('hidden');}});
+ $('startsAt').value=localInput(new Date());$('expiresAt').value=localInput(new Date(Date.now()+7*86400000));
+})();
+</script>
+</body></html>
