@@ -45,7 +45,7 @@ async function loadBase(){
  const [termRows,classRows,staffRows,subjectRows,periodRows]=await Promise.all([
  rows(db.from('academic_terms').select('id,academic_year,term_name,start_date,end_date').eq('is_current',true).limit(1)),
  rows(db.from('academic_classes').select('id,class_code,class_name,display_order').eq('is_active',true).order('display_order')),
- rows(db.from('staff_profiles').select('id,full_name,role').eq('is_active',true).eq('role','teacher').order('full_name')),
+ rows(db.from('staff_profiles').select('id,full_name,role').eq('is_active',true).in('role',['teacher','proprietor']).order('full_name')),
  rows(db.from('curriculum_subjects').select('id,subject_code,subject_name,subject_type,curriculum_status,framework_id,curriculum_frameworks(framework_name)').eq('is_active',true).order('subject_name')),
  rows(db.from('school_timetable_periods').select('*').order('period_order'))
  ]);
