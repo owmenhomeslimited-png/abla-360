@@ -82,6 +82,48 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.13),transpare
 .connection-detail{color:#9ca3af;font-size:10px}
 @media(max-width:560px){.connection-strip{align-items:flex-start;flex-direction:column;gap:4px}}
 
+
+/* Central Command Centre v1 */
+.command-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.85fr);gap:15px}
+.operation-list{display:grid;gap:8px}
+.operation-row{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;text-decoration:none;background:rgba(255,255,255,.025);min-width:0}
+.operation-row:hover{border-color:#818cf8;background:rgba(129,140,248,.07)}
+.operation-row>span:nth-child(2){min-width:0;flex:1}
+.operation-row strong,.operation-row small{display:block}
+.operation-row strong{font-size:12px;color:#f3f4f6}
+.operation-row small{font-size:10px;color:var(--muted);line-height:1.45;margin-top:3px}
+.operation-symbol{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:10px;background:#202b43;color:#93c5fd;font-size:17px}
+.operation-arrow{color:#a5b4fc;font-size:18px}
+.operation-row.unavailable{opacity:.76}
+.status-tag{font-size:9px;font-weight:850;letter-spacing:.7px;color:#fbbf24}
+.attention-list,.schedule-list{display:grid;gap:9px}
+.attention-item,.schedule-item{display:flex;gap:11px;align-items:flex-start;padding:11px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.025)}
+.attention-mark{width:8px;height:8px;margin-top:5px;border-radius:50%;background:#fbbf24;flex:0 0 8px}
+.attention-item strong,.schedule-item strong{display:block;font-size:11px;color:#f3f4f6}
+.attention-item small,.schedule-item small{display:block;font-size:10px;color:var(--muted);margin-top:3px;line-height:1.4}
+.empty-state{padding:15px;border:1px dashed var(--line);border-radius:11px;color:var(--muted);font-size:11px;text-align:center}
+.panel-action{margin-top:13px;padding-top:11px;border-top:1px solid var(--line)}
+.panel-action a{color:#a5b4fc;font-size:11px;font-weight:750;text-decoration:none}
+.schedule-date{flex:0 0 48px;padding:7px 4px;border-radius:9px;background:#202b43;text-align:center;color:#c4b5fd}
+.schedule-date b,.schedule-date small{display:block}
+.schedule-date b{font-size:17px;line-height:1.1}
+.schedule-date small{font-size:8px;text-transform:uppercase;letter-spacing:.7px}
+.schedule-copy{min-width:0;flex:1}
+.quick-actions-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.quick-action{display:flex;flex-direction:column;gap:5px;padding:15px;border:1px solid var(--line);border-radius:13px;background:rgba(21,29,48,.92);text-decoration:none;transition:transform .18s ease,border-color .18s ease}
+.quick-action:hover{transform:translateY(-2px);border-color:#818cf8}
+.quick-action>span{width:33px;height:33px;display:grid;place-items:center;border-radius:10px;background:#202b43;color:#93c5fd;font-size:18px;margin-bottom:5px}
+.quick-action strong{font-size:11px;color:#f3f4f6}
+.quick-action small{font-size:10px;color:var(--muted)}
+.term-summary{padding:13px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025);margin-bottom:12px}
+.term-summary strong,.term-summary small{display:block}
+.term-summary strong{font-size:13px;color:#f3f4f6}
+.term-summary small{font-size:10px;color:var(--muted);margin-top:5px;line-height:1.5}
+[hidden]{display:none!important}
+@media(max-width:850px){.command-grid{grid-template-columns:1fr}.quick-actions-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.quick-actions-grid{gap:8px}.quick-action{padding:12px}.operation-row{padding:10px}.status-tag{font-size:8px}}
+@media(prefers-reduced-motion:reduce){.quick-action{transition:none}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#10243a"><script src="./offline.js" defer></script></head>
@@ -135,23 +177,53 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.13),transpare
   <div class="connection-state"><span class="connection-dot" id="connection-dot"></span><span id="connection-label">Checking server connection…</span></div>
   <span class="connection-detail" id="connection-last">Last successful connection: Not recorded on this device</span>
  </section>
- <div class="section-head"><div><h2>School at a glance</h2><p>Connected figures update when this dashboard is opened.</p></div><span class="subtle-link">SYSTEM OVERVIEW</span></div>
- <section class="metrics" aria-label="School overview metrics">
-  <article class="metric"><div class="metric-top"><span class="metric-label">Pupil enrolment</span><span class="metric-icon">♙</span></div><div class="metric-value" id="overviewPupils">Loading…</div><div class="metric-note" id="overviewPupilsNote">Reading this device’s Student Registry</div></article>
-  <article class="metric"><div class="metric-top"><span class="metric-label">Fee collections</span><span class="metric-icon">₵</span></div><div class="metric-value" id="overviewFees">Checking…</div><div class="metric-note" id="overviewFeesNote">Genuine receipts only · test receipts excluded</div></article>
-  <article class="metric"><div class="metric-top"><span class="metric-label">Attendance</span><span class="metric-icon">✓</span></div><div class="metric-value">Not connected</div><div class="metric-note">A separate pupil attendance register is still required</div></article>
-  <article class="metric"><div class="metric-top"><span class="metric-label">Teaching reports</span><span class="metric-icon">▤</span></div><div class="metric-value" id="overviewTeaching">Checking…</div><div class="metric-note" id="overviewTeachingNote">Approved teaching confirmations</div></article>
+ <div class="section-head"><div><h2>School at a glance</h2><p id="dashboardContext">Secure, live summaries from authorised school records.</p></div><span class="subtle-link">COMMAND CENTRE</span></div>
+ <section class="metrics" aria-label="School performance indicators">
+  <article class="metric"><div class="metric-top"><span class="metric-label">Active pupils</span><span class="metric-icon">♙</span></div><div class="metric-value" id="overviewPupils">Sign in required</div><div class="metric-note" id="overviewPupilsNote">Authorised school register</div></article>
+  <article class="metric"><div class="metric-top"><span class="metric-label">Teaching confirmations</span><span class="metric-icon">✓</span></div><div class="metric-value" id="overviewTeaching">Sign in required</div><div class="metric-note" id="overviewTeachingNote">Approved and awaiting review</div></article>
+  <article class="metric"><div class="metric-top"><span class="metric-label">Upcoming events</span><span class="metric-icon">▦</span></div><div class="metric-value" id="overviewEvents">Sign in required</div><div class="metric-note" id="overviewEventsNote">Approved school calendar</div></article>
+  <article class="metric" id="financeMetric" hidden><div class="metric-top"><span class="metric-label">Outstanding fees</span><span class="metric-icon">₵</span></div><div class="metric-value" id="overviewOutstanding">Loading…</div><div class="metric-note" id="overviewOutstandingNote">Authorised financial summary</div></article>
  </section>
- <div class="section-head"><div><h2>Your workspace</h2><p>Open a school module to continue your work.</p></div></div>
+
+ <div class="section-head"><div><h2>Today's operations</h2><p>A practical view of what is happening and what needs attention.</p></div></div>
+ <section class="command-grid">
+  <div class="panel"><div class="panel-title"><h3>Operations overview</h3><span id="roleLabel">STAFF WORKSPACE</span></div>
+   <div class="operation-list">
+    <a class="operation-row" href="./ABLA_360_Gate_Attendance.html"><span class="operation-symbol">◷</span><span><strong>Pupil attendance</strong><small id="attendanceStatus">Open Gate Attendance to record and review arrivals.</small></span><span class="operation-arrow">›</span></a>
+    <a class="operation-row" href="./ABLA_360_Daily_Teaching_Confirmation.html"><span class="operation-symbol">✓</span><span><strong>Teaching confirmation</strong><small id="teachingStatus">Checking submitted reports…</small></span><span class="operation-arrow">›</span></a>
+    <a class="operation-row" href="./ABLA_360_Academic_Performance_Report_Cards.html"><span class="operation-symbol">▤</span><span><strong>Academic progress</strong><small>Assessment and report-card dashboard is not yet connected to a verified marks database.</small></span><span class="operation-arrow">›</span></a>
+    <div class="operation-row unavailable"><span class="operation-symbol">♧</span><span><strong>Staff attendance</strong><small>Not yet connected to a dedicated staff attendance register.</small></span><span class="status-tag">PLANNED</span></div>
+    <div class="operation-row unavailable"><span class="operation-symbol">✚</span><span><strong>Student welfare &amp; safeguarding</strong><small>Secure incident and follow-up register is reserved for a future module.</small></span><span class="status-tag">PLANNED</span></div>
+   </div>
+  </div>
+  <aside class="panel"><div class="panel-title"><h3>Attention &amp; approvals</h3><span>LIVE ITEMS</span></div>
+   <div id="attentionList" class="attention-list" aria-live="polite"><div class="empty-state">Sign in to view authorised pending items.</div></div>
+   <div class="panel-action"><a href="./ABLA_360_Daily_Teaching_Confirmation.html">Open teaching review →</a></div>
+  </aside>
+ </section>
+
+ <div class="section-head"><div><h2>School schedule</h2><p>Approved upcoming activities from the school calendar.</p></div><a class="subtle-link" href="./ABLA_360_School_Calendar.html">OPEN CALENDAR →</a></div>
+ <section class="panel"><div id="scheduleList" class="schedule-list" aria-live="polite"><div class="empty-state">Sign in to view the school schedule.</div></div></section>
+
+ <div class="section-head"><div><h2>Quick actions</h2><p>Go straight to the work that needs doing.</p></div></div>
+ <section class="quick-actions-grid">
+  <a class="quick-action" href="./index.html"><span>＋</span><strong>Register or find a pupil</strong><small>Student Registry</small></a>
+  <a class="quick-action" href="./ABLA_360_Gate_Attendance.html"><span>◷</span><strong>Record attendance</strong><small>Gate Attendance</small></a>
+  <a class="quick-action" href="./ABLA_360_Finance_Recording.html"><span>₵</span><strong>Record a payment</strong><small>Finance Recording</small></a>
+  <a class="quick-action" href="./ABLA_360_Staff_Communications.html"><span>✉</span><strong>Send an announcement</strong><small>Staff Communications</small></a>
+ </section>
+
+ <div class="section-head"><div><h2>All school modules</h2><p>Your existing ABLA 360 workspaces remain available here.</p></div></div>
  <section class="content-grid">
   <div class="panel"><div class="panel-title"><h3>School management modules</h3><span>QUICK ACCESS</span></div>
    <div class="module-grid">
     <a class="module" href="./ABLA_360_Staff_Management.html"><span class="module-icon">♙</span><span><strong>Staff Management</strong><small>Invite staff and manage authorised access</small></span><span class="module-arrow">›</span></a>
     <a class="module" href="./index.html"><span class="module-icon">🎓</span><span><strong>Student Registry</strong><small>Student profiles and school records</small></span><span class="module-arrow">›</span></a>
-    <a class="module" href="./ABLA_360_Attendance_Settings.html"><span class="module-icon">◷</span><span><strong>Attendance Settings</strong><small>Configure opening time, lateness grace period and closing time</small></span><span class="module-arrow">›</span></a>
+    <a class="module" href="./ABLA_360_Gate_Attendance.html"><span class="module-icon">◷</span><span><strong>Gate Attendance</strong><small>Pupil arrival, departure and attendance records</small></span><span class="module-arrow">›</span></a>
+    <a class="module" href="./ABLA_360_Attendance_Settings.html"><span class="module-icon">⚙</span><span><strong>Attendance Settings</strong><small>Configure attendance operations</small></span><span class="module-arrow">›</span></a>
     <a class="module" href="./ABLA_360_Daily_Teaching_Confirmation.html"><span class="module-icon">✓</span><span><strong>Teaching Confirmation</strong><small>Daily reports and leadership review</small></span><span class="module-arrow">›</span></a>
     <a class="module" href="./ABLA_360_School_Calendar.html"><span class="module-icon">🗓</span><span><strong>School Calendar</strong><small>Events, activities and approvals</small></span><span class="module-arrow">›</span></a>
-     <a class="module" href="./ABLA_360_Academic_Performance_Report_Cards.html"><span class="module-icon">📈</span><span><strong>Academic Performance &amp; Report Cards</strong><small>SBA, examinations and learner progress reports</small></span><span class="module-arrow">›</span></a>
+    <a class="module" href="./ABLA_360_Academic_Performance_Report_Cards.html"><span class="module-icon">📈</span><span><strong>Academic Performance &amp; Report Cards</strong><small>SBA, examinations and learner progress reports</small></span><span class="module-arrow">›</span></a>
     <a class="module" href="./ABLA_360_Academic_Calendar.html"><span class="module-icon">📚</span><span><strong>Academic Calendar</strong><small>Academic years, terms and school days</small></span><span class="module-arrow">›</span></a>
     <a class="module" href="./ABLA_360_Staff_Communications.html"><span class="module-icon">✉</span><span><strong>Staff Communications</strong><small>Announcements and family conversations</small></span><span class="module-arrow">›</span></a>
     <a class="module" href="./ABLA_360_Invoices_Integrated_Fixed.html"><span class="module-icon">🧾</span><span><strong>Invoices</strong><small>Family invoice workspace</small></span><span class="module-arrow">›</span></a>
@@ -162,12 +234,10 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.13),transpare
     <a class="module" href="./ABLA_360_Finance_Control_Centre.html"><span class="module-icon">📊</span><span><strong>Finance Control Centre</strong><small>General ledger, financial statements and reconciliation</small></span><span class="module-arrow">›</span></a>
    </div>
   </div>
-  <aside class="panel"><div class="panel-title"><h3>Quick actions</h3><span>SHORTCUTS</span></div><div class="quick-list">
-   <a class="quick-link" href="./index.html"><span class="quick-icon">＋</span><span><strong>Open student records</strong><small>Register or find a pupil</small></span></a>
-   <a class="quick-link" href="./ABLA_360_Daily_Teaching_Confirmation.html"><span class="quick-icon">✓</span><span><strong>Review teaching reports</strong><small>Open daily confirmations</small></span></a>
-   <a class="quick-link" href="./ABLA_360_Staff_Communications.html"><span class="quick-icon">✉</span><span><strong>Open communications</strong><small>Announcements and messages</small></span></a>
-   <a class="quick-link" href="./ABLA_360_Invoices_Integrated_Fixed.html"><span class="quick-icon">₵</span><span><strong>Open invoice workspace</strong><small>Access invoice tools</small></span></a>
-  </div><div class="notice"><strong>Live overview</strong>Figures are read from connected school records when available. If a figure cannot be verified, ABLA 360 will show its connection status rather than invent a total.</div></aside>
+  <aside class="panel"><div class="panel-title"><h3>Current academic term</h3><span>ACADEMIC CONTEXT</span></div>
+   <div id="termSummary" class="term-summary"><strong>Checking term details…</strong><small>Academic term is loaded according to your staff permissions.</small></div>
+   <div class="notice"><strong>Reliable information first</strong>Dashboard figures come from authorised records. Features without a verified data source are clearly marked as not yet connected.</div>
+  </aside>
  </section>
  <footer class="footer"><span>© Ampontuah Best Link Academy · ABLA 360</span><span>Inspiring Learning, Shaping Individuals</span></footer>
 </main>
@@ -194,68 +264,66 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.13),transpare
 })();
 (function(){
  const $=id=>document.getElementById(id);
- const animateValue=(el,value)=>{
-  const match=String(value).match(/-?\d[\d,]*(?:\.\d+)?/);
-  if(!match||window.matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=value;return;}
-  const target=Number(match[0].replace(/,/g,''));
-  if(!Number.isFinite(target)){el.textContent=value;return;}
-  const decimals=(match[0].split('.')[1]||'').length;
-  const prefix=String(value).slice(0,match.index),suffix=String(value).slice(match.index+match[0].length);
-  const start=performance.now(),duration=650;
-  const frame=now=>{
-   const progress=Math.min(1,(now-start)/duration);
-   const eased=1-Math.pow(1-progress,3);
-   const current=target*eased;
-   const formatted=current.toLocaleString('en-GH',{minimumFractionDigits:decimals,maximumFractionDigits:decimals});
-   el.textContent=prefix+formatted+suffix;
-   if(progress<1)requestAnimationFrame(frame);
-  };
-  requestAnimationFrame(frame);
- };
- const set=(id,value,note)=>{if($(id)){if(['overviewPupils','overviewFees','overviewTeaching'].includes(id))animateValue($(id),value);else $(id).textContent=value;}if(note&&$(id+'Note'))$(id+'Note').textContent=note;};
- // The Student Registry currently stores records in this browser, not in the shared cloud database.
- try{
-  const raw=JSON.parse(localStorage.getItem('abla360_students_v1')||'[]');
-  const pupils=Array.isArray(raw)?raw.filter(s=>s&&typeof s.fullName==='string'&&typeof s.admission==='string'):[];
-  const active=pupils.filter(s=>(s.status||'Active')==='Active').length;
-  set('overviewPupils',String(pupils.length),active+' active · '+pupils.length+' saved on this device');
- }catch(e){set('overviewPupils','Unavailable','Could not read this device’s Student Registry');}
- // Finance and teaching summaries are read-only and use the signed-in ABLA staff session.
- try{
-  const db=window.supabase.createClient('https://ffpxqqwtxfffmvmacweo.supabase.co','sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og');
-  db.auth.getSession().then(async({data,error})=>{
-   if(error||!data.session){
-    set('overviewFees','Sign in required','Open Finance Recording and sign in to load figures');
-    set('overviewTeaching','Sign in required','Open Teaching Confirmation and sign in to load reports');
-    return;
+ const set=(id,value,note)=>{const el=$(id);if(el)el.textContent=value;if(note&&$(id+'Note'))$(id+'Note').textContent=note;};
+ const money=value=>'GHS '+Number(value||0).toLocaleString('en-GH',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const dateLabel=value=>new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',year:'numeric'}).format(new Date(value));
+ const timeLabel=value=>new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit'}).format(new Date(value));
+ const attention=(title,detail)=>{const root=$('attentionList');if(!root)return;const item=document.createElement('div');item.className='attention-item';const dot=document.createElement('span');dot.className='attention-mark';const copy=document.createElement('span');const strong=document.createElement('strong');strong.textContent=title;const small=document.createElement('small');small.textContent=detail;copy.append(strong,small);item.append(dot,copy);root.append(item);};
+ const schedule=(event)=>{const root=$('scheduleList');const item=document.createElement('div');item.className='schedule-item';const date=new Date(event.starts_at);const dateBox=document.createElement('span');dateBox.className='schedule-date';const day=document.createElement('b');day.textContent=new Intl.DateTimeFormat('en-GB',{day:'2-digit'}).format(date);const month=document.createElement('small');month.textContent=new Intl.DateTimeFormat('en-GB',{month:'short'}).format(date);dateBox.append(day,month);const copy=document.createElement('span');copy.className='schedule-copy';const title=document.createElement('strong');title.textContent=event.title||'School event';const meta=document.createElement('small');meta.textContent=(event.all_day?'All day':timeLabel(event.starts_at))+(event.venue?' · '+event.venue:'');copy.append(title,meta);item.append(dateBox,copy);root.append(item);};
+ const db=window.supabase?.createClient('https://ffpxqqwtxfffmvmacweo.supabase.co','sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og');
+ if(!db){set('dashboardContext','Secure data connection unavailable');return;}
+ db.auth.getSession().then(async({data,error})=>{
+  if(error||!data?.session){set('dashboardContext','Please sign in through an ABLA 360 staff module to view authorised school information.');set('overviewPupils','Sign in required');set('overviewTeaching','Sign in required');set('overviewEvents','Sign in required');$('attentionList').textContent='Sign in to view authorised pending items.';$('scheduleList').textContent='Sign in to view the school schedule.';return;}
+  try{
+   const {data:profile,error:profileError}=await db.from('staff_profiles').select('full_name,role,is_active').eq('user_id',data.session.user.id).maybeSingle();
+   if(profileError||!profile||!profile.is_active){set('dashboardContext','Your staff access could not be verified. Please contact the school administrator.');return;}
+   const role=String(profile.role||'staff').toLowerCase();
+   $('roleLabel').textContent=role.toUpperCase()+' WORKSPACE';
+   set('dashboardContext','Signed in as '+(profile.full_name||'authorised staff')+' · '+role+' access');
+   const [pupils,approved,pending,events]=await Promise.all([
+    db.from('students').select('id',{count:'exact',head:true}).eq('enrolment_status','Active'),
+    db.from('school_calendar_day_confirmations').select('id',{count:'exact',head:true}).eq('review_status','approved'),
+    db.from('school_calendar_day_confirmations').select('id',{count:'exact',head:true}).eq('review_status','pending'),
+    db.from('school_calendar_events').select('title,starts_at,all_day,venue').eq('status','approved').gte('starts_at',new Date().toISOString()).order('starts_at',{ascending:true}).limit(5)
+   ]);
+   if(pupils.error)throw pupils.error;
+   set('overviewPupils',String(pupils.count??'—'),'Active pupils in the shared school register');
+   if(approved.error||pending.error){set('overviewTeaching','Unavailable','Teaching confirmation summary could not be loaded');$('teachingStatus').textContent='Report summary unavailable for this account.';}
+   else{set('overviewTeaching',String(approved.count||0)+' approved',(pending.count||0)+' pending review');$('teachingStatus').textContent=(approved.count||0)+' approved · '+(pending.count||0)+' awaiting leadership review';}
+   if(events.error){set('overviewEvents','Unavailable','School calendar could not be read');$('scheduleList').textContent='Calendar information is unavailable.';}
+   else{
+    const rows=events.data||[];set('overviewEvents',String(rows.length),'Approved events in the next calendar window');
+    $('scheduleList').replaceChildren();
+    if(rows.length)rows.forEach(schedule);else $('scheduleList').textContent='No approved upcoming events are currently recorded.';
    }
-   try{
-    let total=0,rows=[],from=0,chunk=1000;
-    while(true){
-     const q=await db.from('payments').select('amount,receipt_number').order('received_at',{ascending:false}).range(from,from+chunk-1);
-     if(q.error)throw q.error;
-     const batch=q.data||[];rows=rows.concat(batch);
-     if(batch.length<chunk)break;
-     from+=chunk;
-    }
-    const genuine=rows.filter(x=>!String(x.receipt_number||'').startsWith('ABLA-TEST-'));
-    total=genuine.reduce((sum,x)=>sum+(Number(x.amount)||0),0);
-    set('overviewFees','GHS '+total.toLocaleString('en-GH',{minimumFractionDigits:2,maximumFractionDigits:2}),genuine.length+' genuine receipt(s) recorded · test receipts excluded');
-   }catch(e){set('overviewFees','Unavailable','Finance records could not be read for this account');}
-   try{
-    const [approved,pending]=await Promise.all([
-     db.from('school_calendar_day_confirmations').select('id',{count:'exact',head:true}).eq('review_status','approved'),
-     db.from('school_calendar_day_confirmations').select('id',{count:'exact',head:true}).eq('review_status','pending')
-    ]);
-    if(approved.error||pending.error)throw approved.error||pending.error;
-    set('overviewTeaching',String(approved.count||0)+' approved',(pending.count||0)+' awaiting leadership review');
-   }catch(e){set('overviewTeaching','Unavailable','Teaching reports could not be read for this account');}
-  });
- }catch(e){
-  set('overviewFees','Unavailable','Finance connection could not be started');
-  set('overviewTeaching','Unavailable','Teaching reports connection could not be started');
- }
-})();
+   $('attentionList').replaceChildren();
+   let attentionCount=0;
+   if(['proprietor','administrator'].includes(role)&&(pending.count||0)>0){attention('Teaching reports awaiting review',(pending.count||0)+' submission(s) need leadership attention.');attentionCount++;}
+   if(!attentionCount){const item=document.createElement('div');item.className='empty-state';item.textContent='No pending dashboard approvals were returned for your access level.';$('attentionList').append(item);}
+   if(['proprietor','administrator','finance'].includes(role)){
+    $('financeMetric').hidden=false;
+    try{
+     const {data:balances,error:balanceError}=await db.from('student_financial_balances').select('outstanding_balance,total_paid');
+     if(balanceError)throw balanceError;
+     const totals=(balances||[]).reduce((acc,row)=>({outstanding:acc.outstanding+(Number(row.outstanding_balance)||0),paid:acc.paid+(Number(row.total_paid)||0)}),{outstanding:0,paid:0});
+     set('overviewOutstanding',money(totals.outstanding),'Outstanding balance across '+(balances||[]).length+' pupil accounts');
+     $('financeMetric').querySelector('.metric-note').textContent='Based on authorised pupil financial balances';
+    }catch(e){set('overviewOutstanding','Unavailable','Financial summary could not be verified for this account');}
+   }
+   if(['proprietor','administrator','finance'].includes(role)){
+    try{
+     const {data:terms,error:termError}=await db.from('academic_terms').select('academic_year,term_name,start_date,end_date').eq('is_current',true).limit(1);
+     if(termError)throw termError;
+     const term=terms?.[0];
+     $('termSummary').replaceChildren();
+     const strong=document.createElement('strong');strong.textContent=term?term.academic_year+' · '+term.term_name:'No current academic term is marked';
+     const small=document.createElement('small');small.textContent=term?dateLabel(term.start_date)+' — '+dateLabel(term.end_date):'Check Academic Calendar settings.';
+     $('termSummary').append(strong,small);
+    }catch(e){$('termSummary').textContent='Academic term details are unavailable for this account.';}
+   }else{$('termSummary').textContent='Current academic term details are restricted to leadership and finance roles.';}
+  }catch(e){set('dashboardContext','Some dashboard information could not be loaded. Please refresh or contact the administrator.');}
+ });
+})();;
 </script>
 <script>
 (function(){
