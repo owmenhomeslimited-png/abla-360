@@ -143,6 +143,7 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.13),transpare
   <a href="./ABLA_360_Central_Dashboard.html"><span class="abla-link-icon">⌂</span>Dashboard</a>
   <div class="abla-drawer-section">LEADERSHIP</div>
   <a href="./ABLA_360_Staff_Management.html"><span class="abla-link-icon">♙</span>Staff Management</a>
+  <a href="./ABLA_360_Live_Desk_Manager.html"><span class="abla-link-icon">◉</span>Live Desk Manager</a>
   <div class="abla-drawer-section">ACADEMIC & SCHOOL</div>
   <a href="./index.html"><span class="abla-link-icon">▣</span>Student Registry</a>
   <a href="./ABLA_360_Attendance_Settings.html"><span class="abla-link-icon">◷</span>Attendance Settings</a>
@@ -346,14 +347,13 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.13),transpare
  const track=document.querySelector('.abla-ticker-track');
  if(!track||!window.supabase)return;
  const fallback=track.innerHTML;
- const addItem=text=>{const item=document.createElement('span');item.textContent=String(text??'').slice(0,200);track.appendChild(item);};
+ const addItem=text=>{const item=document.createElement('span');item.textContent=String(text??'').slice(0,500);track.appendChild(item);};
  const addDot=()=>{const dot=document.createElement('b');dot.textContent=' • ';track.appendChild(dot);};
- const setTicker=announcements=>{
+ const setTicker=messages=>{
   track.replaceChildren();
-  addItem('ABLA 360 · SCHOOL NOTICES');
-  announcements.forEach(a=>{addDot();addItem(a.title);});
-  addDot();addItem('Check the Parent Portal for the full announcement');
-  if(!announcements.length)track.innerHTML=fallback;
+  addItem('ABLA 360 · LIVE DESK');
+  messages.forEach(message=>{addDot();addItem(message);});
+  if(!messages.length)track.innerHTML=fallback;
  };
  try{
   const client=window.supabase.createClient('https://ffpxqqwtxfffmvmacweo.supabase.co','sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og');
@@ -361,10 +361,24 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.13),transpare
    if(error||!data.session)return;
    try{
     const {data:profile,error:profileError}=await client.from('staff_profiles').select('role,is_active').eq('user_id',data.session.user.id).maybeSingle();
-    if(profileError||!profile||!profile.is_active||!['proprietor','administrator'].includes(profile.role))return;
-    const {data:rows,error:historyError}=await client.rpc('staff_portal_announcement_history');
-    if(historyError||!Array.isArray(rows))return;
-    setTicker(rows.filter(a=>a.audience==='all_parents').slice(0,6));
+    if(profileError||!profile||!profile.is_active)return;
+    const now=new Date().toISOString();
+    const [systemResult,managementResult]=await Promise.all([
+     client.from('live_desk_system_messages').select('message_text,display_order').eq('is_active',true).order('display_order',{ascending:true}),
+     client.from('live_desk_management_messages').select('title,message_text,priority,starts_at,expires_at').eq('is_enabled',true).lte('starts_at',now).gt('expires_at',now).order('priority',{ascending:false}).order('starts_at',{ascending:true})
+    ]);
+    if(systemResult.error||managementResult.error)return;
+    const messages=[
+     ...(systemResult.data||[]).map(row=>row.message_text),
+     ...(managementResult.data||[]).map(row=>(row.title?row.title+' — ':'')+row.message_text)
+    ];
+    if(['proprietor','administrator'].includes(profile.role)){
+     const {data:notices,error:noticeError}=await client.rpc('staff_portal_announcement_history');
+     if(!noticeError&&Array.isArray(notices)){
+      notices.filter(a=>a.audience==='all_parents').slice(0,5).forEach(a=>messages.push('Parent notice: '+a.title+' · See Parent Portal for details'));
+     }
+    }
+    setTicker(messages);
    }catch(e){}
   });
  }catch(e){}
