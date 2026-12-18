@@ -1,9 +1,10 @@
-const CACHE_VERSION='abla360-shell-v2';
+const CACHE_VERSION='abla360-shell-v3';
 const SUPABASE_CLIENT='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 const SHELL=[
   './',
   './index.html',
   './ABLA_360_Central_Dashboard.html',
+  './ABLA_360_Gate_Attendance.html',
   './ABLA_360_Daily_Teaching_Confirmation.html',
   './ABLA_360_School_Calendar.html',
   './ABLA_360_Academic_Calendar.html',

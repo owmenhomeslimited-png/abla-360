@@ -189,7 +189,7 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.13),transpare
  <section class="command-grid">
   <div class="panel"><div class="panel-title"><h3>Operations overview</h3><span id="roleLabel">STAFF WORKSPACE</span></div>
    <div class="operation-list">
-    <a class="operation-row" href="./ABLA_360_Gate_Attendance.html"><span class="operation-symbol">◷</span><span><strong>Pupil attendance</strong><small id="attendanceStatus">Open Gate Attendance to record and review arrivals.</small></span><span class="operation-arrow">›</span></a>
+    <a class="operation-row" href="./ABLA_360_Gate_Attendance.html"><span class="operation-symbol">◷</span><span><strong>Pupil attendance</strong><small id="attendanceStatus">Sign in to view today's verified attendance summary.</small></span><span class="operation-arrow">›</span></a>
     <a class="operation-row" href="./ABLA_360_Daily_Teaching_Confirmation.html"><span class="operation-symbol">✓</span><span><strong>Teaching confirmation</strong><small id="teachingStatus">Checking submitted reports…</small></span><span class="operation-arrow">›</span></a>
     <a class="operation-row" href="./ABLA_360_Academic_Performance_Report_Cards.html"><span class="operation-symbol">▤</span><span><strong>Academic progress</strong><small>Assessment and report-card dashboard is not yet connected to a verified marks database.</small></span><span class="operation-arrow">›</span></a>
     <div class="operation-row unavailable"><span class="operation-symbol">♧</span><span><strong>Staff attendance</strong><small>Not yet connected to a dedicated staff attendance register.</small></span><span class="status-tag">PLANNED</span></div>
@@ -280,14 +280,30 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.13),transpare
    const role=String(profile.role||'staff').toLowerCase();
    $('roleLabel').textContent=role.toUpperCase()+' WORKSPACE';
    set('dashboardContext','Signed in as '+(profile.full_name||'authorised staff')+' · '+role+' access');
-   const [pupils,approved,pending,events]=await Promise.all([
+   const [pupils,approved,pending,events,attendanceSummary]=await Promise.all([
     db.from('students').select('id',{count:'exact',head:true}).eq('enrolment_status','Active'),
     db.from('school_calendar_day_confirmations').select('id',{count:'exact',head:true}).eq('review_status','approved'),
     db.from('school_calendar_day_confirmations').select('id',{count:'exact',head:true}).eq('review_status','pending'),
-    db.from('school_calendar_events').select('title,starts_at,all_day,venue').eq('status','approved').gte('starts_at',new Date().toISOString()).order('starts_at',{ascending:true}).limit(5)
+    db.from('school_calendar_events').select('title,starts_at,all_day,venue').eq('status','approved').gte('starts_at',new Date().toISOString()).order('starts_at',{ascending:true}).limit(5),
+    db.rpc('staff_attendance_dashboard_summary_v1')
    ]);
    if(pupils.error)throw pupils.error;
-   set('overviewPupils',String(pupils.count??'—'),'Active pupils in the shared school register');
+   set('overviewPupils',String(pupils.count??'—'),'Official active enrolment · shared school register only; device-saved records are excluded');
+   const attendanceRow=Array.isArray(attendanceSummary.data)?attendanceSummary.data[0]:attendanceSummary.data;
+   if(attendanceSummary.error||!attendanceRow){
+    $('attendanceStatus').textContent="Today's verified attendance summary is unavailable for this account.";
+   }else if(!attendanceRow.instructional_day){
+    $('attendanceStatus').textContent='No instructional school day is scheduled today.';
+   }else{
+    const activeCount=Number(attendanceRow.active_pupils)||0;
+    const gateCount=Number(attendanceRow.gate_arrivals)||0;
+    const classroomCount=Number(attendanceRow.classroom_confirmed)||0;
+    const lateCount=Number(attendanceRow.gate_late_arrivals)||0;
+    const absentCount=Number(attendanceRow.classroom_absent)||0;
+    $('attendanceStatus').textContent=(!gateCount&&!classroomCount)
+     ? 'No attendance activity recorded yet today · 0 of '+activeCount+' pupils classroom-confirmed.'
+     : gateCount+' gate arrivals · '+classroomCount+' classroom confirmations · '+lateCount+' late arrivals · '+absentCount+' marked absent.';
+   }
    if(approved.error||pending.error){set('overviewTeaching','Unavailable','Teaching confirmation summary could not be loaded');$('teachingStatus').textContent='Report summary unavailable for this account.';}
    else{set('overviewTeaching',String(approved.count||0)+' approved',(pending.count||0)+' pending review');$('teachingStatus').textContent=(approved.count||0)+' approved · '+(pending.count||0)+' awaiting leadership review';}
    if(events.error){set('overviewEvents','Unavailable','School calendar could not be read');$('scheduleList').textContent='Calendar information is unavailable.';}
