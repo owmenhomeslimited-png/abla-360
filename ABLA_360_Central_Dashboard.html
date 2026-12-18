@@ -64,13 +64,13 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.13),transpare
 .abla-ticker-tag{position:relative;z-index:2;flex:0 0 auto;padding:0 15px;height:48px;display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:white;font-size:10px;font-weight:900;letter-spacing:1px}
 .abla-ticker-tag:before{content:"";width:7px;height:7px;border-radius:50%;background:#67e8f9;box-shadow:0 0 12px #67e8f9;animation:livePulse 1.8s infinite}
 .abla-ticker-window{overflow:hidden;flex:1;white-space:nowrap}
-.abla-ticker-track{display:inline-flex;align-items:center;gap:34px;padding-left:20px;min-width:max-content;animation:tickerLTR 28s linear infinite}
+.abla-ticker-track{display:inline-flex;align-items:center;gap:34px;padding-left:20px;min-width:max-content;animation:tickerLTR 60s linear infinite}
 .abla-ticker-track span{color:#e0e7ff;font-size:12px;font-weight:650;letter-spacing:.2px}
 .abla-ticker-track b{color:#67e8f9;font-weight:900}
 .abla-motion-ticker:hover .abla-ticker-track{animation-play-state:paused}
 @keyframes tickerLTR{from{transform:translateX(-100%)}to{transform:translateX(100vw)}}
 @media(prefers-reduced-motion:reduce){.abla-ticker-track,.live-dot,.abla-ticker-tag:before,.metric{animation:none!important}.module{transition:none}}
-@media(max-width:560px){.abla-motion-ticker{min-height:44px}.abla-ticker-tag{height:44px;padding:0 11px}.abla-ticker-track{animation-duration:34s}.abla-ticker-track span{font-size:11px}}
+@media(max-width:560px){.abla-motion-ticker{min-height:44px}.abla-ticker-tag{height:44px;padding:0 11px}.abla-ticker-track{animation-duration:70s}.abla-ticker-track span{font-size:11px}}
 
 
 /* Lightweight live connection status */
