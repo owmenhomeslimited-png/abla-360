@@ -26,7 +26,7 @@ button,.button{border:0;border-radius:9px;padding:10px 14px;font-weight:750;curs
 footer{color:#8995a2;font-size:10px;padding:12px 2px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 @media(max-width:760px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:14px}}
 @media(max-width:460px){.cards{grid-template-columns:1fr}.date-row input{width:100%}header{padding:14px 16px}}
-</style>
+.abla-password-field{display:flex;position:relative;align-items:center;width:100%}.abla-password-field>input{width:100%;padding-right:50px!important}.abla-password-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:38px;height:36px;padding:7px;display:grid;place-items:center;background:transparent;color:#526477;border:0;border-radius:7px;cursor:pointer;z-index:1}.abla-password-toggle:hover,.abla-password-toggle:focus-visible{background:#eef3f7;outline:2px solid #d6b66f}.abla-password-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}</style>
 </head>
 <body>
 <header><div class="brand"><strong>ABLA 360</strong><small>AMPONTUAH BEST LINK ACADEMY · FINANCE CONTROL CENTRE</small></div><div class="head-right" id="sessionLabel">Secure financial workspace</div></header>
@@ -36,8 +36,8 @@ footer{color:#8995a2;font-size:10px;padding:12px 2px;display:flex;justify-conten
  <p class="muted">Use your existing ABLA 360 staff account. Access is limited to active proprietor, administrator and finance profiles.</p>
  <form id="loginForm">
   <label for="email">Email address</label><input id="email" type="email" autocomplete="username" required>
-  <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
-  <div class="row" style="margin-top:14px"><button class="gold" id="loginButton" type="submit">Sign in</button><a class="back" href="./ABLA_360_Central_Dashboard.html">Back to dashboard</a></div>
+  <label for="password">Password</label><div class="abla-password-field"><input id="password" type="password" autocomplete="current-password" required
+  <div class="row" style="margin-top:14px"><button type="button" class="abla-password-toggle" aria-label="Show password" aria-pressed="false" title="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><button class="gold" id="loginButton" type="submit">Sign in</button><a class="back" href="./ABLA_360_Central_Dashboard.html">Back to dashboard</a></div>
  </form><div id="authStatus" class="status" role="status" aria-live="polite"></div>
 </section>
 <section id="appPanel" class="hidden">
@@ -170,5 +170,5 @@ footer{color:#8995a2;font-size:10px;padding:12px 2px;display:flex;justify-conten
  db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){profile=null;showAuth('You have signed out.');}});
 })();
 </script>
-</body>
+<script>(function(){if(window.__ablaPasswordVisibilityInstalled)return;window.__ablaPasswordVisibilityInstalled=true;const eye='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';const hidden='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/></svg>';document.querySelectorAll('input[type="password"]').forEach(function(input){if(input.dataset.ablaVisibilityReady)return;input.dataset.ablaVisibilityReady="1";const wrap=document.createElement("div");wrap.className="abla-password-field";input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);const button=document.createElement("button");button.type="button";button.className="abla-password-toggle";button.setAttribute("aria-label","Show password");button.setAttribute("aria-pressed","false");button.title="Show password";button.innerHTML=eye;button.addEventListener("click",function(){const reveal=input.type==="password";input.type=reveal?"text":"password";button.setAttribute("aria-label",reveal?"Hide password":"Show password");button.setAttribute("aria-pressed",String(reveal));button.title=reveal?"Hide password":"Show password";button.innerHTML=reveal?hidden:eye;});wrap.appendChild(button);});})();</script></body>
 </html>
