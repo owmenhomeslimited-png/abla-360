@@ -78,4 +78,45 @@ async function start(){if(!window.supabase){showAuth();status('Sign-in service u
 start();
 })();
 </script>
-<script>document.addEventListener("click",function(e){const button=e.target.closest("[data-password-toggle]");if(!button)return;const input=document.getElementById(button.dataset.passwordToggle);if(!input)return;const reveal=input.type==="password";input.type=reveal?"text":"password";button.setAttribute("aria-label",reveal?"Hide password":"Show password");button.setAttribute("aria-pressed",String(reveal));button.title=reveal?"Hide password":"Show password";button.innerHTML=reveal?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';});</script></body></html>
+<script>document.addEventListener("click",function(e){const button=e.target.closest("[data-password-toggle]");if(!button)return;const input=document.getElementById(button.dataset.passwordToggle);if(!input)return;const reveal=input.type==="password";input.type=reveal?"text":"password";button.setAttribute("aria-label",reveal?"Hide password":"Show password");button.setAttribute("aria-pressed",String(reveal));button.title=reveal?"Hide password":"Show password";button.innerHTML=reveal?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';});</script>
+<script id="abla-universal-password-visibility">
+(function(){
+ 'use strict';
+ const eye='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+ const eyeOff='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/></svg>';
+ if(!document.getElementById('abla-universal-password-style')){
+  const style=document.createElement('style');style.id='abla-universal-password-style';
+  style.textContent='.abla-universal-password-wrap{position:relative;display:flex;align-items:center;width:100%}.abla-universal-password-wrap>input{width:100%;padding-right:52px!important}.abla-universal-eye{position:absolute;right:5px;top:50%;transform:translateY(-50%);z-index:5;width:40px;height:38px;display:grid;place-items:center;padding:7px;background:transparent!important;color:#526477!important;border:0!important;border-radius:7px;cursor:pointer}.abla-universal-eye:hover,.abla-universal-eye:focus-visible{background:#eef3f7!important;outline:2px solid #d6b66f}.abla-universal-eye svg{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}';
+  document.head.appendChild(style);
+ }
+ function prepare(input){
+  if(!(input instanceof HTMLInputElement)||input.dataset.ablaUniversalPrepared==='1')return;
+  let wrap=input.parentElement;
+  if(!wrap||!wrap.matches('.password-field,.abla-password-field,.abla-universal-password-wrap')){
+   const next=document.createElement('div');next.className='abla-universal-password-wrap';
+   input.parentNode.insertBefore(next,input);next.appendChild(input);wrap=next;
+  }else{wrap.classList.add('abla-universal-password-wrap');}
+  let button=wrap.querySelector('button.password-toggle,button.abla-password-toggle,button[data-password-toggle],button.abla-universal-eye');
+  if(!button){button=document.createElement('button');button.type='button';button.innerHTML=eye;wrap.appendChild(button);}
+  button.type='button';button.classList.add('abla-universal-eye');
+  button.setAttribute('aria-label','Show password');button.setAttribute('aria-pressed','false');button.title='Show password';
+  input.dataset.ablaUniversalPrepared='1';
+ }
+ function scan(root){if(root.matches&&root.matches('input[type="password"]'))prepare(root);if(root.querySelectorAll)root.querySelectorAll('input[type="password"]').forEach(prepare);}
+ scan(document);
+ document.addEventListener('click',function(event){
+  const button=event.target.closest&&event.target.closest('button.abla-universal-eye');
+  if(!button)return;
+  const input=button.parentElement.querySelector('input');
+  if(!input)return;
+  event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+  const reveal=input.type==='password';input.type=reveal?'text':'password';
+  button.setAttribute('aria-label',reveal?'Hide password':'Show password');
+  button.setAttribute('aria-pressed',String(reveal));button.title=reveal?'Hide password':'Show password';
+  button.innerHTML=reveal?eyeOff:eye;
+ },true);
+ new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1)scan(node);}))).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+
+</body></html>
