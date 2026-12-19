@@ -1,4 +1,4 @@
-const CACHE_VERSION='abla360-shell-v10';
+const CACHE_VERSION='abla360-shell-v11';
 const SUPABASE_CLIENT='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 const SHELL=[
   './',
