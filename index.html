@@ -332,11 +332,15 @@ $('search').addEventListener('input',render);$('classFilter').addEventListener('
 $('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({app:'ABLA 360',version:1,exportedAt:new Date().toISOString(),students},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ABLA360-student-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)};
 $('importBtn').onclick=()=>$('importFile').click();
 $('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());const incoming=Array.isArray(data)?data:data.students;if(!Array.isArray(incoming)||!incoming.every(validRecord))throw Error('The file does not contain valid ABLA 360 student records.');if(!confirm('Import '+incoming.length+' records? Existing records with the same admission number will be replaced.'))return;const map=new Map(students.map(s=>[s.admission.toLowerCase(),s]));incoming.forEach(s=>map.set(s.admission.toLowerCase(),s));students=[...map.values()];save();alert('Backup imported successfully.');}catch(err){alert('Import failed: '+err.message)}finally{e.target.value=''}};
-load();render();
- window.addEventListener('abla:students-updated', event => {
-  if (!Array.isArray(event.detail)) return;
-  students = event.detail.filter(validRecord);
+function applyStudentRecords(records){
+  if (!Array.isArray(records)) return;
+  students = records.filter(validRecord);
   render();
+}
+window.ablaSetRegistryStudents = applyStudentRecords;
+load();render();
+window.addEventListener('abla:students-updated', event => {
+  applyStudentRecords(event.detail);
  });
 })();
 (function () {
@@ -675,6 +679,11 @@ load();render();
       const previousJson = localStorage.getItem(KEY) || '[]';
       if (previousJson !== nextJson) localStorage.setItem(KEY, nextJson);
       cloudReady = true;
+      // Keep the Registry table and summary cards in sync even if an early
+      // authentication event raced the page's custom-event listener setup.
+      if (typeof window.ablaSetRegistryStudents === 'function') {
+        window.ablaSetRegistryStudents(records);
+      }
       window.dispatchEvent(new CustomEvent('abla:students-updated', { detail: records }));
       if (!silent) setStatus('Connected. Showing ' + records.length + ' cloud student record(s). Your previous device-only records are preserved in a separate local backup and have NOT been uploaded.', true);
       return true;
