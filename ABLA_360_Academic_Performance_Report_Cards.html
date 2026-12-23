@@ -79,7 +79,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;margin-top:24px}
      <div><label for="reportPromotion">Promotion outcome</label><select id="reportPromotion" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"><option value="">Not yet decided</option><option value="Promoted">Promoted</option><option value="Promoted with support">Promoted with support</option><option value="Repeat class">Repeat class</option><option value="Pending review">Pending review</option></select></div>
     </div>
     <div style="margin-top:12px"><label for="reportTeacherComment">Class teacher's comment</label><textarea id="reportTeacherComment" rows="3" maxlength="1200" placeholder="Write the class teacher's overall comment..." style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;font:inherit"></textarea></div>
-    <p class="sub">Enter attendance totals from the verified attendance register. These supplementary entries are included in the printable preview; they are not yet saved to a permanent report-card record.</p>
+    <p class="sub">Management report details are saved securely for this pupil and academic term. Attendance totals must be checked against the verified attendance register.</p>
     <div id="reportCardPreview" style="margin-top:14px"></div>
    </div>
    <div class="grid" style="margin-top:14px"><div class="tile"><h3>Early Years report</h3><p>Developmental domains, progress indicators, strengths, next steps and family feedback.</p></div><div class="tile"><h3>Primary report</h3><p>Subject-level SBA and examination results, grades, subject positions, comments, attendance and promotion outcome.</p></div></div>
@@ -206,7 +206,7 @@ start();
   state.classes=c.data||[];
   el('assessmentClass').innerHTML=state.classes.map(x=>'<option value="'+x.id+'">'+esc(x.class_name)+'</option>').join('');
   el('reportClass').innerHTML=state.classes.map(x=>'<option value="'+x.id+'">'+esc(x.class_name)+'</option>').join('');
-  el('reportClass').addEventListener('change',loadReportStudents);
+  el('reportClass').addEventListener('change',loadReportStudents);\n  el('reportStudent').addEventListener('change',loadReportCardDetails);
   el('generateReportCard').addEventListener('click',generateReportCard);
   await loadReportStudents();
   if(!state.classes.length){say('No active Primary classes were found.',true);return}
@@ -308,7 +308,7 @@ start();
   el('reportCardPreview').innerHTML='';
   el('reportCardStatus').textContent=(q.data||[]).length+' active pupils available. Only approved subject results are used for report-card positions.';
  }
- async function generateReportCard(){
+ async function loadReportCardDetails(){\n  const studentId=el('reportStudent').value;if(!studentId||!state.term)return;\n  const saved=await client.from('academic_report_card_details').select('days_present,total_school_days,class_teacher_comment,promotion_outcome').eq('academic_term_id',state.term.id).eq('student_id',studentId).maybeSingle();\n  if(saved.error){el('reportCardStatus').textContent='Could not load saved report details: '+saved.error.message;return}\n  const d=saved.data;if(!d)return;\n  el('reportDaysPresent').value=d.days_present??'';el('reportSchoolDays').value=d.total_school_days??'';\n  el('reportTeacherComment').value=d.class_teacher_comment||'';el('reportPromotion').value=d.promotion_outcome==='Not yet decided'?'':d.promotion_outcome;\n  el('reportCardStatus').textContent='Previously saved report details loaded for this pupil and term.';\n }\n async function generateReportCard(){
   if(!['proprietor','administrator'].includes(state.profile.role)){el('reportCardStatus').textContent='Report-card preview is restricted to school management.';return}
   const classId=el('reportClass').value,studentId=el('reportStudent').value;
   if(!classId||!studentId){el('reportCardStatus').textContent='Select a class and pupil first.';return}
@@ -343,9 +343,9 @@ start();
   const present=presentRaw===''?null:Number(presentRaw),schoolDays=totalRaw===''?null:Number(totalRaw);
   if((present!==null&&(!Number.isInteger(present)||present<0))||(schoolDays!==null&&(!Number.isInteger(schoolDays)||schoolDays<0))||(present!==null&&schoolDays!==null&&(present>schoolDays||schoolDays===0))){el('reportCardStatus').textContent='Check attendance: use whole numbers, and days present cannot exceed total school days.';el('generateReportCard').disabled=false;return}
   const attendanceText=present!==null&&schoolDays!==null?present+' / '+schoolDays+' days ('+(schoolDays?Math.round(present/schoolDays*100):0)+'%)':'Not entered';
-  const teacherComment=el('reportTeacherComment').value.trim(),promotion=el('reportPromotion').value||'Not yet decided';
+  const teacherComment=el('reportTeacherComment').value.trim(),promotion=el('reportPromotion').value||'Not yet decided';\n  const saveDetails=await client.from('academic_report_card_details').upsert({academic_term_id:state.term.id,academic_class_id:classId,student_id:studentId,days_present:present,total_school_days:schoolDays,class_teacher_comment:teacherComment,promotion_outcome:promotion,updated_by:state.user.id},{onConflict:'academic_term_id,student_id'}).select('id').single();\n  if(saveDetails.error){el('reportCardStatus').textContent='Could not save report details: '+saveDetails.error.message;el('generateReportCard').disabled=false;return}
   el('reportCardPreview').innerHTML='<div class="panel"><div class="panel-head"><div><h2>'+esc(pupil.full_name)+'</h2><p class="sub">'+esc(pupil.class_name||'Primary class')+' · '+esc(pupil.admission_number)+' · '+esc(state.term.academic_year)+' '+esc(state.term.term_name)+'</p></div><button class="secondary" onclick="window.print()">Print preview</button></div><div style="overflow-x:auto"><table><thead><tr><th>Subject</th><th>SBA /50</th><th>Exam /50</th><th>Total /100</th><th>Grade</th><th>Subject position</th><th>Remark</th></tr></thead><tbody>'+lines+'</tbody></table></div><p class="sub" style="margin-top:10px">Subject positions are calculated separately within this class using approved final marks. Tied scores share the same position.</p><div style="border-top:1px solid var(--line);margin-top:16px;padding-top:12px"><h3>Attendance</h3><p>'+esc(attendanceText)+'</p><h3>Class teacher\'s comment</h3><p>'+esc(teacherComment||'Not entered')+'</p><h3>Promotion outcome</h3><p>'+esc(promotion)+'</p></div></div>';
-  el('reportCardStatus').textContent='Report card preview generated. Positions use approved results only; pending subjects are not ranked.';
+  el('reportCardStatus').textContent='Report card preview generated and supplementary details saved securely. Positions use approved results only; pending subjects are not ranked.';
   el('generateReportCard').disabled=false;
  }
 
