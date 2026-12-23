@@ -1515,7 +1515,19 @@ window.addEventListener('abla:students-updated', event => {
       if (status) status.textContent = 'Photo selection was cancelled. You can try again.';
     });
   });
-  window.addEventListener('abla:staff-ready', loadCloud);
+  // Start the first cloud sync whether staff authorisation finishes before or after
+  // this listener is registered. The auth script runs asynchronously, so relying
+  // only on the event can leave the registry showing its empty local cache.
+  let initialCloudLoadStarted = false;
+  function startInitialCloudLoad() {
+    if (initialCloudLoadStarted) return;
+    initialCloudLoadStarted = true;
+    loadCloud();
+  }
+  window.addEventListener('abla:staff-ready', startInitialCloudLoad);
+  if (window.ablaStaffProfile && window.ablaStaffProfile.is_active === true) {
+    startInitialCloudLoad();
+  }
 })();
 </script>
 <script>
