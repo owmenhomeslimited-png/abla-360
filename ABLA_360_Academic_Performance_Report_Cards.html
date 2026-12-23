@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#17243b">
 <title>ABLA 360 — Academic Performance & Report Cards</title>
+<!-- Primary assessment workflow: SBA 60 scaled to 50, examination 100 scaled to 50; validated. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--ink:#1b2938;--muted:#728092;--line:#e5eaf0;--paper:#f4f6f9;--white:#fff;--blue:#10243a;--teal:#d6b66f;--amber:#d6b66f;--shadow:0 12px 34px #1b29380c}
@@ -48,9 +49,20 @@ footer{text-align:center;color:var(--muted);font-size:11px;margin-top:24px}
   <div class="grid"><div class="tile"><h3>Early Years · Crèche to KG</h3><p>Developmental progress, observation notes and age-appropriate achievement indicators rather than examination-only grading.</p></div><div class="tile"><h3>Primary · P1 to P6</h3><p>Subject results, SBA, examination performance, achievement descriptions, attendance and teacher feedback.</p></div></div>
   <div class="panel" style="margin-top:16px"><div class="panel-head"><div><h2>Recent academic activity</h2><p class="sub">Verified activity will appear here when the database is connected.</p></div></div><div class="empty"><strong>No assessment activity loaded</strong>Nothing has been invented or entered. Connect the approved assessment database to begin.</div></div>
  </section>
- <section class="section" id="sba"><div class="panel"><div class="panel-head"><div><h2>School-Based Assessment register</h2><p class="sub">Record assessment tasks, evidence and individual learner achievement.</p></div><span class="pill">Four assessment points · configurable</span></div><div class="empty"><strong>SBA register not yet connected</strong>After database setup, teachers will select class, subject, assessment point and task, then enter marks or achievement evidence for their learners.</div></div></section>
+ <section class="section" id="sba">
+  <div class="panel">
+   <div class="panel-head"><div><h2>Primary 1–6 · SBA and examination marks</h2><p class="sub">Enter four SBA tasks (15 marks each) and the end-of-term examination (100 marks).</p></div><span class="pill">SBA 50% · Exam 50%</span></div>
+   <div class="notice" style="margin:0 0 15px"><strong>Automatic calculation</strong>SBA raw total / 60 × 50, plus examination mark / 100 × 50. The final result is out of 100.</div>
+   <div class="grid" style="margin-bottom:14px">
+    <div><label for="assessmentClass">Primary class</label><select id="assessmentClass" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"></select></div>
+    <div><label for="assessmentSubject">Subject</label><select id="assessmentSubject" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"></select></div>
+   </div>
+   <div id="assessmentStatus" class="sub" role="status">Loading the current academic term…</div>
+   <div style="overflow-x:auto;margin-top:12px"><table id="assessmentTable"><thead><tr><th>Pupil</th><th>Class test /15</th><th>Individual /15</th><th>Group /15</th><th>Project /15</th><th>Exam /100</th><th>SBA /50</th><th>Final /100</th><th>Grade</th><th>Remark</th><th>Action</th></tr></thead><tbody id="assessmentRows"><tr><td colspan="11">Choose a class and subject to load pupils.</td></tr></tbody></table></div>
+  </div>
+ </section>
  <section class="section" id="marks"><div class="panel"><div class="panel-head"><div><h2>Marks & examinations</h2><p class="sub">Capture subject-level assessment and examination results.</p></div></div><div class="empty"><strong>Secure marks entry is not yet enabled</strong>Marks will be saved against the correct learner, subject, academic year and term. Missing, absent and exempt entries will remain distinct from zero.</div></div></section>
- <section class="section" id="reports"><div class="panel"><div class="panel-head"><div><h2>Termly report cards</h2><p class="sub">Generate, review, approve and publish learner reports.</p></div></div><div class="grid"><div class="tile"><h3>Early Years report</h3><p>Developmental domains, progress indicators, strengths, next steps and family feedback.</p></div><div class="tile"><h3>Primary report</h3><p>Subject-level SBA and examination results, grades, comments, attendance and promotion outcome.</p></div></div><div class="empty" style="margin-top:14px"><strong>No reports are available yet</strong>Reports can only be generated after genuine assessment records are entered and approved.</div></div></section>
+ <section class="section" id="reports"><div class="panel"><div class="panel-head"><div><h2>Termly report cards</h2><p class="sub">Generate, review, approve and publish learner reports.</p></div></div><div class="grid"><div class="tile"><h3>Early Years report</h3><p>Developmental domains, progress indicators, strengths, next steps and family feedback.</p></div><div class="tile"><h3>Primary report</h3><p>Subject-level SBA and examination results, grades, comments, attendance and promotion outcome.</p></div></div><div class="panel" style="margin-top:14px"><div class="panel-head"><div><h2>Management review queue</h2><p class="sub">Review submitted Primary subject results before approval. Approval does not publish a report to parents.</p></div><button class="secondary" id="refreshReviewQueue">Refresh</button></div><div id="assessmentReviewQueue" class="empty"><strong>Review queue not loaded</strong>Open this tab to check submitted results.</div></div></div></section>
  <section class="section" id="setup"><div class="panel"><div class="panel-head"><div><h2>Assessment setup</h2><p class="sub">School leadership controls the rules before teachers begin entering results.</p></div><span class="pill">Leadership controlled</span></div><div class="grid"><div class="tile"><h3>Academic year & term</h3><p>Use the existing ABLA Academic Calendar; do not create a second term register.</p></div><div class="tile"><h3>Classes & subjects</h3><p>Configure the subjects and learning areas taught in each class.</p></div><div class="tile"><h3>Assessment structure</h3><p>Configure SBA components, assessment points and weighting after confirming current applicable guidance.</p></div><div class="tile"><h3>Grading & descriptors</h3><p>Set school-approved grade boundaries and age-appropriate achievement descriptions.</p></div></div></div></section>
  <footer>ABLA 360 · Inspiring Learning, Shaping Individuals</footer>
 </main>
@@ -119,4 +131,155 @@ start();
 })();
 </script>
 
+
+<script id="abla-primary-assessment-engine">
+(function(){
+ 'use strict';
+ const URL='https://ffpxqqwtxfffmvmacweo.supabase.co', KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
+ const client=window.supabase.createClient(URL,KEY);
+ const el=id=>document.getElementById(id);
+ const state={user:null,profile:null,term:null,classes:[],subjects:[],students:[],results:[]};
+ const fields=['task_1_class_test','task_2_individual_test','task_3_group_work','task_4_project_work','exam_raw_mark'];
+ const labels=['Class test','Individual test','Group work','Project work','Examination'];
+ const remarkFor=n=>n>=80?'Excellent':n>=70?'Exceeds Expectations':n>=60?'Very Good':n>=50?'Good':n>=40?'Satisfactory':'Needs Improvement';
+ const gradeFor=n=>n>=80?'A':n>=70?'B':n>=60?'C':n>=50?'D':n>=40?'E':'F';
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function say(s,bad){el('assessmentStatus').textContent=s;el('assessmentStatus').style.color=bad?'#b42318':'#728092'}
+ function numberInput(field,max,value,studentId,locked){return '<input aria-label="'+labels[fields.indexOf(field)]+'" data-field="'+field+'" data-student="'+studentId+'" type="number" min="0" max="'+max+'" step="0.5" value="'+(value??'')+'" style="width:78px;padding:7px;border:1px solid var(--line);border-radius:7px" '+(locked?'disabled':'')+'>'}
+ function totals(row){
+  const vals=fields.map(f=>row[f]===''||row[f]===null||row[f]===undefined?null:Number(row[f]));
+  const complete=vals.every(v=>v!==null&&!Number.isNaN(v));
+  const sbaComplete=vals.slice(0,4).every(v=>v!==null&&!Number.isNaN(v));
+  const sbaRaw=sbaComplete?vals.slice(0,4).reduce((a,b)=>a+b,0):null;
+  const sba=sbaComplete?sbaRaw/60*50:null;
+  const exam=vals[4]===null?null:vals[4]/100*50;
+  const final=sba!==null&&exam!==null?sba+exam:null;
+  return {sbaRaw,sba,exam,final,grade:final===null?'—':gradeFor(final),remark:final===null?'Awaiting complete marks':remarkFor(final)};
+ }
+ async function init(){
+  if(state.profile)return;
+  const {data:{session},error}=await client.auth.getSession();
+  if(error||!session){say('Please sign in again to use the assessment register.',true);return}
+  state.user=session.user;
+  const p=await client.from('staff_profiles').select('id,full_name,role,is_active').eq('user_id',session.user.id).maybeSingle();
+  if(p.error||!p.data||!p.data.is_active){say('Your active staff profile could not be verified.',true);return}
+  state.profile=p.data;
+  const t=await client.from('academic_terms').select('id,academic_year,term_name').eq('is_current',true).eq('is_active',true).maybeSingle();
+  if(t.error||!t.data){say('No current academic term is available.',true);return}
+  state.term=t.data;
+  const c=await client.from('academic_classes').select('id,class_name,education_stage,display_order').eq('education_stage','primary').eq('is_active',true).order('display_order');
+  if(c.error){say('Could not load Primary classes: '+c.error.message,true);return}
+  state.classes=c.data||[];
+  el('assessmentClass').innerHTML=state.classes.map(x=>'<option value="'+x.id+'">'+esc(x.class_name)+'</option>').join('');
+  if(!state.classes.length){say('No active Primary classes were found.',true);return}
+  el('assessmentClass').addEventListener('change',loadSubjects);
+  el('assessmentSubject').addEventListener('change',loadRoster);
+  el('assessmentRows').addEventListener('input',e=>{const remark=e.target.closest('[data-remark]');if(remark){remark.dataset.edited='1';return}refreshRow(e)});
+  el('assessmentRows').addEventListener('click',saveClick);
+  say('Current term: '+state.term.academic_year+' · '+state.term.term_name+'. Select a class and subject.');
+  await loadSubjects();
+ }
+ async function loadSubjects(){
+  const classId=el('assessmentClass').value;
+  const cs=await client.from('class_subjects').select('id,subject_id').eq('class_id',classId).eq('is_active',true).order('display_order');
+  if(cs.error){say('Could not load class subjects: '+cs.error.message,true);return}
+  let assigned=null;
+  if(state.profile.role==='teacher'){
+   const a=await client.from('academic_subject_teacher_assignments').select('class_subject_id').eq('staff_profile_id',state.profile.id).eq('academic_year',state.term.academic_year).eq('is_active',true);
+   if(a.error){say('Could not verify your subject allocation: '+a.error.message,true);return}
+   assigned=new Set((a.data||[]).map(x=>x.class_subject_id));
+  }
+  const ids=cs.data.filter(x=>!assigned||assigned.has(x.id));
+  const subjectIds=[...new Set(ids.map(x=>x.subject_id))];
+  const names=subjectIds.length?await client.from('curriculum_subjects').select('id,subject_name').in('id',subjectIds):{data:[],error:null};
+  if(names.error){say('Could not load subject names: '+names.error.message,true);return}
+  const nameMap=new Map((names.data||[]).map(x=>[x.id,x.subject_name]));
+  state.subjects=ids.map(x=>({id:x.id,name:nameMap.get(x.subject_id)||'Subject'})).sort((a,b)=>a.name.localeCompare(b.name));
+  el('assessmentSubject').innerHTML=state.subjects.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');
+  if(!state.subjects.length){el('assessmentRows').innerHTML='<tr><td colspan="11">No subject allocation is available for this class and staff account.</td></tr>';say('No subjects are assigned to this account in the selected class.');return}
+  await loadRoster();
+ }
+ async function loadRoster(){
+  const classId=el('assessmentClass').value, subjectId=el('assessmentSubject').value;
+  if(!subjectId)return;
+  say('Loading active pupils and existing marks…');
+  const [pupils,marks]=await Promise.all([
+   client.from('students').select('id,admission_number,full_name,class_name').eq('academic_class_id',classId).eq('enrolment_status','Active').order('full_name'),
+   client.from('academic_subject_results').select('*').eq('academic_term_id',state.term.id).eq('class_subject_id',subjectId)
+  ]);
+  if(pupils.error){say('Could not load pupils: '+pupils.error.message,true);return}
+  if(marks.error){say('Could not load assessment marks: '+marks.error.message,true);return}
+  state.students=pupils.data||[];state.results=marks.data||[];
+  renderRows();
+  say(state.students.length+' active pupils loaded · '+state.term.term_name+' · '+(state.profile.role==='teacher'?'Teacher access':'Management access'));
+ }
+ function renderRows(){
+  const byStudent=new Map(state.results.map(x=>[x.student_id,x]));
+  el('assessmentRows').innerHTML=state.students.map(s=>{
+   const r=byStudent.get(s.id)||{student_id:s.id,status:'draft'};
+   const vals=fields.map(f=>r[f]??'');
+   const t=totals(r);
+   const lock=state.profile.role==='teacher'&&['submitted','approved','published'].includes(r.status);
+   return '<tr data-row="'+s.id+'"><td><strong>'+esc(s.full_name)+'</strong><br><small>'+esc(s.admission_number)+'</small></td>'+
+    fields.map((f,i)=>'<td>'+numberInput(f,i===4?100:15,vals[i],s.id,lock)+'</td>').join('')+
+    '<td data-sba>'+ (t.sba===null?'—':t.sba.toFixed(2))+'</td><td data-final>'+(t.final===null?'—':t.final.toFixed(2))+'</td><td data-grade>'+t.grade+'</td>'+
+    '<td><input data-remark="'+s.id+'" type="text" maxlength="240" value="'+esc(r.subject_remark_override||t.remark)+'" style="width:150px;padding:7px;border:1px solid var(--line);border-radius:7px" '+(lock?'disabled':'')+'></td>'+
+    '<td><div style="display:grid;gap:5px"><button class="secondary" data-save="'+s.id+'" '+(lock?'disabled':'')+'>Save draft</button><button class="primary" data-submit="'+s.id+'" '+(lock?'disabled':'')+'>Submit</button></div></td></tr>';
+  }).join('')||'<tr><td colspan="11">No active pupils are registered in this class.</td></tr>';
+ }
+ function refreshRow(e){
+  const input=e.target.closest('[data-field]');if(!input)return;
+  const row=el('assessmentRows').querySelector('tr[data-row="'+input.dataset.student+'"]');if(!row)return;
+  const r={};fields.forEach(f=>{const node=row.querySelector('[data-field="'+f+'"]');r[f]=node&&node.value!==''?Number(node.value):null});
+  const t=totals(r);row.querySelector('[data-sba]').textContent=t.sba===null?'—':t.sba.toFixed(2);
+  row.querySelector('[data-final]').textContent=t.final===null?'—':t.final.toFixed(2);
+  row.querySelector('[data-grade]').textContent=t.grade;
+  const remark=row.querySelector('[data-remark]');
+  if(remark&&!remark.dataset.edited)remark.value=t.remark;
+ }
+ async function saveClick(e){
+  const button=e.target.closest('[data-save],[data-submit]');if(!button)return;
+  const submitting=button.hasAttribute('data-submit');const id=submitting?button.dataset.submit:button.dataset.save,row=el('assessmentRows').querySelector('tr[data-row="'+id+'"]');
+  const payload={academic_term_id:state.term.id,student_id:id,class_subject_id:el('assessmentSubject').value,created_by:state.user.id,status:submitting?'submitted':'draft'};
+  for(const f of fields){const v=row.querySelector('[data-field="'+f+'"]').value;payload[f]=v===''?null:Number(v)}
+  if(submitting&&fields.some(f=>payload[f]===null)){say('Complete all four SBA tasks and the examination mark before submitting.',true);return}
+  for(let i=0;i<4;i++){const v=payload[fields[i]];if(v!==null&&(v<0||v>15)){say(labels[i]+' must be between 0 and 15.',true);return}}
+  if(payload.exam_raw_mark!==null&&(payload.exam_raw_mark<0||payload.exam_raw_mark>100)){say('Examination mark must be between 0 and 100.',true);return}
+  const remark=row.querySelector('[data-remark]').value.trim();payload.subject_remark_override=remark||null;
+  button.disabled=true;button.textContent=submitting?'Submitting…':'Saving…';
+  const existing=state.results.find(x=>x.student_id===id);
+  if(existing){delete payload.created_by;payload.status='draft'}
+  const saved=await client.from('academic_subject_results').upsert(payload,{onConflict:'academic_term_id,student_id,class_subject_id'}).select().single();
+  button.disabled=false;button.textContent=submitting?'Submit':'Save draft';
+  if(saved.error){say('Save failed for '+row.querySelector('strong').textContent+': '+saved.error.message,true);return}
+  const idx=state.results.findIndex(x=>x.student_id===id);if(idx>=0)state.results[idx]=saved.data;else state.results.push(saved.data);
+  if(submitting){renderRows();say('Marks submitted for management review. They are now locked for teacher editing.')}else{say('Draft saved for '+row.querySelector('strong').textContent+'. No report has been published.')}
+ }
+ 
+ async function loadReviewQueue(){
+  const box=el('assessmentReviewQueue');if(!box)return;
+  if(!['proprietor','administrator'].includes(state.profile.role)){box.innerHTML='<strong>Management review only</strong>Teachers can enter and submit marks. Proprietor or administrator approval is required.';return}
+  box.textContent='Loading submitted results…';
+  const q=await client.from('academic_subject_results').select('id,student_id,class_subject_id,task_1_class_test,task_2_individual_test,task_3_group_work,task_4_project_work,exam_raw_mark,subject_remark_override,created_at').eq('academic_term_id',state.term.id).eq('status','submitted').order('created_at');
+  if(q.error){box.textContent='Could not load review queue: '+q.error.message;return}
+  const rows=q.data||[];if(!rows.length){box.innerHTML='<strong>No results awaiting approval</strong>Submitted subject results will appear here.';return}
+  const studentIds=[...new Set(rows.map(x=>x.student_id))],subjectIds=[...new Set(rows.map(x=>x.class_subject_id))];
+  const [p,s]=await Promise.all([client.from('students').select('id,full_name,admission_number,class_name').in('id',studentIds),client.from('class_subjects').select('id,subject_id').in('id',subjectIds)]);
+  if(p.error||s.error){box.textContent='Could not load pupil or subject details.';return}
+  const subjIds=[...new Set((s.data||[]).map(x=>x.subject_id))],names=await client.from('curriculum_subjects').select('id,subject_name').in('id',subjIds);
+  if(names.error){box.textContent='Could not load subject names.';return}
+  const pm=new Map((p.data||[]).map(x=>[x.id,x])),sm=new Map((s.data||[]).map(x=>[x.id,x])),nm=new Map((names.data||[]).map(x=>[x.id,x.subject_name]));
+  box.className='';box.innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>Pupil</th><th>Subject</th><th>SBA /50</th><th>Exam /50</th><th>Final</th><th>Grade</th><th>Remark</th><th>Action</th></tr></thead><tbody>'+rows.map(r=>{
+   const v=[r.task_1_class_test,r.task_2_individual_test,r.task_3_group_work,r.task_4_project_work].map(Number),sba=v.reduce((a,b)=>a+b,0)/60*50,exam=Number(r.exam_raw_mark)/2,final=sba+exam,st=pm.get(r.student_id),cs=sm.get(r.class_subject_id),sub=cs?nm.get(cs.subject_id):'Subject';
+   return '<tr><td>'+esc(st?.full_name||'Pupil')+'<br><small>'+esc(st?.admission_number||'')+'</small></td><td>'+esc(sub||'Subject')+'</td><td>'+sba.toFixed(2)+'</td><td>'+exam.toFixed(2)+'</td><td>'+final.toFixed(2)+'</td><td>'+gradeFor(final)+'</td><td>'+esc(r.subject_remark_override||remarkFor(final))+'</td><td><button class="primary" data-approve="'+r.id+'">Approve</button></td></tr>';
+  }).join('')+'</tbody></table></div>';
+ }
+
+ client.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){state.user=null;state.profile=null;state.term=null;say('Sign in to load the Primary assessment register.')}if(event==='SIGNED_IN'&&!state.profile)init().catch(e=>say('Assessment register error: '+e.message,true))});
+ init().catch(e=>say('Assessment register error: '+e.message,true));
+ document.querySelector('[data-tab="reports"]').addEventListener('click',loadReviewQueue);
+ el('refreshReviewQueue').addEventListener('click',loadReviewQueue);
+ el('assessmentReviewQueue').addEventListener('click',async e=>{const b=e.target.closest('[data-approve]');if(!b)return;b.disabled=true;b.textContent='Approving…';const out=await client.from('academic_subject_results').update({status:'approved',approved_by:state.user.id,approved_at:new Date().toISOString()}).eq('id',b.dataset.approve).eq('status','submitted').select('id').single();if(out.error){b.disabled=false;b.textContent='Approve';say('Approval failed: '+out.error.message,true);return}say('Subject result approved. It is not yet published to parents.');await loadReviewQueue();});
+})();
+</script>
 </body></html>
