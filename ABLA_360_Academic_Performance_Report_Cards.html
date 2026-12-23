@@ -73,6 +73,13 @@ footer{text-align:center;color:var(--muted);font-size:11px;margin-top:24px}
     </div>
     <button class="primary" id="generateReportCard" style="margin-top:12px">Generate report card preview</button>
     <div id="reportCardStatus" class="sub" role="status" style="margin-top:10px">Select a class and pupil to prepare a report card.</div>
+    <div class="grid" style="margin-top:14px">
+     <div><label for="reportDaysPresent">Days present</label><input id="reportDaysPresent" type="number" min="0" step="1" placeholder="Enter verified days present"></div>
+     <div><label for="reportSchoolDays">Total school days</label><input id="reportSchoolDays" type="number" min="0" step="1" placeholder="Enter total open school days"></div>
+     <div><label for="reportPromotion">Promotion outcome</label><select id="reportPromotion" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"><option value="">Not yet decided</option><option value="Promoted">Promoted</option><option value="Promoted with support">Promoted with support</option><option value="Repeat class">Repeat class</option><option value="Pending review">Pending review</option></select></div>
+    </div>
+    <div style="margin-top:12px"><label for="reportTeacherComment">Class teacher's comment</label><textarea id="reportTeacherComment" rows="3" maxlength="1200" placeholder="Write the class teacher's overall comment..." style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;font:inherit"></textarea></div>
+    <p class="sub">Enter attendance totals from the verified attendance register. These supplementary entries are included in the printable preview; they are not yet saved to a permanent report-card record.</p>
     <div id="reportCardPreview" style="margin-top:14px"></div>
    </div>
    <div class="grid" style="margin-top:14px"><div class="tile"><h3>Early Years report</h3><p>Developmental domains, progress indicators, strengths, next steps and family feedback.</p></div><div class="tile"><h3>Primary report</h3><p>Subject-level SBA and examination results, grades, subject positions, comments, attendance and promotion outcome.</p></div></div>
@@ -332,7 +339,12 @@ start();
    const t=totals(r),position=t.final===null?'—':(ranks.has(studentId)?ordinal(ranks.get(studentId)):'—');
    return '<tr><td>'+esc(name)+'</td><td>'+(t.sba===null?'—':t.sba.toFixed(2))+'</td><td>'+(t.exam===null?'—':t.exam.toFixed(2))+'</td><td>'+(t.final===null?'—':t.final.toFixed(2))+'</td><td>'+t.grade+'</td><td><strong>'+position+'</strong></td><td>'+esc(r.subject_remark_override||t.remark)+'</td></tr>';
   }).join('');
-  el('reportCardPreview').innerHTML='<div class="panel"><div class="panel-head"><div><h2>'+esc(pupil.full_name)+'</h2><p class="sub">'+esc(pupil.class_name||'Primary class')+' · '+esc(pupil.admission_number)+' · '+esc(state.term.academic_year)+' '+esc(state.term.term_name)+'</p></div><button class="secondary" onclick="window.print()">Print preview</button></div><div style="overflow-x:auto"><table><thead><tr><th>Subject</th><th>SBA /50</th><th>Exam /50</th><th>Total /100</th><th>Grade</th><th>Subject position</th><th>Remark</th></tr></thead><tbody>'+lines+'</tbody></table></div><p class="sub" style="margin-top:10px">Subject positions are calculated separately within this class using approved final marks. Tied scores share the same position.</p></div>';
+  const presentRaw=el('reportDaysPresent').value,totalRaw=el('reportSchoolDays').value;
+  const present=presentRaw===''?null:Number(presentRaw),schoolDays=totalRaw===''?null:Number(totalRaw);
+  if((present!==null&&(!Number.isInteger(present)||present<0))||(schoolDays!==null&&(!Number.isInteger(schoolDays)||schoolDays<0))||(present!==null&&schoolDays!==null&&(present>schoolDays||schoolDays===0))){el('reportCardStatus').textContent='Check attendance: use whole numbers, and days present cannot exceed total school days.';el('generateReportCard').disabled=false;return}
+  const attendanceText=present!==null&&schoolDays!==null?present+' / '+schoolDays+' days ('+(schoolDays?Math.round(present/schoolDays*100):0)+'%)':'Not entered';
+  const teacherComment=el('reportTeacherComment').value.trim(),promotion=el('reportPromotion').value||'Not yet decided';
+  el('reportCardPreview').innerHTML='<div class="panel"><div class="panel-head"><div><h2>'+esc(pupil.full_name)+'</h2><p class="sub">'+esc(pupil.class_name||'Primary class')+' · '+esc(pupil.admission_number)+' · '+esc(state.term.academic_year)+' '+esc(state.term.term_name)+'</p></div><button class="secondary" onclick="window.print()">Print preview</button></div><div style="overflow-x:auto"><table><thead><tr><th>Subject</th><th>SBA /50</th><th>Exam /50</th><th>Total /100</th><th>Grade</th><th>Subject position</th><th>Remark</th></tr></thead><tbody>'+lines+'</tbody></table></div><p class="sub" style="margin-top:10px">Subject positions are calculated separately within this class using approved final marks. Tied scores share the same position.</p><div style="border-top:1px solid var(--line);margin-top:16px;padding-top:12px"><h3>Attendance</h3><p>'+esc(attendanceText)+'</p><h3>Class teacher\'s comment</h3><p>'+esc(teacherComment||'Not entered')+'</p><h3>Promotion outcome</h3><p>'+esc(promotion)+'</p></div></div>';
   el('reportCardStatus').textContent='Report card preview generated. Positions use approved results only; pending subjects are not ranked.';
   el('generateReportCard').disabled=false;
  }
