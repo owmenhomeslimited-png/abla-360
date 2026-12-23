@@ -144,7 +144,7 @@ start();
  const gradeFor=n=>n>=80?'A':n>=70?'B':n>=60?'C':n>=50?'D':n>=40?'E':'F';
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function say(s,bad){el('assessmentStatus').textContent=s;el('assessmentStatus').style.color=bad?'#b42318':'#728092'}
- function numberInput(field,max,value,studentId){return '<input aria-label="'+labels[fields.indexOf(field)]+'" data-field="'+field+'" data-student="'+studentId+'" type="number" min="0" max="'+max+'" step="0.5" value="'+(value??'')+'" style="width:78px;padding:7px;border:1px solid var(--line);border-radius:7px" '+(state.profile.role==='teacher'?'':'')+'>'}
+ function numberInput(field,max,value,studentId,locked){return '<input aria-label="'+labels[fields.indexOf(field)]+'" data-field="'+field+'" data-student="'+studentId+'" type="number" min="0" max="'+max+'" step="0.5" value="'+(value??'')+'" style="width:78px;padding:7px;border:1px solid var(--line);border-radius:7px" '+(locked?'disabled':'')+'>'}
  function totals(row){
   const vals=fields.map(f=>row[f]===''||row[f]===null||row[f]===undefined?null:Number(row[f]));
   const complete=vals.every(v=>v!==null&&!Number.isNaN(v));
@@ -172,7 +172,7 @@ start();
   if(!state.classes.length){say('No active Primary classes were found.',true);return}
   el('assessmentClass').addEventListener('change',loadSubjects);
   el('assessmentSubject').addEventListener('change',loadRoster);
-  el('assessmentRows').addEventListener('input',refreshRow);
+  el('assessmentRows').addEventListener('input',e=>{const remark=e.target.closest('[data-remark]');if(remark){remark.dataset.edited='1';return}refreshRow(e)});
   el('assessmentRows').addEventListener('click',saveClick);
   say('Current term: '+state.term.academic_year+' · '+state.term.term_name+'. Select a class and subject.');
   await loadSubjects();
@@ -219,7 +219,7 @@ start();
    const t=totals(r);
    const lock=state.profile.role==='teacher'&&['submitted','approved','published'].includes(r.status);
    return '<tr data-row="'+s.id+'"><td><strong>'+esc(s.full_name)+'</strong><br><small>'+esc(s.admission_number)+'</small></td>'+
-    fields.map((f,i)=>'<td>'+numberInput(f,i===4?100:15,vals[i],s.id)+'</td>').join('')+
+    fields.map((f,i)=>'<td>'+numberInput(f,i===4?100:15,vals[i],s.id,lock)+'</td>').join('')+
     '<td data-sba>'+ (t.sba===null?'—':t.sba.toFixed(2))+'</td><td data-final>'+(t.final===null?'—':t.final.toFixed(2))+'</td><td data-grade>'+t.grade+'</td>'+
     '<td><input data-remark="'+s.id+'" type="text" maxlength="240" value="'+esc(r.subject_remark_override||t.remark)+'" style="width:150px;padding:7px;border:1px solid var(--line);border-radius:7px" '+(lock?'disabled':'')+'></td>'+
     '<td><button class="primary" data-save="'+s.id+'" '+(lock?'disabled':'')+'>'+(lock?'Submitted':'Save draft')+'</button></td></tr>';
