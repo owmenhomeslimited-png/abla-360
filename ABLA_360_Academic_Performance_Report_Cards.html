@@ -58,11 +58,26 @@ footer{text-align:center;color:var(--muted);font-size:11px;margin-top:24px}
     <div><label for="assessmentSubject">Subject</label><select id="assessmentSubject" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"></select></div>
    </div>
    <div id="assessmentStatus" class="sub" role="status">Loading the current academic term…</div>
-   <div style="overflow-x:auto;margin-top:12px"><table id="assessmentTable"><thead><tr><th>Pupil</th><th>Class test /15</th><th>Individual /15</th><th>Group /15</th><th>Project /15</th><th>Exam /100</th><th>SBA /50</th><th>Final /100</th><th>Grade</th><th>Remark</th><th>Action</th></tr></thead><tbody id="assessmentRows"><tr><td colspan="11">Choose a class and subject to load pupils.</td></tr></tbody></table></div>
+   <p class="sub" style="margin-top:8px">* Provisional SBA position within the selected class and subject. It ranks pupils who have all four SBA tasks recorded; equal SBA scores share the same position.</p>
+    <div style="overflow-x:auto;margin-top:12px"><table id="assessmentTable"><thead><tr><th>Pupil</th><th>Class test /15</th><th>Individual /15</th><th>Group /15</th><th>Project /15</th><th>Exam /100</th><th>SBA /50</th><th>SBA position*</th><th>Final /100</th><th>Grade</th><th>Remark</th><th>Action</th></tr></thead><tbody id="assessmentRows"><tr><td colspan="12">Choose a class and subject to load pupils.</td></tr></tbody></table></div>
   </div>
  </section>
  <section class="section" id="marks"><div class="panel"><div class="panel-head"><div><h2>Marks & examinations</h2><p class="sub">Capture subject-level assessment and examination results.</p></div></div><div class="empty"><strong>Secure marks entry is not yet enabled</strong>Marks will be saved against the correct learner, subject, academic year and term. Missing, absent and exempt entries will remain distinct from zero.</div></div></section>
- <section class="section" id="reports"><div class="panel"><div class="panel-head"><div><h2>Termly report cards</h2><p class="sub">Generate, review, approve and publish learner reports.</p></div></div><div class="grid"><div class="tile"><h3>Early Years report</h3><p>Developmental domains, progress indicators, strengths, next steps and family feedback.</p></div><div class="tile"><h3>Primary report</h3><p>Subject-level SBA and examination results, grades, comments, attendance and promotion outcome.</p></div></div><div class="panel" style="margin-top:14px"><div class="panel-head"><div><h2>Management review queue</h2><p class="sub">Review submitted Primary subject results before approval. Approval does not publish a report to parents.</p></div><button class="secondary" id="refreshReviewQueue">Refresh</button></div><div id="assessmentReviewQueue" class="empty"><strong>Review queue not loaded</strong>Open this tab to check submitted results.</div></div></div></section>
+ <section class="section" id="reports">
+   <div class="panel">
+    <div class="panel-head"><div><h2>Termly report cards</h2><p class="sub">Generate a Primary report card with a separate position for every subject.</p></div></div>
+    <div class="notice" style="margin:0 0 14px"><strong>Position calculation</strong>Subject positions are calculated within the pupil's own class, separately for each subject, using approved final marks out of 100. Equal marks share a position.</div>
+    <div class="grid">
+     <div><label for="reportClass">Primary class</label><select id="reportClass" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"></select></div>
+     <div><label for="reportStudent">Pupil</label><select id="reportStudent" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"></select></div>
+    </div>
+    <button class="primary" id="generateReportCard" style="margin-top:12px">Generate report card preview</button>
+    <div id="reportCardStatus" class="sub" role="status" style="margin-top:10px">Select a class and pupil to prepare a report card.</div>
+    <div id="reportCardPreview" style="margin-top:14px"></div>
+   </div>
+   <div class="grid" style="margin-top:14px"><div class="tile"><h3>Early Years report</h3><p>Developmental domains, progress indicators, strengths, next steps and family feedback.</p></div><div class="tile"><h3>Primary report</h3><p>Subject-level SBA and examination results, grades, subject positions, comments, attendance and promotion outcome.</p></div></div>
+   <div class="panel" style="margin-top:14px"><div class="panel-head"><div><h2>Management review queue</h2><p class="sub">Review submitted Primary subject results before approval. Approval does not publish a report to parents.</p></div><button class="secondary" id="refreshReviewQueue">Refresh</button></div><div id="assessmentReviewQueue" class="empty"><strong>Review queue not loaded</strong>Open this tab to check submitted results.</div></div>
+  </section>
  <section class="section" id="setup"><div class="panel"><div class="panel-head"><div><h2>Assessment setup</h2><p class="sub">School leadership controls the rules before teachers begin entering results.</p></div><span class="pill">Leadership controlled</span></div><div class="grid"><div class="tile"><h3>Academic year & term</h3><p>Use the existing ABLA Academic Calendar; do not create a second term register.</p></div><div class="tile"><h3>Classes & subjects</h3><p>Configure the subjects and learning areas taught in each class.</p></div><div class="tile"><h3>Assessment structure</h3><p>Configure SBA components, assessment points and weighting after confirming current applicable guidance.</p></div><div class="tile"><h3>Grading & descriptors</h3><p>Set school-approved grade boundaries and age-appropriate achievement descriptions.</p></div></div></div></section>
  <footer>ABLA 360 · Inspiring Learning, Shaping Individuals</footer>
 </main>
@@ -110,7 +125,10 @@ start();
   }else{wrap.classList.add('abla-universal-password-wrap');}
   let button=wrap.querySelector('button.password-toggle,button.abla-password-toggle,button[data-password-toggle],button.abla-universal-eye');
   if(!button){button=document.createElement('button');button.type='button';button.innerHTML=eye;wrap.appendChild(button);}
-  button.type='button';button.classList.add('abla-universal-eye');\n  wrap.style.setProperty('position','relative','important');wrap.style.setProperty('display','flex','important');wrap.style.setProperty('align-items','center','important');wrap.style.setProperty('width','100%','important');\n  input.style.setProperty('width','100%','important');input.style.setProperty('padding-right','52px','important');\n  button .style.setProperty('position','absolute','important');button .style.setProperty('right','5px','important');button .style.setProperty('left','auto','important');button .style.setProperty('top','50%','important');button .style.setProperty('bottom','auto','important');button .style.setProperty('transform','translateY(-50%)','important');button .style.setProperty('width','40px','important');button .style.setProperty('min-width','40px','important');button .style.setProperty('max-width','40px','important');button .style.setProperty('height','38px','important');button .style.setProperty('min-height','38px','important');button .style.setProperty('margin','0','important');button .style.setProperty('padding','7px','important');button .style.setProperty('display','grid','important');button .style.setProperty('place-items','center','important');button .style.setProperty('z-index','10','important');
+  button.type='button';button.classList.add('abla-universal-eye');
+  wrap.style.setProperty('position','relative','important');wrap.style.setProperty('display','flex','important');wrap.style.setProperty('align-items','center','important');wrap.style.setProperty('width','100%','important');
+  input.style.setProperty('width','100%','important');input.style.setProperty('padding-right','52px','important');
+  button.style.setProperty('position','absolute','important');button.style.setProperty('right','5px','important');button.style.setProperty('left','auto','important');button.style.setProperty('top','50%','important');button.style.setProperty('bottom','auto','important');button.style.setProperty('transform','translateY(-50%)','important');button.style.setProperty('width','40px','important');button.style.setProperty('min-width','40px','important');button.style.setProperty('max-width','40px','important');button.style.setProperty('height','38px','important');button.style.setProperty('min-height','38px','important');button.style.setProperty('margin','0','important');button.style.setProperty('padding','7px','important');button.style.setProperty('display','grid','important');button.style.setProperty('place-items','center','important');button.style.setProperty('z-index','10','important');
   button.setAttribute('aria-label','Show password');button.setAttribute('aria-pressed','false');button.title='Show password';
   input.dataset.ablaUniversalPrepared='1';
  }
@@ -142,6 +160,15 @@ start();
  const fields=['task_1_class_test','task_2_individual_test','task_3_group_work','task_4_project_work','exam_raw_mark'];
  const labels=['Class test','Individual test','Group work','Project work','Examination'];
  const remarkFor=n=>n>=80?'Excellent':n>=70?'Exceeds Expectations':n>=60?'Very Good':n>=50?'Good':n>=40?'Satisfactory':'Needs Improvement';
+
+ function rankMap(entries){
+  const sorted=entries.filter(x=>Number.isFinite(x.score)).map(x=>({id:x.id,score:Math.round(x.score*100)/100})).sort((a,b)=>b.score-a.score);
+  const ranks=new Map();let previous=null,rank=0;
+  sorted.forEach((x,i)=>{if(previous===null||x.score!==previous)rank=i+1;ranks.set(x.id,rank);previous=x.score});
+  return ranks;
+ }
+ function ordinal(n){if(!n)return '—';const mod100=n%100;if(mod100>=11&&mod100<=13)return n+'th';return n+(n%10===1?'st':n%10===2?'nd':n%10===3?'rd':'th')}
+
  const gradeFor=n=>n>=80?'A':n>=70?'B':n>=60?'C':n>=50?'D':n>=40?'E':'F';
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function say(s,bad){el('assessmentStatus').textContent=s;el('assessmentStatus').style.color=bad?'#b42318':'#728092'}
@@ -171,6 +198,10 @@ start();
   if(c.error){say('Could not load Primary classes: '+c.error.message,true);return}
   state.classes=c.data||[];
   el('assessmentClass').innerHTML=state.classes.map(x=>'<option value="'+x.id+'">'+esc(x.class_name)+'</option>').join('');
+  el('reportClass').innerHTML=state.classes.map(x=>'<option value="'+x.id+'">'+esc(x.class_name)+'</option>').join('');
+  el('reportClass').addEventListener('change',loadReportStudents);
+  el('generateReportCard').addEventListener('click',generateReportCard);
+  await loadReportStudents();
   if(!state.classes.length){say('No active Primary classes were found.',true);return}
   el('assessmentClass').addEventListener('change',loadSubjects);
   el('assessmentSubject').addEventListener('change',loadRoster);
@@ -196,7 +227,7 @@ start();
   const nameMap=new Map((names.data||[]).map(x=>[x.id,x.subject_name]));
   state.subjects=ids.map(x=>({id:x.id,name:nameMap.get(x.subject_id)||'Subject'})).sort((a,b)=>a.name.localeCompare(b.name));
   el('assessmentSubject').innerHTML=state.subjects.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');
-  if(!state.subjects.length){el('assessmentRows').innerHTML='<tr><td colspan="11">No subject allocation is available for this class and staff account.</td></tr>';say('No subjects are assigned to this account in the selected class.');return}
+  if(!state.subjects.length){el('assessmentRows').innerHTML='<tr><td colspan="12">No subject allocation is available for this class and staff account.</td></tr>';say('No subjects are assigned to this account in the selected class.');return}
   await loadRoster();
  }
  async function loadRoster(){
@@ -215,6 +246,7 @@ start();
  }
  function renderRows(){
   const byStudent=new Map(state.results.map(x=>[x.student_id,x]));
+  const sbaRanks=rankMap(state.students.map(s=>({id:s.id,score:totals(byStudent.get(s.id)||{}).sba})).filter(x=>x.score!==null));
   el('assessmentRows').innerHTML=state.students.map(s=>{
    const r=byStudent.get(s.id)||{student_id:s.id,status:'draft'};
    const vals=fields.map(f=>r[f]??'');
@@ -222,10 +254,10 @@ start();
    const lock=state.profile.role==='teacher'&&['submitted','approved','published'].includes(r.status);
    return '<tr data-row="'+s.id+'"><td><strong>'+esc(s.full_name)+'</strong><br><small>'+esc(s.admission_number)+'</small></td>'+
     fields.map((f,i)=>'<td>'+numberInput(f,i===4?100:15,vals[i],s.id,lock)+'</td>').join('')+
-    '<td data-sba>'+ (t.sba===null?'—':t.sba.toFixed(2))+'</td><td data-final>'+(t.final===null?'—':t.final.toFixed(2))+'</td><td data-grade>'+t.grade+'</td>'+
+    '<td data-sba>'+ (t.sba===null?'—':t.sba.toFixed(2))+'</td><td data-sba-position>'+(sbaRanks.has(s.id)?ordinal(sbaRanks.get(s.id)):'—')+'</td><td data-final>'+(t.final===null?'—':t.final.toFixed(2))+'</td><td data-grade>'+t.grade+'</td>'+
     '<td><input data-remark="'+s.id+'" type="text" maxlength="240" value="'+esc(r.subject_remark_override||t.remark)+'" style="width:150px;padding:7px;border:1px solid var(--line);border-radius:7px" '+(lock?'disabled':'')+'></td>'+
     '<td><div style="display:grid;gap:5px"><button class="secondary" data-save="'+s.id+'" '+(lock?'disabled':'')+'>Save draft</button><button class="primary" data-submit="'+s.id+'" '+(lock?'disabled':'')+'>Submit</button></div></td></tr>';
-  }).join('')||'<tr><td colspan="11">No active pupils are registered in this class.</td></tr>';
+  }).join('')||'<tr><td colspan="12">No active pupils are registered in this class.</td></tr>';
  }
  function refreshRow(e){
   const input=e.target.closest('[data-field]');if(!input)return;
@@ -236,6 +268,9 @@ start();
   row.querySelector('[data-grade]').textContent=t.grade;
   const remark=row.querySelector('[data-remark]');
   if(remark&&!remark.dataset.edited)remark.value=t.remark;
+  const entries=[...el('assessmentRows').querySelectorAll('tr[data-row]')].map(tr=>{const x={};fields.forEach(f=>{const node=tr.querySelector('[data-field="'+f+'"]');x[f]=node&&node.value!==''?Number(node.value):null});return {id:tr.dataset.row,score:totals(x).sba}});
+  const ranks=rankMap(entries.filter(x=>x.score!==null));
+  entries.forEach(x=>{const cell=el('assessmentRows').querySelector('tr[data-row="'+x.id+'"] [data-sba-position]');if(cell)cell.textContent=ranks.has(x.id)?ordinal(ranks.get(x.id)):'—'});
  }
  async function saveClick(e){
   const button=e.target.closest('[data-save],[data-submit]');if(!button)return;
@@ -256,6 +291,52 @@ start();
   if(submitting){renderRows();say('Marks submitted for management review. They are now locked for teacher editing.')}else{say('Draft saved for '+row.querySelector('strong').textContent+'. No report has been published.')}
  }
  
+
+ async function loadReportStudents(){
+  const classId=el('reportClass').value;if(!classId)return;
+  el('reportCardStatus').textContent='Loading pupils…';
+  const q=await client.from('students').select('id,full_name,admission_number,class_name').eq('academic_class_id',classId).eq('enrolment_status','Active').order('full_name');
+  if(q.error){el('reportCardStatus').textContent='Could not load pupils: '+q.error.message;return}
+  el('reportStudent').innerHTML=(q.data||[]).map(p=>'<option value="'+p.id+'">'+esc(p.full_name)+' · '+esc(p.admission_number)+'</option>').join('');
+  el('reportCardPreview').innerHTML='';
+  el('reportCardStatus').textContent=(q.data||[]).length+' active pupils available. Only approved subject results are used for report-card positions.';
+ }
+ async function generateReportCard(){
+  if(!['proprietor','administrator'].includes(state.profile.role)){el('reportCardStatus').textContent='Report-card preview is restricted to school management.';return}
+  const classId=el('reportClass').value,studentId=el('reportStudent').value;
+  if(!classId||!studentId){el('reportCardStatus').textContent='Select a class and pupil first.';return}
+  el('generateReportCard').disabled=true;el('reportCardStatus').textContent='Preparing report card and calculating subject positions…';
+  const [pupils,subjects]=await Promise.all([
+   client.from('students').select('id,full_name,admission_number,class_name').eq('academic_class_id',classId).eq('enrolment_status','Active').order('full_name'),
+   client.from('class_subjects').select('id,subject_id,display_order').eq('class_id',classId).eq('is_active',true).order('display_order')
+  ]);
+  if(pupils.error||subjects.error){el('reportCardStatus').textContent='Could not load the class roster or subject list.';el('generateReportCard').disabled=false;return}
+  const pupil=pupils.data.find(x=>x.id===studentId);
+  if(!pupil){el('reportCardStatus').textContent='The selected pupil is no longer active in this class.';el('generateReportCard').disabled=false;return}
+  const classSubjectIds=(subjects.data||[]).map(x=>x.id);
+  if(!classSubjectIds.length){el('reportCardPreview').innerHTML='<div class="empty">No active subjects are configured for this class.</div>';el('generateReportCard').disabled=false;return}
+  const [resultQuery,nameQuery]=await Promise.all([
+   client.from('academic_subject_results').select('*').eq('academic_term_id',state.term.id).in('class_subject_id',classSubjectIds).in('status',['approved','published']),
+   client.from('curriculum_subjects').select('id,subject_name').in('id',[...new Set(subjects.data.map(x=>x.subject_id))])
+  ]);
+  if(resultQuery.error||nameQuery.error){el('reportCardStatus').textContent='Could not load approved subject results: '+(resultQuery.error?.message||nameQuery.error?.message);el('generateReportCard').disabled=false;return}
+  const activePupilIds=new Set(pupils.data.map(x=>x.id));
+  const results=(resultQuery.data||[]).filter(x=>activePupilIds.has(x.student_id)),nameMap=new Map((nameQuery.data||[]).map(x=>[x.id,x.subject_name]));
+  const resultFor=(sid,cid)=>results.find(x=>x.student_id===sid&&x.class_subject_id===cid);
+  const lines=subjects.data.map(cs=>{
+   const name=nameMap.get(cs.subject_id)||'Subject';
+   const peerEntries=results.filter(x=>x.class_subject_id===cs.id).map(x=>({id:x.student_id,score:totals(x).final}));
+   const ranks=rankMap(peerEntries.filter(x=>x.score!==null));
+   const r=resultFor(studentId,cs.id);
+   if(!r)return '<tr><td>'+esc(name)+'</td><td>—</td><td>—</td><td>—</td><td>—</td><td>Awaiting approval</td><td>—</td></tr>';
+   const t=totals(r),position=t.final===null?'—':(ranks.has(studentId)?ordinal(ranks.get(studentId)):'—');
+   return '<tr><td>'+esc(name)+'</td><td>'+(t.sba===null?'—':t.sba.toFixed(2))+'</td><td>'+(t.exam===null?'—':t.exam.toFixed(2))+'</td><td>'+(t.final===null?'—':t.final.toFixed(2))+'</td><td>'+t.grade+'</td><td><strong>'+position+'</strong></td><td>'+esc(r.subject_remark_override||t.remark)+'</td></tr>';
+  }).join('');
+  el('reportCardPreview').innerHTML='<div class="panel"><div class="panel-head"><div><h2>'+esc(pupil.full_name)+'</h2><p class="sub">'+esc(pupil.class_name||'Primary class')+' · '+esc(pupil.admission_number)+' · '+esc(state.term.academic_year)+' '+esc(state.term.term_name)+'</p></div><button class="secondary" onclick="window.print()">Print preview</button></div><div style="overflow-x:auto"><table><thead><tr><th>Subject</th><th>SBA /50</th><th>Exam /50</th><th>Total /100</th><th>Grade</th><th>Subject position</th><th>Remark</th></tr></thead><tbody>'+lines+'</tbody></table></div><p class="sub" style="margin-top:10px">Subject positions are calculated separately within this class using approved final marks. Tied scores share the same position.</p></div>';
+  el('reportCardStatus').textContent='Report card preview generated. Positions use approved results only; pending subjects are not ranked.';
+  el('generateReportCard').disabled=false;
+ }
+
  async function loadReviewQueue(){
   const box=el('assessmentReviewQueue');if(!box)return;
   if(!['proprietor','administrator'].includes(state.profile.role)){box.innerHTML='<strong>Management review only</strong>Teachers can enter and submit marks. Proprietor or administrator approval is required.';return}

@@ -60,6 +60,6 @@ jobs:
               for i, source in enumerate(parser.scripts, 1):
                   Path(f"/tmp/{Path(filename).stem}-{i}.js").write_text(source, encoding="utf-8")
           PY
-          for file in /tmp/index-*.js /tmp/ABLA_360_Pupil_QR_Cards-*.js; do
+          for file in /tmp/index-*.js /tmp/ABLA_360_Pupil_QR_Cards-*.js /tmp/ABLA_360_Academic_Performance_Report_Cards-*.js; do
             [ -f "$file" ] && node --check "$file"
           done
