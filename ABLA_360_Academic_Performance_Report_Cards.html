@@ -156,6 +156,7 @@ start();
   return {sbaRaw,sba,exam,final,grade:final===null?'—':gradeFor(final),remark:final===null?'Awaiting complete marks':remarkFor(final)};
  }
  async function init(){
+  if(state.profile)return;
   const {data:{session},error}=await client.auth.getSession();
   if(error||!session){say('Please sign in again to use the assessment register.',true);return}
   state.user=session.user;
@@ -273,6 +274,7 @@ start();
   }).join('')+'</tbody></table></div>';
  }
 
+ client.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){state.user=null;state.profile=null;state.term=null;say('Sign in to load the Primary assessment register.')}if(event==='SIGNED_IN'&&!state.profile)init().catch(e=>say('Assessment register error: '+e.message,true))});
  init().catch(e=>say('Assessment register error: '+e.message,true));
  document.querySelector('[data-tab="reports"]').addEventListener('click',loadReviewQueue);
  el('refreshReviewQueue').addEventListener('click',loadReviewQueue);
