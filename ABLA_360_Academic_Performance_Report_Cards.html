@@ -58,8 +58,8 @@ footer{text-align:center;color:var(--muted);font-size:11px;margin-top:24px}
     <div><label for="assessmentSubject">Subject</label><select id="assessmentSubject" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"></select></div>
    </div>
    <div id="assessmentStatus" class="sub" role="status">Loading the current academic term…</div>
-   <p class="sub" style="margin-top:8px">* Provisional SBA position within the selected class and subject. It ranks pupils who have all four SBA tasks recorded; equal SBA scores share the same position.</p>
-    <div style="overflow-x:auto;margin-top:12px"><table id="assessmentTable"><thead><tr><th>Pupil</th><th>Class test /15</th><th>Individual /15</th><th>Group /15</th><th>Project /15</th><th>Exam /100</th><th>SBA /50</th><th>SBA position*</th><th>Final /100</th><th>Grade</th><th>Remark</th><th>Action</th></tr></thead><tbody id="assessmentRows"><tr><td colspan="12">Choose a class and subject to load pupils.</td></tr></tbody></table></div>
+   <p class="sub" style="margin-top:8px">* Subject position is based on the Final /100 score within the selected class and subject. It appears when all four SBA tasks and the examination mark are entered; equal final scores share the same position.</p>
+    <div style="overflow-x:auto;margin-top:12px"><table id="assessmentTable"><thead><tr><th>Pupil</th><th>Class test /15</th><th>Individual /15</th><th>Group /15</th><th>Project /15</th><th>Exam /100</th><th>SBA /50</th><th>Final /100</th><th>Subject position</th><th>Grade</th><th>Remark</th><th>Action</th></tr></thead><tbody id="assessmentRows"><tr><td colspan="12">Choose a class and subject to load pupils.</td></tr></tbody></table></div>
   </div>
  </section>
  <section class="section" id="marks"><div class="panel"><div class="panel-head"><div><h2>Marks & examinations</h2><p class="sub">Capture subject-level assessment and examination results.</p></div></div><div class="empty"><strong>Secure marks entry is not yet enabled</strong>Marks will be saved against the correct learner, subject, academic year and term. Missing, absent and exempt entries will remain distinct from zero.</div></div></section>
@@ -246,7 +246,7 @@ start();
  }
  function renderRows(){
   const byStudent=new Map(state.results.map(x=>[x.student_id,x]));
-  const sbaRanks=rankMap(state.students.map(s=>({id:s.id,score:totals(byStudent.get(s.id)||{}).sba})).filter(x=>x.score!==null));
+  const subjectRanks=rankMap(state.students.map(s=>({id:s.id,score:totals(byStudent.get(s.id)||{}).final})).filter(x=>x.score!==null));
   el('assessmentRows').innerHTML=state.students.map(s=>{
    const r=byStudent.get(s.id)||{student_id:s.id,status:'draft'};
    const vals=fields.map(f=>r[f]??'');
@@ -254,7 +254,7 @@ start();
    const lock=state.profile.role==='teacher'&&['submitted','approved','published'].includes(r.status);
    return '<tr data-row="'+s.id+'"><td><strong>'+esc(s.full_name)+'</strong><br><small>'+esc(s.admission_number)+'</small></td>'+
     fields.map((f,i)=>'<td>'+numberInput(f,i===4?100:15,vals[i],s.id,lock)+'</td>').join('')+
-    '<td data-sba>'+ (t.sba===null?'—':t.sba.toFixed(2))+'</td><td data-sba-position>'+(sbaRanks.has(s.id)?ordinal(sbaRanks.get(s.id)):'—')+'</td><td data-final>'+(t.final===null?'—':t.final.toFixed(2))+'</td><td data-grade>'+t.grade+'</td>'+
+    '<td data-sba>'+ (t.sba===null?'—':t.sba.toFixed(2))+'</td><td data-final>'+(t.final===null?'—':t.final.toFixed(2))+'</td><td data-subject-position>'+(subjectRanks.has(s.id)?ordinal(subjectRanks.get(s.id)):'—')+'</td><td data-grade>'+t.grade+'</td>'+
     '<td><input data-remark="'+s.id+'" type="text" maxlength="240" value="'+esc(r.subject_remark_override||t.remark)+'" style="width:150px;padding:7px;border:1px solid var(--line);border-radius:7px" '+(lock?'disabled':'')+'></td>'+
     '<td><div style="display:grid;gap:5px"><button class="secondary" data-save="'+s.id+'" '+(lock?'disabled':'')+'>Save draft</button><button class="primary" data-submit="'+s.id+'" '+(lock?'disabled':'')+'>Submit</button></div></td></tr>';
   }).join('')||'<tr><td colspan="12">No active pupils are registered in this class.</td></tr>';
@@ -268,9 +268,9 @@ start();
   row.querySelector('[data-grade]').textContent=t.grade;
   const remark=row.querySelector('[data-remark]');
   if(remark&&!remark.dataset.edited)remark.value=t.remark;
-  const entries=[...el('assessmentRows').querySelectorAll('tr[data-row]')].map(tr=>{const x={};fields.forEach(f=>{const node=tr.querySelector('[data-field="'+f+'"]');x[f]=node&&node.value!==''?Number(node.value):null});return {id:tr.dataset.row,score:totals(x).sba}});
+  const entries=[...el('assessmentRows').querySelectorAll('tr[data-row]')].map(tr=>{const x={};fields.forEach(f=>{const node=tr.querySelector('[data-field="'+f+'"]');x[f]=node&&node.value!==''?Number(node.value):null});return {id:tr.dataset.row,score:totals(x).final}});
   const ranks=rankMap(entries.filter(x=>x.score!==null));
-  entries.forEach(x=>{const cell=el('assessmentRows').querySelector('tr[data-row="'+x.id+'"] [data-sba-position]');if(cell)cell.textContent=ranks.has(x.id)?ordinal(ranks.get(x.id)):'—'});
+  entries.forEach(x=>{const cell=el('assessmentRows').querySelector('tr[data-row="'+x.id+'"] [data-subject-position]');if(cell)cell.textContent=ranks.has(x.id)?ordinal(ranks.get(x.id)):'—'});
  }
  async function saveClick(e){
   const button=e.target.closest('[data-save],[data-submit]');if(!button)return;
