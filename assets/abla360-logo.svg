@@ -1,12 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" role="img" aria-labelledby="title desc">
-<title id="title">ABLA 360</title><desc id="desc">ABLA 360 school intelligence and management system</desc>
-<defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F4D88B"/><stop offset="1" stop-color="#C59636"/></linearGradient><linearGradient id="navy" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#193A56"/><stop offset="1" stop-color="#0B1E33"/></linearGradient></defs>
-<g transform="translate(8 8)">
-<path d="M82 145 130 26 178 145" fill="none" stroke="url(#navy)" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M103 105h54" stroke="url(#gold)" stroke-width="8" stroke-linecap="round"/>
-<path d="M43 91c31-62 130-91 181-42 30 29-4 75-51 89" fill="none" stroke="url(#gold)" stroke-width="7" stroke-linecap="round"/>
-<path d="M79 147c17-14 34-14 51 0 17-14 34-14 51 0" fill="none" stroke="url(#gold)" stroke-width="7" stroke-linecap="round"/>
-<circle cx="130" cy="78" r="9" fill="url(#gold)"/><path d="M130 89v21m-18-8 18-10 18 10" fill="none" stroke="url(#gold)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M111 61 130 49l19 12-19 12z" fill="#10243A"/><path d="M149 61v13" stroke="#C59636" stroke-width="3"/><circle cx="149" cy="77" r="3" fill="#C59636"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" role="img" aria-labelledby="title desc">
+<title id="title">ABLA 360</title><desc id="desc">ABLA 360, Smarter School Management</desc>
+<defs><linearGradient id="orbit" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FF8A00"/><stop offset=".48" stop-color="#FFC400"/><stop offset="1" stop-color="#F05A00"/></linearGradient><linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0757B8"/><stop offset="1" stop-color="#061D63"/></linearGradient></defs>
+<g transform="translate(22 32)">
+<path d="M38 388 232 30q14-24 42-24h90q27 0 42 24l166 358H444L320 139 190 388Z" fill="url(#navy)"/>
+<path d="M42 284 524 58c42-20 91-18 119 9 30 29 13 70-31 98L72 425C23 446-16 420-4 379c5-33 22-64 46-95Z" fill="none" stroke="url(#orbit)" stroke-width="35" stroke-linecap="round"/>
+<path d="M100 424c112-13 231-28 346-57" fill="none" stroke="#061D63" stroke-width="15" stroke-linecap="round"/>
 </g>
-<g transform="translate(250 36)"><text x="0" y="69" font-family="Arial,Helvetica,sans-serif" font-size="82" font-weight="800" letter-spacing="-3" fill="#10243A">ABLA</text><text x="249" y="69" font-family="Arial,Helvetica,sans-serif" font-size="82" font-weight="800" letter-spacing="-4" fill="url(#gold)">360</text><path d="M0 91H480" stroke="#D6B66F" stroke-width="3"/><text x="1" y="119" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" letter-spacing="2.1" fill="#193A56">SCHOOL INTELLIGENCE &amp; MANAGEMENT SYSTEM</text><text x="1" y="150" font-family="Arial,Helvetica,sans-serif" font-size="18" font-style="italic" fill="#6B7480">Smarter School. Brighter Future.</text></g></svg>
+<path d="M615 50v350" stroke="#0A2A70" stroke-width="5"/>
+<g font-family="Arial,Helvetica,sans-serif" font-weight="800">
+<text x="670" y="198" font-size="142" letter-spacing="3" fill="#08266E">ABLA</text>
+<text x="670" y="352" font-size="170" letter-spacing="-5" fill="url(#orbit)">36</text>
+<path d="M955 282a69 69 0 1 1 24 51" fill="none" stroke="url(#orbit)" stroke-width="35" stroke-linecap="round"/>
+<path d="m968 319 9 35 36-8" fill="none" stroke="#F26A00" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="600" y="455" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="48" font-style="italic" font-weight="700" fill="#092B75">Smarter School Management.</text>
+<path d="M230 485Q600 440 970 485" fill="none" stroke="url(#orbit)" stroke-width="8"/>
+</svg>
