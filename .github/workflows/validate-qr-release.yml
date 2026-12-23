@@ -8,6 +8,7 @@ on:
     paths:
       - "index.html"
       - "ABLA_360_Pupil_QR_Cards.html"
+      - "ABLA_360_Academic_Performance_Report_Cards.html"
       - "supabase/functions/attendance-qr/**"
       - "supabase/migrations/**"
       - "supabase/config.toml"
@@ -53,7 +54,7 @@ jobs:
                       if "".join(self.parts).strip():
                           self.scripts.append("".join(self.parts))
                       self.capture = False
-          for filename in ["index.html", "ABLA_360_Pupil_QR_Cards.html"]:
+          for filename in ["index.html", "ABLA_360_Pupil_QR_Cards.html", "ABLA_360_Academic_Performance_Report_Cards.html"]:
               parser = Scripts()
               parser.feed(Path(filename).read_text(encoding="utf-8"))
               for i, source in enumerate(parser.scripts, 1):
