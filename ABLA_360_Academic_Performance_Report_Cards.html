@@ -58,7 +58,8 @@ footer{text-align:center;color:var(--muted);font-size:11px;margin-top:24px}
     <div><label for="assessmentSubject">Subject</label><select id="assessmentSubject" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"></select></div>
    </div>
    <div id="assessmentStatus" class="sub" role="status">Loading the current academic term…</div>
-   <div style="overflow-x:auto;margin-top:12px"><table id="assessmentTable"><thead><tr><th>Pupil</th><th>Class test /15</th><th>Individual /15</th><th>Group /15</th><th>Project /15</th><th>Exam /100</th><th>SBA /50</th><th>SBA position*</th><th>Final /100</th><th>Grade</th><th>Remark</th><th>Action</th></tr></thead><tbody id="assessmentRows"><tr><td colspan="12">Choose a class and subject to load pupils.</td></tr></tbody></table></div>
+   <p class="sub" style="margin-top:8px">* Provisional SBA position within the selected class and subject. It ranks pupils who have all four SBA tasks recorded; equal SBA scores share the same position.</p>
+    <div style="overflow-x:auto;margin-top:12px"><table id="assessmentTable"><thead><tr><th>Pupil</th><th>Class test /15</th><th>Individual /15</th><th>Group /15</th><th>Project /15</th><th>Exam /100</th><th>SBA /50</th><th>SBA position*</th><th>Final /100</th><th>Grade</th><th>Remark</th><th>Action</th></tr></thead><tbody id="assessmentRows"><tr><td colspan="12">Choose a class and subject to load pupils.</td></tr></tbody></table></div>
   </div>
  </section>
  <section class="section" id="marks"><div class="panel"><div class="panel-head"><div><h2>Marks & examinations</h2><p class="sub">Capture subject-level assessment and examination results.</p></div></div><div class="empty"><strong>Secure marks entry is not yet enabled</strong>Marks will be saved against the correct learner, subject, academic year and term. Missing, absent and exempt entries will remain distinct from zero.</div></div></section>
@@ -316,7 +317,8 @@ start();
    client.from('curriculum_subjects').select('id,subject_name').in('id',[...new Set(subjects.data.map(x=>x.subject_id))])
   ]);
   if(resultQuery.error||nameQuery.error){el('reportCardStatus').textContent='Could not load approved subject results: '+(resultQuery.error?.message||nameQuery.error?.message);el('generateReportCard').disabled=false;return}
-  const results=resultQuery.data||[],nameMap=new Map((nameQuery.data||[]).map(x=>[x.id,x.subject_name]));
+  const activePupilIds=new Set(pupils.data.map(x=>x.id));
+  const results=(resultQuery.data||[]).filter(x=>activePupilIds.has(x.student_id)),nameMap=new Map((nameQuery.data||[]).map(x=>[x.id,x.subject_name]));
   const resultFor=(sid,cid)=>results.find(x=>x.student_id===sid&&x.class_subject_id===cid);
   const lines=subjects.data.map(cs=>{
    const name=nameMap.get(cs.subject_id)||'Subject';
