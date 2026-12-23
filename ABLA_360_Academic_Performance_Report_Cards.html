@@ -61,7 +61,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;margin-top:24px}
   </div>
  </section>
  <section class="section" id="marks"><div class="panel"><div class="panel-head"><div><h2>Marks & examinations</h2><p class="sub">Capture subject-level assessment and examination results.</p></div></div><div class="empty"><strong>Secure marks entry is not yet enabled</strong>Marks will be saved against the correct learner, subject, academic year and term. Missing, absent and exempt entries will remain distinct from zero.</div></div></section>
- <section class="section" id="reports"><div class="panel"><div class="panel-head"><div><h2>Termly report cards</h2><p class="sub">Generate, review, approve and publish learner reports.</p></div></div><div class="grid"><div class="tile"><h3>Early Years report</h3><p>Developmental domains, progress indicators, strengths, next steps and family feedback.</p></div><div class="tile"><h3>Primary report</h3><p>Subject-level SBA and examination results, grades, comments, attendance and promotion outcome.</p></div></div><div class="empty" style="margin-top:14px"><strong>No reports are available yet</strong>Reports can only be generated after genuine assessment records are entered and approved.</div></div></section>
+ <section class="section" id="reports"><div class="panel"><div class="panel-head"><div><h2>Termly report cards</h2><p class="sub">Generate, review, approve and publish learner reports.</p></div></div><div class="grid"><div class="tile"><h3>Early Years report</h3><p>Developmental domains, progress indicators, strengths, next steps and family feedback.</p></div><div class="tile"><h3>Primary report</h3><p>Subject-level SBA and examination results, grades, comments, attendance and promotion outcome.</p></div></div><div class="panel" style="margin-top:14px"><div class="panel-head"><div><h2>Management review queue</h2><p class="sub">Review submitted Primary subject results before approval. Approval does not publish a report to parents.</p></div><button class="secondary" id="refreshReviewQueue">Refresh</button></div><div id="assessmentReviewQueue" class="empty"><strong>Review queue not loaded</strong>Open this tab to check submitted results.</div></div></div></section>
  <section class="section" id="setup"><div class="panel"><div class="panel-head"><div><h2>Assessment setup</h2><p class="sub">School leadership controls the rules before teachers begin entering results.</p></div><span class="pill">Leadership controlled</span></div><div class="grid"><div class="tile"><h3>Academic year & term</h3><p>Use the existing ABLA Academic Calendar; do not create a second term register.</p></div><div class="tile"><h3>Classes & subjects</h3><p>Configure the subjects and learning areas taught in each class.</p></div><div class="tile"><h3>Assessment structure</h3><p>Configure SBA components, assessment points and weighting after confirming current applicable guidance.</p></div><div class="tile"><h3>Grading & descriptors</h3><p>Set school-approved grade boundaries and age-appropriate achievement descriptions.</p></div></div></div></section>
  <footer>ABLA 360 · Inspiring Learning, Shaping Individuals</footer>
 </main>
@@ -222,7 +222,7 @@ start();
     fields.map((f,i)=>'<td>'+numberInput(f,i===4?100:15,vals[i],s.id,lock)+'</td>').join('')+
     '<td data-sba>'+ (t.sba===null?'—':t.sba.toFixed(2))+'</td><td data-final>'+(t.final===null?'—':t.final.toFixed(2))+'</td><td data-grade>'+t.grade+'</td>'+
     '<td><input data-remark="'+s.id+'" type="text" maxlength="240" value="'+esc(r.subject_remark_override||t.remark)+'" style="width:150px;padding:7px;border:1px solid var(--line);border-radius:7px" '+(lock?'disabled':'')+'></td>'+
-    '<td><button class="primary" data-save="'+s.id+'" '+(lock?'disabled':'')+'>'+(lock?'Submitted':'Save draft')+'</button></td></tr>';
+    '<td><div style="display:grid;gap:5px"><button class="secondary" data-save="'+s.id+'" '+(lock?'disabled':'')+'>Save draft</button><button class="primary" data-submit="'+s.id+'" '+(lock?'disabled':'')+'>Submit</button></div></td></tr>';
   }).join('')||'<tr><td colspan="11">No active pupils are registered in this class.</td></tr>';
  }
  function refreshRow(e){
@@ -236,23 +236,47 @@ start();
   if(remark&&!remark.dataset.edited)remark.value=t.remark;
  }
  async function saveClick(e){
-  const button=e.target.closest('[data-save]');if(!button)return;
-  const id=button.dataset.save,row=el('assessmentRows').querySelector('tr[data-row="'+id+'"]');
-  const payload={academic_term_id:state.term.id,student_id:id,class_subject_id:el('assessmentSubject').value,created_by:state.user.id,status:'draft'};
+  const button=e.target.closest('[data-save],[data-submit]');if(!button)return;
+  const submitting=button.hasAttribute('data-submit');const id=submitting?button.dataset.submit:button.dataset.save,row=el('assessmentRows').querySelector('tr[data-row="'+id+'"]');
+  const payload={academic_term_id:state.term.id,student_id:id,class_subject_id:el('assessmentSubject').value,created_by:state.user.id,status:submitting?'submitted':'draft'};
   for(const f of fields){const v=row.querySelector('[data-field="'+f+'"]').value;payload[f]=v===''?null:Number(v)}
+  if(submitting&&fields.some(f=>payload[f]===null)){say('Complete all four SBA tasks and the examination mark before submitting.',true);return}
   for(let i=0;i<4;i++){const v=payload[fields[i]];if(v!==null&&(v<0||v>15)){say(labels[i]+' must be between 0 and 15.',true);return}}
   if(payload.exam_raw_mark!==null&&(payload.exam_raw_mark<0||payload.exam_raw_mark>100)){say('Examination mark must be between 0 and 100.',true);return}
   const remark=row.querySelector('[data-remark]').value.trim();payload.subject_remark_override=remark||null;
-  button.disabled=true;button.textContent='Saving…';
+  button.disabled=true;button.textContent=submitting?'Submitting…':'Saving…';
   const existing=state.results.find(x=>x.student_id===id);
   if(existing){delete payload.created_by;payload.status='draft'}
   const saved=await client.from('academic_subject_results').upsert(payload,{onConflict:'academic_term_id,student_id,class_subject_id'}).select().single();
-  button.disabled=false;button.textContent='Save draft';
+  button.disabled=false;button.textContent=submitting?'Submit':'Save draft';
   if(saved.error){say('Save failed for '+row.querySelector('strong').textContent+': '+saved.error.message,true);return}
   const idx=state.results.findIndex(x=>x.student_id===id);if(idx>=0)state.results[idx]=saved.data;else state.results.push(saved.data);
-  say('Draft saved for '+row.querySelector('strong').textContent+'. No report has been published.');
+  if(submitting){renderRows();say('Marks submitted for management review. They are now locked for teacher editing.')}else{say('Draft saved for '+row.querySelector('strong').textContent+'. No report has been published.')}
  }
+ 
+ async function loadReviewQueue(){
+  const box=el('assessmentReviewQueue');if(!box)return;
+  if(!['proprietor','administrator'].includes(state.profile.role)){box.innerHTML='<strong>Management review only</strong>Teachers can enter and submit marks. Proprietor or administrator approval is required.';return}
+  box.textContent='Loading submitted results…';
+  const q=await client.from('academic_subject_results').select('id,student_id,class_subject_id,task_1_class_test,task_2_individual_test,task_3_group_work,task_4_project_work,exam_raw_mark,subject_remark_override,created_at').eq('academic_term_id',state.term.id).eq('status','submitted').order('created_at');
+  if(q.error){box.textContent='Could not load review queue: '+q.error.message;return}
+  const rows=q.data||[];if(!rows.length){box.innerHTML='<strong>No results awaiting approval</strong>Submitted subject results will appear here.';return}
+  const studentIds=[...new Set(rows.map(x=>x.student_id))],subjectIds=[...new Set(rows.map(x=>x.class_subject_id))];
+  const [p,s]=await Promise.all([client.from('students').select('id,full_name,admission_number,class_name').in('id',studentIds),client.from('class_subjects').select('id,subject_id').in('id',subjectIds)]);
+  if(p.error||s.error){box.textContent='Could not load pupil or subject details.';return}
+  const subjIds=[...new Set((s.data||[]).map(x=>x.subject_id))],names=await client.from('curriculum_subjects').select('id,subject_name').in('id',subjIds);
+  if(names.error){box.textContent='Could not load subject names.';return}
+  const pm=new Map((p.data||[]).map(x=>[x.id,x])),sm=new Map((s.data||[]).map(x=>[x.id,x])),nm=new Map((names.data||[]).map(x=>[x.id,x.subject_name]));
+  box.className='';box.innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>Pupil</th><th>Subject</th><th>SBA /50</th><th>Exam /50</th><th>Final</th><th>Grade</th><th>Remark</th><th>Action</th></tr></thead><tbody>'+rows.map(r=>{
+   const v=[r.task_1_class_test,r.task_2_individual_test,r.task_3_group_work,r.task_4_project_work].map(Number),sba=v.reduce((a,b)=>a+b,0)/60*50,exam=Number(r.exam_raw_mark)/2,final=sba+exam,st=pm.get(r.student_id),cs=sm.get(r.class_subject_id),sub=cs?nm.get(cs.subject_id):'Subject';
+   return '<tr><td>'+esc(st?.full_name||'Pupil')+'<br><small>'+esc(st?.admission_number||'')+'</small></td><td>'+esc(sub||'Subject')+'</td><td>'+sba.toFixed(2)+'</td><td>'+exam.toFixed(2)+'</td><td>'+final.toFixed(2)+'</td><td>'+gradeFor(final)+'</td><td>'+esc(r.subject_remark_override||remarkFor(final))+'</td><td><button class="primary" data-approve="'+r.id+'">Approve</button></td></tr>';
+  }).join('')+'</tbody></table></div>';
+ }
+
  init().catch(e=>say('Assessment register error: '+e.message,true));
+ document.querySelector('[data-tab="reports"]').addEventListener('click',loadReviewQueue);
+ el('refreshReviewQueue').addEventListener('click',loadReviewQueue);
+ el('assessmentReviewQueue').addEventListener('click',async e=>{const b=e.target.closest('[data-approve]');if(!b)return;b.disabled=true;b.textContent='Approving…';const out=await client.from('academic_subject_results').update({status:'approved',approved_by:state.user.id,approved_at:new Date().toISOString()}).eq('id',b.dataset.approve).eq('status','submitted').select('id').single();if(out.error){b.disabled=false;b.textContent='Approve';say('Approval failed: '+out.error.message,true);return}say('Subject result approved. It is not yet published to parents.');await loadReviewQueue();});
 })();
 </script>
 </body></html>
