@@ -10,7 +10,11 @@
 
 The current ABLA 360 database is a single-school application. The live database contains 61 base tables in the exposed `public` schema and 9 operational tables in `abla_private`. All 61 public tables have Row Level Security enabled, but none currently contains a `school_id` or `tenant_id` ownership column. No school/tenant registry table was found.
 
-There are also 25 public views. All 25 have `security_invoker=true`, are selectable by `authenticated`, and are not selectable by `anon`. This is a positive security baseline: the views invoke underlying table permissions and RLS rather than bypassing them. They will still need tenant-aware underlying policies and query validation before a second school is onboarded.
+There are 25 public views. All 25 have `security_invoker=true`, are selectable by `authenticated`, and are not selectable by `anon`. This is a positive baseline: the views invoke underlying table permissions and RLS rather than bypassing them. They will still need tenant-aware underlying policies and query validation before a second school is onboarded.
+
+The database has 147 foreign keys in `public` and 23 in `abla_private`, so ownership must be propagated along a substantial relationship graph. There are 118 public RLS policies and 75 authenticated-callable SECURITY DEFINER functions in `public`; the latter require a complete tenant-scope review. The private schema contains 2 SECURITY DEFINER functions and 9 RLS-enabled tables with no direct table policies.
+
+The only current Storage bucket is the private `student-photos` bucket. It has four object policies that currently authorise access using the global ABLA staff-role helper. These policies must become school-aware before multiple schools share the project.
 
 This is a verified architectural gap, not a reason to add a tenant column indiscriminately. The database contains linked student, guardian, staff, academic, attendance, communication, finance and accounting records. Tenant ownership must be introduced through a controlled migration that preserves existing identifiers, financial history, audit history, QR credentials and parent links.
 
@@ -24,10 +28,18 @@ This is a verified architectural gap, not a reason to add a tenant column indisc
 | Public tables with RLS forced | 0 |
 | Public tables with `school_id` or `tenant_id` | 0 |
 | Tenant/school registry table | Not found |
+| Public foreign keys | 147 |
+| Private-schema foreign keys | 23 |
+| Public RLS policies | 118 |
+| Private-schema RLS policies | 0 |
+| Authenticated-callable public SECURITY DEFINER functions | 75 |
+| Private-schema SECURITY DEFINER functions | 2 |
 | Public views | 25 |
 | Views with `security_invoker=true` | 25 |
 | Views selectable by anon | 0 |
 | Views selectable by authenticated | 25 |
+| Storage buckets | 1 (private `student-photos`) |
+| Student-photo object policies | 4 (global ABLA role helper) |
 | Active public staff profiles | 3 |
 | Student rows | 72 |
 | Guardian rows | 3 |
@@ -36,7 +48,7 @@ This is a verified architectural gap, not a reason to add a tenant column indisc
 | Academic subject result rows | 0 |
 | Report-card detail rows | 0 |
 
-RLS being enabled is a useful baseline, but it does not by itself provide tenant isolation. Existing policies and privileged functions must be made tenant-aware before a second school is onboarded. The 9 private tables also have RLS enabled and no direct table policies; their intended access path must be confirmed through the private-schema grants and narrowly authorised RPCs rather than adding broad policies.
+RLS being enabled is a useful baseline, but it does not by itself provide tenant isolation. Existing policies and privileged functions must be made tenant-aware before a second school is onboarded. The 9 private tables have RLS enabled and no direct table policies; their intended access path must be confirmed through private-schema grants and narrowly authorised RPCs rather than adding broad policies.
 
 ## 3. Domain inventory and ownership classification
 
