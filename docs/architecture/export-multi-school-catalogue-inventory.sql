@@ -87,12 +87,12 @@ select jsonb_build_object(
   ),
   'table_grants', (
     select coalesce(jsonb_agg(jsonb_build_object(
-      'schema',ns.nspname,'table',cl.relname,'grantee',grantee.rolname,
+      'schema',ns.nspname,'table',cl.relname,'grantee',case when acl.grantee=0 then 'PUBLIC' else grantee.rolname end,
       'privilege',acl.privilege_type,'grantable',acl.is_grantable
     ) order by ns.nspname,cl.relname,grantee.rolname,acl.privilege_type),'[]'::jsonb)
     from pg_class cl join pg_namespace ns on ns.oid=cl.relnamespace
     cross join lateral aclexplode(coalesce(cl.relacl,acldefault('r',cl.relowner))) acl
-    join pg_roles grantee on grantee.oid=acl.grantee
+    left join pg_roles grantee on grantee.oid=acl.grantee
     where ns.nspname in ('public','abla_private') and cl.relkind in ('r','p','v','m')
   ),
   'routine_execute_grants', (
