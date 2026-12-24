@@ -1,0 +1,218 @@
+{
+  "manifest_version": 1,
+  "project": {
+    "name": "ABLA 360",
+    "supabase_project_ref": "ffpxqqwtxfffmvmacweo",
+    "region": "eu-west-1",
+    "captured_date": "2026-12-24",
+    "purpose": "Pre-migration ownership and tenant-isolation inventory"
+  },
+  "status": {
+    "multi_tenancy_implemented": false,
+    "database_mutated": false,
+    "classification_policy": "Only clearly identifiable ownership is assigned. Ambiguous tables remain needs_review; no tenant ownership is inferred from naming alone.",
+    "refresh_required_before_migration": true
+  },
+  "verified_counts": {
+    "public_base_tables": 61,
+    "abla_private_base_tables": 9,
+    "public_foreign_keys": 147,
+    "abla_private_foreign_keys": 23,
+    "public_rls_policies": 118,
+    "abla_private_rls_policies": 0,
+    "public_views": 25,
+    "public_views_security_invoker": 25,
+    "authenticated_callable_public_security_definer_functions": 75,
+    "abla_private_security_definer_functions": 2,
+    "public_tables_without_policies_or_direct_anon_authenticated_table_grants": 11
+  },
+  "proposed_platform_registry": {
+    "status": "proposed_not_created",
+    "tables": [
+      "platform_organisations",
+      "schools",
+      "school_memberships",
+      "school_subscriptions",
+      "platform_audit_logs"
+    ],
+    "notes": [
+      "Reconcile names and responsibilities against existing code and migrations before implementation.",
+      "OWMEN GROUP is the platform owner; Ampontuah Best Link Academy is the first operating school tenant."
+    ]
+  },
+  "ownership_classes": {
+    "school_owned": {
+      "description": "Operational records belonging to one school; these require a school_id or an unambiguous tenant-scoped parent relationship and school-scoped authorisation.",
+      "tables": [
+        "students",
+        "student_guardians",
+        "academic_terms",
+        "academic_classes",
+        "academic_class_teacher_assignments",
+        "academic_subject_teacher_assignments",
+        "class_subjects",
+        "class_timetables",
+        "class_timetable_entries",
+        "combined_class_timetable_sessions",
+        "combined_class_timetable_classes",
+        "school_timetable_periods",
+        "lesson_plans",
+        "lesson_plan_reviews",
+        "academic_assessment_configs",
+        "academic_subject_results",
+        "academic_report_card_details",
+        "school_calendar_days",
+        "school_calendar_day_confirmations",
+        "school_calendar_events",
+        "fee_charge_batches",
+        "fee_charges",
+        "fee_charge_adjustments",
+        "invoices",
+        "invoice_items",
+        "payments",
+        "payment_allocations",
+        "payment_reversals",
+        "payment_allocation_reversals",
+        "school_expenses",
+        "chart_of_accounts",
+        "accounting_years",
+        "accounting_periods",
+        "journal_entries",
+        "journal_lines",
+        "accounting_event_queue",
+        "accounting_source_exclusions",
+        "tuition_income_recognition_ledger",
+        "tuition_income_recognition_snapshots",
+        "bank_statement_imports",
+        "bank_statement_transactions",
+        "bank_reconciliation_matches",
+        "financial_system_settings",
+        "school_announcements",
+        "announcement_recipients",
+        "parent_announcement_reads",
+        "parent_message_threads",
+        "parent_messages",
+        "parent_message_reads",
+        "guardian_notification_preferences",
+        "guardian_notification_consent_events",
+        "announcement_notification_deliveries",
+        "announcement_notification_attempts",
+        "live_desk_system_messages",
+        "live_desk_management_messages"
+      ],
+      "confidence": "initial_domain_classification",
+      "review_required": true
+    },
+    "private_school_owned": {
+      "description": "Private operational attendance and QR records; remain private and must be scoped to the owning school through validated relationships.",
+      "tables": [
+        "attendance_records",
+        "attendance_record_events",
+        "attendance_settings",
+        "attendance_station_operators",
+        "attendance_stations",
+        "class_master",
+        "class_teacher_assignments",
+        "student_qr_credentials",
+        "student_qr_credential_events"
+      ],
+      "confidence": "high_for_school_ownership",
+      "review_required": true,
+      "notes": [
+        "Do not expose the abla_private schema directly to browser clients.",
+        "Keep QR credentials and attendance records behind controlled server-side/RPC access.",
+        "Review cross-schema foreign keys and every privileged function before tenant rollout."
+      ]
+    },
+    "needs_review": {
+      "description": "Ownership is not safely decidable from catalogue metadata alone; inspect code paths, business rules, and data semantics before assigning platform, shared-reference, or school ownership.",
+      "tables": [
+        "guardians",
+        "guardian_accounts",
+        "staff_profiles",
+        "audit_logs",
+        "curriculum_frameworks",
+        "curriculum_subjects"
+      ],
+      "confidence": "unresolved",
+      "notes": [
+        "Guardians may have relationships with more than one school; decide whether guardian identity is platform-wide with school-scoped links or school-local.",
+        "Staff may work across schools; replace the single global staff role assumption with school memberships and scoped roles.",
+        "Audit events need a distinction between platform-level and school-level audit streams.",
+        "Curriculum frameworks may be shared reference data while school-specific subject configuration remains tenant-owned.",
+        "class_master and academic_classes may overlap; reconcile before migrating class identifiers."
+      ]
+    }
+  },
+  "security_inventory": {
+    "public_rls_enabled_tables": 61,
+    "public_tables_without_rls": 0,
+    "private_schema_rls_enabled_tables": 9,
+    "private_schema_tables_without_policies": 9,
+    "no_direct_access_tables": [
+      "announcement_notification_attempts",
+      "announcement_notification_deliveries",
+      "announcement_recipients",
+      "guardian_accounts",
+      "guardian_notification_consent_events",
+      "guardian_notification_preferences",
+      "parent_announcement_reads",
+      "parent_message_reads",
+      "parent_message_threads",
+      "parent_messages",
+      "school_announcements"
+    ],
+    "no_direct_access_interpretation": "These tables currently have no RLS policies and no direct anon/authenticated table grants. Preserve fail-closed direct access; inspect RPC/server-mediated paths for tenant checks rather than adding broad policies.",
+    "views": {
+      "count": 25,
+      "security_invoker_count": 25,
+      "authenticated_select_grants": 25,
+      "anon_select_grants": 0,
+      "requirement": "Recheck underlying tenant-aware RLS and view grants after tenant migration."
+    },
+    "security_definer_functions": {
+      "public_authenticated_callable_count": 75,
+      "abla_private_count": 2,
+      "requirement": "Review each function individually for auth.uid(), active school membership, validated school scope, safe search_path, and controlled EXECUTE grants. Do not blanket revoke or assume JWT verification is school authorisation."
+    }
+  },
+  "storage": {
+    "bucket": "student-photos",
+    "public": false,
+    "max_file_size_bytes": 20971520,
+    "allowed_mime_types": ["image/jpeg", "image/png", "image/webp"],
+    "policies": ["SELECT", "INSERT", "UPDATE", "DELETE"],
+    "current_scope": "Global ABLA staff-role checks",
+    "required_change": "School membership and student-to-school ownership validation; use school-prefixed object paths while retaining a private bucket."
+  },
+  "edge_functions": [
+    {"name": "lesson-plan-ai", "version": 1, "verify_jwt": true, "tenant_review_required": true},
+    {"name": "staff-management", "version": 5, "verify_jwt": true, "tenant_review_required": true},
+    {"name": "attendance-qr", "version": 8, "verify_jwt": true, "tenant_review_required": true}
+  ],
+  "migration_sequence": [
+    "Reconcile this manifest against application code, migrations, RPCs, triggers, and data dependencies.",
+    "Design platform organisation, school, membership, subscription, and audit registry; create no duplicate registry tables.",
+    "Register ABLA as the first tenant without changing existing operational records.",
+    "Add nullable school identifiers and deterministic backfill in dependency-aware batches.",
+    "Add composite tenant-aware foreign keys and indexes after verifying data consistency.",
+    "Convert RLS policies, SECURITY DEFINER functions, views, storage policies, and Edge Functions to active-membership enforcement.",
+    "Run negative cross-tenant tests for staff, guardians, pupils, finance, attendance, QR, reports, calendars, announcements, and storage.",
+    "Pilot with synthetic second-school data before onboarding a real second school."
+  ],
+  "acceptance_gates": [
+    "ABLA existing records, identifiers, financial balances, receipts, attendance and QR credentials remain intact.",
+    "A user with membership in School A cannot read or mutate School B records unless explicitly granted membership and role.",
+    "Browser-supplied school_id and user-editable JWT metadata are never trusted as authorisation.",
+    "Every privileged function and Edge Function validates the active school membership server-side.",
+    "No direct browser access is added to private attendance/QR tables.",
+    "All views retain security_invoker=true and are tested against tenant-aware underlying RLS.",
+    "Private student-photo storage rejects cross-school reads and writes.",
+    "A synthetic second-school pilot passes before production onboarding."
+  ],
+  "limitations": [
+    "This first manifest records the verified catalogue totals and ownership classification, not a complete serialisation of every column, foreign-key edge, policy expression, function body, trigger, index, and grant.",
+    "The full dependency-level export must be generated and reviewed before DDL is authored.",
+    "Counts are a snapshot captured on 2026-12-24 and must be regenerated immediately before any migration."
+  ]
+}
