@@ -113,6 +113,6 @@ select jsonb_build_object(
 -- 70 base tables (61 public, 9 abla_private); 170 foreign keys (147 public, 23 private);
 -- 118 public RLS policies; 25 public views (all security_invoker=true);
 -- 101 non-internal triggers; 217 indexes;
--- 75 authenticated-callable public SECURITY DEFINER functions and 2 private SECURITY DEFINER functions.
+-- 109 SECURITY DEFINER functions total in the two schemas; the previously verified callable subset is 75 public functions executable by authenticated, plus 2 private-schema SECURITY DEFINER functions.
 -- Three deployed Edge Functions: lesson-plan-ai v1, staff-management v5, attendance-qr v8.
 -- All three currently require JWT verification; each still needs explicit school-membership enforcement.
