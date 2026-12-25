@@ -2,11 +2,11 @@
 
 **Review date:** 2026-12-25  
 **Project:** ABLA-360 (`ffpxqqwtxfffmvmacweo`)  
-**Status:** Reconciliation required. No migration history, schema or data was changed.
+**Status:** Reconciliation required. All checks in this document are read-only; no migration history, schema or data was changed.
 
 ## Executive finding
 
-The live Supabase migration history and the Git repository do not currently match.
+The live Supabase migration history and the repository's migration directory do not currently match.
 
 | Measure | Count |
 |---|---:|
@@ -14,13 +14,14 @@ The live Supabase migration history and the Git repository do not currently matc
 | SQL migration files in the repository branch | 11 |
 | Exact version-and-name matches | 7 |
 | Live applied migrations with no exact repository filename | 24 |
-| Same migration name but different version timestamp | 2 |
-| Live migrations with no same-name repository file | 22 |
+| Same-name timestamp mismatches | 2 |
 | Repository migration files not present in live history | 4 |
 
-This is a release and rebuild blocker. A fresh environment cannot be assumed to reproduce the current production schema from the repository's migration directory.
+The 31-entry live list was freshly retrieved using Supabase's migration-list operation on 2026-12-25. This is a release and rebuild blocker: a clean environment cannot currently be assumed to reproduce production from the checked-in migration directory.
 
 ## Live applied migrations missing an exact repository file
+
+The following 24 entries are recorded as applied in live Supabase but do not have an exact version-and-name file in the feature branch:
 
 - `20261217121208_student_qr_withdrawal_revocation`
 - `20261218072337_add_staff_attendance_dashboard_summary_v1`
@@ -47,73 +48,74 @@ This is a release and rebuild blocker. A fresh environment cannot be assumed to 
 - `20261224081357_restrict_internal_accounting_helper_execution`
 - `20261224084414_remove_anon_access_to_public_tables_and_sequences`
 
-### Same-name timestamp mismatches
+## Same-name timestamp mismatches
 
 | Live applied migration | Repository file |
 |---|---|
-| `20261217121208_student_qr_withdrawal_revocation` | `20261217000100_student_qr_withdrawal_revocation` |
-| `20261224084414_remove_anon_access_to_public_tables_and_sequences` | `20261224090000_remove_anon_access_to_public_tables_and_sequences` |
+| `20261217121208_student_qr_withdrawal_revocation` | `20261217000100_student_qr_withdrawal_revocation.sql` |
+| `20261224084414_remove_anon_access_to_public_tables_and_sequences` | `20261224090000_remove_anon_access_to_public_tables_and_sequences.sql` |
 
-These may be equivalent SQL, but equivalence has not been proven. Do not rename or replace applied migration files until the exact SQL content and resulting schema effect are verified.
+The names match but the version timestamps differ. SQL equivalence has not been established. Do not rename, replace or treat these files as exact applied history until the original SQL and resulting schema effects are verified.
 
 ## Repository files not recorded as applied in live history
 
-- `20261217000100_student_qr_withdrawal_revocation`
-- `20261224000100_harden_public_security_definer_execution`
-- `20261224000200_restrict_internal_accounting_helper`
-- `20261224090000_remove_anon_access_to_public_tables_and_sequences`
+- `20261217000100_student_qr_withdrawal_revocation.sql`
+- `20261224000100_harden_public_security_definer_execution.sql`
+- `20261224000200_restrict_internal_accounting_helper.sql`
+- `20261224090000_remove_anon_access_to_public_tables_and_sequences.sql`
 
-The repository-only migration `20261224000100_harden_public_security_definer_execution` is not present in the live migration history. Its effects must not be assumed to have been applied merely because the file exists. The live ACL catalogue is the current truth for effective privileges.
+The repository-only migration `20261224000100_harden_public_security_definer_execution.sql` is not present in live migration history. Its effects must not be assumed to have been applied merely because the file exists. The live ACL catalogue remains the source of truth for effective privileges.
 
-The three same-name timestamp mismatch files are also not exact applied history records. They must be reconciled against the live versions, not treated as deployed solely by name.
+The repository file `20261224000200_restrict_internal_accounting_helper.sql` may be related to live migration `20261224081357_restrict_internal_accounting_helper_execution`, but the version and name differ. The checked-in SQL revokes execution from `public.is_accounting_source_excluded(text, uuid)`; this is suggestive, not proof of exact historical equivalence. Compare the original applied SQL and live ACL before classifying it as a counterpart.
+
+## Git branch and commit recovery search
+
+A read-only search was made across the migration-sync branch and relevant feature, release and security branch tips:
+
+- `chore/sync-latest-supabase-migrations` contains 10 migration files. Its three sync commits add the three 2026-12-24 migrations that are already exact matches in the current repository inventory; it does not recover the 24 missing historical files.
+- `security/revoke-anon-public-table-access` contains the same 11 migration files present in the current security branch inventory; it does not contain the missing historical migrations.
+- Relevant academic/timetable, lesson-planning, Live Desk and attendance feature/release branch tips were inspected. They contain at most the earlier withdrawal-revocation file, not the missing 2026-12-18 SQL migration set.
+- GitHub commit search for several distinctive missing migration names and the phrase `Sync applied Supabase migration` did not locate the missing SQL files.
+
+This was a targeted search of relevant branch tips and commit history, not proof that no external backup exists. Continue recovery from developer workspaces, local backups, release archives and any other authoritative source. Do not reconstruct historical SQL by guessing from the current schema.
 
 ## Why this matters
 
-Supabase tracks applied migration versions in `supabase_migrations.schema_migrations`; Git tracks the SQL files. These are separate records. The Supabase deployment guide explains that local migration files and remote migration history must stay aligned, and that remote schema changes outside migrations cause sync errors:
+Supabase tracks applied migration versions in `supabase_migrations.schema_migrations`; Git tracks SQL files. These are separate records. The live schema catalogue export is a valuable snapshot of current objects, but it is not a substitute for the exact historical migration SQL.
 
 - [Supabase database migrations and deployment](https://supabase.com/docs/guides/deployment/database-migrations)
 - [Supabase local database migrations](https://supabase.com/docs/guides/local-development/database-migrations)
 
-The current repository does contain a full read-only catalogue export of the live schema, including tables, columns, constraints, RLS policies, views, function bodies/ACLs, triggers, indexes, grants and storage metadata. That is a valuable schema snapshot, but it is not a substitute for the exact historical migration SQL.
-
 ## Safe recovery plan
 
 1. Preserve the live `supabase_migrations.schema_migrations` table unchanged.
-2. Search authoritative developer backups, prior local workspaces, GitHub Actions artifacts, release archives and other branches for the exact missing migration SQL.
+2. Search authoritative developer backups, prior local workspaces, GitHub Actions artifacts, release archives and other branches for exact missing SQL.
 3. Recover and compare each file against the live applied version/name and current catalogue state.
-4. For the three timestamp mismatches, verify SQL equivalence before creating a canonical repository copy under the exact live version/name. Do not alter the live migration history to match a guessed filename.
+4. Verify both timestamp mismatches at SQL level before creating canonical repository copies under the exact live version/name.
 5. Determine whether the repository-only `harden_public_security_definer_execution` migration was intentionally never applied, applied through a different script, or superseded. Compare actual function ACLs and migration records.
-6. If historical SQL cannot be recovered, build a reviewed baseline/snapshot strategy from the live schema using Supabase's supported `db pull` / diff workflow. Test that baseline on an isolated database before changing local history.
-7. Run `supabase migration list` and a local reset/rebuild against the reconstructed migration directory. Confirm that a fresh database reproduces the expected schema and advisors.
-8. Only after local rebuild and schema diff are clean should a separate migration release workflow be designed. Never run `db push` or `migration repair` against production merely to silence a mismatch.
+6. Investigate the possible accounting-helper counterpart without assuming equivalence.
+7. If historical SQL cannot be recovered, design a reviewed baseline/snapshot strategy from the live schema using Supabase's supported pull/diff workflow. Test the baseline on an isolated database before changing local migration history.
+8. Run migration-list and clean local reset/rebuild checks against the reconstructed directory. Confirm a fresh database reproduces the expected schema and security posture.
+9. Only after rebuild and schema-diff checks are clean should a separate migration release workflow be designed. Never run `db push` or `migration repair` against production merely to silence a mismatch.
 
 ## Important safeguards
 
-- Do not invent the missing migration contents from current schema alone.
+- Do not invent missing migration contents from the current schema alone.
 - Do not delete or rewrite already-applied migration history.
 - Do not use `supabase migration repair` to mark unknown SQL as applied.
-- Do not run `supabase db push` against production until the exact local/remote history is reconciled.
-- Do not use the catalogue export as an executable migration without review; it contains definitions, not necessarily safe dependency-ordered CREATE statements.
+- Do not run `supabase db push` against production until local/remote history is reconciled.
+- Do not use the catalogue export as an executable migration without dependency and safety review.
 - Keep database migration deployment separate from Edge Function deployment. The QR deployment workflow on this feature branch no longer runs `supabase db push`.
 
 ## Current status
 
-- Live migration list retrieved read-only.
-- Repository migration directory enumerated.
-- Exact matches and discrepancies identified.
-- No migration repair, db pull, db push, DDL or data operation performed.
-
-**Release gate:** the migration history must be recovered or safely baselined and a fresh local rebuild must pass before any tenant migration is authored or deployed.
-
-
-### Additional possible logical counterpart requiring verification
-
-The live history contains `20261224081357_restrict_internal_accounting_helper_execution`, while the repository contains `20261224000200_restrict_internal_accounting_helper`. Their names and versions both differ. The repository SQL revokes authenticated/PUBLIC/anon execution from `public.is_accounting_source_excluded(text, uuid)`; this appears related to the live migration's purpose, but exact historical equivalence is unproven. Keep both records as a discrepancy until the applied function ACL and original migration SQL are independently verified.
-
-
-## Test environment readiness
-
-- Supabase development branch listing returned no existing branches for this project.
+- Live migration list retrieved read-only on 2026-12-25: 31 entries.
+- Repository migration directory enumerated: 11 files.
+- Exact matches and discrepancies identified: 7 exact matches, 24 live entries without exact files, 4 repository-only files.
+- Targeted Git branch/commit recovery search completed; missing historical migration SQL was not recovered.
+- No migration repair, database pull/push, DDL or data operation performed.
+- No Supabase development branch was created. Branch creation may incur hourly compute charges and requires explicit cost agreement.
 - No local PostgreSQL/Supabase runtime is available in the current execution environment, so a clean `supabase db reset` has not been run.
-- Creating a Supabase development branch can incur hourly compute charges. No branch was created; cost must be quoted and explicitly agreed before creating one.
-- GitHub Actions deployment workflows were statically inspected and their YAML parsed, but no production workflow was dispatched.
+- GitHub deployment workflow files were statically inspected and YAML parsed, but no production workflow was dispatched.
+
+**Release gate:** recover or safely baseline migration history, then pass a fresh local rebuild before authoring or deploying tenant migrations.
