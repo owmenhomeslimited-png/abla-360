@@ -159,3 +159,24 @@ The function register currently records:
 - 61 names not yet explicitly named there.
 
 This appendix names the remaining function groups and maps trigger attachments. It does not certify every routine as safe. Before tenant migration, each register row must receive a final disposition: keep as RPC with membership validation, internal-only helper, trigger-only with reviewed ACL, SECURITY INVOKER reporting function, or remove/replace after application dependency analysis.
+
+
+## Trigger review register reconciliation
+
+A generated trigger register now records every one of the 101 trigger definitions, its target table, trigger function, function security mode, function configuration, ACL and selected static indicators:
+
+- [`trigger-review-register-2026-12-25.json`](trigger-review-register-2026-12-25.json)
+- [`function-review-register-2026-12-25.json`](function-review-register-2026-12-25.json)
+
+The trigger register reconciles:
+- 101 non-internal triggers;
+- 44 distinct trigger functions;
+- 29 SECURITY DEFINER trigger functions;
+- all 44 trigger functions have an explicit `search_path` configuration;
+- 15 trigger functions reference `auth.uid()`;
+- 8 trigger functions call the current global `has_staff_role()`;
+- 0 trigger function definitions contains a `school_id` or `tenant_id` reference.
+
+The zero school-key result is expected in the current single-school schema, but it means every tenant-sensitive trigger must be reviewed and updated as part of the ownership migration. The 29 SECURITY DEFINER trigger functions have a fixed search path in the snapshot; preserve that hardening. The remaining trigger functions also have explicit search-path configuration. Do not blanket-change execution modes.
+
+The register is a dependency inventory, not proof that each trigger is independently safe. The final per-trigger disposition must confirm whether the function is a business invariant, audit writer, immutability guard, timestamp helper or tenant boundary check, and must include a regression test for the source table.
