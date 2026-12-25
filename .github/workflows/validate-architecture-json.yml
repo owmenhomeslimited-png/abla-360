@@ -1,0 +1,49 @@
+name: Validate ABLA 360 Architecture Registers
+
+on:
+  pull_request:
+    paths:
+      - "docs/architecture/**/*.json"
+      - ".github/workflows/validate-architecture-json.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-json:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out pull request
+        uses: actions/checkout@v4
+
+      - name: Validate every architecture JSON register
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+
+          const root = 'docs/architecture';
+          const files = [];
+
+          function walk(dir) {
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+              const full = path.join(dir, entry.name);
+              if (entry.isDirectory()) walk(full);
+              else if (entry.isFile() && entry.name.endsWith('.json')) files.push(full);
+            }
+          }
+
+          walk(root);
+          if (files.length === 0) {
+            throw new Error('No architecture JSON files were found.');
+          }
+
+          for (const file of files.sort()) {
+            JSON.parse(fs.readFileSync(file, 'utf8'));
+            process.stdout.write('Valid JSON: ' + file + '\\n');
+          }
+
+          process.stdout.write('Validated ' + files.length + ' architecture JSON files.\\n');
+          NODE
