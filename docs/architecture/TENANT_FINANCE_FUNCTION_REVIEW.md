@@ -179,3 +179,45 @@ The tuition recognition trigger is attached to approval of school-calendar day c
 ## Review boundary
 
 This is a first-pass review of the named routines and selected table structures. It does **not** certify every finance-related SECURITY DEFINER function, trigger, view, policy, grant, worker invocation path or financial report. The complete finance routine family and trigger/event dependencies remain a release gate. No live database schema or data was changed.
+
+
+## Additional finance view and RLS review
+
+A further read-only pass inspected the finance-related views and current RLS policies on the underlying finance tables.
+
+### FIN-13 — Financial reporting views aggregate globally (critical blocker)
+
+The inspected views include `student_financial_balances`, `school_fee_financial_summary`, `school_daily_collections`, `school_termly_fee_reports`, `invoice_financial_details`, `fee_charge_outstanding_details`, `school_expense_summary`, `school_expense_category_summary`, `school_monthly_expense_reports`, `general_ledger_account_activity`, `general_ledger_trial_balance`, `general_ledger_trial_balance_summary`, `balance_sheet_account_activity`, `income_statement_account_activity`, `bank_reconciliation_statement_activity`, `bank_reconciliation_statement_summary`, `bank_reconciliation_unmatched_cashbook` and `tuition_income_recognition_schedule`.
+
+Their definitions aggregate across the underlying tables without explicit school predicates. The earlier catalogue review confirmed the current 25 views are all `security_invoker=true`, which is an important protection to retain: the views should execute under the caller's underlying-table permissions/RLS rather than bypassing them. However, the current RLS policies use the global `has_staff_role(...)` helper and are not tenant-scoped. Once multiple schools share the database, these reporting views can aggregate across tenants unless the underlying rows are correctly isolated.
+
+**Required:** retain `security_invoker=true`; scope underlying RLS policies by active school membership and verified guardian-school relationships; make every view's join graph tenant-consistent. Add explicit school filtering where needed for correct grouping, balances and report output. Test totals against two synthetic schools with overlapping academic years, class names, account codes and dates.
+
+### FIN-14 — Current finance RLS is role-scoped, not tenant-scoped (critical blocker)
+
+The inspected policies on fee charges/batches, invoices/items, payments/allocations/reversals, school expenses, accounting queue, accounting years/periods, chart of accounts, bank reconciliation, tuition-recognition records, academic terms and audit logs generally authorise with global `has_staff_role(...)`. Examples include finance read policies for payments, fee charges, invoices, journal entries/lines and expenses; leadership policies for academic terms and accounting years/periods; and finance read access to the accounting event queue.
+
+The policies provide role-based single-school access today, but they do not require an active membership in a specific school. A role check alone is not a tenant boundary. The finance queue and audit log are especially sensitive because they aggregate operational metadata across many source records.
+
+**Required:** replace global role predicates with school-membership-aware policies; validate both `USING` and `WITH CHECK` on updates; derive school from protected parent/source records where appropriate; ensure insert policies cannot stamp a caller-selected foreign school ID. Keep platform audit access separate from school audit access.
+
+### FIN-15 — Bank reconciliation is another school-owned financial subsystem (high)
+
+The view and trigger inventory includes bank statement imports, statement transactions and reconciliation matches. Their views join imports, transactions, matches, cashbook balances, journals and chart-of-account entries. Existing insert/read policies use global finance roles. The data model must bind each imported statement, transaction, match, bank/cash account, journal line and reconciliation result to the same school.
+
+**Required:** school-scope bank accounts and imported statement records; enforce same-school references for reconciliation matches and cashbook/journal links; isolate reconciliation reports and immutable imported statement evidence by school.
+
+### FIN-16 — Audit records need tenant identity without losing platform oversight (high)
+
+The inspected `record_financial_audit()` and `audit_abla_invoice_records()` trigger functions write audit events to `public.audit_logs` with actor, action, table, record ID and JSON details. The current audit read policy is leadership-role based and global. Audit events need a reliable school association so a school administrator can inspect only that school's audit trail while OWMEN GROUP platform security personnel retain separately governed platform-level oversight.
+
+**Required:** persist source school ID on audit events (derived from the source row or a validated parent record); protect audit rows from tenant reassignment/deletion; separate tenant audit access from platform audit access; avoid treating an untrusted JSON payload as the authority for school identity.
+
+### Additional release acceptance tests
+
+- Each financial reporting view returns only the selected school's rows and totals, including ledger and bank reconciliation views.
+- Similar account codes, academic terms, dates and class names in two schools do not combine totals or running balances.
+- A finance role in School A cannot read School B's fee, payment, accounting queue, bank statement or reconciliation records through either base tables or views.
+- A school leader can read that school's audit trail but cannot inspect another school's audit events.
+- OWMEN GROUP platform audit access is separately authorised and logged.
+- All finance view definitions remain `security_invoker=true` after migration and view/RLS tests are rerun.
