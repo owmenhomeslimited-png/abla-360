@@ -91,6 +91,17 @@ A read-only search was made across the migration-sync branch and relevant featur
 
 This was a targeted search of relevant branch tips and commit history, not proof that no external backup exists. Continue recovery from developer workspaces, local backups, release archives and any other authoritative source. Do not reconstruct historical SQL by guessing from the current schema.
 
+### Exhaustive repository branch-tip and path-history check (2026-12-25)
+
+The GitHub repository currently exposes 51 branches. The migration directory at the tip of every branch was inspected, including branches not in the earlier targeted search.
+
+- None of the 51 branch tips contains the missing 2026-12-18 migration set.
+- The only additional migration files found on other branch tips are copies of the already-known 2026-12-17 QR revocation migration, the assessment/report-card migrations, and the 2026-12-24 security migrations already listed in the repository inventory.
+- The `fix/restrict-internal-accounting-helper` branch contains the two repository-only 2026-12-24 security migration files; it does not contain the live-timestamp accounting helper migration.
+- GitHub path-history queries were also run for all 24 live applied filenames lacking an exact repository file, including the two same-name timestamp mismatches. Every queried path returned zero commits.
+
+This exhausts the current 51 branch tips and the GitHub commit history for the 24 exact live filenames. It does not cover deleted repositories, inaccessible forks, developer local clones, external archives, or database-provider backups. The conclusion is therefore that the missing SQL is not recoverable from the currently accessible repository branches/path history, not that no backup exists anywhere.
+
 ## Why this matters
 
 Supabase tracks applied migration versions in `supabase_migrations.schema_migrations`; Git tracks SQL files. These are separate records. The live schema catalogue export is a valuable snapshot of current objects, but it is not a substitute for the exact historical migration SQL.
