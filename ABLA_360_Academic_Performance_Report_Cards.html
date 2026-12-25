@@ -236,7 +236,7 @@ start();
   const nameMap=new Map((names.data||[]).map(x=>[x.id,x.subject_name]));
   state.subjects=ids.map(x=>({id:x.id,name:nameMap.get(x.subject_id)||'Subject'})).sort((a,b)=>a.name.localeCompare(b.name));
   el('assessmentSubject').innerHTML=state.subjects.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');
-  if(!state.subjects.length){el('assessmentRows').innerHTML='<tr><td colspan="12">No subject allocation is available for this class and staff account.</td></tr>';say('No subjects are assigned to this account in the selected class.');return}
+  if(!state.subjects.length){el('assessmentRows').innerHTML='<tr><td colspan="12">No subject allocation is available for this class and staff account.</td></tr>';say(state.profile.role==='teacher'?'Teacher marks entry is not enabled for this account yet. The proprietor can enter marks until teacher access is restored.':'No subjects are assigned to this account in the selected class.');return}
   await loadRoster();
  }
  async function loadRoster(){
