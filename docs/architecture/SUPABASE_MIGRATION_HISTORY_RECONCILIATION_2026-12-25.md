@@ -105,3 +105,14 @@ The repository also contains `20261224000100_harden_public_security_definer_exec
 - Do not apply the Parent Web Push subscription migration until this gate is closed.
 
 This document records observations only; no production database state was changed.
+
+## Repository history recovery check (25 December 2026)
+
+A read-only GitHub history review was performed after this inventory was drafted:
+
+- Queried the complete commit history returned for `supabase/migrations` (8 commits affecting the current tracked migration directory).
+- Checked the dedicated `chore/sync-latest-supabase-migrations` branch; it contains the same 11 tracked SQL files and did not restore the missing historical sources.
+- Searched the repository code index for representative missing migration names covering the academic foundation, Live Desk registers, teacher/timetable registers and lesson-planning foundation; no source files were returned.
+- Re-read the live Supabase migration list; it remains 31 entries, matching the inventory above.
+
+Conclusion: the repository's accessible current history does not contain enough original SQL to reconstruct the missing migration chain. This does not prove that no external backup or export exists. The migration gate therefore remains **open**. Next safe recovery route is a trusted Supabase backup/project export or a carefully reviewed live-schema baseline, followed by isolated reconstruction and comparison. No production SQL, migration-history edits, branch creation or paid compute was used in this investigation.
