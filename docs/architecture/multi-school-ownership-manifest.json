@@ -46,7 +46,11 @@
     "indexes": 217,
     "public_tables_rls_enabled": 61,
     "private_tables_rls_enabled": 9,
-    "force_rls_tables": 0
+    "force_rls_tables": 0,
+    "foreign_keys": 170,
+    "foreign_keys_to_auth_identity": 57,
+    "foreign_keys_same_proposed_ownership_domain": 79,
+    "foreign_keys_cross_domain_or_unresolved": 34
   },
   "proposed_platform_registry": {
     "status": "proposed_not_created",
@@ -1291,7 +1295,8 @@
       "docs/architecture/TENANT_APPLICATION_ROUTE_REVIEW.md",
       "docs/architecture/TENANT_RLS_AND_GRANTS_REVIEW.md",
       "docs/architecture/DEPLOYMENT_PIPELINE_REVIEW.md",
-      "docs/architecture/SUPABASE_ADVISORS_AND_PERFORMANCE_REVIEW.md"
+      "docs/architecture/SUPABASE_ADVISORS_AND_PERFORMANCE_REVIEW.md",
+      "docs/architecture/TENANT_FOREIGN_KEY_DEPENDENCY_REVIEW.md"
     ],
     "function_inventory_counts": {
       "total": 131,
@@ -1308,6 +1313,7 @@
       "functions_referencing_auth_uid": 15,
       "functions_calling_global_has_staff_role": 8,
       "functions_with_school_or_tenant_key": 0
-    }
+    },
+    "foreign_key_register": "docs/architecture/foreign-key-tenant-dependency-register-2026-12-25.json"
   }
 }
