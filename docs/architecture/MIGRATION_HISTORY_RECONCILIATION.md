@@ -104,3 +104,8 @@ The current repository does contain a full read-only catalogue export of the liv
 - No migration repair, db pull, db push, DDL or data operation performed.
 
 **Release gate:** the migration history must be recovered or safely baselined and a fresh local rebuild must pass before any tenant migration is authored or deployed.
+
+
+### Additional possible logical counterpart requiring verification
+
+The live history contains `20261224081357_restrict_internal_accounting_helper_execution`, while the repository contains `20261224000200_restrict_internal_accounting_helper`. Their names and versions both differ. The repository SQL revokes authenticated/PUBLIC/anon execution from `public.is_accounting_source_excluded(text, uuid)`; this appears related to the live migration's purpose, but exact historical equivalence is unproven. Keep both records as a discrepancy until the applied function ACL and original migration SQL are independently verified.
