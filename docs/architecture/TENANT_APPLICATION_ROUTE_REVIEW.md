@@ -56,7 +56,7 @@ The parent portal relies on RPCs for children, balances, invoices, receipts, ann
 Timetable pages directly create/update timetable rows and assignment rows, while combined-class operations and lesson-plan review use RPCs. A tenant migration must secure both pathways; protecting only the RPCs leaves direct Data API operations exposed.
 
 ### APP-06 — Finance UI has multiple legacy/alternate copies
-Several invoice and receipt HTML files share very similar direct table/RPC access patterns. Identify the canonical route from dashboard/navigation before making changes. Keep alternate print layouts only if they are genuinely linked or needed; otherwise mark them legacy and ensure they cannot become a weaker tenant access path.
+Dashboard and Student Registry navigation both point to `ABLA_360_Invoices_Integrated_Fixed.html`, which is the canonical invoice route in the inspected navigation. The alternate `ABLA_360_Invoices_Display_Fix.html`, `ABLA_360_Invoices_Integrated(1).html` and `ABLA_360_Invoices_Integrated.html` files are not linked by those top-level routes. Do not delete them until all internal links and external bookmarks are checked; if retained, they must receive the same tenant-aware RLS/RPC protections as the canonical route. Receipt print layouts are not top-level navigation entries and must be checked for inbound links before retirement.
 
 ### APP-07 — Storage path and bucket policy must be tenant-aware
 The QR card module reads student photos from the private `student-photos` bucket. The storage object policies currently rely on global staff-role helpers. Future object paths should encode a stable school namespace, and policies must validate the school membership plus the pupil/object relationship. Do not make the bucket public.
@@ -96,3 +96,8 @@ The QR card module reads student photos from the private `student-photos` bucket
 7. Verify the canonical production navigation and retire/lock any unused legacy copies.
 
 **Release gate:** the current frontend is not ready for multiple schools. No school switcher should be enabled until server-side membership enforcement, direct table RLS, RPC checks, storage policies and two-school tests are complete.
+
+
+### APP-08 — Canonical invoice route confirmed
+
+The Central Dashboard and Student Registry both link to `ABLA_360_Invoices_Integrated_Fixed.html`. This resolves the primary invoice navigation path. The similarly named alternate invoice pages are not in the inspected top-level navigation. Their retirement remains a separate dependency check; no route was deleted.
