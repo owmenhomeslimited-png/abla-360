@@ -1,7 +1,7 @@
 {
-  "captured_at": "2026-12-25T07:16:06.604125+00:00",
+  "captured_at": "2026-12-25T07:17:17.453555+00:00",
   "project_ref": "ffpxqqwtxfffmvmacweo",
-  "section": "schemas, table/view columns, constraints, RLS policies and view definitions",
+  "section": "schemas, table/view columns, all PostgreSQL constraints, RLS policies and view definitions",
   "data": {
     "schemas": [
       "public",
@@ -10151,6 +10151,13 @@
         "definition": "CHECK ((length(TRIM(BOTH FROM period_name)) > 0))"
       },
       {
+        "name": "accounting_periods_no_overlap",
+        "type": "EXCLUSION",
+        "table": "accounting_periods",
+        "schema": "public",
+        "definition": "EXCLUDE USING gist (daterange(start_date, end_date, '[]'::text) WITH &&)"
+      },
+      {
         "name": "accounting_periods_period_code_key",
         "type": "UNIQUE",
         "table": "accounting_periods",
@@ -10268,6 +10275,13 @@
         "table": "accounting_years",
         "schema": "public",
         "definition": "CHECK ((length(TRIM(BOTH FROM year_name)) > 0))"
+      },
+      {
+        "name": "accounting_years_no_overlap",
+        "type": "EXCLUSION",
+        "table": "accounting_years",
+        "schema": "public",
+        "definition": "EXCLUDE USING gist (daterange(start_date, end_date, '[]'::text) WITH &&)"
       },
       {
         "name": "accounting_years_pkey",
