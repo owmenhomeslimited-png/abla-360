@@ -652,7 +652,7 @@ load();render();
     try {
       const [summaryRes, studentRes, familyRes, chargesRes, paymentsRes, allocationsRes] = await Promise.all([
         db.from('school_fee_financial_summary').select('*').maybeSingle(),
-        db.from('student_financial_balances').select('student_id,admission_number,full_name,class_name,total_charges,total_paid,outstanding_balance').order('full_name'),
+        db.from('student_financial_balances').select('student_id,admission_number,full_name,class_name,total_charges,total_paid,outstanding_balance').in('student_id', Array.from(childIds)).order('full_name'),
         db.from('family_financial_balances').select('guardian_id,guardian_name,number_of_children,children_names,family_total_charges,family_total_paid,family_outstanding_balance').order('guardian_name'),
         db.from('fee_charges').select('id,student_id,description,amount,academic_year,term').order('created_at',{ascending:false}),
         db.from('payments').select('id,receipt_number,payer_name,amount,received_at').order('received_at',{ascending:false}),
@@ -727,7 +727,7 @@ load();render();
         db.from('payments').select('receipt_number').eq('guardian_id', guardianId)
       ]);
       for (const r of [balancesRes, chargesRes, receiptsRes]) if (r.error) throw r.error;
-      const hasTestCharges = (chargesRes.data || []).some(x => /\\b(test|demo|sample)\\b/i.test(String(x.description || '')));
+      const hasTestCharges = (chargesRes.data || []).some(x => /\b(test|demo|sample)\b/i.test(String(x.description || '')));
       const hasTestReceipts = (receiptsRes.data || []).some(x => String(x.receipt_number || '').toUpperCase().startsWith('ABLA-TEST-'));
       if (hasTestCharges || hasTestReceipts) throw new Error('This family has test-only finance records. A family statement cannot be printed until the school verifies the charges and receipts. Do not collect payment using an unverified balance.');
       const children = (balancesRes.data || []).filter(x => childIds.has(x.student_id));
