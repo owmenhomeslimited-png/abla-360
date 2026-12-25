@@ -18,7 +18,8 @@
     "full_definition_export_executed": true,
     "note": "The full read-only PostgreSQL catalogue export was executed on 2026-12-25 and committed as JSON shards under docs/architecture/catalogue-export-2026-12-25/. Component checks and the full export reconcile to 70 base tables, 1,072 relation columns, 481 constraints, 170 foreign keys, 118 RLS policies, 25 views, 131 functions, 109 SECURITY DEFINER functions, 101 triggers and 217 indexes.",
     "targeted_reviews_expanded": true,
-    "production_schema_unchanged": true
+    "production_schema_unchanged": true,
+    "ownership_classification_refined": true
   },
   "verified_counts": {
     "public_base_tables": 61,
@@ -70,61 +71,65 @@
     "school_owned": {
       "description": "Operational records belonging to one school; these require a school_id or an unambiguous tenant-scoped parent relationship and school-scoped authorisation.",
       "tables": [
-        "students",
-        "student_guardians",
-        "academic_terms",
-        "academic_classes",
-        "academic_class_teacher_assignments",
-        "academic_subject_teacher_assignments",
-        "class_subjects",
-        "class_timetables",
-        "class_timetable_entries",
-        "combined_class_timetable_sessions",
-        "combined_class_timetable_classes",
-        "school_timetable_periods",
-        "lesson_plans",
-        "lesson_plan_reviews",
         "academic_assessment_configs",
-        "academic_subject_results",
+        "academic_class_teacher_assignments",
+        "academic_classes",
         "academic_report_card_details",
-        "school_calendar_days",
-        "school_calendar_day_confirmations",
-        "school_calendar_events",
-        "fee_charge_batches",
-        "fee_charges",
-        "fee_charge_adjustments",
-        "invoices",
-        "invoice_items",
-        "payments",
-        "payment_allocations",
-        "payment_reversals",
-        "payment_allocation_reversals",
-        "school_expenses",
-        "chart_of_accounts",
-        "accounting_years",
-        "accounting_periods",
-        "journal_entries",
-        "journal_lines",
+        "academic_subject_results",
+        "academic_subject_teacher_assignments",
+        "academic_terms",
         "accounting_event_queue",
+        "accounting_periods",
         "accounting_source_exclusions",
-        "tuition_income_recognition_ledger",
-        "tuition_income_recognition_snapshots",
+        "accounting_years",
+        "announcement_notification_attempts",
+        "announcement_notification_deliveries",
+        "announcement_recipients",
+        "audit_logs",
+        "bank_reconciliation_matches",
         "bank_statement_imports",
         "bank_statement_transactions",
-        "bank_reconciliation_matches",
+        "chart_of_accounts",
+        "class_subjects",
+        "class_timetable_entries",
+        "class_timetables",
+        "combined_class_timetable_classes",
+        "combined_class_timetable_sessions",
+        "fee_charge_adjustments",
+        "fee_charge_batches",
+        "fee_charges",
         "financial_system_settings",
-        "school_announcements",
-        "announcement_recipients",
+        "guardian_accounts",
+        "guardian_notification_consent_events",
+        "guardian_notification_preferences",
+        "guardians",
+        "invoice_items",
+        "invoices",
+        "journal_entries",
+        "journal_lines",
+        "lesson_plan_reviews",
+        "lesson_plans",
+        "live_desk_management_messages",
+        "live_desk_system_messages",
         "parent_announcement_reads",
+        "parent_message_reads",
         "parent_message_threads",
         "parent_messages",
-        "parent_message_reads",
-        "guardian_notification_preferences",
-        "guardian_notification_consent_events",
-        "announcement_notification_deliveries",
-        "announcement_notification_attempts",
-        "live_desk_system_messages",
-        "live_desk_management_messages"
+        "payment_allocation_reversals",
+        "payment_allocations",
+        "payment_reversals",
+        "payments",
+        "school_announcements",
+        "school_calendar_day_confirmations",
+        "school_calendar_days",
+        "school_calendar_events",
+        "school_expenses",
+        "school_timetable_periods",
+        "staff_profiles",
+        "student_guardians",
+        "students",
+        "tuition_income_recognition_ledger",
+        "tuition_income_recognition_snapshots"
       ],
       "confidence": "initial_domain_classification",
       "review_required": true
@@ -153,10 +158,6 @@
     "needs_review": {
       "description": "Ownership is not safely decidable from catalogue metadata alone; inspect code paths, business rules, and data semantics before assigning platform, shared-reference, or school ownership.",
       "tables": [
-        "guardians",
-        "guardian_accounts",
-        "staff_profiles",
-        "audit_logs",
         "curriculum_frameworks",
         "curriculum_subjects"
       ],
@@ -651,7 +652,7 @@
       "direct_grant_roles": [
         "authenticated"
       ],
-      "ownership_class": "needs_review"
+      "ownership_class": "school_owned"
     },
     {
       "table": "bank_reconciliation_matches",
@@ -873,7 +874,7 @@
       "foreign_keys": 3,
       "policy_count": 0,
       "direct_grant_roles": [],
-      "ownership_class": "needs_review"
+      "ownership_class": "school_owned"
     },
     {
       "table": "guardian_notification_consent_events",
@@ -911,7 +912,7 @@
       "direct_grant_roles": [
         "authenticated"
       ],
-      "ownership_class": "needs_review"
+      "ownership_class": "school_owned"
     },
     {
       "table": "invoice_items",
@@ -1223,7 +1224,7 @@
       "direct_grant_roles": [
         "authenticated"
       ],
-      "ownership_class": "needs_review"
+      "ownership_class": "school_owned"
     },
     {
       "table": "student_guardians",
@@ -1315,5 +1316,31 @@
       "functions_with_school_or_tenant_key": 0
     },
     "foreign_key_register": "docs/architecture/foreign-key-tenant-dependency-register-2026-12-25.json"
+  },
+  "ownership_refinements": [
+    {
+      "tables": [
+        "guardians",
+        "guardian_accounts",
+        "staff_profiles",
+        "audit_logs"
+      ],
+      "classification": "school_owned",
+      "rationale": "Live schema and target identity design establish these as school-specific operational profile/relationship/audit records; global Auth identity and platform audit remain separate."
+    },
+    {
+      "tables": [
+        "curriculum_frameworks",
+        "curriculum_subjects"
+      ],
+      "classification": "hybrid_scope_requires_row_level_classification",
+      "rationale": "Live data includes Ghana NaCCA shared framework and ABLA-specific ECD framework. Subject scope should inherit from framework; do not classify the entire tables as globally shared."
+    }
+  ],
+  "ownership_class_counts": {
+    "school_owned": 59,
+    "private_school_owned": 9,
+    "needs_review": 2,
+    "total": 70
   }
 }
