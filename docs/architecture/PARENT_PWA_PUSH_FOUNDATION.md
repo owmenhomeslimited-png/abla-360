@@ -3,7 +3,7 @@
 ## Implemented in this change
 - Parent Portal links the existing web app manifest and exposes an installation panel.
 - Android browsers can present the native `beforeinstallprompt` installation flow; iOS users receive Safari Add to Home Screen instructions.
-- Service worker cache is versioned to v14.
+- Service worker cache is versioned to `abla360-shell-v15` in `sw.js` (verified against the current `main` branch).
 - Service worker can display a push payload and safely open the Parent Portal when the notification is tapped.
 
 ## Not activated by this change
