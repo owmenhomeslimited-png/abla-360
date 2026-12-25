@@ -291,7 +291,7 @@ start();
   const remark=row.querySelector('[data-remark]').value.trim();payload.subject_remark_override=remark||null;
   button.disabled=true;button.textContent=submitting?'Submitting…':'Saving…';
   const existing=state.results.find(x=>x.student_id===id);
-  if(existing){delete payload.created_by;payload.status='draft'}
+  if(existing){delete payload.created_by;}
   const saved=await client.from('academic_subject_results').upsert(payload,{onConflict:'academic_term_id,student_id,class_subject_id'}).select().single();
   button.disabled=false;button.textContent=submitting?'Submit':'Save draft';
   if(saved.error){say('Save failed for '+row.querySelector('strong').textContent+': '+saved.error.message,true);return}
