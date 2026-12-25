@@ -26,13 +26,12 @@ select jsonb_build_object(
   'constraints', (
     select coalesce(jsonb_agg(jsonb_build_object(
       'schema',tc.table_schema,'table',tc.table_name,'name',tc.constraint_name,
-      'type',tc.constraint_type,'definition',pg_get_constraintdef(pc.oid)
+      'type',case pc.contype when 'c' then 'CHECK' when 'f' then 'FOREIGN KEY' when 'p' then 'PRIMARY KEY' when 'u' then 'UNIQUE' when 'x' then 'EXCLUSION' else pc.contype::text end,'definition',pg_get_constraintdef(pc.oid)
     ) order by tc.table_schema,tc.table_name,tc.constraint_name),'[]'::jsonb)
-    from information_schema.table_constraints tc
-    join pg_namespace ns on ns.nspname=tc.table_schema
-    join pg_class cl on cl.relname=tc.table_name and cl.relnamespace=ns.oid
-    join pg_constraint pc on pc.conrelid=cl.oid and pc.conname=tc.constraint_name
-    where tc.table_schema in ('public','abla_private')
+    from pg_constraint pc
+    join pg_class cl on cl.oid=pc.conrelid
+    join pg_namespace ns on ns.oid=cl.relnamespace
+    where ns.nspname in ('public','abla_private')
   ),
   'rls', (
     select coalesce(jsonb_agg(jsonb_build_object(
