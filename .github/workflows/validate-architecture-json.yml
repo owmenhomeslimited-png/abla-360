@@ -17,7 +17,7 @@ jobs:
       - name: Check out pull request
         uses: actions/checkout@v4
 
-      - name: Validate every architecture JSON register
+      - name: Validate architecture JSON and register consistency
         shell: bash
         run: |
           node <<'NODE'
@@ -35,15 +35,56 @@ jobs:
             }
           }
 
-          walk(root);
-          if (files.length === 0) {
-            throw new Error('No architecture JSON files were found.');
+          function assert(condition, message) {
+            if (!condition) throw new Error(message);
           }
 
+          walk(root);
+          assert(files.length > 0, 'No architecture JSON files were found.');
+
+          const parsed = new Map();
           for (const file of files.sort()) {
-            JSON.parse(fs.readFileSync(file, 'utf8'));
+            parsed.set(file, JSON.parse(fs.readFileSync(file, 'utf8')));
             process.stdout.write('Valid JSON: ' + file + '\n');
           }
 
-          process.stdout.write('Validated ' + files.length + ' architecture JSON files.\\n');
+          const manifest = parsed.get(path.join(root, 'multi-school-ownership-manifest.json'));
+          assert(manifest, 'Ownership manifest is missing.');
+          const classes = manifest.ownership_classes;
+          assert(classes, 'Ownership classes are missing from the manifest.');
+          const ownedTables = Object.values(classes).flatMap(group => group.tables || []);
+          assert(ownedTables.length === manifest.verified_counts.total_base_tables,
+            'Ownership table count does not match the verified catalogue count.');
+          assert(new Set(ownedTables).size === ownedTables.length,
+            'A table appears more than once in the ownership manifest.');
+          assert(classes.school_owned.tables.length === 59, 'Unexpected school-owned table count.');
+          assert(classes.private_school_owned.tables.length === 9, 'Unexpected private school-owned table count.');
+          assert(classes.needs_review.tables.length === 2, 'Unexpected needs-review table count.');
+
+          const migrations = parsed.get(path.join(root, 'migration-history-register-2026-12-25.json'));
+          assert(migrations, 'Migration history register is missing.');
+          const live = migrations.live_migrations || [];
+          const repo = migrations.repository_files || [];
+          const counts = migrations.counts || {};
+          assert(live.length === counts.live_applied, 'Live migration count does not match its register.');
+          assert(repo.length === counts.repository_files, 'Repository migration count does not match its register.');
+
+          const liveClasses = live.reduce((acc, item) => {
+            acc[item.classification] = (acc[item.classification] || 0) + 1;
+            return acc;
+          }, {});
+          assert((liveClasses.exact_match || 0) === counts.exact_matches, 'Exact migration match count is inconsistent.');
+          assert((liveClasses.same_name_timestamp_mismatch || 0) === counts.same_name_timestamp_mismatches,
+            'Timestamp mismatch count is inconsistent.');
+          assert((liveClasses.possible_different_name_counterpart || 0) === counts.possible_different_name_counterparts,
+            'Possible counterpart count is inconsistent.');
+          assert((liveClasses.no_repository_candidate || 0) === counts.live_without_any_candidate,
+            'Missing migration candidate count is inconsistent.');
+
+          const repoOnly = repo.filter(item => item.classification === 'repository_only_not_in_live_history').length;
+          assert(repoOnly === counts.repository_only, 'Repository-only migration count is inconsistent.');
+
+          process.stdout.write('Ownership manifest: ' + ownedTables.length + ' unique tables across all classes.\n');
+          process.stdout.write('Migration register: ' + live.length + ' live entries and ' + repo.length + ' repository files reconciled.\n');
+          process.stdout.write('Validated ' + files.length + ' architecture JSON files.\n');
           NODE
