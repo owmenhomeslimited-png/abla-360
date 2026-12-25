@@ -50,8 +50,8 @@
     "force_rls_tables": 0,
     "foreign_keys": 170,
     "foreign_keys_to_auth_identity": 57,
-    "foreign_keys_same_proposed_ownership_domain": 79,
-    "foreign_keys_cross_domain_or_unresolved": 34
+    "foreign_keys_same_proposed_ownership_domain": 93,
+    "foreign_keys_cross_domain_or_unresolved": 20
   },
   "proposed_platform_registry": {
     "status": "proposed_not_created",
@@ -1297,6 +1297,8 @@
       "docs/architecture/TENANT_RLS_AND_GRANTS_REVIEW.md",
       "docs/architecture/DEPLOYMENT_PIPELINE_REVIEW.md",
       "docs/architecture/SUPABASE_ADVISORS_AND_PERFORMANCE_REVIEW.md",
+      "docs/architecture/TENANT_FOREIGN_KEY_DEPENDENCY_REVIEW.md",
+      "docs/architecture/SCHOOL_OWNERSHIP_MAPPING.md",
       "docs/architecture/TENANT_FOREIGN_KEY_DEPENDENCY_REVIEW.md"
     ],
     "function_inventory_counts": {
