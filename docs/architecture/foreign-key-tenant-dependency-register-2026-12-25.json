@@ -1,0 +1,2905 @@
+{
+  "captured_date": "2026-12-25",
+  "source": "catalogue-core.json constraints from full PostgreSQL catalogue export; ownership labels reconciled against version 2 manifest",
+  "counts": {
+    "total_foreign_keys": 170,
+    "public_source": 147,
+    "private_source": 23,
+    "to_auth_identity": 57,
+    "same_ownership_domain": 93,
+    "cross_domain_review_required": 20,
+    "unclassified": 0
+  },
+  "foreign_keys": [
+    {
+      "constraint": "attendance_record_events_actor_user_id_fkey",
+      "source_schema": "abla_private",
+      "source_table": "attendance_record_events",
+      "source_columns": [
+        "actor_user_id"
+      ],
+      "target_schema": "public",
+      "target_table": "staff_profiles",
+      "target_columns": [
+        "user_id"
+      ],
+      "source_ownership": "private_school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "cross_domain_review_required",
+      "definition": "FOREIGN KEY (actor_user_id) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "attendance_record_events_attendance_record_id_fkey",
+      "source_schema": "abla_private",
+      "source_table": "attendance_record_events",
+      "source_columns": [
+        "attendance_record_id"
+      ],
+      "target_schema": "abla_private",
+      "target_table": "attendance_records",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "private_school_owned",
+      "target_ownership": "private_school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (attendance_record_id) REFERENCES abla_private.attendance_records(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "attendance_classroom_confirmed_by_fkey",
+      "source_schema": "abla_private",
+      "source_table": "attendance_records",
+      "source_columns": [
+        "classroom_confirmed_by"
+      ],
+      "target_schema": "public",
+      "target_table": "staff_profiles",
+      "target_columns": [
+        "user_id"
+      ],
+      "source_ownership": "private_school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "cross_domain_review_required",
+      "definition": "FOREIGN KEY (classroom_confirmed_by) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "attendance_records_arrival_recorded_by_fkey",
+      "source_schema": "abla_private",
+      "source_table": "attendance_records",
+      "source_columns": [
+        "arrival_recorded_by"
+      ],
+      "target_schema": "public",
+      "target_table": "staff_profiles",
+      "target_columns": [
+        "user_id"
+      ],
+      "source_ownership": "private_school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "cross_domain_review_required",
+      "definition": "FOREIGN KEY (arrival_recorded_by) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "attendance_records_arrival_station_id_fkey",
+      "source_schema": "abla_private",
+      "source_table": "attendance_records",
+      "source_columns": [
+        "arrival_station_id"
+      ],
+      "target_schema": "abla_private",
+      "target_table": "attendance_stations",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "private_school_owned",
+      "target_ownership": "private_school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (arrival_station_id) REFERENCES abla_private.attendance_stations(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "attendance_records_calendar_day_id_fkey",
+      "source_schema": "abla_private",
+      "source_table": "attendance_records",
+      "source_columns": [
+        "calendar_day_id"
+      ],
+      "target_schema": "public",
+      "target_table": "school_calendar_days",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "private_school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "cross_domain_review_required",
+      "definition": "FOREIGN KEY (calendar_day_id) REFERENCES school_calendar_days(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "attendance_records_created_by_fkey",
+      "source_schema": "abla_private",
+      "source_table": "attendance_records",
+      "source_columns": [
+        "created_by"
+      ],
+      "target_schema": "public",
+      "target_table": "staff_profiles",
+      "target_columns": [
+        "user_id"
+      ],
+      "source_ownership": "private_school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "cross_domain_review_required",
+      "definition": "FOREIGN KEY (created_by) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "attendance_records_departure_recorded_by_fkey",
+      "source_schema": "abla_private",
+      "source_table": "attendance_records",
+      "source_columns": [
+        "departure_recorded_by"
+      ],
+      "target_schema": "public",
+      "target_table": "staff_profiles",
+      "target_columns": [
+        "user_id"
+      ],
+      "source_ownership": "private_school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "cross_domain_review_required",
+      "definition": "FOREIGN KEY (departure_recorded_by) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "attendance_records_departure_station_id_fkey",
+      "source_schema": "abla_private",
+      "source_table": "attendance_records",
+      "source_columns": [
+        "departure_station_id"
+      ],
+      "target_schema": "abla_private",
+      "target_table": "attendance_stations",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "private_school_owned",
+      "target_ownership": "private_school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (departure_station_id) REFERENCES abla_private.attendance_stations(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "attendance_records_student_id_fkey",
+      "source_schema": "abla_private",
+      "source_table": "attendance_records",
+      "source_columns": [
+        "student_id"
+      ],
+      "target_schema": "public",
+      "target_table": "students",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "private_school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "cross_domain_review_required",
+      "definition": "FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "attendance_settings_updated_by_fkey",
+      "source_schema": "abla_private",
+      "source_table": "attendance_settings",
+      "source_columns": [
+        "updated_by"
+      ],
+      "target_schema": "public",
+      "target_table": "staff_profiles",
+      "target_columns": [
+        "user_id"
+      ],
+      "source_ownership": "private_school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "cross_domain_review_required",
+      "definition": "FOREIGN KEY (updated_by) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "attendance_station_operators_assigned_by_fkey",
+      "source_schema": "abla_private",
+      "source_table": "attendance_station_operators",
+      "source_columns": [
+        "assigned_by"
+      ],
+      "target_schema": "public",
+      "target_table": "staff_profiles",
+      "target_columns": [
+        "user_id"
+      ],
+      "source_ownership": "private_school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "cross_domain_review_required",
+      "definition": "FOREIGN KEY (assigned_by) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "attendance_station_operators_revoked_by_fkey",
+      "source_schema": "abla_private",
+      "source_table": "attendance_station_operators",
+      "source_columns": [
+        "revoked_by"
+      ],
+      "target_schema": "public",
+      "target_table": "staff_profiles",
+      "target_columns": [
+        "user_id"
+      ],
+      "source_ownership": "private_school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "cross_domain_review_required",
+      "definition": "FOREIGN KEY (revoked_by) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "attendance_station_operators_staff_user_id_fkey",
+      "source_schema": "abla_private",
+      "source_table": "attendance_station_operators",
+      "source_columns": [
+        "staff_user_id"
+      ],
+      "target_schema": "public",
+      "target_table": "staff_profiles",
+      "target_columns": [
+        "user_id"
+      ],
+      "source_ownership": "private_school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "cross_domain_review_required",
+      "definition": "FOREIGN KEY (staff_user_id) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "attendance_station_operators_station_id_fkey",
+      "source_schema": "abla_private",
+      "source_table": "attendance_station_operators",
+      "source_columns": [
+        "station_id"
+      ],
+      "target_schema": "abla_private",
+      "target_table": "attendance_stations",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "private_school_owned",
+      "target_ownership": "private_school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (station_id) REFERENCES abla_private.attendance_stations(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "attendance_stations_assigned_staff_user_id_fkey",
+      "source_schema": "abla_private",
+      "source_table": "attendance_stations",
+      "source_columns": [
+        "assigned_staff_user_id"
+      ],
+      "target_schema": "public",
+      "target_table": "staff_profiles",
+      "target_columns": [
+        "user_id"
+      ],
+      "source_ownership": "private_school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "cross_domain_review_required",
+      "definition": "FOREIGN KEY (assigned_staff_user_id) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "attendance_stations_created_by_fkey",
+      "source_schema": "abla_private",
+      "source_table": "attendance_stations",
+      "source_columns": [
+        "created_by"
+      ],
+      "target_schema": "public",
+      "target_table": "staff_profiles",
+      "target_columns": [
+        "user_id"
+      ],
+      "source_ownership": "private_school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "cross_domain_review_required",
+      "definition": "FOREIGN KEY (created_by) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "class_teacher_assignments_assigned_by_fkey",
+      "source_schema": "abla_private",
+      "source_table": "class_teacher_assignments",
+      "source_columns": [
+        "assigned_by"
+      ],
+      "target_schema": "public",
+      "target_table": "staff_profiles",
+      "target_columns": [
+        "user_id"
+      ],
+      "source_ownership": "private_school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "cross_domain_review_required",
+      "definition": "FOREIGN KEY (assigned_by) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "class_teacher_assignments_revoked_by_fkey",
+      "source_schema": "abla_private",
+      "source_table": "class_teacher_assignments",
+      "source_columns": [
+        "revoked_by"
+      ],
+      "target_schema": "public",
+      "target_table": "staff_profiles",
+      "target_columns": [
+        "user_id"
+      ],
+      "source_ownership": "private_school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "cross_domain_review_required",
+      "definition": "FOREIGN KEY (revoked_by) REFERENCES staff_profiles(user_id)"
+    },
+    {
+      "constraint": "class_teacher_assignments_staff_user_id_fkey",
+      "source_schema": "abla_private",
+      "source_table": "class_teacher_assignments",
+      "source_columns": [
+        "staff_user_id"
+      ],
+      "target_schema": "public",
+      "target_table": "staff_profiles",
+      "target_columns": [
+        "user_id"
+      ],
+      "source_ownership": "private_school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "cross_domain_review_required",
+      "definition": "FOREIGN KEY (staff_user_id) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "student_qr_credentials_created_by_fkey",
+      "source_schema": "abla_private",
+      "source_table": "student_qr_credentials",
+      "source_columns": [
+        "created_by"
+      ],
+      "target_schema": "public",
+      "target_table": "staff_profiles",
+      "target_columns": [
+        "user_id"
+      ],
+      "source_ownership": "private_school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "cross_domain_review_required",
+      "definition": "FOREIGN KEY (created_by) REFERENCES staff_profiles(user_id) ON DELETE SET NULL"
+    },
+    {
+      "constraint": "student_qr_credentials_revoked_by_fkey",
+      "source_schema": "abla_private",
+      "source_table": "student_qr_credentials",
+      "source_columns": [
+        "revoked_by"
+      ],
+      "target_schema": "public",
+      "target_table": "staff_profiles",
+      "target_columns": [
+        "user_id"
+      ],
+      "source_ownership": "private_school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "cross_domain_review_required",
+      "definition": "FOREIGN KEY (revoked_by) REFERENCES staff_profiles(user_id) ON DELETE SET NULL"
+    },
+    {
+      "constraint": "student_qr_credentials_student_id_fkey",
+      "source_schema": "abla_private",
+      "source_table": "student_qr_credentials",
+      "source_columns": [
+        "student_id"
+      ],
+      "target_schema": "public",
+      "target_table": "students",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "private_school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "cross_domain_review_required",
+      "definition": "FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "academic_assessment_configs_academic_term_id_fkey",
+      "source_schema": "public",
+      "source_table": "academic_assessment_configs",
+      "source_columns": [
+        "academic_term_id"
+      ],
+      "target_schema": "public",
+      "target_table": "academic_terms",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (academic_term_id) REFERENCES academic_terms(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "academic_assessment_configs_created_by_fkey",
+      "source_schema": "public",
+      "source_table": "academic_assessment_configs",
+      "source_columns": [
+        "created_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+    },
+    {
+      "constraint": "academic_class_teacher_assignments_assigned_by_fkey",
+      "source_schema": "public",
+      "source_table": "academic_class_teacher_assignments",
+      "source_columns": [
+        "assigned_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (assigned_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+    },
+    {
+      "constraint": "academic_class_teacher_assignments_class_id_fkey",
+      "source_schema": "public",
+      "source_table": "academic_class_teacher_assignments",
+      "source_columns": [
+        "class_id"
+      ],
+      "target_schema": "public",
+      "target_table": "academic_classes",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (class_id) REFERENCES academic_classes(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "academic_class_teacher_assignments_staff_profile_id_fkey",
+      "source_schema": "public",
+      "source_table": "academic_class_teacher_assignments",
+      "source_columns": [
+        "staff_profile_id"
+      ],
+      "target_schema": "public",
+      "target_table": "staff_profiles",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (staff_profile_id) REFERENCES staff_profiles(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "academic_classes_created_by_fkey",
+      "source_schema": "public",
+      "source_table": "academic_classes",
+      "source_columns": [
+        "created_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+    },
+    {
+      "constraint": "academic_report_card_details_academic_class_id_fkey",
+      "source_schema": "public",
+      "source_table": "academic_report_card_details",
+      "source_columns": [
+        "academic_class_id"
+      ],
+      "target_schema": "public",
+      "target_table": "academic_classes",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (academic_class_id) REFERENCES academic_classes(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "academic_report_card_details_academic_term_id_fkey",
+      "source_schema": "public",
+      "source_table": "academic_report_card_details",
+      "source_columns": [
+        "academic_term_id"
+      ],
+      "target_schema": "public",
+      "target_table": "academic_terms",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (academic_term_id) REFERENCES academic_terms(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "academic_report_card_details_student_id_fkey",
+      "source_schema": "public",
+      "source_table": "academic_report_card_details",
+      "source_columns": [
+        "student_id"
+      ],
+      "target_schema": "public",
+      "target_table": "students",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "academic_subject_results_academic_term_id_fkey",
+      "source_schema": "public",
+      "source_table": "academic_subject_results",
+      "source_columns": [
+        "academic_term_id"
+      ],
+      "target_schema": "public",
+      "target_table": "academic_terms",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (academic_term_id) REFERENCES academic_terms(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "academic_subject_results_approved_by_fkey",
+      "source_schema": "public",
+      "source_table": "academic_subject_results",
+      "source_columns": [
+        "approved_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (approved_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+    },
+    {
+      "constraint": "academic_subject_results_class_subject_id_fkey",
+      "source_schema": "public",
+      "source_table": "academic_subject_results",
+      "source_columns": [
+        "class_subject_id"
+      ],
+      "target_schema": "public",
+      "target_table": "class_subjects",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (class_subject_id) REFERENCES class_subjects(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "academic_subject_results_created_by_fkey",
+      "source_schema": "public",
+      "source_table": "academic_subject_results",
+      "source_columns": [
+        "created_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "academic_subject_results_student_id_fkey",
+      "source_schema": "public",
+      "source_table": "academic_subject_results",
+      "source_columns": [
+        "student_id"
+      ],
+      "target_schema": "public",
+      "target_table": "students",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "academic_subject_teacher_assignments_assigned_by_fkey",
+      "source_schema": "public",
+      "source_table": "academic_subject_teacher_assignments",
+      "source_columns": [
+        "assigned_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (assigned_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+    },
+    {
+      "constraint": "academic_subject_teacher_assignments_class_subject_id_fkey",
+      "source_schema": "public",
+      "source_table": "academic_subject_teacher_assignments",
+      "source_columns": [
+        "class_subject_id"
+      ],
+      "target_schema": "public",
+      "target_table": "class_subjects",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (class_subject_id) REFERENCES class_subjects(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "academic_subject_teacher_assignments_staff_profile_id_fkey",
+      "source_schema": "public",
+      "source_table": "academic_subject_teacher_assignments",
+      "source_columns": [
+        "staff_profile_id"
+      ],
+      "target_schema": "public",
+      "target_table": "staff_profiles",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (staff_profile_id) REFERENCES staff_profiles(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "academic_terms_created_by_fkey",
+      "source_schema": "public",
+      "source_table": "academic_terms",
+      "source_columns": [
+        "created_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)"
+    },
+    {
+      "constraint": "accounting_event_queue_journal_entry_id_fkey",
+      "source_schema": "public",
+      "source_table": "accounting_event_queue",
+      "source_columns": [
+        "journal_entry_id"
+      ],
+      "target_schema": "public",
+      "target_table": "journal_entries",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (journal_entry_id) REFERENCES journal_entries(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "accounting_periods_academic_term_id_fkey",
+      "source_schema": "public",
+      "source_table": "accounting_periods",
+      "source_columns": [
+        "academic_term_id"
+      ],
+      "target_schema": "public",
+      "target_table": "academic_terms",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (academic_term_id) REFERENCES academic_terms(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "accounting_periods_accounting_year_id_fkey",
+      "source_schema": "public",
+      "source_table": "accounting_periods",
+      "source_columns": [
+        "accounting_year_id"
+      ],
+      "target_schema": "public",
+      "target_table": "accounting_years",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (accounting_year_id) REFERENCES accounting_years(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "accounting_periods_created_by_fkey",
+      "source_schema": "public",
+      "source_table": "accounting_periods",
+      "source_columns": [
+        "created_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)"
+    },
+    {
+      "constraint": "accounting_source_exclusions_approved_by_fkey",
+      "source_schema": "public",
+      "source_table": "accounting_source_exclusions",
+      "source_columns": [
+        "approved_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (approved_by) REFERENCES auth.users(id)"
+    },
+    {
+      "constraint": "accounting_source_exclusions_created_by_fkey",
+      "source_schema": "public",
+      "source_table": "accounting_source_exclusions",
+      "source_columns": [
+        "created_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)"
+    },
+    {
+      "constraint": "accounting_years_closed_by_fkey",
+      "source_schema": "public",
+      "source_table": "accounting_years",
+      "source_columns": [
+        "closed_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (closed_by) REFERENCES auth.users(id)"
+    },
+    {
+      "constraint": "accounting_years_created_by_fkey",
+      "source_schema": "public",
+      "source_table": "accounting_years",
+      "source_columns": [
+        "created_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)"
+    },
+    {
+      "constraint": "accounting_years_locked_by_fkey",
+      "source_schema": "public",
+      "source_table": "accounting_years",
+      "source_columns": [
+        "locked_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (locked_by) REFERENCES auth.users(id)"
+    },
+    {
+      "constraint": "announcement_notification_attempts_delivery_id_fkey",
+      "source_schema": "public",
+      "source_table": "announcement_notification_attempts",
+      "source_columns": [
+        "delivery_id"
+      ],
+      "target_schema": "public",
+      "target_table": "announcement_notification_deliveries",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (delivery_id) REFERENCES announcement_notification_deliveries(id) ON DELETE CASCADE"
+    },
+    {
+      "constraint": "announcement_notification_deliveries_announcement_id_fkey",
+      "source_schema": "public",
+      "source_table": "announcement_notification_deliveries",
+      "source_columns": [
+        "announcement_id"
+      ],
+      "target_schema": "public",
+      "target_table": "school_announcements",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (announcement_id) REFERENCES school_announcements(id)"
+    },
+    {
+      "constraint": "announcement_notification_deliveries_created_by_fkey",
+      "source_schema": "public",
+      "source_table": "announcement_notification_deliveries",
+      "source_columns": [
+        "created_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+    },
+    {
+      "constraint": "announcement_notification_deliveries_guardian_id_fkey",
+      "source_schema": "public",
+      "source_table": "announcement_notification_deliveries",
+      "source_columns": [
+        "guardian_id"
+      ],
+      "target_schema": "public",
+      "target_table": "guardians",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (guardian_id) REFERENCES guardians(id)"
+    },
+    {
+      "constraint": "announcement_recipients_announcement_id_fkey",
+      "source_schema": "public",
+      "source_table": "announcement_recipients",
+      "source_columns": [
+        "announcement_id"
+      ],
+      "target_schema": "public",
+      "target_table": "school_announcements",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (announcement_id) REFERENCES school_announcements(id) ON DELETE CASCADE"
+    },
+    {
+      "constraint": "announcement_recipients_guardian_id_fkey",
+      "source_schema": "public",
+      "source_table": "announcement_recipients",
+      "source_columns": [
+        "guardian_id"
+      ],
+      "target_schema": "public",
+      "target_table": "guardians",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (guardian_id) REFERENCES guardians(id) ON DELETE CASCADE"
+    },
+    {
+      "constraint": "audit_logs_actor_id_fkey",
+      "source_schema": "public",
+      "source_table": "audit_logs",
+      "source_columns": [
+        "actor_id"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (actor_id) REFERENCES auth.users(id) ON DELETE SET NULL"
+    },
+    {
+      "constraint": "bank_reconciliation_matches_journal_line_id_fkey",
+      "source_schema": "public",
+      "source_table": "bank_reconciliation_matches",
+      "source_columns": [
+        "journal_line_id"
+      ],
+      "target_schema": "public",
+      "target_table": "journal_lines",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (journal_line_id) REFERENCES journal_lines(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "bank_reconciliation_matches_matched_by_fkey",
+      "source_schema": "public",
+      "source_table": "bank_reconciliation_matches",
+      "source_columns": [
+        "matched_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (matched_by) REFERENCES auth.users(id)"
+    },
+    {
+      "constraint": "bank_reconciliation_matches_statement_transaction_id_fkey",
+      "source_schema": "public",
+      "source_table": "bank_reconciliation_matches",
+      "source_columns": [
+        "statement_transaction_id"
+      ],
+      "target_schema": "public",
+      "target_table": "bank_statement_transactions",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (statement_transaction_id) REFERENCES bank_statement_transactions(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "bank_statement_imports_account_id_fkey",
+      "source_schema": "public",
+      "source_table": "bank_statement_imports",
+      "source_columns": [
+        "account_id"
+      ],
+      "target_schema": "public",
+      "target_table": "chart_of_accounts",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (account_id) REFERENCES chart_of_accounts(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "bank_statement_imports_imported_by_fkey",
+      "source_schema": "public",
+      "source_table": "bank_statement_imports",
+      "source_columns": [
+        "imported_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (imported_by) REFERENCES auth.users(id)"
+    },
+    {
+      "constraint": "bank_statement_transactions_statement_import_id_fkey",
+      "source_schema": "public",
+      "source_table": "bank_statement_transactions",
+      "source_columns": [
+        "statement_import_id"
+      ],
+      "target_schema": "public",
+      "target_table": "bank_statement_imports",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (statement_import_id) REFERENCES bank_statement_imports(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "chart_of_accounts_created_by_fkey",
+      "source_schema": "public",
+      "source_table": "chart_of_accounts",
+      "source_columns": [
+        "created_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)"
+    },
+    {
+      "constraint": "chart_of_accounts_parent_account_id_fkey",
+      "source_schema": "public",
+      "source_table": "chart_of_accounts",
+      "source_columns": [
+        "parent_account_id"
+      ],
+      "target_schema": "public",
+      "target_table": "chart_of_accounts",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (parent_account_id) REFERENCES chart_of_accounts(id)"
+    },
+    {
+      "constraint": "class_subjects_class_id_fkey",
+      "source_schema": "public",
+      "source_table": "class_subjects",
+      "source_columns": [
+        "class_id"
+      ],
+      "target_schema": "public",
+      "target_table": "academic_classes",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (class_id) REFERENCES academic_classes(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "class_subjects_created_by_fkey",
+      "source_schema": "public",
+      "source_table": "class_subjects",
+      "source_columns": [
+        "created_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+    },
+    {
+      "constraint": "class_subjects_subject_id_fkey",
+      "source_schema": "public",
+      "source_table": "class_subjects",
+      "source_columns": [
+        "subject_id"
+      ],
+      "target_schema": "public",
+      "target_table": "curriculum_subjects",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "needs_review",
+      "relationship_scope": "cross_domain_review_required",
+      "definition": "FOREIGN KEY (subject_id) REFERENCES curriculum_subjects(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "class_timetable_entries_class_subject_id_fkey",
+      "source_schema": "public",
+      "source_table": "class_timetable_entries",
+      "source_columns": [
+        "class_subject_id"
+      ],
+      "target_schema": "public",
+      "target_table": "class_subjects",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (class_subject_id) REFERENCES class_subjects(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "class_timetable_entries_class_teacher_assignment_id_fkey",
+      "source_schema": "public",
+      "source_table": "class_timetable_entries",
+      "source_columns": [
+        "class_teacher_assignment_id"
+      ],
+      "target_schema": "public",
+      "target_table": "academic_class_teacher_assignments",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (class_teacher_assignment_id) REFERENCES academic_class_teacher_assignments(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "class_timetable_entries_created_by_fkey",
+      "source_schema": "public",
+      "source_table": "class_timetable_entries",
+      "source_columns": [
+        "created_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+    },
+    {
+      "constraint": "class_timetable_entries_period_id_fkey",
+      "source_schema": "public",
+      "source_table": "class_timetable_entries",
+      "source_columns": [
+        "period_id"
+      ],
+      "target_schema": "public",
+      "target_table": "school_timetable_periods",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (period_id) REFERENCES school_timetable_periods(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "class_timetable_entries_teacher_assignment_id_fkey",
+      "source_schema": "public",
+      "source_table": "class_timetable_entries",
+      "source_columns": [
+        "teacher_assignment_id"
+      ],
+      "target_schema": "public",
+      "target_table": "academic_subject_teacher_assignments",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (teacher_assignment_id) REFERENCES academic_subject_teacher_assignments(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "class_timetable_entries_timetable_id_fkey",
+      "source_schema": "public",
+      "source_table": "class_timetable_entries",
+      "source_columns": [
+        "timetable_id"
+      ],
+      "target_schema": "public",
+      "target_table": "class_timetables",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (timetable_id) REFERENCES class_timetables(id) ON DELETE CASCADE"
+    },
+    {
+      "constraint": "class_timetables_academic_term_id_fkey",
+      "source_schema": "public",
+      "source_table": "class_timetables",
+      "source_columns": [
+        "academic_term_id"
+      ],
+      "target_schema": "public",
+      "target_table": "academic_terms",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (academic_term_id) REFERENCES academic_terms(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "class_timetables_class_id_fkey",
+      "source_schema": "public",
+      "source_table": "class_timetables",
+      "source_columns": [
+        "class_id"
+      ],
+      "target_schema": "public",
+      "target_table": "academic_classes",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (class_id) REFERENCES academic_classes(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "class_timetables_created_by_fkey",
+      "source_schema": "public",
+      "source_table": "class_timetables",
+      "source_columns": [
+        "created_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+    },
+    {
+      "constraint": "class_timetables_published_by_fkey",
+      "source_schema": "public",
+      "source_table": "class_timetables",
+      "source_columns": [
+        "published_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (published_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+    },
+    {
+      "constraint": "combined_class_timetable_classes_class_id_fkey",
+      "source_schema": "public",
+      "source_table": "combined_class_timetable_classes",
+      "source_columns": [
+        "class_id"
+      ],
+      "target_schema": "public",
+      "target_table": "academic_classes",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (class_id) REFERENCES academic_classes(id)"
+    },
+    {
+      "constraint": "combined_class_timetable_classes_session_id_fkey",
+      "source_schema": "public",
+      "source_table": "combined_class_timetable_classes",
+      "source_columns": [
+        "session_id"
+      ],
+      "target_schema": "public",
+      "target_table": "combined_class_timetable_sessions",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (session_id) REFERENCES combined_class_timetable_sessions(id) ON DELETE CASCADE"
+    },
+    {
+      "constraint": "combined_class_timetable_sessions_academic_term_id_fkey",
+      "source_schema": "public",
+      "source_table": "combined_class_timetable_sessions",
+      "source_columns": [
+        "academic_term_id"
+      ],
+      "target_schema": "public",
+      "target_table": "academic_terms",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (academic_term_id) REFERENCES academic_terms(id)"
+    },
+    {
+      "constraint": "combined_class_timetable_sessions_created_by_fkey",
+      "source_schema": "public",
+      "source_table": "combined_class_timetable_sessions",
+      "source_columns": [
+        "created_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)"
+    },
+    {
+      "constraint": "combined_class_timetable_sessions_period_id_fkey",
+      "source_schema": "public",
+      "source_table": "combined_class_timetable_sessions",
+      "source_columns": [
+        "period_id"
+      ],
+      "target_schema": "public",
+      "target_table": "school_timetable_periods",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (period_id) REFERENCES school_timetable_periods(id)"
+    },
+    {
+      "constraint": "combined_class_timetable_sessions_published_by_fkey",
+      "source_schema": "public",
+      "source_table": "combined_class_timetable_sessions",
+      "source_columns": [
+        "published_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (published_by) REFERENCES auth.users(id)"
+    },
+    {
+      "constraint": "combined_class_timetable_sessions_staff_profile_id_fkey",
+      "source_schema": "public",
+      "source_table": "combined_class_timetable_sessions",
+      "source_columns": [
+        "staff_profile_id"
+      ],
+      "target_schema": "public",
+      "target_table": "staff_profiles",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (staff_profile_id) REFERENCES staff_profiles(id)"
+    },
+    {
+      "constraint": "curriculum_frameworks_created_by_fkey",
+      "source_schema": "public",
+      "source_table": "curriculum_frameworks",
+      "source_columns": [
+        "created_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "needs_review",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+    },
+    {
+      "constraint": "curriculum_subjects_created_by_fkey",
+      "source_schema": "public",
+      "source_table": "curriculum_subjects",
+      "source_columns": [
+        "created_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "needs_review",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+    },
+    {
+      "constraint": "curriculum_subjects_framework_id_fkey",
+      "source_schema": "public",
+      "source_table": "curriculum_subjects",
+      "source_columns": [
+        "framework_id"
+      ],
+      "target_schema": "public",
+      "target_table": "curriculum_frameworks",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "needs_review",
+      "target_ownership": "needs_review",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (framework_id) REFERENCES curriculum_frameworks(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "fee_charge_adjustments_authorised_by_fkey",
+      "source_schema": "public",
+      "source_table": "fee_charge_adjustments",
+      "source_columns": [
+        "authorised_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (authorised_by) REFERENCES auth.users(id)"
+    },
+    {
+      "constraint": "fee_charge_adjustments_charge_id_fkey",
+      "source_schema": "public",
+      "source_table": "fee_charge_adjustments",
+      "source_columns": [
+        "charge_id"
+      ],
+      "target_schema": "public",
+      "target_table": "fee_charges",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (charge_id) REFERENCES fee_charges(id)"
+    },
+    {
+      "constraint": "fee_charge_batches_created_by_fkey",
+      "source_schema": "public",
+      "source_table": "fee_charge_batches",
+      "source_columns": [
+        "created_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)"
+    },
+    {
+      "constraint": "fee_charges_batch_id_fkey",
+      "source_schema": "public",
+      "source_table": "fee_charges",
+      "source_columns": [
+        "batch_id"
+      ],
+      "target_schema": "public",
+      "target_table": "fee_charge_batches",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (batch_id) REFERENCES fee_charge_batches(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "fee_charges_created_by_fkey",
+      "source_schema": "public",
+      "source_table": "fee_charges",
+      "source_columns": [
+        "created_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)"
+    },
+    {
+      "constraint": "fee_charges_student_id_fkey",
+      "source_schema": "public",
+      "source_table": "fee_charges",
+      "source_columns": [
+        "student_id"
+      ],
+      "target_schema": "public",
+      "target_table": "students",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (student_id) REFERENCES students(id)"
+    },
+    {
+      "constraint": "guardian_accounts_created_by_fkey",
+      "source_schema": "public",
+      "source_table": "guardian_accounts",
+      "source_columns": [
+        "created_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+    },
+    {
+      "constraint": "guardian_accounts_guardian_id_fkey",
+      "source_schema": "public",
+      "source_table": "guardian_accounts",
+      "source_columns": [
+        "guardian_id"
+      ],
+      "target_schema": "public",
+      "target_table": "guardians",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (guardian_id) REFERENCES guardians(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "guardian_accounts_user_id_fkey",
+      "source_schema": "public",
+      "source_table": "guardian_accounts",
+      "source_columns": [
+        "user_id"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "constraint": "guardian_notification_consent_events_guardian_id_fkey",
+      "source_schema": "public",
+      "source_table": "guardian_notification_consent_events",
+      "source_columns": [
+        "guardian_id"
+      ],
+      "target_schema": "public",
+      "target_table": "guardians",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (guardian_id) REFERENCES guardians(id)"
+    },
+    {
+      "constraint": "guardian_notification_consent_events_recorded_by_fkey",
+      "source_schema": "public",
+      "source_table": "guardian_notification_consent_events",
+      "source_columns": [
+        "recorded_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (recorded_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+    },
+    {
+      "constraint": "guardian_notification_preferences_guardian_id_fkey",
+      "source_schema": "public",
+      "source_table": "guardian_notification_preferences",
+      "source_columns": [
+        "guardian_id"
+      ],
+      "target_schema": "public",
+      "target_table": "guardians",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (guardian_id) REFERENCES guardians(id)"
+    },
+    {
+      "constraint": "guardian_notification_preferences_updated_by_fkey",
+      "source_schema": "public",
+      "source_table": "guardian_notification_preferences",
+      "source_columns": [
+        "updated_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (updated_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+    },
+    {
+      "constraint": "invoice_items_fee_charge_id_fkey",
+      "source_schema": "public",
+      "source_table": "invoice_items",
+      "source_columns": [
+        "fee_charge_id"
+      ],
+      "target_schema": "public",
+      "target_table": "fee_charges",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (fee_charge_id) REFERENCES fee_charges(id)"
+    },
+    {
+      "constraint": "invoice_items_invoice_id_fkey",
+      "source_schema": "public",
+      "source_table": "invoice_items",
+      "source_columns": [
+        "invoice_id"
+      ],
+      "target_schema": "public",
+      "target_table": "invoices",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (invoice_id) REFERENCES invoices(id)"
+    },
+    {
+      "constraint": "invoices_created_by_fkey",
+      "source_schema": "public",
+      "source_table": "invoices",
+      "source_columns": [
+        "created_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)"
+    },
+    {
+      "constraint": "invoices_student_id_fkey",
+      "source_schema": "public",
+      "source_table": "invoices",
+      "source_columns": [
+        "student_id"
+      ],
+      "target_schema": "public",
+      "target_table": "students",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (student_id) REFERENCES students(id)"
+    },
+    {
+      "constraint": "journal_entries_accounting_period_id_fkey",
+      "source_schema": "public",
+      "source_table": "journal_entries",
+      "source_columns": [
+        "accounting_period_id"
+      ],
+      "target_schema": "public",
+      "target_table": "accounting_periods",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (accounting_period_id) REFERENCES accounting_periods(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "journal_entries_accounting_year_id_fkey",
+      "source_schema": "public",
+      "source_table": "journal_entries",
+      "source_columns": [
+        "accounting_year_id"
+      ],
+      "target_schema": "public",
+      "target_table": "accounting_years",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (accounting_year_id) REFERENCES accounting_years(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "journal_entries_created_by_fkey",
+      "source_schema": "public",
+      "source_table": "journal_entries",
+      "source_columns": [
+        "created_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)"
+    },
+    {
+      "constraint": "journal_entries_posted_by_fkey",
+      "source_schema": "public",
+      "source_table": "journal_entries",
+      "source_columns": [
+        "posted_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (posted_by) REFERENCES auth.users(id)"
+    },
+    {
+      "constraint": "journal_entries_reversal_of_journal_id_fkey",
+      "source_schema": "public",
+      "source_table": "journal_entries",
+      "source_columns": [
+        "reversal_of_journal_id"
+      ],
+      "target_schema": "public",
+      "target_table": "journal_entries",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (reversal_of_journal_id) REFERENCES journal_entries(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "journal_lines_account_id_fkey",
+      "source_schema": "public",
+      "source_table": "journal_lines",
+      "source_columns": [
+        "account_id"
+      ],
+      "target_schema": "public",
+      "target_table": "chart_of_accounts",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (account_id) REFERENCES chart_of_accounts(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "journal_lines_journal_entry_id_fkey",
+      "source_schema": "public",
+      "source_table": "journal_lines",
+      "source_columns": [
+        "journal_entry_id"
+      ],
+      "target_schema": "public",
+      "target_table": "journal_entries",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (journal_entry_id) REFERENCES journal_entries(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "lesson_plan_reviews_lesson_plan_id_fkey",
+      "source_schema": "public",
+      "source_table": "lesson_plan_reviews",
+      "source_columns": [
+        "lesson_plan_id"
+      ],
+      "target_schema": "public",
+      "target_table": "lesson_plans",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (lesson_plan_id) REFERENCES lesson_plans(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "lesson_plan_reviews_reviewer_staff_profile_id_fkey",
+      "source_schema": "public",
+      "source_table": "lesson_plan_reviews",
+      "source_columns": [
+        "reviewer_staff_profile_id"
+      ],
+      "target_schema": "public",
+      "target_table": "staff_profiles",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (reviewer_staff_profile_id) REFERENCES staff_profiles(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "lesson_plans_academic_term_id_fkey",
+      "source_schema": "public",
+      "source_table": "lesson_plans",
+      "source_columns": [
+        "academic_term_id"
+      ],
+      "target_schema": "public",
+      "target_table": "academic_terms",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (academic_term_id) REFERENCES academic_terms(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "lesson_plans_author_staff_profile_id_fkey",
+      "source_schema": "public",
+      "source_table": "lesson_plans",
+      "source_columns": [
+        "author_staff_profile_id"
+      ],
+      "target_schema": "public",
+      "target_table": "staff_profiles",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (author_staff_profile_id) REFERENCES staff_profiles(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "lesson_plans_class_id_fkey",
+      "source_schema": "public",
+      "source_table": "lesson_plans",
+      "source_columns": [
+        "class_id"
+      ],
+      "target_schema": "public",
+      "target_table": "academic_classes",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (class_id) REFERENCES academic_classes(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "lesson_plans_class_subject_id_fkey",
+      "source_schema": "public",
+      "source_table": "lesson_plans",
+      "source_columns": [
+        "class_subject_id"
+      ],
+      "target_schema": "public",
+      "target_table": "class_subjects",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (class_subject_id) REFERENCES class_subjects(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "lesson_plans_combined_session_id_fkey",
+      "source_schema": "public",
+      "source_table": "lesson_plans",
+      "source_columns": [
+        "combined_session_id"
+      ],
+      "target_schema": "public",
+      "target_table": "combined_class_timetable_sessions",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (combined_session_id) REFERENCES combined_class_timetable_sessions(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "lesson_plans_reviewed_by_fkey",
+      "source_schema": "public",
+      "source_table": "lesson_plans",
+      "source_columns": [
+        "reviewed_by"
+      ],
+      "target_schema": "public",
+      "target_table": "staff_profiles",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (reviewed_by) REFERENCES staff_profiles(id) ON DELETE SET NULL"
+    },
+    {
+      "constraint": "lesson_plans_timetable_entry_id_fkey",
+      "source_schema": "public",
+      "source_table": "lesson_plans",
+      "source_columns": [
+        "timetable_entry_id"
+      ],
+      "target_schema": "public",
+      "target_table": "class_timetable_entries",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (timetable_entry_id) REFERENCES class_timetable_entries(id) ON DELETE SET NULL"
+    },
+    {
+      "constraint": "live_desk_management_messages_created_by_fkey",
+      "source_schema": "public",
+      "source_table": "live_desk_management_messages",
+      "source_columns": [
+        "created_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+    },
+    {
+      "constraint": "live_desk_management_messages_updated_by_fkey",
+      "source_schema": "public",
+      "source_table": "live_desk_management_messages",
+      "source_columns": [
+        "updated_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (updated_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+    },
+    {
+      "constraint": "live_desk_system_messages_created_by_fkey",
+      "source_schema": "public",
+      "source_table": "live_desk_system_messages",
+      "source_columns": [
+        "created_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+    },
+    {
+      "constraint": "parent_announcement_reads_announcement_id_fkey",
+      "source_schema": "public",
+      "source_table": "parent_announcement_reads",
+      "source_columns": [
+        "announcement_id"
+      ],
+      "target_schema": "public",
+      "target_table": "school_announcements",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (announcement_id) REFERENCES school_announcements(id) ON DELETE CASCADE"
+    },
+    {
+      "constraint": "parent_announcement_reads_guardian_id_fkey",
+      "source_schema": "public",
+      "source_table": "parent_announcement_reads",
+      "source_columns": [
+        "guardian_id"
+      ],
+      "target_schema": "public",
+      "target_table": "guardians",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (guardian_id) REFERENCES guardians(id) ON DELETE CASCADE"
+    },
+    {
+      "constraint": "parent_message_reads_message_id_fkey",
+      "source_schema": "public",
+      "source_table": "parent_message_reads",
+      "source_columns": [
+        "message_id"
+      ],
+      "target_schema": "public",
+      "target_table": "parent_messages",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (message_id) REFERENCES parent_messages(id) ON DELETE CASCADE"
+    },
+    {
+      "constraint": "parent_message_reads_user_id_fkey",
+      "source_schema": "public",
+      "source_table": "parent_message_reads",
+      "source_columns": [
+        "user_id"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id)"
+    },
+    {
+      "constraint": "parent_message_threads_created_by_fkey",
+      "source_schema": "public",
+      "source_table": "parent_message_threads",
+      "source_columns": [
+        "created_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)"
+    },
+    {
+      "constraint": "parent_message_threads_guardian_id_fkey",
+      "source_schema": "public",
+      "source_table": "parent_message_threads",
+      "source_columns": [
+        "guardian_id"
+      ],
+      "target_schema": "public",
+      "target_table": "guardians",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (guardian_id) REFERENCES guardians(id)"
+    },
+    {
+      "constraint": "parent_messages_sender_user_id_fkey",
+      "source_schema": "public",
+      "source_table": "parent_messages",
+      "source_columns": [
+        "sender_user_id"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (sender_user_id) REFERENCES auth.users(id)"
+    },
+    {
+      "constraint": "parent_messages_thread_id_fkey",
+      "source_schema": "public",
+      "source_table": "parent_messages",
+      "source_columns": [
+        "thread_id"
+      ],
+      "target_schema": "public",
+      "target_table": "parent_message_threads",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (thread_id) REFERENCES parent_message_threads(id) ON DELETE CASCADE"
+    },
+    {
+      "constraint": "payment_allocation_reversals_allocation_id_fkey",
+      "source_schema": "public",
+      "source_table": "payment_allocation_reversals",
+      "source_columns": [
+        "allocation_id"
+      ],
+      "target_schema": "public",
+      "target_table": "payment_allocations",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (allocation_id) REFERENCES payment_allocations(id)"
+    },
+    {
+      "constraint": "payment_allocation_reversals_authorised_by_fkey",
+      "source_schema": "public",
+      "source_table": "payment_allocation_reversals",
+      "source_columns": [
+        "authorised_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (authorised_by) REFERENCES auth.users(id)"
+    },
+    {
+      "constraint": "payment_allocations_charge_id_fkey",
+      "source_schema": "public",
+      "source_table": "payment_allocations",
+      "source_columns": [
+        "charge_id"
+      ],
+      "target_schema": "public",
+      "target_table": "fee_charges",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (charge_id) REFERENCES fee_charges(id)"
+    },
+    {
+      "constraint": "payment_allocations_payment_id_fkey",
+      "source_schema": "public",
+      "source_table": "payment_allocations",
+      "source_columns": [
+        "payment_id"
+      ],
+      "target_schema": "public",
+      "target_table": "payments",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (payment_id) REFERENCES payments(id)"
+    },
+    {
+      "constraint": "payment_reversals_authorised_by_fkey",
+      "source_schema": "public",
+      "source_table": "payment_reversals",
+      "source_columns": [
+        "authorised_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (authorised_by) REFERENCES auth.users(id)"
+    },
+    {
+      "constraint": "payment_reversals_payment_id_fkey",
+      "source_schema": "public",
+      "source_table": "payment_reversals",
+      "source_columns": [
+        "payment_id"
+      ],
+      "target_schema": "public",
+      "target_table": "payments",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (payment_id) REFERENCES payments(id)"
+    },
+    {
+      "constraint": "payments_deposit_account_id_fkey",
+      "source_schema": "public",
+      "source_table": "payments",
+      "source_columns": [
+        "deposit_account_id"
+      ],
+      "target_schema": "public",
+      "target_table": "chart_of_accounts",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (deposit_account_id) REFERENCES chart_of_accounts(id)"
+    },
+    {
+      "constraint": "payments_guardian_id_fkey",
+      "source_schema": "public",
+      "source_table": "payments",
+      "source_columns": [
+        "guardian_id"
+      ],
+      "target_schema": "public",
+      "target_table": "guardians",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (guardian_id) REFERENCES guardians(id)"
+    },
+    {
+      "constraint": "payments_recorded_by_fkey",
+      "source_schema": "public",
+      "source_table": "payments",
+      "source_columns": [
+        "recorded_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (recorded_by) REFERENCES auth.users(id)"
+    },
+    {
+      "constraint": "school_announcements_created_by_fkey",
+      "source_schema": "public",
+      "source_table": "school_announcements",
+      "source_columns": [
+        "created_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)"
+    },
+    {
+      "constraint": "school_calendar_day_confirmations_calendar_day_id_fkey",
+      "source_schema": "public",
+      "source_table": "school_calendar_day_confirmations",
+      "source_columns": [
+        "calendar_day_id"
+      ],
+      "target_schema": "public",
+      "target_table": "school_calendar_days",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (calendar_day_id) REFERENCES school_calendar_days(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "school_calendar_day_confirmations_reviewed_by_fkey",
+      "source_schema": "public",
+      "source_table": "school_calendar_day_confirmations",
+      "source_columns": [
+        "reviewed_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (reviewed_by) REFERENCES auth.users(id)"
+    },
+    {
+      "constraint": "school_calendar_day_confirmations_submitted_by_fkey",
+      "source_schema": "public",
+      "source_table": "school_calendar_day_confirmations",
+      "source_columns": [
+        "submitted_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (submitted_by) REFERENCES auth.users(id)"
+    },
+    {
+      "constraint": "school_calendar_days_academic_term_id_fkey",
+      "source_schema": "public",
+      "source_table": "school_calendar_days",
+      "source_columns": [
+        "academic_term_id"
+      ],
+      "target_schema": "public",
+      "target_table": "academic_terms",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (academic_term_id) REFERENCES academic_terms(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "school_calendar_days_created_by_fkey",
+      "source_schema": "public",
+      "source_table": "school_calendar_days",
+      "source_columns": [
+        "created_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)"
+    },
+    {
+      "constraint": "school_calendar_events_approved_by_fkey",
+      "source_schema": "public",
+      "source_table": "school_calendar_events",
+      "source_columns": [
+        "approved_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (approved_by) REFERENCES auth.users(id)"
+    },
+    {
+      "constraint": "school_calendar_events_created_by_fkey",
+      "source_schema": "public",
+      "source_table": "school_calendar_events",
+      "source_columns": [
+        "created_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)"
+    },
+    {
+      "constraint": "school_calendar_events_updated_by_fkey",
+      "source_schema": "public",
+      "source_table": "school_calendar_events",
+      "source_columns": [
+        "updated_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (updated_by) REFERENCES auth.users(id)"
+    },
+    {
+      "constraint": "school_expenses_expense_account_fkey",
+      "source_schema": "public",
+      "source_table": "school_expenses",
+      "source_columns": [
+        "expense_account_id"
+      ],
+      "target_schema": "public",
+      "target_table": "chart_of_accounts",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (expense_account_id) REFERENCES chart_of_accounts(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "school_expenses_paid_from_account_fkey",
+      "source_schema": "public",
+      "source_table": "school_expenses",
+      "source_columns": [
+        "paid_from_account_id"
+      ],
+      "target_schema": "public",
+      "target_table": "chart_of_accounts",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (paid_from_account_id) REFERENCES chart_of_accounts(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "school_expenses_recorded_by_fkey",
+      "source_schema": "public",
+      "source_table": "school_expenses",
+      "source_columns": [
+        "recorded_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (recorded_by) REFERENCES auth.users(id)"
+    },
+    {
+      "constraint": "school_timetable_periods_created_by_fkey",
+      "source_schema": "public",
+      "source_table": "school_timetable_periods",
+      "source_columns": [
+        "created_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+    },
+    {
+      "constraint": "staff_profiles_user_id_fkey",
+      "source_schema": "public",
+      "source_table": "staff_profiles",
+      "source_columns": [
+        "user_id"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "student_guardians_guardian_id_fkey",
+      "source_schema": "public",
+      "source_table": "student_guardians",
+      "source_columns": [
+        "guardian_id"
+      ],
+      "target_schema": "public",
+      "target_table": "guardians",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (guardian_id) REFERENCES guardians(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "student_guardians_student_id_fkey",
+      "source_schema": "public",
+      "source_table": "student_guardians",
+      "source_columns": [
+        "student_id"
+      ],
+      "target_schema": "public",
+      "target_table": "students",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "students_academic_class_id_fkey",
+      "source_schema": "public",
+      "source_table": "students",
+      "source_columns": [
+        "academic_class_id"
+      ],
+      "target_schema": "public",
+      "target_table": "academic_classes",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (academic_class_id) REFERENCES academic_classes(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "tuition_income_recognition_ledger_academic_term_id_fkey",
+      "source_schema": "public",
+      "source_table": "tuition_income_recognition_ledger",
+      "source_columns": [
+        "academic_term_id"
+      ],
+      "target_schema": "public",
+      "target_table": "academic_terms",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (academic_term_id) REFERENCES academic_terms(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "tuition_income_recognition_ledger_calendar_day_id_fkey",
+      "source_schema": "public",
+      "source_table": "tuition_income_recognition_ledger",
+      "source_columns": [
+        "calendar_day_id"
+      ],
+      "target_schema": "public",
+      "target_table": "school_calendar_days",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (calendar_day_id) REFERENCES school_calendar_days(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "tuition_income_recognition_ledger_charge_id_fkey",
+      "source_schema": "public",
+      "source_table": "tuition_income_recognition_ledger",
+      "source_columns": [
+        "charge_id"
+      ],
+      "target_schema": "public",
+      "target_table": "fee_charges",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (charge_id) REFERENCES fee_charges(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "tuition_income_recognition_ledger_confirmation_id_fkey",
+      "source_schema": "public",
+      "source_table": "tuition_income_recognition_ledger",
+      "source_columns": [
+        "confirmation_id"
+      ],
+      "target_schema": "public",
+      "target_table": "school_calendar_day_confirmations",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (confirmation_id) REFERENCES school_calendar_day_confirmations(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "tuition_income_recognition_ledger_created_by_fkey",
+      "source_schema": "public",
+      "source_table": "tuition_income_recognition_ledger",
+      "source_columns": [
+        "created_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "tuition_income_recognition_ledger_journal_entry_id_fkey",
+      "source_schema": "public",
+      "source_table": "tuition_income_recognition_ledger",
+      "source_columns": [
+        "journal_entry_id"
+      ],
+      "target_schema": "public",
+      "target_table": "journal_entries",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (journal_entry_id) REFERENCES journal_entries(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "tuition_income_recognition_snapsh_rate_basis_adjustment_id_fkey",
+      "source_schema": "public",
+      "source_table": "tuition_income_recognition_snapshots",
+      "source_columns": [
+        "rate_basis_adjustment_id"
+      ],
+      "target_schema": "public",
+      "target_table": "fee_charge_adjustments",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (rate_basis_adjustment_id) REFERENCES fee_charge_adjustments(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "tuition_income_recognition_snapshots_academic_term_id_fkey",
+      "source_schema": "public",
+      "source_table": "tuition_income_recognition_snapshots",
+      "source_columns": [
+        "academic_term_id"
+      ],
+      "target_schema": "public",
+      "target_table": "academic_terms",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (academic_term_id) REFERENCES academic_terms(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "tuition_income_recognition_snapshots_calendar_day_id_fkey",
+      "source_schema": "public",
+      "source_table": "tuition_income_recognition_snapshots",
+      "source_columns": [
+        "calendar_day_id"
+      ],
+      "target_schema": "public",
+      "target_table": "school_calendar_days",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (calendar_day_id) REFERENCES school_calendar_days(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "tuition_income_recognition_snapshots_charge_id_fkey",
+      "source_schema": "public",
+      "source_table": "tuition_income_recognition_snapshots",
+      "source_columns": [
+        "charge_id"
+      ],
+      "target_schema": "public",
+      "target_table": "fee_charges",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (charge_id) REFERENCES fee_charges(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "tuition_income_recognition_snapshots_confirmation_id_fkey",
+      "source_schema": "public",
+      "source_table": "tuition_income_recognition_snapshots",
+      "source_columns": [
+        "confirmation_id"
+      ],
+      "target_schema": "public",
+      "target_table": "school_calendar_day_confirmations",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
+      "definition": "FOREIGN KEY (confirmation_id) REFERENCES school_calendar_day_confirmations(id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint": "tuition_income_recognition_snapshots_created_by_fkey",
+      "source_schema": "public",
+      "source_table": "tuition_income_recognition_snapshots",
+      "source_columns": [
+        "created_by"
+      ],
+      "target_schema": "auth",
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ],
+      "source_ownership": "school_owned",
+      "target_ownership": "platform_identity",
+      "relationship_scope": "global_auth_identity",
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE RESTRICT"
+    }
+  ]
+}

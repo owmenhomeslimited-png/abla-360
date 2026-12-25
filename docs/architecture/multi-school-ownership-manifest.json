@@ -1,0 +1,1379 @@
+{
+  "manifest_version": 2,
+  "project": {
+    "name": "ABLA 360",
+    "supabase_project_ref": "ffpxqqwtxfffmvmacweo",
+    "region": "eu-west-1",
+    "captured_date": "2026-12-25",
+    "purpose": "Pre-migration ownership and tenant-isolation inventory"
+  },
+  "status": {
+    "multi_tenancy_implemented": false,
+    "database_mutated": false,
+    "classification_policy": "Only clearly identifiable ownership is assigned. Ambiguous tables remain needs_review; no tenant ownership is inferred from naming alone.",
+    "refresh_required_before_migration": true,
+    "catalogue_export_executed": true,
+    "catalogue_export_scope": "PostgreSQL catalogues for public and abla_private; storage inventory and Edge Function metadata captured separately.",
+    "catalogue_inventory_reconciled": true,
+    "full_definition_export_executed": true,
+    "note": "The full read-only PostgreSQL catalogue export was executed on 2026-12-25 and committed as JSON shards under docs/architecture/catalogue-export-2026-12-25/. Component checks and the full export reconcile to 70 base tables, 1,072 relation columns, 481 constraints, 170 foreign keys, 118 RLS policies, 25 views, 131 functions, 109 SECURITY DEFINER functions, 101 triggers and 217 indexes.",
+    "targeted_reviews_expanded": true,
+    "production_schema_unchanged": true,
+    "ownership_classification_refined": true,
+    "control_plane_schema_blueprint_added": true,
+    "migration_history_reconciled": false,
+    "migration_history_reconciliation_required": true,
+    "two_school_test_matrix_defined": true,
+    "two_school_test_matrix_executed": false
+  },
+  "verified_counts": {
+    "public_base_tables": 61,
+    "abla_private_base_tables": 9,
+    "total_base_tables": 70,
+    "total_columns": 1072,
+    "total_constraints": 481,
+    "total_foreign_keys": 170,
+    "public_foreign_keys": 147,
+    "abla_private_foreign_keys": 23,
+    "public_rls_policies": 118,
+    "abla_private_rls_policies": 0,
+    "total_views": 25,
+    "public_views_security_invoker": 25,
+    "total_functions": 131,
+    "public_functions": 128,
+    "abla_private_functions": 3,
+    "total_security_definer_functions": 109,
+    "public_security_definer_functions": 107,
+    "abla_private_security_definer_functions": 2,
+    "public_authenticated_callable_security_definer_functions": 75,
+    "abla_private_authenticated_callable_security_definer_functions": 1,
+    "public_tables_without_policies_or_direct_anon_authenticated_table_grants": 11,
+    "non_internal_triggers": 101,
+    "indexes": 217,
+    "public_tables_rls_enabled": 61,
+    "private_tables_rls_enabled": 9,
+    "force_rls_tables": 0,
+    "foreign_keys": 170,
+    "foreign_keys_to_auth_identity": 57,
+    "foreign_keys_same_proposed_ownership_domain": 93,
+    "foreign_keys_cross_domain_or_unresolved": 20,
+    "security_definer_authenticated_execute_total": 77,
+    "public_security_definer_authenticated_execute": 75,
+    "private_security_definer_authenticated_execute": 2,
+    "private_security_definer_anon_execute_effective": 1,
+    "functions_referencing_auth_uid": 89,
+    "functions_using_global_has_staff_role": 59,
+    "functions_with_school_tenant_key": 0,
+    "security_definer_without_fixed_search_path": 0
+  },
+  "proposed_platform_registry": {
+    "status": "proposed_not_created",
+    "tables": [
+      "platform_organisations",
+      "schools",
+      "school_memberships",
+      "school_subscriptions",
+      "platform_audit_logs"
+    ],
+    "notes": [
+      "Reconcile names and responsibilities against existing code and migrations before implementation.",
+      "OWMEN GROUP is the platform owner; Ampontuah Best Link Academy is the first operating school tenant."
+    ]
+  },
+  "ownership_classes": {
+    "school_owned": {
+      "description": "Operational records belonging to one school; these require a school_id or an unambiguous tenant-scoped parent relationship and school-scoped authorisation.",
+      "tables": [
+        "academic_assessment_configs",
+        "academic_class_teacher_assignments",
+        "academic_classes",
+        "academic_report_card_details",
+        "academic_subject_results",
+        "academic_subject_teacher_assignments",
+        "academic_terms",
+        "accounting_event_queue",
+        "accounting_periods",
+        "accounting_source_exclusions",
+        "accounting_years",
+        "announcement_notification_attempts",
+        "announcement_notification_deliveries",
+        "announcement_recipients",
+        "audit_logs",
+        "bank_reconciliation_matches",
+        "bank_statement_imports",
+        "bank_statement_transactions",
+        "chart_of_accounts",
+        "class_subjects",
+        "class_timetable_entries",
+        "class_timetables",
+        "combined_class_timetable_classes",
+        "combined_class_timetable_sessions",
+        "fee_charge_adjustments",
+        "fee_charge_batches",
+        "fee_charges",
+        "financial_system_settings",
+        "guardian_accounts",
+        "guardian_notification_consent_events",
+        "guardian_notification_preferences",
+        "guardians",
+        "invoice_items",
+        "invoices",
+        "journal_entries",
+        "journal_lines",
+        "lesson_plan_reviews",
+        "lesson_plans",
+        "live_desk_management_messages",
+        "live_desk_system_messages",
+        "parent_announcement_reads",
+        "parent_message_reads",
+        "parent_message_threads",
+        "parent_messages",
+        "payment_allocation_reversals",
+        "payment_allocations",
+        "payment_reversals",
+        "payments",
+        "school_announcements",
+        "school_calendar_day_confirmations",
+        "school_calendar_days",
+        "school_calendar_events",
+        "school_expenses",
+        "school_timetable_periods",
+        "staff_profiles",
+        "student_guardians",
+        "students",
+        "tuition_income_recognition_ledger",
+        "tuition_income_recognition_snapshots"
+      ],
+      "confidence": "initial_domain_classification",
+      "review_required": true
+    },
+    "private_school_owned": {
+      "description": "Private operational attendance and QR records; remain private and must be scoped to the owning school through validated relationships.",
+      "tables": [
+        "attendance_records",
+        "attendance_record_events",
+        "attendance_settings",
+        "attendance_station_operators",
+        "attendance_stations",
+        "class_master",
+        "class_teacher_assignments",
+        "student_qr_credentials",
+        "student_qr_credential_events"
+      ],
+      "confidence": "high_for_school_ownership",
+      "review_required": true,
+      "notes": [
+        "Do not expose the abla_private schema directly to browser clients.",
+        "Keep QR credentials and attendance records behind controlled server-side/RPC access.",
+        "Review cross-schema foreign keys and every privileged function before tenant rollout."
+      ]
+    },
+    "needs_review": {
+      "description": "Ownership is not safely decidable from catalogue metadata alone; inspect code paths, business rules, and data semantics before assigning platform, shared-reference, or school ownership.",
+      "tables": [
+        "curriculum_frameworks",
+        "curriculum_subjects"
+      ],
+      "confidence": "unresolved",
+      "notes": [
+        "Guardians may have relationships with more than one school; decide whether guardian identity is platform-wide with school-scoped links or school-local.",
+        "Staff may work across schools; replace the single global staff role assumption with school memberships and scoped roles.",
+        "Audit events need a distinction between platform-level and school-level audit streams.",
+        "Curriculum frameworks may be shared reference data while school-specific subject configuration remains tenant-owned.",
+        "class_master and academic_classes may overlap; reconcile before migrating class identifiers."
+      ]
+    }
+  },
+  "security_inventory": {
+    "public_rls_enabled_tables": 61,
+    "public_tables_without_rls": 0,
+    "private_schema_rls_enabled_tables": 9,
+    "private_schema_tables_without_policies": 9,
+    "no_direct_access_tables": [
+      "announcement_notification_attempts",
+      "announcement_notification_deliveries",
+      "announcement_recipients",
+      "guardian_accounts",
+      "guardian_notification_consent_events",
+      "guardian_notification_preferences",
+      "parent_announcement_reads",
+      "parent_message_reads",
+      "parent_message_threads",
+      "parent_messages",
+      "school_announcements"
+    ],
+    "no_direct_access_interpretation": "These tables currently have no RLS policies and no direct anon/authenticated table grants. Preserve fail-closed direct access; inspect RPC/server-mediated paths for tenant checks rather than adding broad policies.",
+    "views": {
+      "count": 25,
+      "security_invoker_count": 25,
+      "authenticated_select_grants": 25,
+      "anon_select_grants": 0,
+      "requirement": "Recheck underlying tenant-aware RLS and view grants after tenant migration."
+    },
+    "security_definer_functions": {
+      "public_authenticated_callable_count": 75,
+      "abla_private_count": 2,
+      "requirement": "Review each function individually for auth.uid(), active school membership, validated school scope, safe search_path, and controlled EXECUTE grants. Do not blanket revoke or assume JWT verification is school authorisation."
+    },
+    "functions": {
+      "public_functions": 128,
+      "abla_private_functions": 3,
+      "security_definer_total": 109,
+      "public_security_definer": 107,
+      "private_security_definer": 2,
+      "public_authenticated_callable_security_definer": 75,
+      "private_authenticated_callable_security_definer": 1,
+      "findings": [
+        {
+          "function": "abla_private.auto_revoke_student_qr_credentials()",
+          "finding": "Trigger-returning SECURITY DEFINER function has no explicit proacl and inherits default PUBLIC EXECUTE; has_function_privilege reports anon/authenticated execution. It is a trigger function (RETURNS trigger), not an ordinary RPC-callable function. Harden its EXECUTE ACL explicitly and verify the trigger remains functional in a controlled migration test."
+        },
+        {
+          "function": "abla_private.staff_report_card_attendance_summary_v1(uuid, uuid)",
+          "finding": "SECURITY DEFINER function explicitly grants EXECUTE to authenticated and denies anon. It validates global proprietor/administrator status but not school membership; tenant review remains required."
+        }
+      ],
+      "note": "The two private SECURITY DEFINER routines comprise one trigger-only function with inherited default PUBLIC EXECUTE and one authenticated report-summary RPC. The trigger function's effective ACL is not evidence of an ordinary client-callable RPC."
+    }
+  },
+  "storage": {
+    "bucket": "student-photos",
+    "public": false,
+    "max_file_size_bytes": 20971520,
+    "allowed_mime_types": [
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+    ],
+    "policies": [
+      "SELECT",
+      "INSERT",
+      "UPDATE",
+      "DELETE"
+    ],
+    "current_scope": "Global ABLA staff-role checks",
+    "required_change": "School membership and student-to-school ownership validation; use school-prefixed object paths while retaining a private bucket.",
+    "current_snapshot": {
+      "bucket": "student-photos",
+      "public": false,
+      "max_file_size_bytes": 20971520,
+      "allowed_mime_types": [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+      ],
+      "object_policies": [
+        {
+          "command": "SELECT",
+          "roles": [
+            "authenticated"
+          ],
+          "policy": "ABLA staff can view student photos",
+          "scope": "has_staff_role(proprietor, administrator, teacher)"
+        },
+        {
+          "command": "INSERT",
+          "roles": [
+            "authenticated"
+          ],
+          "policy": "ABLA leadership can upload student photos",
+          "scope": "has_staff_role(proprietor, administrator)"
+        },
+        {
+          "command": "UPDATE",
+          "roles": [
+            "authenticated"
+          ],
+          "policy": "ABLA leadership can replace student photos",
+          "scope": "has_staff_role(proprietor, administrator)"
+        },
+        {
+          "command": "DELETE",
+          "roles": [
+            "authenticated"
+          ],
+          "policy": "ABLA leadership can delete student photos",
+          "scope": "has_staff_role(proprietor, administrator)"
+        }
+      ],
+      "tenant_risk": "All four policies currently use global ABLA staff-role checks, not school membership and object-to-student ownership validation."
+    }
+  },
+  "edge_functions": [
+    {
+      "name": "staff-management",
+      "version": 5,
+      "status": "ACTIVE",
+      "verify_jwt": true,
+      "import_map": false,
+      "sha256": "f424ff0731df278cbd9462e11e893bc5f1b6d4416bb183f91f40523e17dae43d",
+      "tenant_review_required": true
+    },
+    {
+      "name": "lesson-plan-ai",
+      "version": 1,
+      "status": "ACTIVE",
+      "verify_jwt": true,
+      "import_map": false,
+      "sha256": "4a44a8e7aaf7986b0aedc9a2ed72511d9d323a19da4310a9f3241c218a76a922",
+      "tenant_review_required": true
+    },
+    {
+      "name": "attendance-qr",
+      "version": 8,
+      "status": "ACTIVE",
+      "verify_jwt": true,
+      "import_map": false,
+      "sha256": "d8a70ec24d4f968efc3e953a11b2938ad4a49b0886f0aab565a7362a2094c863",
+      "tenant_review_required": true
+    }
+  ],
+  "migration_sequence": [
+    "Reconcile this manifest against application code, migrations, RPCs, triggers, and data dependencies.",
+    "Design platform organisation, school, membership, subscription, and audit registry; create no duplicate registry tables.",
+    "Register ABLA as the first tenant without changing existing operational records.",
+    "Add nullable school identifiers and deterministic backfill in dependency-aware batches.",
+    "Add composite tenant-aware foreign keys and indexes after verifying data consistency.",
+    "Convert RLS policies, SECURITY DEFINER functions, views, storage policies, and Edge Functions to active-membership enforcement.",
+    "Run negative cross-tenant tests for staff, guardians, pupils, finance, attendance, QR, reports, calendars, announcements, and storage.",
+    "Pilot with synthetic second-school data before onboarding a real second school."
+  ],
+  "acceptance_gates": [
+    "ABLA existing records, identifiers, financial balances, receipts, attendance and QR credentials remain intact.",
+    "A user with membership in School A cannot read or mutate School B records unless explicitly granted membership and role.",
+    "Browser-supplied school_id and user-editable JWT metadata are never trusted as authorisation.",
+    "Every privileged function and Edge Function validates the active school membership server-side.",
+    "No direct browser access is added to private attendance/QR tables.",
+    "All views retain security_invoker=true and are tested against tenant-aware underlying RLS.",
+    "Private student-photo storage rejects cross-school reads and writes.",
+    "A synthetic second-school pilot passes before production onboarding."
+  ],
+  "limitations": [
+    "The generated JSON shards contain the full catalogue definitions returned by the repeatable read-only exporter: relation columns, all PostgreSQL constraints, RLS expressions, view definitions, function definitions/configuration/ACLs, trigger definitions, indexes, table/routine grants and storage bucket/object policy metadata.",
+    "Edge Function deployment metadata is recorded separately in this manifest; Edge Function source code and application source-code call graphs are not part of PostgreSQL catalogue export.",
+    "Ownership labels are a first-pass review classification, not an approved migration specification. Any future schema or application dependency discovered during code review must be added before migration.",
+    "Counts are a 2026-12-25 snapshot and must be regenerated immediately before any migration."
+  ],
+  "table_inventory": [
+    {
+      "table": "attendance_record_events",
+      "schema": "abla_private",
+      "columns": 8,
+      "rls_forced": false,
+      "constraints": 5,
+      "rls_enabled": true,
+      "foreign_keys": 2,
+      "policy_count": 0,
+      "direct_grant_roles": [],
+      "ownership_class": "private_school_owned"
+    },
+    {
+      "table": "attendance_records",
+      "schema": "abla_private",
+      "columns": 25,
+      "rls_forced": false,
+      "constraints": 20,
+      "rls_enabled": true,
+      "foreign_keys": 8,
+      "policy_count": 0,
+      "direct_grant_roles": [],
+      "ownership_class": "private_school_owned"
+    },
+    {
+      "table": "attendance_settings",
+      "schema": "abla_private",
+      "columns": 6,
+      "rls_forced": false,
+      "constraints": 5,
+      "rls_enabled": true,
+      "foreign_keys": 1,
+      "policy_count": 0,
+      "direct_grant_roles": [],
+      "ownership_class": "private_school_owned"
+    },
+    {
+      "table": "attendance_station_operators",
+      "schema": "abla_private",
+      "columns": 8,
+      "rls_forced": false,
+      "constraints": 6,
+      "rls_enabled": true,
+      "foreign_keys": 4,
+      "policy_count": 0,
+      "direct_grant_roles": [],
+      "ownership_class": "private_school_owned"
+    },
+    {
+      "table": "attendance_stations",
+      "schema": "abla_private",
+      "columns": 7,
+      "rls_forced": false,
+      "constraints": 6,
+      "rls_enabled": true,
+      "foreign_keys": 2,
+      "policy_count": 0,
+      "direct_grant_roles": [],
+      "ownership_class": "private_school_owned"
+    },
+    {
+      "table": "class_master",
+      "schema": "abla_private",
+      "columns": 6,
+      "rls_forced": false,
+      "constraints": 5,
+      "rls_enabled": true,
+      "foreign_keys": 0,
+      "policy_count": 0,
+      "direct_grant_roles": [],
+      "ownership_class": "private_school_owned"
+    },
+    {
+      "table": "class_teacher_assignments",
+      "schema": "abla_private",
+      "columns": 11,
+      "rls_forced": false,
+      "constraints": 8,
+      "rls_enabled": true,
+      "foreign_keys": 3,
+      "policy_count": 0,
+      "direct_grant_roles": [],
+      "ownership_class": "private_school_owned"
+    },
+    {
+      "table": "student_qr_credential_events",
+      "schema": "abla_private",
+      "columns": 7,
+      "rls_forced": false,
+      "constraints": 3,
+      "rls_enabled": true,
+      "foreign_keys": 0,
+      "policy_count": 0,
+      "direct_grant_roles": [],
+      "ownership_class": "private_school_owned"
+    },
+    {
+      "table": "student_qr_credentials",
+      "schema": "abla_private",
+      "columns": 12,
+      "rls_forced": false,
+      "constraints": 9,
+      "rls_enabled": true,
+      "foreign_keys": 3,
+      "policy_count": 0,
+      "direct_grant_roles": [],
+      "ownership_class": "private_school_owned"
+    },
+    {
+      "table": "academic_assessment_configs",
+      "schema": "public",
+      "columns": 11,
+      "rls_forced": false,
+      "constraints": 10,
+      "rls_enabled": true,
+      "foreign_keys": 2,
+      "policy_count": 2,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "academic_class_teacher_assignments",
+      "schema": "public",
+      "columns": 11,
+      "rls_forced": false,
+      "constraints": 6,
+      "rls_enabled": true,
+      "foreign_keys": 3,
+      "policy_count": 2,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "academic_classes",
+      "schema": "public",
+      "columns": 10,
+      "rls_forced": false,
+      "constraints": 7,
+      "rls_enabled": true,
+      "foreign_keys": 1,
+      "policy_count": 2,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "academic_report_card_details",
+      "schema": "public",
+      "columns": 15,
+      "rls_forced": false,
+      "constraints": 8,
+      "rls_enabled": true,
+      "foreign_keys": 3,
+      "policy_count": 3,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "academic_subject_results",
+      "schema": "public",
+      "columns": 18,
+      "rls_forced": false,
+      "constraints": 15,
+      "rls_enabled": true,
+      "foreign_keys": 5,
+      "policy_count": 4,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "academic_subject_teacher_assignments",
+      "schema": "public",
+      "columns": 8,
+      "rls_forced": false,
+      "constraints": 5,
+      "rls_enabled": true,
+      "foreign_keys": 3,
+      "policy_count": 2,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "academic_terms",
+      "schema": "public",
+      "columns": 11,
+      "rls_forced": false,
+      "constraints": 8,
+      "rls_enabled": true,
+      "foreign_keys": 1,
+      "policy_count": 3,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "accounting_event_queue",
+      "schema": "public",
+      "columns": 15,
+      "rls_forced": false,
+      "constraints": 9,
+      "rls_enabled": true,
+      "foreign_keys": 1,
+      "policy_count": 1,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "accounting_periods",
+      "schema": "public",
+      "columns": 12,
+      "rls_forced": false,
+      "constraints": 11,
+      "rls_enabled": true,
+      "foreign_keys": 3,
+      "policy_count": 3,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "accounting_source_exclusions",
+      "schema": "public",
+      "columns": 8,
+      "rls_forced": false,
+      "constraints": 7,
+      "rls_enabled": true,
+      "foreign_keys": 2,
+      "policy_count": 2,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "accounting_years",
+      "schema": "public",
+      "columns": 14,
+      "rls_forced": false,
+      "constraints": 11,
+      "rls_enabled": true,
+      "foreign_keys": 3,
+      "policy_count": 3,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "announcement_notification_attempts",
+      "schema": "public",
+      "columns": 9,
+      "rls_forced": false,
+      "constraints": 5,
+      "rls_enabled": true,
+      "foreign_keys": 1,
+      "policy_count": 0,
+      "direct_grant_roles": [],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "announcement_notification_deliveries",
+      "schema": "public",
+      "columns": 12,
+      "rls_forced": false,
+      "constraints": 8,
+      "rls_enabled": true,
+      "foreign_keys": 3,
+      "policy_count": 0,
+      "direct_grant_roles": [],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "announcement_recipients",
+      "schema": "public",
+      "columns": 2,
+      "rls_forced": false,
+      "constraints": 3,
+      "rls_enabled": true,
+      "foreign_keys": 2,
+      "policy_count": 0,
+      "direct_grant_roles": [],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "audit_logs",
+      "schema": "public",
+      "columns": 7,
+      "rls_forced": false,
+      "constraints": 2,
+      "rls_enabled": true,
+      "foreign_keys": 1,
+      "policy_count": 1,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "bank_reconciliation_matches",
+      "schema": "public",
+      "columns": 7,
+      "rls_forced": false,
+      "constraints": 8,
+      "rls_enabled": true,
+      "foreign_keys": 3,
+      "policy_count": 2,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "bank_statement_imports",
+      "schema": "public",
+      "columns": 12,
+      "rls_forced": false,
+      "constraints": 9,
+      "rls_enabled": true,
+      "foreign_keys": 2,
+      "policy_count": 2,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "bank_statement_transactions",
+      "schema": "public",
+      "columns": 12,
+      "rls_forced": false,
+      "constraints": 7,
+      "rls_enabled": true,
+      "foreign_keys": 1,
+      "policy_count": 2,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "chart_of_accounts",
+      "schema": "public",
+      "columns": 14,
+      "rls_forced": false,
+      "constraints": 12,
+      "rls_enabled": true,
+      "foreign_keys": 2,
+      "policy_count": 3,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "class_subjects",
+      "schema": "public",
+      "columns": 10,
+      "rls_forced": false,
+      "constraints": 5,
+      "rls_enabled": true,
+      "foreign_keys": 3,
+      "policy_count": 2,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "class_timetable_entries",
+      "schema": "public",
+      "columns": 14,
+      "rls_forced": false,
+      "constraints": 10,
+      "rls_enabled": true,
+      "foreign_keys": 6,
+      "policy_count": 2,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "class_timetables",
+      "schema": "public",
+      "columns": 12,
+      "rls_forced": false,
+      "constraints": 8,
+      "rls_enabled": true,
+      "foreign_keys": 4,
+      "policy_count": 2,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "combined_class_timetable_classes",
+      "schema": "public",
+      "columns": 4,
+      "rls_forced": false,
+      "constraints": 4,
+      "rls_enabled": true,
+      "foreign_keys": 2,
+      "policy_count": 2,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "combined_class_timetable_sessions",
+      "schema": "public",
+      "columns": 17,
+      "rls_forced": false,
+      "constraints": 10,
+      "rls_enabled": true,
+      "foreign_keys": 5,
+      "policy_count": 2,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "curriculum_frameworks",
+      "schema": "public",
+      "columns": 13,
+      "rls_forced": false,
+      "constraints": 5,
+      "rls_enabled": true,
+      "foreign_keys": 1,
+      "policy_count": 2,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "needs_review"
+    },
+    {
+      "table": "curriculum_subjects",
+      "schema": "public",
+      "columns": 11,
+      "rls_forced": false,
+      "constraints": 6,
+      "rls_enabled": true,
+      "foreign_keys": 2,
+      "policy_count": 2,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "needs_review"
+    },
+    {
+      "table": "fee_charge_adjustments",
+      "schema": "public",
+      "columns": 6,
+      "rls_forced": false,
+      "constraints": 5,
+      "rls_enabled": true,
+      "foreign_keys": 2,
+      "policy_count": 2,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "fee_charge_batches",
+      "schema": "public",
+      "columns": 12,
+      "rls_forced": false,
+      "constraints": 10,
+      "rls_enabled": true,
+      "foreign_keys": 1,
+      "policy_count": 2,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "fee_charges",
+      "schema": "public",
+      "columns": 11,
+      "rls_forced": false,
+      "constraints": 6,
+      "rls_enabled": true,
+      "foreign_keys": 3,
+      "policy_count": 2,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "financial_system_settings",
+      "schema": "public",
+      "columns": 11,
+      "rls_forced": false,
+      "constraints": 5,
+      "rls_enabled": true,
+      "foreign_keys": 0,
+      "policy_count": 3,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "guardian_accounts",
+      "schema": "public",
+      "columns": 6,
+      "rls_forced": false,
+      "constraints": 6,
+      "rls_enabled": true,
+      "foreign_keys": 3,
+      "policy_count": 0,
+      "direct_grant_roles": [],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "guardian_notification_consent_events",
+      "schema": "public",
+      "columns": 8,
+      "rls_forced": false,
+      "constraints": 6,
+      "rls_enabled": true,
+      "foreign_keys": 2,
+      "policy_count": 0,
+      "direct_grant_roles": [],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "guardian_notification_preferences",
+      "schema": "public",
+      "columns": 6,
+      "rls_forced": false,
+      "constraints": 3,
+      "rls_enabled": true,
+      "foreign_keys": 2,
+      "policy_count": 0,
+      "direct_grant_roles": [],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "guardians",
+      "schema": "public",
+      "columns": 8,
+      "rls_forced": false,
+      "constraints": 1,
+      "rls_enabled": true,
+      "foreign_keys": 0,
+      "policy_count": 4,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "invoice_items",
+      "schema": "public",
+      "columns": 4,
+      "rls_forced": false,
+      "constraints": 4,
+      "rls_enabled": true,
+      "foreign_keys": 2,
+      "policy_count": 2,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "invoices",
+      "schema": "public",
+      "columns": 9,
+      "rls_forced": false,
+      "constraints": 5,
+      "rls_enabled": true,
+      "foreign_keys": 2,
+      "policy_count": 2,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "journal_entries",
+      "schema": "public",
+      "columns": 17,
+      "rls_forced": false,
+      "constraints": 12,
+      "rls_enabled": true,
+      "foreign_keys": 5,
+      "policy_count": 3,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "journal_lines",
+      "schema": "public",
+      "columns": 8,
+      "rls_forced": false,
+      "constraints": 7,
+      "rls_enabled": true,
+      "foreign_keys": 2,
+      "policy_count": 4,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "lesson_plan_reviews",
+      "schema": "public",
+      "columns": 6,
+      "rls_forced": false,
+      "constraints": 4,
+      "rls_enabled": true,
+      "foreign_keys": 2,
+      "policy_count": 2,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "lesson_plans",
+      "schema": "public",
+      "columns": 31,
+      "rls_forced": false,
+      "constraints": 12,
+      "rls_enabled": true,
+      "foreign_keys": 7,
+      "policy_count": 4,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "live_desk_management_messages",
+      "schema": "public",
+      "columns": 12,
+      "rls_forced": false,
+      "constraints": 8,
+      "rls_enabled": true,
+      "foreign_keys": 2,
+      "policy_count": 2,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "live_desk_system_messages",
+      "schema": "public",
+      "columns": 7,
+      "rls_forced": false,
+      "constraints": 4,
+      "rls_enabled": true,
+      "foreign_keys": 1,
+      "policy_count": 2,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "parent_announcement_reads",
+      "schema": "public",
+      "columns": 3,
+      "rls_forced": false,
+      "constraints": 3,
+      "rls_enabled": true,
+      "foreign_keys": 2,
+      "policy_count": 0,
+      "direct_grant_roles": [],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "parent_message_reads",
+      "schema": "public",
+      "columns": 3,
+      "rls_forced": false,
+      "constraints": 3,
+      "rls_enabled": true,
+      "foreign_keys": 2,
+      "policy_count": 0,
+      "direct_grant_roles": [],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "parent_message_threads",
+      "schema": "public",
+      "columns": 7,
+      "rls_forced": false,
+      "constraints": 5,
+      "rls_enabled": true,
+      "foreign_keys": 2,
+      "policy_count": 0,
+      "direct_grant_roles": [],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "parent_messages",
+      "schema": "public",
+      "columns": 6,
+      "rls_forced": false,
+      "constraints": 5,
+      "rls_enabled": true,
+      "foreign_keys": 2,
+      "policy_count": 0,
+      "direct_grant_roles": [],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "payment_allocation_reversals",
+      "schema": "public",
+      "columns": 6,
+      "rls_forced": false,
+      "constraints": 5,
+      "rls_enabled": true,
+      "foreign_keys": 2,
+      "policy_count": 2,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "payment_allocations",
+      "schema": "public",
+      "columns": 5,
+      "rls_forced": false,
+      "constraints": 5,
+      "rls_enabled": true,
+      "foreign_keys": 2,
+      "policy_count": 2,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "payment_reversals",
+      "schema": "public",
+      "columns": 7,
+      "rls_forced": false,
+      "constraints": 6,
+      "rls_enabled": true,
+      "foreign_keys": 2,
+      "policy_count": 2,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "payments",
+      "schema": "public",
+      "columns": 12,
+      "rls_forced": false,
+      "constraints": 8,
+      "rls_enabled": true,
+      "foreign_keys": 3,
+      "policy_count": 2,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "school_announcements",
+      "schema": "public",
+      "columns": 9,
+      "rls_forced": false,
+      "constraints": 6,
+      "rls_enabled": true,
+      "foreign_keys": 1,
+      "policy_count": 0,
+      "direct_grant_roles": [],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "school_calendar_day_confirmations",
+      "schema": "public",
+      "columns": 10,
+      "rls_forced": false,
+      "constraints": 7,
+      "rls_enabled": true,
+      "foreign_keys": 3,
+      "policy_count": 3,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "school_calendar_days",
+      "schema": "public",
+      "columns": 9,
+      "rls_forced": false,
+      "constraints": 6,
+      "rls_enabled": true,
+      "foreign_keys": 2,
+      "policy_count": 3,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "school_calendar_events",
+      "schema": "public",
+      "columns": 17,
+      "rls_forced": false,
+      "constraints": 9,
+      "rls_enabled": true,
+      "foreign_keys": 3,
+      "policy_count": 4,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "school_expenses",
+      "schema": "public",
+      "columns": 13,
+      "rls_forced": false,
+      "constraints": 7,
+      "rls_enabled": true,
+      "foreign_keys": 3,
+      "policy_count": 2,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "school_timetable_periods",
+      "schema": "public",
+      "columns": 13,
+      "rls_forced": false,
+      "constraints": 8,
+      "rls_enabled": true,
+      "foreign_keys": 1,
+      "policy_count": 2,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "staff_profiles",
+      "schema": "public",
+      "columns": 7,
+      "rls_forced": false,
+      "constraints": 4,
+      "rls_enabled": true,
+      "foreign_keys": 1,
+      "policy_count": 1,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "student_guardians",
+      "schema": "public",
+      "columns": 5,
+      "rls_forced": false,
+      "constraints": 4,
+      "rls_enabled": true,
+      "foreign_keys": 2,
+      "policy_count": 4,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "students",
+      "schema": "public",
+      "columns": 21,
+      "rls_forced": false,
+      "constraints": 2,
+      "rls_enabled": true,
+      "foreign_keys": 1,
+      "policy_count": 4,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "tuition_income_recognition_ledger",
+      "schema": "public",
+      "columns": 10,
+      "rls_forced": false,
+      "constraints": 11,
+      "rls_enabled": true,
+      "foreign_keys": 6,
+      "policy_count": 1,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    },
+    {
+      "table": "tuition_income_recognition_snapshots",
+      "schema": "public",
+      "columns": 13,
+      "rls_forced": false,
+      "constraints": 13,
+      "rls_enabled": true,
+      "foreign_keys": 6,
+      "policy_count": 1,
+      "direct_grant_roles": [
+        "authenticated"
+      ],
+      "ownership_class": "school_owned"
+    }
+  ],
+  "review_registers": {
+    "function_register": "docs/architecture/function-review-register-2026-12-25.json",
+    "trigger_register": "docs/architecture/trigger-review-register-2026-12-25.json",
+    "generated_catalogue": "docs/architecture/catalogue-export-2026-12-25/",
+    "targeted_reviews": [
+      "docs/architecture/TENANT_FUNCTION_REVIEW.md",
+      "docs/architecture/TENANT_FINANCE_FUNCTION_REVIEW.md",
+      "docs/architecture/TENANT_ATTENDANCE_COMMUNICATION_ACADEMIC_EDGE_REVIEW.md",
+      "docs/architecture/TENANT_FINANCE_TRIGGER_WORKER_REVIEW.md",
+      "docs/architecture/TENANT_FUNCTION_REVIEW_APPENDIX.md",
+      "docs/architecture/TENANT_APPLICATION_ROUTE_REVIEW.md",
+      "docs/architecture/TENANT_RLS_AND_GRANTS_REVIEW.md",
+      "docs/architecture/DEPLOYMENT_PIPELINE_REVIEW.md",
+      "docs/architecture/SUPABASE_ADVISORS_AND_PERFORMANCE_REVIEW.md",
+      "docs/architecture/TENANT_FOREIGN_KEY_DEPENDENCY_REVIEW.md",
+      "docs/architecture/SCHOOL_OWNERSHIP_MAPPING.md",
+      "docs/architecture/TENANT_FOREIGN_KEY_DEPENDENCY_REVIEW.md",
+      "docs/architecture/TENANT_CONTROL_PLANE_SCHEMA_BLUEPRINT.md",
+      "docs/architecture/MIGRATION_HISTORY_RECONCILIATION.md",
+      "docs/architecture/FUNCTION_ACL_AND_EXECUTION_REVIEW.md",
+      "docs/architecture/MULTI_SCHOOL_ACCEPTANCE_TEST_MATRIX.md"
+    ],
+    "function_inventory_counts": {
+      "total": 131,
+      "security_definer": 109,
+      "distinct_trigger_bound_functions": 44,
+      "trigger_bindings": 101,
+      "functions_named_in_targeted_review_documents": 131
+    },
+    "trigger_review_counts": {
+      "total_triggers": 101,
+      "distinct_functions": 44,
+      "security_definer_functions": 29,
+      "functions_with_search_path_config": 44,
+      "functions_referencing_auth_uid": 15,
+      "functions_calling_global_has_staff_role": 8,
+      "functions_with_school_or_tenant_key": 0
+    },
+    "foreign_key_register": "docs/architecture/foreign-key-tenant-dependency-register-2026-12-25.json",
+    "migration_history_register": "docs/architecture/migration-history-register-2026-12-25.json",
+    "function_execution_acl_register": "docs/architecture/function-execution-acl-register-2026-12-25.json"
+  },
+  "ownership_refinements": [
+    {
+      "tables": [
+        "guardians",
+        "guardian_accounts",
+        "staff_profiles",
+        "audit_logs"
+      ],
+      "classification": "school_owned",
+      "rationale": "Live schema and target identity design establish these as school-specific operational profile/relationship/audit records; global Auth identity and platform audit remain separate."
+    },
+    {
+      "tables": [
+        "curriculum_frameworks",
+        "curriculum_subjects"
+      ],
+      "classification": "hybrid_scope_requires_row_level_classification",
+      "rationale": "Live data includes Ghana NaCCA shared framework and ABLA-specific ECD framework. Subject scope should inherit from framework; do not classify the entire tables as globally shared."
+    }
+  ],
+  "ownership_class_counts": {
+    "school_owned": 59,
+    "private_school_owned": 9,
+    "needs_review": 2,
+    "total": 70
+  },
+  "migration_history_reconciliation": {
+    "live_applied": 31,
+    "repository_files": 11,
+    "exact_version_name_matches": 7,
+    "live_entries_without_exact_file": 24,
+    "same_name_timestamp_mismatches": 2,
+    "repository_files_not_in_live_history": 4,
+    "production_history_modified": false,
+    "repository_files_not_exact_match": 4,
+    "possible_different_name_counterparts": 1,
+    "repository_only_without_candidate": 1
+  }
+}

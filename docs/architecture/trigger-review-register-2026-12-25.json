@@ -1,0 +1,1732 @@
+{
+  "captured_date": "2026-12-25",
+  "source": "docs/architecture/catalogue-export-2026-12-25/catalogue-operations-and-grants.json and catalogue-functions-*.json",
+  "counts": {
+    "triggers": 101,
+    "distinct_trigger_functions": 44,
+    "security_definer_trigger_functions": 29,
+    "functions_with_search_path_config": 44,
+    "functions_with_auth_uid": 15,
+    "functions_using_global_staff_role": 8,
+    "functions_with_school_tenant_key": 0
+  },
+  "entries": [
+    {
+      "trigger_name": "attendance_events_no_delete",
+      "table_schema": "abla_private",
+      "table_name": "attendance_record_events",
+      "function_schema": "abla_private",
+      "function_name": "prevent_attendance_event_mutation",
+      "definition": "CREATE TRIGGER attendance_events_no_delete BEFORE DELETE ON abla_private.attendance_record_events FOR EACH ROW EXECUTE FUNCTION abla_private.prevent_attendance_event_mutation()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "attendance_events_no_update",
+      "table_schema": "abla_private",
+      "table_name": "attendance_record_events",
+      "function_schema": "abla_private",
+      "function_name": "prevent_attendance_event_mutation",
+      "definition": "CREATE TRIGGER attendance_events_no_update BEFORE UPDATE ON abla_private.attendance_record_events FOR EACH ROW EXECUTE FUNCTION abla_private.prevent_attendance_event_mutation()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "academic_class_teacher_audit",
+      "table_schema": "public",
+      "table_name": "academic_class_teacher_assignments",
+      "function_schema": "public",
+      "function_name": "audit_academic_register_change",
+      "definition": "CREATE TRIGGER academic_class_teacher_audit AFTER INSERT OR DELETE OR UPDATE ON public.academic_class_teacher_assignments FOR EACH ROW EXECUTE FUNCTION audit_academic_register_change()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "academic_class_teacher_updated_at",
+      "table_schema": "public",
+      "table_name": "academic_class_teacher_assignments",
+      "function_schema": "public",
+      "function_name": "set_updated_at",
+      "definition": "CREATE TRIGGER academic_class_teacher_updated_at BEFORE UPDATE ON public.academic_class_teacher_assignments FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "academic_classes_audit",
+      "table_schema": "public",
+      "table_name": "academic_classes",
+      "function_schema": "public",
+      "function_name": "audit_academic_register_change",
+      "definition": "CREATE TRIGGER academic_classes_audit AFTER INSERT OR DELETE OR UPDATE ON public.academic_classes FOR EACH ROW EXECUTE FUNCTION audit_academic_register_change()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "academic_classes_updated_at",
+      "table_schema": "public",
+      "table_name": "academic_classes",
+      "function_schema": "public",
+      "function_name": "set_updated_at",
+      "definition": "CREATE TRIGGER academic_classes_updated_at BEFORE UPDATE ON public.academic_classes FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "academic_subject_teacher_audit",
+      "table_schema": "public",
+      "table_name": "academic_subject_teacher_assignments",
+      "function_schema": "public",
+      "function_name": "audit_academic_register_change",
+      "definition": "CREATE TRIGGER academic_subject_teacher_audit AFTER INSERT OR DELETE OR UPDATE ON public.academic_subject_teacher_assignments FOR EACH ROW EXECUTE FUNCTION audit_academic_register_change()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "academic_subject_teacher_updated_at",
+      "table_schema": "public",
+      "table_name": "academic_subject_teacher_assignments",
+      "function_schema": "public",
+      "function_name": "set_updated_at",
+      "definition": "CREATE TRIGGER academic_subject_teacher_updated_at BEFORE UPDATE ON public.academic_subject_teacher_assignments FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "accounting_periods_audit",
+      "table_schema": "public",
+      "table_name": "accounting_periods",
+      "function_schema": "public",
+      "function_name": "record_financial_audit",
+      "definition": "CREATE TRIGGER accounting_periods_audit AFTER INSERT OR UPDATE ON public.accounting_periods FOR EACH ROW EXECUTE FUNCTION record_financial_audit()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "accounting_periods_structure_guard",
+      "table_schema": "public",
+      "table_name": "accounting_periods",
+      "function_schema": "public",
+      "function_name": "validate_accounting_period",
+      "definition": "CREATE TRIGGER accounting_periods_structure_guard BEFORE INSERT OR UPDATE ON public.accounting_periods FOR EACH ROW EXECUTE FUNCTION validate_accounting_period()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "audit_accounting_source_exclusions",
+      "table_schema": "public",
+      "table_name": "accounting_source_exclusions",
+      "function_schema": "public",
+      "function_name": "record_financial_audit",
+      "definition": "CREATE TRIGGER audit_accounting_source_exclusions AFTER INSERT ON public.accounting_source_exclusions FOR EACH ROW EXECUTE FUNCTION record_financial_audit()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "protect_accounting_source_exclusions",
+      "table_schema": "public",
+      "table_name": "accounting_source_exclusions",
+      "function_schema": "public",
+      "function_name": "prevent_accounting_source_exclusion_changes",
+      "definition": "CREATE TRIGGER protect_accounting_source_exclusions BEFORE DELETE OR UPDATE ON public.accounting_source_exclusions FOR EACH ROW EXECUTE FUNCTION prevent_accounting_source_exclusion_changes()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "accounting_years_audit",
+      "table_schema": "public",
+      "table_name": "accounting_years",
+      "function_schema": "public",
+      "function_name": "record_financial_audit",
+      "definition": "CREATE TRIGGER accounting_years_audit AFTER INSERT OR UPDATE ON public.accounting_years FOR EACH ROW EXECUTE FUNCTION record_financial_audit()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "accounting_years_structure_guard",
+      "table_schema": "public",
+      "table_name": "accounting_years",
+      "function_schema": "public",
+      "function_name": "validate_accounting_year",
+      "definition": "CREATE TRIGGER accounting_years_structure_guard BEFORE INSERT OR UPDATE ON public.accounting_years FOR EACH ROW EXECUTE FUNCTION validate_accounting_year()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "bank_reconciliation_matches_audit",
+      "table_schema": "public",
+      "table_name": "bank_reconciliation_matches",
+      "function_schema": "public",
+      "function_name": "record_financial_audit",
+      "definition": "CREATE TRIGGER bank_reconciliation_matches_audit AFTER INSERT ON public.bank_reconciliation_matches FOR EACH ROW EXECUTE FUNCTION record_financial_audit()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "bank_reconciliation_matches_protection",
+      "table_schema": "public",
+      "table_name": "bank_reconciliation_matches",
+      "function_schema": "public",
+      "function_name": "prevent_financial_record_changes",
+      "definition": "CREATE TRIGGER bank_reconciliation_matches_protection BEFORE DELETE OR UPDATE ON public.bank_reconciliation_matches FOR EACH ROW EXECUTE FUNCTION prevent_financial_record_changes()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "bank_reconciliation_matches_validation",
+      "table_schema": "public",
+      "table_name": "bank_reconciliation_matches",
+      "function_schema": "public",
+      "function_name": "validate_bank_reconciliation_match",
+      "definition": "CREATE TRIGGER bank_reconciliation_matches_validation BEFORE INSERT ON public.bank_reconciliation_matches FOR EACH ROW EXECUTE FUNCTION validate_bank_reconciliation_match()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": true,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "bank_statement_imports_audit",
+      "table_schema": "public",
+      "table_name": "bank_statement_imports",
+      "function_schema": "public",
+      "function_name": "record_financial_audit",
+      "definition": "CREATE TRIGGER bank_statement_imports_audit AFTER INSERT ON public.bank_statement_imports FOR EACH ROW EXECUTE FUNCTION record_financial_audit()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "bank_statement_imports_protection",
+      "table_schema": "public",
+      "table_name": "bank_statement_imports",
+      "function_schema": "public",
+      "function_name": "prevent_financial_record_changes",
+      "definition": "CREATE TRIGGER bank_statement_imports_protection BEFORE DELETE OR UPDATE ON public.bank_statement_imports FOR EACH ROW EXECUTE FUNCTION prevent_financial_record_changes()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "bank_statement_transactions_audit",
+      "table_schema": "public",
+      "table_name": "bank_statement_transactions",
+      "function_schema": "public",
+      "function_name": "record_financial_audit",
+      "definition": "CREATE TRIGGER bank_statement_transactions_audit AFTER INSERT ON public.bank_statement_transactions FOR EACH ROW EXECUTE FUNCTION record_financial_audit()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "bank_statement_transactions_protection",
+      "table_schema": "public",
+      "table_name": "bank_statement_transactions",
+      "function_schema": "public",
+      "function_name": "prevent_financial_record_changes",
+      "definition": "CREATE TRIGGER bank_statement_transactions_protection BEFORE DELETE OR UPDATE ON public.bank_statement_transactions FOR EACH ROW EXECUTE FUNCTION prevent_financial_record_changes()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "chart_accounts_audit",
+      "table_schema": "public",
+      "table_name": "chart_of_accounts",
+      "function_schema": "public",
+      "function_name": "record_financial_audit",
+      "definition": "CREATE TRIGGER chart_accounts_audit AFTER INSERT OR UPDATE ON public.chart_of_accounts FOR EACH ROW EXECUTE FUNCTION record_financial_audit()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "chart_accounts_structure_guard",
+      "table_schema": "public",
+      "table_name": "chart_of_accounts",
+      "function_schema": "public",
+      "function_name": "validate_chart_account_structure",
+      "definition": "CREATE TRIGGER chart_accounts_structure_guard BEFORE INSERT OR UPDATE ON public.chart_of_accounts FOR EACH ROW EXECUTE FUNCTION validate_chart_account_structure()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "class_subjects_audit",
+      "table_schema": "public",
+      "table_name": "class_subjects",
+      "function_schema": "public",
+      "function_name": "audit_academic_register_change",
+      "definition": "CREATE TRIGGER class_subjects_audit AFTER INSERT OR DELETE OR UPDATE ON public.class_subjects FOR EACH ROW EXECUTE FUNCTION audit_academic_register_change()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "class_subjects_updated_at",
+      "table_schema": "public",
+      "table_name": "class_subjects",
+      "function_schema": "public",
+      "function_name": "set_updated_at",
+      "definition": "CREATE TRIGGER class_subjects_updated_at BEFORE UPDATE ON public.class_subjects FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "class_timetable_entries_audit",
+      "table_schema": "public",
+      "table_name": "class_timetable_entries",
+      "function_schema": "public",
+      "function_name": "audit_academic_register_change",
+      "definition": "CREATE TRIGGER class_timetable_entries_audit AFTER INSERT OR DELETE OR UPDATE ON public.class_timetable_entries FOR EACH ROW EXECUTE FUNCTION audit_academic_register_change()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "class_timetable_entries_updated_at",
+      "table_schema": "public",
+      "table_name": "class_timetable_entries",
+      "function_schema": "public",
+      "function_name": "set_updated_at",
+      "definition": "CREATE TRIGGER class_timetable_entries_updated_at BEFORE UPDATE ON public.class_timetable_entries FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "class_timetable_entries_validate_combined_conflicts",
+      "table_schema": "public",
+      "table_name": "class_timetable_entries",
+      "function_schema": "public",
+      "function_name": "validate_combined_session_against_class_timetable",
+      "definition": "CREATE TRIGGER class_timetable_entries_validate_combined_conflicts BEFORE INSERT OR UPDATE ON public.class_timetable_entries FOR EACH ROW EXECUTE FUNCTION validate_combined_session_against_class_timetable()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "class_timetable_entries_validate_period_day",
+      "table_schema": "public",
+      "table_name": "class_timetable_entries",
+      "function_schema": "public",
+      "function_name": "validate_timetable_entry_period_day",
+      "definition": "CREATE TRIGGER class_timetable_entries_validate_period_day BEFORE INSERT OR UPDATE OF period_id, day_of_week ON public.class_timetable_entries FOR EACH ROW EXECUTE FUNCTION validate_timetable_entry_period_day()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "class_timetable_entry_conflict_check",
+      "table_schema": "public",
+      "table_name": "class_timetable_entries",
+      "function_schema": "public",
+      "function_name": "validate_class_timetable_entry",
+      "definition": "CREATE TRIGGER class_timetable_entry_conflict_check BEFORE INSERT OR UPDATE ON public.class_timetable_entries FOR EACH ROW EXECUTE FUNCTION validate_class_timetable_entry()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "class_timetables_audit",
+      "table_schema": "public",
+      "table_name": "class_timetables",
+      "function_schema": "public",
+      "function_name": "audit_academic_register_change",
+      "definition": "CREATE TRIGGER class_timetables_audit AFTER INSERT OR DELETE OR UPDATE ON public.class_timetables FOR EACH ROW EXECUTE FUNCTION audit_academic_register_change()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "class_timetables_updated_at",
+      "table_schema": "public",
+      "table_name": "class_timetables",
+      "function_schema": "public",
+      "function_name": "set_updated_at",
+      "definition": "CREATE TRIGGER class_timetables_updated_at BEFORE UPDATE ON public.class_timetables FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "combined_class_membership_validate_overlap",
+      "table_schema": "public",
+      "table_name": "combined_class_timetable_classes",
+      "function_schema": "public",
+      "function_name": "validate_combined_class_timetable_membership",
+      "definition": "CREATE TRIGGER combined_class_membership_validate_overlap BEFORE INSERT OR UPDATE OF session_id, class_id ON public.combined_class_timetable_classes FOR EACH ROW EXECUTE FUNCTION validate_combined_class_timetable_membership()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "combined_sessions_validate_before_publish",
+      "table_schema": "public",
+      "table_name": "combined_class_timetable_sessions",
+      "function_schema": "public",
+      "function_name": "validate_combined_session_before_publish",
+      "definition": "CREATE TRIGGER combined_sessions_validate_before_publish BEFORE UPDATE OF status ON public.combined_class_timetable_sessions FOR EACH ROW EXECUTE FUNCTION validate_combined_session_before_publish()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "curriculum_frameworks_audit",
+      "table_schema": "public",
+      "table_name": "curriculum_frameworks",
+      "function_schema": "public",
+      "function_name": "audit_academic_register_change",
+      "definition": "CREATE TRIGGER curriculum_frameworks_audit AFTER INSERT OR DELETE OR UPDATE ON public.curriculum_frameworks FOR EACH ROW EXECUTE FUNCTION audit_academic_register_change()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "curriculum_frameworks_updated_at",
+      "table_schema": "public",
+      "table_name": "curriculum_frameworks",
+      "function_schema": "public",
+      "function_name": "set_updated_at",
+      "definition": "CREATE TRIGGER curriculum_frameworks_updated_at BEFORE UPDATE ON public.curriculum_frameworks FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "curriculum_subjects_audit",
+      "table_schema": "public",
+      "table_name": "curriculum_subjects",
+      "function_schema": "public",
+      "function_name": "audit_academic_register_change",
+      "definition": "CREATE TRIGGER curriculum_subjects_audit AFTER INSERT OR DELETE OR UPDATE ON public.curriculum_subjects FOR EACH ROW EXECUTE FUNCTION audit_academic_register_change()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "curriculum_subjects_updated_at",
+      "table_schema": "public",
+      "table_name": "curriculum_subjects",
+      "function_schema": "public",
+      "function_name": "set_updated_at",
+      "definition": "CREATE TRIGGER curriculum_subjects_updated_at BEFORE UPDATE ON public.curriculum_subjects FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_accounting_event_capture",
+      "table_schema": "public",
+      "table_name": "fee_charge_adjustments",
+      "function_schema": "public",
+      "function_name": "capture_accounting_event",
+      "definition": "CREATE TRIGGER trg_accounting_event_capture AFTER INSERT ON public.fee_charge_adjustments FOR EACH ROW EXECUTE FUNCTION capture_accounting_event()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_audit_charge_adjustments",
+      "table_schema": "public",
+      "table_name": "fee_charge_adjustments",
+      "function_schema": "public",
+      "function_name": "record_financial_audit",
+      "definition": "CREATE TRIGGER trg_audit_charge_adjustments AFTER INSERT ON public.fee_charge_adjustments FOR EACH ROW EXECUTE FUNCTION record_financial_audit()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_protect_charge_adjustments",
+      "table_schema": "public",
+      "table_name": "fee_charge_adjustments",
+      "function_schema": "public",
+      "function_name": "prevent_financial_record_changes",
+      "definition": "CREATE TRIGGER trg_protect_charge_adjustments BEFORE DELETE OR UPDATE ON public.fee_charge_adjustments FOR EACH ROW EXECUTE FUNCTION prevent_financial_record_changes()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_validate_fee_charge_adjustment",
+      "table_schema": "public",
+      "table_name": "fee_charge_adjustments",
+      "function_schema": "public",
+      "function_name": "validate_fee_charge_adjustment",
+      "definition": "CREATE TRIGGER trg_validate_fee_charge_adjustment BEFORE INSERT ON public.fee_charge_adjustments FOR EACH ROW EXECUTE FUNCTION validate_fee_charge_adjustment()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_accounting_event_capture",
+      "table_schema": "public",
+      "table_name": "fee_charges",
+      "function_schema": "public",
+      "function_name": "capture_accounting_event",
+      "definition": "CREATE TRIGGER trg_accounting_event_capture AFTER INSERT ON public.fee_charges FOR EACH ROW EXECUTE FUNCTION capture_accounting_event()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_audit_fee_charges",
+      "table_schema": "public",
+      "table_name": "fee_charges",
+      "function_schema": "public",
+      "function_name": "record_financial_audit",
+      "definition": "CREATE TRIGGER trg_audit_fee_charges AFTER INSERT OR DELETE OR UPDATE ON public.fee_charges FOR EACH ROW EXECUTE FUNCTION record_financial_audit()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_protect_fee_charges",
+      "table_schema": "public",
+      "table_name": "fee_charges",
+      "function_schema": "public",
+      "function_name": "prevent_fee_charge_deletion",
+      "definition": "CREATE TRIGGER trg_protect_fee_charges BEFORE DELETE ON public.fee_charges FOR EACH ROW EXECUTE FUNCTION prevent_fee_charge_deletion()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "financial_settings_audit",
+      "table_schema": "public",
+      "table_name": "financial_system_settings",
+      "function_schema": "public",
+      "function_name": "record_financial_audit",
+      "definition": "CREATE TRIGGER financial_settings_audit AFTER INSERT OR UPDATE ON public.financial_system_settings FOR EACH ROW EXECUTE FUNCTION record_financial_audit()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "guardians_updated_at",
+      "table_schema": "public",
+      "table_name": "guardians",
+      "function_schema": "public",
+      "function_name": "set_updated_at",
+      "definition": "CREATE TRIGGER guardians_updated_at BEFORE UPDATE ON public.guardians FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_audit_abla_invoice_items",
+      "table_schema": "public",
+      "table_name": "invoice_items",
+      "function_schema": "public",
+      "function_name": "audit_abla_invoice_records",
+      "definition": "CREATE TRIGGER trg_audit_abla_invoice_items AFTER INSERT ON public.invoice_items FOR EACH ROW EXECUTE FUNCTION audit_abla_invoice_records()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_protect_abla_invoice_items",
+      "table_schema": "public",
+      "table_name": "invoice_items",
+      "function_schema": "public",
+      "function_name": "prevent_abla_invoice_changes",
+      "definition": "CREATE TRIGGER trg_protect_abla_invoice_items BEFORE DELETE OR UPDATE ON public.invoice_items FOR EACH ROW EXECUTE FUNCTION prevent_abla_invoice_changes()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_validate_abla_invoice_item",
+      "table_schema": "public",
+      "table_name": "invoice_items",
+      "function_schema": "public",
+      "function_name": "validate_abla_invoice_item",
+      "definition": "CREATE TRIGGER trg_validate_abla_invoice_item BEFORE INSERT ON public.invoice_items FOR EACH ROW EXECUTE FUNCTION validate_abla_invoice_item()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_audit_abla_invoices",
+      "table_schema": "public",
+      "table_name": "invoices",
+      "function_schema": "public",
+      "function_name": "audit_abla_invoice_records",
+      "definition": "CREATE TRIGGER trg_audit_abla_invoices AFTER INSERT ON public.invoices FOR EACH ROW EXECUTE FUNCTION audit_abla_invoice_records()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_protect_abla_invoices",
+      "table_schema": "public",
+      "table_name": "invoices",
+      "function_schema": "public",
+      "function_name": "prevent_abla_invoice_changes",
+      "definition": "CREATE TRIGGER trg_protect_abla_invoices BEFORE DELETE OR UPDATE ON public.invoices FOR EACH ROW EXECUTE FUNCTION prevent_abla_invoice_changes()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "journal_entries_audit",
+      "table_schema": "public",
+      "table_name": "journal_entries",
+      "function_schema": "public",
+      "function_name": "record_financial_audit",
+      "definition": "CREATE TRIGGER journal_entries_audit AFTER INSERT OR UPDATE ON public.journal_entries FOR EACH ROW EXECUTE FUNCTION record_financial_audit()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "journal_entries_no_delete",
+      "table_schema": "public",
+      "table_name": "journal_entries",
+      "function_schema": "public",
+      "function_name": "prevent_journal_entry_deletion",
+      "definition": "CREATE TRIGGER journal_entries_no_delete BEFORE DELETE ON public.journal_entries FOR EACH ROW EXECUTE FUNCTION prevent_journal_entry_deletion()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "journal_entries_validation",
+      "table_schema": "public",
+      "table_name": "journal_entries",
+      "function_schema": "public",
+      "function_name": "validate_journal_entry",
+      "definition": "CREATE TRIGGER journal_entries_validation BEFORE INSERT OR UPDATE ON public.journal_entries FOR EACH ROW EXECUTE FUNCTION validate_journal_entry()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "validate_journal_reversal_target",
+      "table_schema": "public",
+      "table_name": "journal_entries",
+      "function_schema": "public",
+      "function_name": "validate_journal_reversal_target",
+      "definition": "CREATE TRIGGER validate_journal_reversal_target BEFORE INSERT ON public.journal_entries FOR EACH ROW EXECUTE FUNCTION validate_journal_reversal_target()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": true,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "journal_lines_audit",
+      "table_schema": "public",
+      "table_name": "journal_lines",
+      "function_schema": "public",
+      "function_name": "record_financial_audit",
+      "definition": "CREATE TRIGGER journal_lines_audit AFTER INSERT OR DELETE OR UPDATE ON public.journal_lines FOR EACH ROW EXECUTE FUNCTION record_financial_audit()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "journal_lines_validation",
+      "table_schema": "public",
+      "table_name": "journal_lines",
+      "function_schema": "public",
+      "function_name": "validate_journal_line",
+      "definition": "CREATE TRIGGER journal_lines_validation BEFORE INSERT OR DELETE OR UPDATE ON public.journal_lines FOR EACH ROW EXECUTE FUNCTION validate_journal_line()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "lesson_plans_enforce_workflow",
+      "table_schema": "public",
+      "table_name": "lesson_plans",
+      "function_schema": "public",
+      "function_name": "enforce_lesson_plan_workflow",
+      "definition": "CREATE TRIGGER lesson_plans_enforce_workflow BEFORE UPDATE ON public.lesson_plans FOR EACH ROW EXECUTE FUNCTION enforce_lesson_plan_workflow()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": true,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "lesson_plans_validate_scope",
+      "table_schema": "public",
+      "table_name": "lesson_plans",
+      "function_schema": "public",
+      "function_name": "validate_lesson_plan_scope",
+      "definition": "CREATE TRIGGER lesson_plans_validate_scope BEFORE INSERT OR UPDATE ON public.lesson_plans FOR EACH ROW EXECUTE FUNCTION validate_lesson_plan_scope()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "live_desk_management_messages_audit",
+      "table_schema": "public",
+      "table_name": "live_desk_management_messages",
+      "function_schema": "public",
+      "function_name": "audit_live_desk_message_change",
+      "definition": "CREATE TRIGGER live_desk_management_messages_audit AFTER INSERT OR DELETE OR UPDATE ON public.live_desk_management_messages FOR EACH ROW EXECUTE FUNCTION audit_live_desk_message_change()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "live_desk_management_messages_set_updated_at",
+      "table_schema": "public",
+      "table_name": "live_desk_management_messages",
+      "function_schema": "public",
+      "function_name": "set_updated_at",
+      "definition": "CREATE TRIGGER live_desk_management_messages_set_updated_at BEFORE UPDATE ON public.live_desk_management_messages FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "live_desk_system_messages_audit",
+      "table_schema": "public",
+      "table_name": "live_desk_system_messages",
+      "function_schema": "public",
+      "function_name": "audit_live_desk_message_change",
+      "definition": "CREATE TRIGGER live_desk_system_messages_audit AFTER INSERT OR DELETE OR UPDATE ON public.live_desk_system_messages FOR EACH ROW EXECUTE FUNCTION audit_live_desk_message_change()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "live_desk_system_messages_set_updated_at",
+      "table_schema": "public",
+      "table_name": "live_desk_system_messages",
+      "function_schema": "public",
+      "function_name": "set_updated_at",
+      "definition": "CREATE TRIGGER live_desk_system_messages_set_updated_at BEFORE UPDATE ON public.live_desk_system_messages FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_accounting_event_capture",
+      "table_schema": "public",
+      "table_name": "payment_allocation_reversals",
+      "function_schema": "public",
+      "function_name": "capture_accounting_event",
+      "definition": "CREATE TRIGGER trg_accounting_event_capture AFTER INSERT ON public.payment_allocation_reversals FOR EACH ROW EXECUTE FUNCTION capture_accounting_event()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_audit_allocation_reversals",
+      "table_schema": "public",
+      "table_name": "payment_allocation_reversals",
+      "function_schema": "public",
+      "function_name": "record_financial_audit",
+      "definition": "CREATE TRIGGER trg_audit_allocation_reversals AFTER INSERT ON public.payment_allocation_reversals FOR EACH ROW EXECUTE FUNCTION record_financial_audit()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_protect_allocation_reversals",
+      "table_schema": "public",
+      "table_name": "payment_allocation_reversals",
+      "function_schema": "public",
+      "function_name": "prevent_financial_record_changes",
+      "definition": "CREATE TRIGGER trg_protect_allocation_reversals BEFORE DELETE OR UPDATE ON public.payment_allocation_reversals FOR EACH ROW EXECUTE FUNCTION prevent_financial_record_changes()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_validate_allocation_reversal",
+      "table_schema": "public",
+      "table_name": "payment_allocation_reversals",
+      "function_schema": "public",
+      "function_name": "validate_allocation_reversal",
+      "definition": "CREATE TRIGGER trg_validate_allocation_reversal BEFORE INSERT ON public.payment_allocation_reversals FOR EACH ROW EXECUTE FUNCTION validate_allocation_reversal()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_accounting_event_capture",
+      "table_schema": "public",
+      "table_name": "payment_allocations",
+      "function_schema": "public",
+      "function_name": "capture_accounting_event",
+      "definition": "CREATE TRIGGER trg_accounting_event_capture AFTER INSERT ON public.payment_allocations FOR EACH ROW EXECUTE FUNCTION capture_accounting_event()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_audit_payment_allocations",
+      "table_schema": "public",
+      "table_name": "payment_allocations",
+      "function_schema": "public",
+      "function_name": "record_financial_audit",
+      "definition": "CREATE TRIGGER trg_audit_payment_allocations AFTER INSERT OR DELETE OR UPDATE ON public.payment_allocations FOR EACH ROW EXECUTE FUNCTION record_financial_audit()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_protect_allocations",
+      "table_schema": "public",
+      "table_name": "payment_allocations",
+      "function_schema": "public",
+      "function_name": "prevent_financial_record_changes",
+      "definition": "CREATE TRIGGER trg_protect_allocations BEFORE DELETE OR UPDATE ON public.payment_allocations FOR EACH ROW EXECUTE FUNCTION prevent_financial_record_changes()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_validate_payment_allocation",
+      "table_schema": "public",
+      "table_name": "payment_allocations",
+      "function_schema": "public",
+      "function_name": "validate_payment_allocation",
+      "definition": "CREATE TRIGGER trg_validate_payment_allocation BEFORE INSERT ON public.payment_allocations FOR EACH ROW EXECUTE FUNCTION validate_payment_allocation()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_accounting_event_capture",
+      "table_schema": "public",
+      "table_name": "payment_reversals",
+      "function_schema": "public",
+      "function_name": "capture_accounting_event",
+      "definition": "CREATE TRIGGER trg_accounting_event_capture AFTER INSERT ON public.payment_reversals FOR EACH ROW EXECUTE FUNCTION capture_accounting_event()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_audit_payment_reversals",
+      "table_schema": "public",
+      "table_name": "payment_reversals",
+      "function_schema": "public",
+      "function_name": "record_financial_audit",
+      "definition": "CREATE TRIGGER trg_audit_payment_reversals AFTER INSERT ON public.payment_reversals FOR EACH ROW EXECUTE FUNCTION record_financial_audit()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_protect_payment_reversals",
+      "table_schema": "public",
+      "table_name": "payment_reversals",
+      "function_schema": "public",
+      "function_name": "prevent_financial_record_changes",
+      "definition": "CREATE TRIGGER trg_protect_payment_reversals BEFORE DELETE OR UPDATE ON public.payment_reversals FOR EACH ROW EXECUTE FUNCTION prevent_financial_record_changes()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_validate_payment_reversal",
+      "table_schema": "public",
+      "table_name": "payment_reversals",
+      "function_schema": "public",
+      "function_name": "validate_payment_reversal",
+      "definition": "CREATE TRIGGER trg_validate_payment_reversal BEFORE INSERT ON public.payment_reversals FOR EACH ROW EXECUTE FUNCTION validate_payment_reversal()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "payments_validate_deposit_account",
+      "table_schema": "public",
+      "table_name": "payments",
+      "function_schema": "public",
+      "function_name": "validate_payment_deposit_account",
+      "definition": "CREATE TRIGGER payments_validate_deposit_account BEFORE INSERT ON public.payments FOR EACH ROW EXECUTE FUNCTION validate_payment_deposit_account()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "payments_validate_payment_purpose",
+      "table_schema": "public",
+      "table_name": "payments",
+      "function_schema": "public",
+      "function_name": "validate_payment_purpose",
+      "definition": "CREATE TRIGGER payments_validate_payment_purpose BEFORE INSERT ON public.payments FOR EACH ROW EXECUTE FUNCTION validate_payment_purpose()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_accounting_event_capture",
+      "table_schema": "public",
+      "table_name": "payments",
+      "function_schema": "public",
+      "function_name": "capture_accounting_event",
+      "definition": "CREATE TRIGGER trg_accounting_event_capture AFTER INSERT ON public.payments FOR EACH ROW EXECUTE FUNCTION capture_accounting_event()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_audit_payments",
+      "table_schema": "public",
+      "table_name": "payments",
+      "function_schema": "public",
+      "function_name": "record_financial_audit",
+      "definition": "CREATE TRIGGER trg_audit_payments AFTER INSERT OR DELETE OR UPDATE ON public.payments FOR EACH ROW EXECUTE FUNCTION record_financial_audit()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_protect_payments",
+      "table_schema": "public",
+      "table_name": "payments",
+      "function_schema": "public",
+      "function_name": "prevent_financial_record_changes",
+      "definition": "CREATE TRIGGER trg_protect_payments BEFORE DELETE OR UPDATE ON public.payments FOR EACH ROW EXECUTE FUNCTION prevent_financial_record_changes()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_audit_calendar_confirmations",
+      "table_schema": "public",
+      "table_name": "school_calendar_day_confirmations",
+      "function_schema": "public",
+      "function_name": "audit_school_calendar_change",
+      "definition": "CREATE TRIGGER trg_audit_calendar_confirmations AFTER INSERT OR UPDATE ON public.school_calendar_day_confirmations FOR EACH ROW EXECUTE FUNCTION audit_school_calendar_change()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_create_tuition_recognition_snapshots",
+      "table_schema": "public",
+      "table_name": "school_calendar_day_confirmations",
+      "function_schema": "public",
+      "function_name": "create_tuition_recognition_snapshots",
+      "definition": "CREATE TRIGGER trg_create_tuition_recognition_snapshots AFTER UPDATE OF review_status ON public.school_calendar_day_confirmations FOR EACH ROW EXECUTE FUNCTION create_tuition_recognition_snapshots()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": true,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_validate_calendar_confirmation",
+      "table_schema": "public",
+      "table_name": "school_calendar_day_confirmations",
+      "function_schema": "public",
+      "function_name": "validate_calendar_day_confirmation",
+      "definition": "CREATE TRIGGER trg_validate_calendar_confirmation BEFORE INSERT OR UPDATE ON public.school_calendar_day_confirmations FOR EACH ROW EXECUTE FUNCTION validate_calendar_day_confirmation()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": true,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_audit_calendar_days",
+      "table_schema": "public",
+      "table_name": "school_calendar_days",
+      "function_schema": "public",
+      "function_name": "audit_school_calendar_change",
+      "definition": "CREATE TRIGGER trg_audit_calendar_days AFTER INSERT OR UPDATE ON public.school_calendar_days FOR EACH ROW EXECUTE FUNCTION audit_school_calendar_change()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_calendar_days_updated_at",
+      "table_schema": "public",
+      "table_name": "school_calendar_days",
+      "function_schema": "public",
+      "function_name": "set_calendar_updated_at",
+      "definition": "CREATE TRIGGER trg_calendar_days_updated_at BEFORE UPDATE ON public.school_calendar_days FOR EACH ROW EXECUTE FUNCTION set_calendar_updated_at()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_validate_school_calendar_day",
+      "table_schema": "public",
+      "table_name": "school_calendar_days",
+      "function_schema": "public",
+      "function_name": "validate_school_calendar_day",
+      "definition": "CREATE TRIGGER trg_validate_school_calendar_day BEFORE INSERT OR UPDATE ON public.school_calendar_days FOR EACH ROW EXECUTE FUNCTION validate_school_calendar_day()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": true,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_audit_calendar_events",
+      "table_schema": "public",
+      "table_name": "school_calendar_events",
+      "function_schema": "public",
+      "function_name": "audit_school_calendar_change",
+      "definition": "CREATE TRIGGER trg_audit_calendar_events AFTER INSERT OR UPDATE ON public.school_calendar_events FOR EACH ROW EXECUTE FUNCTION audit_school_calendar_change()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_calendar_events_updated_at",
+      "table_schema": "public",
+      "table_name": "school_calendar_events",
+      "function_schema": "public",
+      "function_name": "set_calendar_updated_at",
+      "definition": "CREATE TRIGGER trg_calendar_events_updated_at BEFORE UPDATE ON public.school_calendar_events FOR EACH ROW EXECUTE FUNCTION set_calendar_updated_at()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_validate_school_calendar_event",
+      "table_schema": "public",
+      "table_name": "school_calendar_events",
+      "function_schema": "public",
+      "function_name": "validate_school_calendar_event",
+      "definition": "CREATE TRIGGER trg_validate_school_calendar_event BEFORE INSERT OR UPDATE ON public.school_calendar_events FOR EACH ROW EXECUTE FUNCTION validate_school_calendar_event()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": true,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "school_expenses_validate_accounts",
+      "table_schema": "public",
+      "table_name": "school_expenses",
+      "function_schema": "public",
+      "function_name": "validate_school_expense_accounts",
+      "definition": "CREATE TRIGGER school_expenses_validate_accounts BEFORE INSERT OR UPDATE OF expense_account_id, paid_from_account_id, payment_method ON public.school_expenses FOR EACH ROW EXECUTE FUNCTION validate_school_expense_accounts()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_accounting_event_capture",
+      "table_schema": "public",
+      "table_name": "school_expenses",
+      "function_schema": "public",
+      "function_name": "capture_accounting_event",
+      "definition": "CREATE TRIGGER trg_accounting_event_capture AFTER INSERT ON public.school_expenses FOR EACH ROW EXECUTE FUNCTION capture_accounting_event()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_audit_school_expenses",
+      "table_schema": "public",
+      "table_name": "school_expenses",
+      "function_schema": "public",
+      "function_name": "record_financial_audit",
+      "definition": "CREATE TRIGGER trg_audit_school_expenses AFTER INSERT OR DELETE OR UPDATE ON public.school_expenses FOR EACH ROW EXECUTE FUNCTION record_financial_audit()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_protect_school_expenses",
+      "table_schema": "public",
+      "table_name": "school_expenses",
+      "function_schema": "public",
+      "function_name": "prevent_financial_record_changes",
+      "definition": "CREATE TRIGGER trg_protect_school_expenses BEFORE DELETE OR UPDATE ON public.school_expenses FOR EACH ROW EXECUTE FUNCTION prevent_financial_record_changes()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "school_timetable_periods_audit",
+      "table_schema": "public",
+      "table_name": "school_timetable_periods",
+      "function_schema": "public",
+      "function_name": "audit_academic_register_change",
+      "definition": "CREATE TRIGGER school_timetable_periods_audit AFTER INSERT OR DELETE OR UPDATE ON public.school_timetable_periods FOR EACH ROW EXECUTE FUNCTION audit_academic_register_change()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "school_timetable_periods_updated_at",
+      "table_schema": "public",
+      "table_name": "school_timetable_periods",
+      "function_schema": "public",
+      "function_name": "set_updated_at",
+      "definition": "CREATE TRIGGER school_timetable_periods_updated_at BEFORE UPDATE ON public.school_timetable_periods FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "school_timetable_periods_validate_overlap",
+      "table_schema": "public",
+      "table_name": "school_timetable_periods",
+      "function_schema": "public",
+      "function_name": "validate_school_timetable_period",
+      "definition": "CREATE TRIGGER school_timetable_periods_validate_overlap BEFORE INSERT OR UPDATE OF academic_year, starts_at, ends_at, days_of_week, is_active ON public.school_timetable_periods FOR EACH ROW EXECUTE FUNCTION validate_school_timetable_period()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "students_auto_revoke_qr_on_withdrawal",
+      "table_schema": "public",
+      "table_name": "students",
+      "function_schema": "abla_private",
+      "function_name": "auto_revoke_student_qr_credentials",
+      "definition": "CREATE TRIGGER students_auto_revoke_qr_on_withdrawal AFTER UPDATE OF enrolment_status ON public.students FOR EACH ROW WHEN (((old.enrolment_status = 'Active'::text) AND (new.enrolment_status IS DISTINCT FROM 'Active'::text))) EXECUTE FUNCTION abla_private.auto_revoke_student_qr_credentials()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "default",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "students_updated_at",
+      "table_schema": "public",
+      "table_name": "students",
+      "function_schema": "public",
+      "function_name": "set_updated_at",
+      "definition": "CREATE TRIGGER students_updated_at BEFORE UPDATE ON public.students FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "tuition_recognition_ledger_protection",
+      "table_schema": "public",
+      "table_name": "tuition_income_recognition_ledger",
+      "function_schema": "public",
+      "function_name": "validate_tuition_income_recognition_ledger",
+      "definition": "CREATE TRIGGER tuition_recognition_ledger_protection BEFORE INSERT OR DELETE OR UPDATE ON public.tuition_income_recognition_ledger FOR EACH ROW EXECUTE FUNCTION validate_tuition_income_recognition_ledger()",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": true,
+      "uses_global_staff_role": true,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    },
+    {
+      "trigger_name": "trg_protect_tuition_recognition_snapshots",
+      "table_schema": "public",
+      "table_name": "tuition_income_recognition_snapshots",
+      "function_schema": "public",
+      "function_name": "prevent_tuition_recognition_snapshot_changes",
+      "definition": "CREATE TRIGGER trg_protect_tuition_recognition_snapshots BEFORE DELETE OR UPDATE ON public.tuition_income_recognition_snapshots FOR EACH ROW EXECUTE FUNCTION prevent_tuition_recognition_snapshot_changes()",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "uses_auth_uid": false,
+      "uses_global_staff_role": false,
+      "contains_school_or_tenant_key": false,
+      "review_status": "trigger_dependency_mapped_tenant_review_required"
+    }
+  ]
+}

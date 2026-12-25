@@ -1,0 +1,1978 @@
+{
+  "captured_date": "2026-12-25",
+  "source": "docs/architecture/catalogue-export-2026-12-25/catalogue-functions-*.json",
+  "counts": {
+    "total": 131,
+    "security_definer": 109,
+    "trigger_bound_unique_functions": 44,
+    "explicitly_named": 131,
+    "not_yet_explicitly_named": 0
+  },
+  "entries": [
+    {
+      "schema": "abla_private",
+      "name": "auto_revoke_student_qr_credentials",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "default",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "abla_private",
+      "name": "prevent_attendance_event_mutation",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "abla_private",
+      "name": "staff_report_card_attendance_summary_v1",
+      "identity_arguments": "p_student_id uuid, p_academic_term_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "activate_financial_commencement_date",
+      "identity_arguments": "p_financial_commencement_date date, p_notes text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "audit_abla_invoice_records",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "audit_academic_register_change",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "audit_live_desk_message_change",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "audit_school_calendar_change",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "can_view_class_timetable",
+      "identity_arguments": "p_timetable_id uuid",
+      "language": "sql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "can_view_class_timetable_entry",
+      "identity_arguments": "p_entry_id uuid",
+      "language": "sql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "can_view_combined_class_session",
+      "identity_arguments": "p_session_id uuid",
+      "language": "sql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "capture_accounting_event",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "create_abla_invoice",
+      "identity_arguments": "p_student_id uuid, p_academic_year text, p_term text, p_fee_charge_ids uuid[], p_issue_date date, p_due_date date",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "create_accounting_year_with_monthly_periods",
+      "identity_arguments": "p_year_code text, p_year_name text, p_start_date date, p_end_date date",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "create_combined_class_timetable_session",
+      "identity_arguments": "p_academic_term_id uuid, p_day_of_week smallint, p_period_id uuid, p_lesson_starts_at time without time zone, p_lesson_ends_at time without time zone, p_session_title text, p_staff_profile_id uuid, p_class_ids uuid[], p_room_label text, p_lesson_note text",
+      "language": "plpgsql",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "create_fee_charge_batch",
+      "identity_arguments": "p_batch_reference text, p_target_type text, p_charge_category text, p_description text, p_academic_year text, p_term text, p_amount numeric, p_target_student_ids uuid[], p_target_class text, p_due_date date",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "create_tuition_recognition_snapshots",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "enforce_lesson_plan_workflow",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "generate_abla_invoice_number",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "get_balance_sheet_as_at",
+      "identity_arguments": "p_as_of_date date",
+      "language": "plpgsql",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "get_fee_account_mapping",
+      "identity_arguments": "p_charge_category text",
+      "language": "plpgsql",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "get_payment_purpose_liability_account_code",
+      "identity_arguments": "p_payment_purpose text",
+      "language": "plpgsql",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "has_prior_unprocessed_payment_event",
+      "identity_arguments": "p_payment_id uuid, p_event_id uuid",
+      "language": "sql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "has_staff_role",
+      "identity_arguments": "required_roles text[]",
+      "language": "sql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "is_accounting_source_excluded",
+      "identity_arguments": "p_source_table text, p_source_record_id uuid",
+      "language": "sql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "link_parent_account",
+      "identity_arguments": "p_guardian_id uuid, p_user_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "parent_portal_family_financial_summary",
+      "identity_arguments": "",
+      "language": "sql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "parent_portal_mark_announcement_read",
+      "identity_arguments": "p_announcement_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "parent_portal_my_announcements",
+      "identity_arguments": "",
+      "language": "sql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "parent_portal_my_children",
+      "identity_arguments": "",
+      "language": "sql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "parent_portal_my_invoices",
+      "identity_arguments": "",
+      "language": "sql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "parent_portal_my_message_threads",
+      "identity_arguments": "",
+      "language": "sql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "parent_portal_my_messages",
+      "identity_arguments": "p_thread_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "parent_portal_my_notification_preferences",
+      "identity_arguments": "",
+      "language": "sql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "parent_portal_my_receipts",
+      "identity_arguments": "",
+      "language": "sql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "parent_portal_send_message",
+      "identity_arguments": "p_thread_id uuid, p_message_body text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "parent_portal_set_notification_consent",
+      "identity_arguments": "p_channel text, p_opt_in boolean",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "payment_reversal_total",
+      "identity_arguments": "p_payment_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "post_journal_entry",
+      "identity_arguments": "p_journal_entry_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "prevent_abla_invoice_changes",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "prevent_accounting_source_exclusion_changes",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "prevent_fee_charge_deletion",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "prevent_financial_record_changes",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "prevent_journal_entry_deletion",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "prevent_tuition_recognition_snapshot_changes",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "process_accounting_allocation_reversals",
+      "identity_arguments": "p_limit integer",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "process_accounting_fee_adjustments",
+      "identity_arguments": "p_limit integer",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "process_accounting_fee_charges",
+      "identity_arguments": "p_limit integer",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "process_accounting_payment_allocations",
+      "identity_arguments": "p_limit integer",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "process_accounting_payment_receipts",
+      "identity_arguments": "p_limit integer",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "process_accounting_payment_reversals",
+      "identity_arguments": "p_limit integer",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "process_accounting_school_expenses",
+      "identity_arguments": "p_limit integer",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "process_payment_correction",
+      "identity_arguments": "p_payment_id uuid, p_allocation_id uuid, p_allocation_reversal_amount numeric, p_payment_reversal_amount numeric, p_reversal_type text, p_reason text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "process_tuition_income_recognition_batch",
+      "identity_arguments": "p_limit integer",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "process_tuition_income_recognition_snapshot",
+      "identity_arguments": "p_snapshot_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "record_fee_charge_adjustment",
+      "identity_arguments": "p_charge_id uuid, p_amount numeric, p_reason text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "record_financial_audit",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "recover_stale_accounting_events",
+      "identity_arguments": "p_limit integer",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "reverse_posted_journal",
+      "identity_arguments": "p_original_journal_id uuid, p_reversal_period_id uuid, p_reversal_date date, p_reason text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "review_lesson_plan",
+      "identity_arguments": "p_lesson_plan_id uuid, p_decision text, p_feedback text",
+      "language": "plpgsql",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "set_calendar_updated_at",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "set_combined_class_timetable_session_status",
+      "identity_arguments": "p_session_id uuid, p_status text",
+      "language": "plpgsql",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "set_current_academic_term",
+      "identity_arguments": "p_term_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "set_updated_at",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": false,
+      "configuration": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "setup_fy2026_accounting_structure",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_attendance_check_in_manual",
+      "identity_arguments": "p_student_id uuid, p_calendar_day_id uuid, p_reason text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_attendance_check_in_manual_gate_v1",
+      "identity_arguments": "p_student_id uuid, p_calendar_day_id uuid, p_station_id uuid, p_reason text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_attendance_check_in_qr",
+      "identity_arguments": "p_token_hash bytea, p_station_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_attendance_check_out",
+      "identity_arguments": "p_attendance_record_id uuid, p_reason text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_attendance_check_out_manual_gate_v1",
+      "identity_arguments": "p_attendance_record_id uuid, p_station_id uuid, p_reason text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_attendance_check_out_qr",
+      "identity_arguments": "p_token_hash bytea, p_station_id uuid, p_reason text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_attendance_dashboard_summary_v1",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_attendance_discrepancy_report_v1",
+      "identity_arguments": "p_start_date date, p_end_date date",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_attendance_gate_departure_list_v1",
+      "identity_arguments": "p_station_id uuid, p_search text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_attendance_station_operator_assign_v1",
+      "identity_arguments": "p_station_id uuid, p_staff_user_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_attendance_station_operator_revoke_v1",
+      "identity_arguments": "p_assignment_id uuid, p_reason text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_attendance_station_operators_list_v1",
+      "identity_arguments": "p_station_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_class_assignment_create_v1",
+      "identity_arguments": "p_class_name text, p_staff_user_id uuid, p_effective_from date, p_effective_to date",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_class_assignment_revoke_v1",
+      "identity_arguments": "p_assignment_id uuid, p_reason text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_class_assignments_list_v1",
+      "identity_arguments": "p_include_history boolean",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_class_attendance_confirm_v1",
+      "identity_arguments": "p_student_id uuid, p_classroom_status text, p_classroom_notes text, p_reason text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_class_attendance_roster_v1",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_get_attendance_settings",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_get_student_qr_credential_ciphertext",
+      "identity_arguments": "p_student_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_issue_student_qr_credential",
+      "identity_arguments": "p_student_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_link_guardian_to_student",
+      "identity_arguments": "p_student_id uuid, p_guardian_id uuid, p_guardian jsonb, p_is_primary boolean",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_portal_announcement_history",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_portal_announcement_readership",
+      "identity_arguments": "p_announcement_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_portal_message_inbox",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_portal_my_messages",
+      "identity_arguments": "p_thread_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_portal_parent_directory",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_portal_preview_announcement_notifications",
+      "identity_arguments": "p_announcement_id uuid, p_channels text[]",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_portal_publish_announcement",
+      "identity_arguments": "p_title text, p_body text, p_audience text, p_guardian_ids uuid[]",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_portal_queue_announcement_notifications",
+      "identity_arguments": "p_announcement_id uuid, p_channels text[]",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_portal_record_notification_consent",
+      "identity_arguments": "p_guardian_id uuid, p_channel text, p_opt_in boolean, p_evidence_note text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_portal_send_message",
+      "identity_arguments": "p_thread_id uuid, p_message_body text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_portal_start_parent_thread",
+      "identity_arguments": "p_guardian_id uuid, p_subject text, p_message_body text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_register_attendance_station",
+      "identity_arguments": "p_station_name text, p_assigned_staff_user_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_replace_student_qr_credential",
+      "identity_arguments": "p_student_id uuid, p_reason text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_replace_student_qr_credential_encrypted",
+      "identity_arguments": "p_student_id uuid, p_token_hash bytea, p_encrypted_token bytea, p_encryption_nonce bytea, p_reason text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_report_card_attendance_summary_v1",
+      "identity_arguments": "p_student_id uuid, p_academic_term_id uuid",
+      "language": "sql",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_revoke_student_qr_credential",
+      "identity_arguments": "p_student_id uuid, p_reason text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_save_student_registration",
+      "identity_arguments": "p_student jsonb, p_student_id uuid, p_guardian jsonb, p_guardian_id uuid",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_store_student_qr_credential",
+      "identity_arguments": "p_student_id uuid, p_token_hash bytea, p_encrypted_token bytea, p_encryption_nonce bytea",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "staff_update_attendance_settings",
+      "identity_arguments": "p_start_time time without time zone, p_late_after_minutes smallint, p_end_time time without time zone",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": false,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "validate_abla_invoice_item",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "validate_accounting_period",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "validate_accounting_year",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "validate_allocation_reversal",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "validate_bank_reconciliation_match",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "validate_calendar_day_confirmation",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "validate_chart_account_structure",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "validate_class_timetable_entry",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "validate_combined_class_timetable_membership",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "validate_combined_session_against_class_timetable",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "validate_combined_session_before_publish",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "validate_fee_charge_adjustment",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "validate_journal_entry",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "validate_journal_line",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "validate_journal_reversal_target",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "validate_lesson_plan_scope",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "validate_payment_allocation",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "validate_payment_deposit_account",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "validate_payment_purpose",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "validate_payment_reversal",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "validate_school_calendar_day",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "validate_school_calendar_event",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "validate_school_expense_accounts",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "validate_school_timetable_period",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "validate_timetable_entry_period_day",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": false,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    },
+    {
+      "schema": "public",
+      "name": "validate_tuition_income_recognition_ledger",
+      "identity_arguments": "",
+      "language": "plpgsql",
+      "security_definer": true,
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "trigger_bound": true,
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
+    }
+  ]
+}
