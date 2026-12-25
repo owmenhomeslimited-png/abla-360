@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10243a">
-<link rel="manifest" href="./manifest.webmanifest">
+<link rel="manifest" href="./parent-manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icons/abla-192.svg">
 <title>ABLA 360 — Parent Portal</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -24,7 +24,7 @@ main{max-width:1100px;margin:22px auto;padding:0 16px 40px}.panel{background:#ff
 <section class="panel" id="parentInstallPanel" aria-labelledby="parentInstallTitle">
  <div class="panelhead"><h3 id="parentInstallTitle">Use ABLA 360 like an app</h3><span class="pill">Phone installation</span></div>
  <p class="section-note">Add ABLA 360 to your phone's home screen for quick, app-like access to your family account, school notices and private messages.</p>
- <div class="actions"><button type="button" class="gold" id="parentInstallButton">Install ABLA 360</button></div>
+ <div class="actions"><button type="button" class="gold" id="parentInstallButton">Install Parent Portal</button></div>
  <p id="parentInstallStatus" class="status" role="status" aria-live="polite">On Android, choose Install when prompted. On iPhone, use Safari's Share menu and choose Add to Home Screen.</p>
 </section>
 <section id="parentAuth" class="panel auth">
@@ -180,15 +180,15 @@ document.addEventListener('click',function(event){
  let installPrompt=null;
  const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
  function refresh(){
-  if(standalone()){button.textContent='ABLA 360 is installed';button.disabled=true;status.textContent='ABLA 360 is installed on this device. Open it from your home screen.';}
+  if(standalone()){button.textContent='ABLA 360 is installed';button.disabled=true;status.textContent='The ABLA 360 Parent Portal is installed on this device. Open it from your home screen.';}
  }
  window.addEventListener('beforeinstallprompt',event=>{
   event.preventDefault();installPrompt=event;
-  status.textContent='Your phone can install ABLA 360. Select Install ABLA 360 and confirm the browser prompt.';
+  status.textContent='Your phone can install the ABLA 360 Parent Portal. Select Install Parent Portal and confirm the browser prompt.';
  });
  window.addEventListener('appinstalled',()=>{
   installPrompt=null;refresh();
-  status.textContent='Installation complete. Open ABLA 360 from your home screen.';
+  status.textContent='Installation complete. Open the Parent Portal from your home screen.';
  });
  button.addEventListener('click',async()=>{
   if(standalone()){refresh();return;}
