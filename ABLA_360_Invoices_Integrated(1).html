@@ -768,7 +768,6 @@ load();render();
 })();
 </script>
 <script>
-<script>
 (function(){
  const $=id=>document.getElementById(id); const panel=$('invoiceModule'); if(!panel)return;
  if($('invoiceIssueDate')){const d=new Date();$('invoiceIssueDate').value=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
