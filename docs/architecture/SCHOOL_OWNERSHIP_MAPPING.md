@@ -45,8 +45,8 @@ The current schema has no `school_id` or `tenant_id` columns and no tenant regis
 |---|---|---|
 | `students` | School | Each pupil belongs to exactly one school; preserve existing ABLA IDs/admission numbers. |
 | `student_guardians` | School relationship | Link a school pupil to a guardian identity; guardian may have relationships at multiple schools. |
-| `guardians` | Identity/contact domain — review | Current table mixes personal identity and contact fields. Decide whether to split global guardian identity from school-specific contact/profile records. Never expose cross-school relationships. |
-| `guardian_accounts` | School-scoped membership | Link auth user to guardian identity with school scope; current table lacks school_id and must not imply global access. |
+| `guardians` | School-owned guardian profile | Treat this as the school's guardian/contact profile. A global person/Auth identity may link to multiple school-specific guardian profiles; never share one school's contact/relationship authority with another school by inference. |
+| `guardian_accounts` | School-scoped guardian membership | Link the global Auth user to a school-owned guardian profile. Replace the current one-to-one uniqueness assumptions with school-scoped constraints only after all parent RPCs and relationships are migrated. |
 | `guardian_notification_consent_events` | School-scoped relationship/evidence | Consent purpose, school, channel, actor and evidence must be explicit; do not reuse one school's consent as another's. |
 | `guardian_notification_preferences` | School-scoped preference | Preferences may differ by school; avoid global preference leakage. |
 | `announcement_notification_attempts` | Derived school delivery | Inherit school from delivery; workers must retain school context. |
@@ -89,8 +89,8 @@ The current schema has no `school_id` or `tenant_id` columns and no tenant regis
 
 | Table | Target owner | Boundary / notes |
 |---|---|---|
-| `staff_profiles` | School staff profile | Separate school profile/membership from global auth identity; a user may have multiple school memberships. |
-| `audit_logs` | School audit (plus platform audit separately) | Existing events need tenant attribution; introduce separate platform audit for OWMEN GROUP actions. |
+| `staff_profiles` | School-owned staff profile | One school-specific employment/profile record per school membership. Preserve profile IDs and redesign the current global UNIQUE(user_id) constraint and dependent FKs before allowing one Auth user to hold profiles at multiple schools. |
+| `audit_logs` | School audit | Attribute existing school operational events to ABLA only where provenance is reliable. Create a separate platform audit stream for OWMEN GROUP provisioning, subscription and support actions; do not mix platform authority into school audit. |
 | `live_desk_management_messages` | School | School-authored operational messages and audience. |
 | `live_desk_system_messages` | School configuration | Despite the name, current school UI messages should be school-scoped; reserve platform announcements for a distinct platform table. |
 | `school_announcements` | School | School publication, recipients and delivery. |
@@ -112,12 +112,12 @@ The current schema has no `school_id` or `tenant_id` columns and no tenant regis
 
 **Note:** The nine private tables are not exposed through the public schema. RLS is enabled but there are currently no policies. Preserve their private-schema posture; enforce access through carefully reviewed server-side functions and explicit school membership checks. Do not add broad client grants or policies.
 
-### 2.6 Shared reference catalogue tables (2)
+### 2.6 Hybrid curriculum catalogue (2)
 
 | Table | Target owner | Boundary / notes |
 |---|---|---|
-| `curriculum_frameworks` | Shared reference catalogue | Centrally curated framework/version catalogue, read-only to schools; each school selects an effective version. |
-| `curriculum_subjects` | Shared reference catalogue with school overrides | Share only immutable/versioned jurisdiction/framework subjects. School-created or customised subjects must be represented as school-owned overrides or school-specific records. |
+| `curriculum_frameworks` | Hybrid: platform reference and school-owned framework | Live data contains both the Ghana NaCCA Standards-Based Curriculum and an ABLA-specific Early Childhood Development Framework. Add explicit scope/ownership: centrally maintained jurisdiction frameworks may be shared read-only; school frameworks remain school-owned. |
+| `curriculum_subjects` | Inherit framework scope | Subjects under a shared framework may be shared read-only; subjects under a school framework or school override remain school-owned. Enforce that each subject's framework and any class-subject offering resolve to the correct scope. |
 
 ## 3. Shared and platform-owned domains
 
@@ -177,3 +177,14 @@ The read-only catalogue query returned 70 base tables: 61 in `public` and 9 in `
 This document is a first-pass ownership map based on the live catalogue. It does not claim that every ownership choice is final, and it does not yet replace the complete catalogue export of policy expressions, routine bodies, triggers, grants and indexes. Code-path review and a second-school threat-model review remain mandatory before migration design is approved.
 
 **No live schema, data, policies, functions, storage objects or user accounts were changed in producing this document.**
+
+
+### 7.1 Ownership refinement from live identity and curriculum review
+
+The 2026-12-25 review of live definitions and reference rows resolves four of the six initial `needs_review` classifications:
+- `staff_profiles` is a school-owned employment/profile record; the Auth identity remains global. The current unique `user_id` constraint and its dependent FKs must be migrated together.
+- `guardians` is a school-owned contact/profile record; a global person identity may link to different school-specific guardian profiles.
+- `guardian_accounts` is a school-scoped link between Auth identity and guardian profile, not a global guardian permission.
+- `audit_logs` is school operational audit; OWMEN GROUP platform actions require a separate platform audit stream.
+
+The two curriculum tables remain hybrid/unresolved rather than wholly shared: live data includes one Ghana NaCCA framework and one ABLA-specific ECD framework, with 31 subjects across subject, learning-area and developmental-area types. Ownership of each subject should inherit from its framework. This avoids incorrectly treating ABLA's custom ECD content as global shared reference data.
