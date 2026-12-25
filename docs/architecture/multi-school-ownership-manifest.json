@@ -54,7 +54,15 @@
     "foreign_keys": 170,
     "foreign_keys_to_auth_identity": 57,
     "foreign_keys_same_proposed_ownership_domain": 93,
-    "foreign_keys_cross_domain_or_unresolved": 20
+    "foreign_keys_cross_domain_or_unresolved": 20,
+    "security_definer_authenticated_execute_total": 77,
+    "public_security_definer_authenticated_execute": 75,
+    "private_security_definer_authenticated_execute": 2,
+    "private_security_definer_anon_execute_effective": 1,
+    "functions_referencing_auth_uid": 89,
+    "functions_using_global_has_staff_role": 59,
+    "functions_with_school_tenant_key": 0,
+    "security_definer_without_fixed_search_path": 0
   },
   "proposed_platform_registry": {
     "status": "proposed_not_created",
@@ -1304,7 +1312,8 @@
       "docs/architecture/SCHOOL_OWNERSHIP_MAPPING.md",
       "docs/architecture/TENANT_FOREIGN_KEY_DEPENDENCY_REVIEW.md",
       "docs/architecture/TENANT_CONTROL_PLANE_SCHEMA_BLUEPRINT.md",
-      "docs/architecture/MIGRATION_HISTORY_RECONCILIATION.md"
+      "docs/architecture/MIGRATION_HISTORY_RECONCILIATION.md",
+      "docs/architecture/FUNCTION_ACL_AND_EXECUTION_REVIEW.md"
     ],
     "function_inventory_counts": {
       "total": 131,
@@ -1323,7 +1332,8 @@
       "functions_with_school_or_tenant_key": 0
     },
     "foreign_key_register": "docs/architecture/foreign-key-tenant-dependency-register-2026-12-25.json",
-    "migration_history_register": "docs/architecture/migration-history-register-2026-12-25.json"
+    "migration_history_register": "docs/architecture/migration-history-register-2026-12-25.json",
+    "function_execution_acl_register": "docs/architecture/function-execution-acl-register-2026-12-25.json"
   },
   "ownership_refinements": [
     {
