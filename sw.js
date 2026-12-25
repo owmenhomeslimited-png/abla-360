@@ -1,4 +1,4 @@
-const CACHE_VERSION='abla360-shell-v14';
+const CACHE_VERSION='abla360-shell-v15';
 const SUPABASE_CLIENT='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 const SHELL=[
   './',
@@ -24,6 +24,7 @@ const SHELL=[
   './ABLA_360_Finance_Control_Centre.html',
   './offline.js',
   './manifest.webmanifest',
+  './parent-manifest.webmanifest',
   './icons/abla-192.svg',
   './icons/abla-512.svg'
 ];
