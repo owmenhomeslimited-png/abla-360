@@ -109,3 +109,11 @@ The current repository does contain a full read-only catalogue export of the liv
 ### Additional possible logical counterpart requiring verification
 
 The live history contains `20261224081357_restrict_internal_accounting_helper_execution`, while the repository contains `20261224000200_restrict_internal_accounting_helper`. Their names and versions both differ. The repository SQL revokes authenticated/PUBLIC/anon execution from `public.is_accounting_source_excluded(text, uuid)`; this appears related to the live migration's purpose, but exact historical equivalence is unproven. Keep both records as a discrepancy until the applied function ACL and original migration SQL are independently verified.
+
+
+## Test environment readiness
+
+- Supabase development branch listing returned no existing branches for this project.
+- No local PostgreSQL/Supabase runtime is available in the current execution environment, so a clean `supabase db reset` has not been run.
+- Creating a Supabase development branch can incur hourly compute charges. No branch was created; cost must be quoted and explicitly agreed before creating one.
+- GitHub Actions deployment workflows were statically inspected and their YAML parsed, but no production workflow was dispatched.
