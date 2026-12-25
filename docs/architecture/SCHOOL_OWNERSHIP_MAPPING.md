@@ -17,7 +17,7 @@ The current schema has no `school_id` or `tenant_id` columns and no tenant regis
 
 ## 2. Proposed ownership inventory
 
-### 2.1 School-owned academic, teaching and assessment data (17)
+### 2.1 School-owned academic, teaching and assessment data
 
 | Table | Target owner | Boundary / notes |
 |---|---|---|
@@ -39,7 +39,7 @@ The current schema has no `school_id` or `tenant_id` columns and no tenant regis
 | `school_calendar_days` | School | School instructional calendar. |
 | `school_timetable_periods` | School | School timetable periods and daily schedule. |
 
-### 2.2 School-owned pupil, guardian relationship and parent services (13)
+### 2.2 School-owned pupil, guardian relationship and parent services
 
 | Table | Target owner | Boundary / notes |
 |---|---|---|
@@ -57,7 +57,7 @@ The current schema has no `school_id` or `tenant_id` columns and no tenant regis
 | `parent_messages` | School | Child of school-scoped thread; sender identity is not sufficient authorisation. |
 | `parent_message_reads` | School | Read receipt inherits school from thread/message and validates reader membership. |
 
-### 2.3 School-owned finance and accounting (20)
+### 2.3 School-owned finance and accounting
 
 | Table | Target owner | Boundary / notes |
 |---|---|---|
@@ -85,7 +85,7 @@ The current schema has no `school_id` or `tenant_id` columns and no tenant regis
 | `tuition_income_recognition_ledger` | School | School charge, calendar, confirmation and journal references. |
 | `tuition_income_recognition_snapshots` | School | School charge, term, calendar and adjustment references. |
 
-### 2.4 School-owned staff, communications, operations and audit (9)
+### 2.4 School-owned staff, communications, operations and audit
 
 | Table | Target owner | Boundary / notes |
 |---|---|---|
@@ -95,11 +95,8 @@ The current schema has no `school_id` or `tenant_id` columns and no tenant regis
 | `live_desk_system_messages` | School configuration | Despite the name, current school UI messages should be school-scoped; reserve platform announcements for a distinct platform table. |
 | `school_announcements` | School | School publication, recipients and delivery. |
 | `school_calendar_events` | School | School event and approval workflow. |
-| `school_calendar_days` | School | Also listed in academic section; one table, one classification. |
-| `guardian_notification_preferences` | School | Also listed above; school-scoped preference. |
-| `guardian_notification_consent_events` | School | Also listed above; school-scoped evidence. |
 
-### 2.5 Private attendance and QR operations (9)
+### 2.5 Private attendance and QR operations
 
 | Table | Target owner | Boundary / notes |
 |---|---|---|
@@ -115,9 +112,16 @@ The current schema has no `school_id` or `tenant_id` columns and no tenant regis
 
 **Note:** The nine private tables are not exposed through the public schema. RLS is enabled but there are currently no policies. Preserve their private-schema posture; enforce access through carefully reviewed server-side functions and explicit school membership checks. Do not add broad client grants or policies.
 
+### 2.6 Shared reference catalogue tables (2)
+
+| Table | Target owner | Boundary / notes |
+|---|---|---|
+| `curriculum_frameworks` | Shared reference catalogue | Centrally curated framework/version catalogue, read-only to schools; each school selects an effective version. |
+| `curriculum_subjects` | Shared reference catalogue with school overrides | Share only immutable/versioned jurisdiction/framework subjects. School-created or customised subjects must be represented as school-owned overrides or school-specific records. |
+
 ## 3. Shared and platform-owned domains
 
-These are target domains, not existing tables in the current 70-table inventory.
+The following are proposed control-plane domains; they are not tables in the current 70-table inventory.
 
 ### OWMEN GROUP platform-owned control plane
 - Organisation registry and ownership hierarchy.
@@ -128,8 +132,6 @@ These are target domains, not existing tables in the current 70-table inventory.
 - Platform configuration, integration credentials and service operations.
 
 ### Shared reference catalogue candidates
-- `curriculum_frameworks`: centrally curated framework/version catalogue, read-only to schools; a school selects an effective version.
-- `curriculum_subjects`: candidate shared subject catalogue only if immutable/versioned and jurisdiction/framework scoped. If schools can create or customise subjects, store those as school-owned overrides or school-specific subject records.
 - Currency, country, grading templates and standard class/subject templates should be versioned reference data, not shared mutable school settings.
 
 ## 4. Cross-cutting implementation requirements
