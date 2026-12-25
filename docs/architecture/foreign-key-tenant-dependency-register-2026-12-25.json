@@ -1,13 +1,13 @@
 {
   "captured_date": "2026-12-25",
-  "source": "catalogue-core.json constraints from full PostgreSQL catalogue export",
+  "source": "catalogue-core.json constraints from full PostgreSQL catalogue export; ownership labels reconciled against version 2 manifest",
   "counts": {
     "total_foreign_keys": 170,
     "public_source": 147,
     "private_source": 23,
     "to_auth_identity": 57,
-    "same_ownership_domain": 79,
-    "cross_domain_review_required": 34,
+    "same_ownership_domain": 93,
+    "cross_domain_review_required": 20,
     "unclassified": 0
   },
   "foreign_keys": [
@@ -24,7 +24,7 @@
         "user_id"
       ],
       "source_ownership": "private_school_owned",
-      "target_ownership": "needs_review",
+      "target_ownership": "school_owned",
       "relationship_scope": "cross_domain_review_required",
       "definition": "FOREIGN KEY (actor_user_id) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
     },
@@ -58,7 +58,7 @@
         "user_id"
       ],
       "source_ownership": "private_school_owned",
-      "target_ownership": "needs_review",
+      "target_ownership": "school_owned",
       "relationship_scope": "cross_domain_review_required",
       "definition": "FOREIGN KEY (classroom_confirmed_by) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
     },
@@ -75,7 +75,7 @@
         "user_id"
       ],
       "source_ownership": "private_school_owned",
-      "target_ownership": "needs_review",
+      "target_ownership": "school_owned",
       "relationship_scope": "cross_domain_review_required",
       "definition": "FOREIGN KEY (arrival_recorded_by) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
     },
@@ -126,7 +126,7 @@
         "user_id"
       ],
       "source_ownership": "private_school_owned",
-      "target_ownership": "needs_review",
+      "target_ownership": "school_owned",
       "relationship_scope": "cross_domain_review_required",
       "definition": "FOREIGN KEY (created_by) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
     },
@@ -143,7 +143,7 @@
         "user_id"
       ],
       "source_ownership": "private_school_owned",
-      "target_ownership": "needs_review",
+      "target_ownership": "school_owned",
       "relationship_scope": "cross_domain_review_required",
       "definition": "FOREIGN KEY (departure_recorded_by) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
     },
@@ -194,7 +194,7 @@
         "user_id"
       ],
       "source_ownership": "private_school_owned",
-      "target_ownership": "needs_review",
+      "target_ownership": "school_owned",
       "relationship_scope": "cross_domain_review_required",
       "definition": "FOREIGN KEY (updated_by) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
     },
@@ -211,7 +211,7 @@
         "user_id"
       ],
       "source_ownership": "private_school_owned",
-      "target_ownership": "needs_review",
+      "target_ownership": "school_owned",
       "relationship_scope": "cross_domain_review_required",
       "definition": "FOREIGN KEY (assigned_by) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
     },
@@ -228,7 +228,7 @@
         "user_id"
       ],
       "source_ownership": "private_school_owned",
-      "target_ownership": "needs_review",
+      "target_ownership": "school_owned",
       "relationship_scope": "cross_domain_review_required",
       "definition": "FOREIGN KEY (revoked_by) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
     },
@@ -245,7 +245,7 @@
         "user_id"
       ],
       "source_ownership": "private_school_owned",
-      "target_ownership": "needs_review",
+      "target_ownership": "school_owned",
       "relationship_scope": "cross_domain_review_required",
       "definition": "FOREIGN KEY (staff_user_id) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
     },
@@ -279,7 +279,7 @@
         "user_id"
       ],
       "source_ownership": "private_school_owned",
-      "target_ownership": "needs_review",
+      "target_ownership": "school_owned",
       "relationship_scope": "cross_domain_review_required",
       "definition": "FOREIGN KEY (assigned_staff_user_id) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
     },
@@ -296,7 +296,7 @@
         "user_id"
       ],
       "source_ownership": "private_school_owned",
-      "target_ownership": "needs_review",
+      "target_ownership": "school_owned",
       "relationship_scope": "cross_domain_review_required",
       "definition": "FOREIGN KEY (created_by) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
     },
@@ -313,7 +313,7 @@
         "user_id"
       ],
       "source_ownership": "private_school_owned",
-      "target_ownership": "needs_review",
+      "target_ownership": "school_owned",
       "relationship_scope": "cross_domain_review_required",
       "definition": "FOREIGN KEY (assigned_by) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
     },
@@ -330,7 +330,7 @@
         "user_id"
       ],
       "source_ownership": "private_school_owned",
-      "target_ownership": "needs_review",
+      "target_ownership": "school_owned",
       "relationship_scope": "cross_domain_review_required",
       "definition": "FOREIGN KEY (revoked_by) REFERENCES staff_profiles(user_id)"
     },
@@ -347,7 +347,7 @@
         "user_id"
       ],
       "source_ownership": "private_school_owned",
-      "target_ownership": "needs_review",
+      "target_ownership": "school_owned",
       "relationship_scope": "cross_domain_review_required",
       "definition": "FOREIGN KEY (staff_user_id) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
     },
@@ -364,7 +364,7 @@
         "user_id"
       ],
       "source_ownership": "private_school_owned",
-      "target_ownership": "needs_review",
+      "target_ownership": "school_owned",
       "relationship_scope": "cross_domain_review_required",
       "definition": "FOREIGN KEY (created_by) REFERENCES staff_profiles(user_id) ON DELETE SET NULL"
     },
@@ -381,7 +381,7 @@
         "user_id"
       ],
       "source_ownership": "private_school_owned",
-      "target_ownership": "needs_review",
+      "target_ownership": "school_owned",
       "relationship_scope": "cross_domain_review_required",
       "definition": "FOREIGN KEY (revoked_by) REFERENCES staff_profiles(user_id) ON DELETE SET NULL"
     },
@@ -483,8 +483,8 @@
         "id"
       ],
       "source_ownership": "school_owned",
-      "target_ownership": "needs_review",
-      "relationship_scope": "cross_domain_review_required",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
       "definition": "FOREIGN KEY (staff_profile_id) REFERENCES staff_profiles(id) ON DELETE RESTRICT"
     },
     {
@@ -687,8 +687,8 @@
         "id"
       ],
       "source_ownership": "school_owned",
-      "target_ownership": "needs_review",
-      "relationship_scope": "cross_domain_review_required",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
       "definition": "FOREIGN KEY (staff_profile_id) REFERENCES staff_profiles(id) ON DELETE RESTRICT"
     },
     {
@@ -925,8 +925,8 @@
         "id"
       ],
       "source_ownership": "school_owned",
-      "target_ownership": "needs_review",
-      "relationship_scope": "cross_domain_review_required",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
       "definition": "FOREIGN KEY (guardian_id) REFERENCES guardians(id)"
     },
     {
@@ -959,8 +959,8 @@
         "id"
       ],
       "source_ownership": "school_owned",
-      "target_ownership": "needs_review",
-      "relationship_scope": "cross_domain_review_required",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
       "definition": "FOREIGN KEY (guardian_id) REFERENCES guardians(id) ON DELETE CASCADE"
     },
     {
@@ -975,7 +975,7 @@
       "target_columns": [
         "id"
       ],
-      "source_ownership": "needs_review",
+      "source_ownership": "school_owned",
       "target_ownership": "platform_identity",
       "relationship_scope": "global_auth_identity",
       "definition": "FOREIGN KEY (actor_id) REFERENCES auth.users(id) ON DELETE SET NULL"
@@ -1452,8 +1452,8 @@
         "id"
       ],
       "source_ownership": "school_owned",
-      "target_ownership": "needs_review",
-      "relationship_scope": "cross_domain_review_required",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
       "definition": "FOREIGN KEY (staff_profile_id) REFERENCES staff_profiles(id)"
     },
     {
@@ -1621,7 +1621,7 @@
       "target_columns": [
         "id"
       ],
-      "source_ownership": "needs_review",
+      "source_ownership": "school_owned",
       "target_ownership": "platform_identity",
       "relationship_scope": "global_auth_identity",
       "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
@@ -1638,8 +1638,8 @@
       "target_columns": [
         "id"
       ],
-      "source_ownership": "needs_review",
-      "target_ownership": "needs_review",
+      "source_ownership": "school_owned",
+      "target_ownership": "school_owned",
       "relationship_scope": "same_ownership_domain",
       "definition": "FOREIGN KEY (guardian_id) REFERENCES guardians(id) ON DELETE RESTRICT"
     },
@@ -1655,7 +1655,7 @@
       "target_columns": [
         "id"
       ],
-      "source_ownership": "needs_review",
+      "source_ownership": "school_owned",
       "target_ownership": "platform_identity",
       "relationship_scope": "global_auth_identity",
       "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
@@ -1673,8 +1673,8 @@
         "id"
       ],
       "source_ownership": "school_owned",
-      "target_ownership": "needs_review",
-      "relationship_scope": "cross_domain_review_required",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
       "definition": "FOREIGN KEY (guardian_id) REFERENCES guardians(id)"
     },
     {
@@ -1707,8 +1707,8 @@
         "id"
       ],
       "source_ownership": "school_owned",
-      "target_ownership": "needs_review",
-      "relationship_scope": "cross_domain_review_required",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
       "definition": "FOREIGN KEY (guardian_id) REFERENCES guardians(id)"
     },
     {
@@ -1945,8 +1945,8 @@
         "id"
       ],
       "source_ownership": "school_owned",
-      "target_ownership": "needs_review",
-      "relationship_scope": "cross_domain_review_required",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
       "definition": "FOREIGN KEY (reviewer_staff_profile_id) REFERENCES staff_profiles(id) ON DELETE RESTRICT"
     },
     {
@@ -1979,8 +1979,8 @@
         "id"
       ],
       "source_ownership": "school_owned",
-      "target_ownership": "needs_review",
-      "relationship_scope": "cross_domain_review_required",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
       "definition": "FOREIGN KEY (author_staff_profile_id) REFERENCES staff_profiles(id) ON DELETE RESTRICT"
     },
     {
@@ -2047,8 +2047,8 @@
         "id"
       ],
       "source_ownership": "school_owned",
-      "target_ownership": "needs_review",
-      "relationship_scope": "cross_domain_review_required",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
       "definition": "FOREIGN KEY (reviewed_by) REFERENCES staff_profiles(id) ON DELETE SET NULL"
     },
     {
@@ -2149,8 +2149,8 @@
         "id"
       ],
       "source_ownership": "school_owned",
-      "target_ownership": "needs_review",
-      "relationship_scope": "cross_domain_review_required",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
       "definition": "FOREIGN KEY (guardian_id) REFERENCES guardians(id) ON DELETE CASCADE"
     },
     {
@@ -2217,8 +2217,8 @@
         "id"
       ],
       "source_ownership": "school_owned",
-      "target_ownership": "needs_review",
-      "relationship_scope": "cross_domain_review_required",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
       "definition": "FOREIGN KEY (guardian_id) REFERENCES guardians(id)"
     },
     {
@@ -2387,8 +2387,8 @@
         "id"
       ],
       "source_ownership": "school_owned",
-      "target_ownership": "needs_review",
-      "relationship_scope": "cross_domain_review_required",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
       "definition": "FOREIGN KEY (guardian_id) REFERENCES guardians(id)"
     },
     {
@@ -2641,7 +2641,7 @@
       "target_columns": [
         "id"
       ],
-      "source_ownership": "needs_review",
+      "source_ownership": "school_owned",
       "target_ownership": "platform_identity",
       "relationship_scope": "global_auth_identity",
       "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE RESTRICT"
@@ -2659,8 +2659,8 @@
         "id"
       ],
       "source_ownership": "school_owned",
-      "target_ownership": "needs_review",
-      "relationship_scope": "cross_domain_review_required",
+      "target_ownership": "school_owned",
+      "relationship_scope": "same_ownership_domain",
       "definition": "FOREIGN KEY (guardian_id) REFERENCES guardians(id) ON DELETE RESTRICT"
     },
     {
