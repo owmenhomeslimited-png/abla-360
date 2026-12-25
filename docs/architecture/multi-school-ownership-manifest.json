@@ -22,7 +22,9 @@
     "ownership_classification_refined": true,
     "control_plane_schema_blueprint_added": true,
     "migration_history_reconciled": false,
-    "migration_history_reconciliation_required": true
+    "migration_history_reconciliation_required": true,
+    "two_school_test_matrix_defined": true,
+    "two_school_test_matrix_executed": false
   },
   "verified_counts": {
     "public_base_tables": 61,
@@ -1313,7 +1315,8 @@
       "docs/architecture/TENANT_FOREIGN_KEY_DEPENDENCY_REVIEW.md",
       "docs/architecture/TENANT_CONTROL_PLANE_SCHEMA_BLUEPRINT.md",
       "docs/architecture/MIGRATION_HISTORY_RECONCILIATION.md",
-      "docs/architecture/FUNCTION_ACL_AND_EXECUTION_REVIEW.md"
+      "docs/architecture/FUNCTION_ACL_AND_EXECUTION_REVIEW.md",
+      "docs/architecture/MULTI_SCHOOL_ACCEPTANCE_TEST_MATRIX.md"
     ],
     "function_inventory_counts": {
       "total": 131,
