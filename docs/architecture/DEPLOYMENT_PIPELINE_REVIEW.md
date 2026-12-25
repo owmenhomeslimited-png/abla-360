@@ -34,16 +34,16 @@ The workflow files do not establish whether the GitHub `production` environment 
 
 ## Workflow hardening applied on this branch
 
-The feature branch will:
-- remove push-triggered deployment from staff management;
-- require manual dispatch from `main` for production deployment;
-- check out the exact selected release ref rather than a hard-coded development branch;
-- run `deno check` before deploying staff management;
-- restrict QR deployment to manual dispatch from `main`;
-- bind production deployment jobs to the `production` GitHub environment;
-- keep database migrations separate from the QR Edge Function deployment.
+Committed on the feature branch:
+- removed push-triggered deployment from staff management;
+- restricted both production function workflows to manual dispatch and `main` only;
+- changed staff-management checkout to the selected release ref, removing the hard-coded development branch;
+- added `deno check` before both function deployments;
+- bound both deployment jobs to the `production` GitHub environment;
+- removed `supabase db push --linked --yes` from the QR function deployment, so a function release no longer applies all pending database migrations;
+- added read-only repository permissions and deployment concurrency groups.
 
-These changes are not active in production until the PR is reviewed and merged. No deployment was triggered by this review.
+The updated workflow files were fetched back from the branch and parsed as YAML. The workflows were not dispatched, and no production deployment was triggered. These changes are not active in production until the PR is reviewed and merged.
 
 ## Required release controls
 
