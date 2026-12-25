@@ -20,7 +20,9 @@
     "targeted_reviews_expanded": true,
     "production_schema_unchanged": true,
     "ownership_classification_refined": true,
-    "control_plane_schema_blueprint_added": true
+    "control_plane_schema_blueprint_added": true,
+    "migration_history_reconciled": false,
+    "migration_history_reconciliation_required": true
   },
   "verified_counts": {
     "public_base_tables": 61,
@@ -1301,7 +1303,8 @@
       "docs/architecture/TENANT_FOREIGN_KEY_DEPENDENCY_REVIEW.md",
       "docs/architecture/SCHOOL_OWNERSHIP_MAPPING.md",
       "docs/architecture/TENANT_FOREIGN_KEY_DEPENDENCY_REVIEW.md",
-      "docs/architecture/TENANT_CONTROL_PLANE_SCHEMA_BLUEPRINT.md"
+      "docs/architecture/TENANT_CONTROL_PLANE_SCHEMA_BLUEPRINT.md",
+      "docs/architecture/MIGRATION_HISTORY_RECONCILIATION.md"
     ],
     "function_inventory_counts": {
       "total": 131,
@@ -1346,5 +1349,14 @@
     "private_school_owned": 9,
     "needs_review": 2,
     "total": 70
+  },
+  "migration_history_reconciliation": {
+    "live_applied": 31,
+    "repository_files": 11,
+    "exact_version_name_matches": 7,
+    "live_entries_without_exact_file": 24,
+    "same_name_timestamp_mismatches": 2,
+    "repository_files_not_in_live_history": 4,
+    "production_history_modified": false
   }
 }
