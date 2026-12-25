@@ -327,5 +327,29 @@
       "candidate_live_key": "20261224084414_remove_anon_access_to_public_tables_and_sequences",
       "classification": "candidate_counterpart_unverified"
     }
-  ]
+  ],
+  "branch_recovery_search": {
+    "checked_on": "2026-12-25",
+    "status": "targeted_search_completed_missing_historical_sql_not_recovered",
+    "branches_inspected": [
+      "chore/sync-latest-supabase-migrations",
+      "security/revoke-anon-public-table-access",
+      "feature/academic-curriculum-timetable-manager",
+      "feature/ai-lesson-planning-assistant",
+      "feature/central-command-centre-v1",
+      "feature/class-teacher-first-timetable",
+      "feature/combined-class-timetable",
+      "feature/lesson-planning-centre",
+      "feature/live-desk-automatic-message-rotation",
+      "attendance-qr-release",
+      "attendance-qr-development"
+    ],
+    "findings": [
+      "The migration-sync branch contains 10 migration files; its three sync commits correspond to migrations already exact-matched in the current repository inventory.",
+      "The security branch contains 11 migration files, the same migration set represented in the current security branch inventory.",
+      "The sampled academic, timetable, lesson-planning, Live Desk and attendance branch tips do not contain the missing 2026-12-18 migration SQL set.",
+      "GitHub commit search for distinctive missing migration names and the migration-sync commit phrase did not recover the missing SQL."
+    ],
+    "caveat": "This is a targeted search of relevant branch tips and commit history, not proof that no external developer backup or archive exists."
+  }
 }
