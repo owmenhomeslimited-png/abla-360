@@ -350,6 +350,11 @@
       "The sampled academic, timetable, lesson-planning, Live Desk and attendance branch tips do not contain the missing 2026-12-18 migration SQL set.",
       "GitHub commit search for distinctive missing migration names and the migration-sync commit phrase did not recover the missing SQL."
     ],
-    "caveat": "This is a targeted search of relevant branch tips and commit history, not proof that no external developer backup or archive exists."
+    "caveat": "This is a targeted search of relevant branch tips and commit history, not proof that no external developer backup or archive exists.",
+    "branches_inspected_count": 51,
+    "branches_scope": "all_current_repository_branches_at_tip",
+    "path_history_checked_count": 24,
+    "path_history_results": "zero_commits_for_all_24_live_applied_filenames_without_exact_repository_file",
+    "conclusion": "Missing live-applied SQL is not present at any of the 51 currently accessible branch tips and GitHub path-history queries returned zero commits for all 24 exact live filenames. External local clones, deleted repositories, inaccessible forks and provider backups remain unsearched."
   }
 }
