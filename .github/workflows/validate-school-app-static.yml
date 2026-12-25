@@ -54,12 +54,12 @@ jobs:
           let errors = 0;
           for (const file of pages) {
             const html = fs.readFileSync(file, 'utf8');
-            const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\s*>/gi)];
+            const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
             let inlineIndex = 0;
             for (const match of scripts) {
               const attrs = match[1];
               const source = match[2];
-              if (/\\bsrc\\s*=/.test(attrs) || /application\\/(ld\\+json|json)/i.test(attrs)) continue;
+              if (/\bsrc\s*=/.test(attrs) || /application\/(ld\+json|json)/i.test(attrs)) continue;
               if (!source.trim()) continue;
               inlineIndex++;
               try {
@@ -119,7 +119,7 @@ jobs:
                       failures.append(f'{page.relative_to(root)} -> missing local reference: {value}')
           if failures:
               print('Local reference check failed:')
-              print('\\n'.join(failures))
+              print('\n'.join(failures))
               raise SystemExit(1)
           print('Local references are valid across repository HTML pages.')
           PY
