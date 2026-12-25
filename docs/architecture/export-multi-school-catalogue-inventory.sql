@@ -27,7 +27,7 @@ select jsonb_build_object(
     select coalesce(jsonb_agg(jsonb_build_object(
       'schema',ns.nspname,'table',cl.relname,'name',pc.conname,
       'type',case pc.contype when 'c' then 'CHECK' when 'f' then 'FOREIGN KEY' when 'p' then 'PRIMARY KEY' when 'u' then 'UNIQUE' when 'x' then 'EXCLUSION' else pc.contype::text end,'definition',pg_get_constraintdef(pc.oid)
-    ) order by tc.table_schema,tc.table_name,tc.constraint_name),'[]'::jsonb)
+    ) order by ns.nspname,cl.relname,pc.conname),'[]'::jsonb)
     from pg_constraint pc
     join pg_class cl on cl.oid=pc.conrelid
     join pg_namespace ns on ns.oid=cl.relnamespace
