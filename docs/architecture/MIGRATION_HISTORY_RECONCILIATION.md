@@ -68,6 +68,18 @@ The repository-only migration `20261224000100_harden_public_security_definer_exe
 
 The repository file `20261224000200_restrict_internal_accounting_helper.sql` may be related to live migration `20261224081357_restrict_internal_accounting_helper_execution`, but the version and name differ. The checked-in SQL revokes execution from `public.is_accounting_source_excluded(text, uuid)`; this is suggestive, not proof of exact historical equivalence. Compare the original applied SQL and live ACL before classifying it as a counterpart.
 
+### Read-only live-state cross-check (2026-12-25)
+
+A targeted read-only query inspected the current definitions and effective privileges of the relevant functions:
+
+- `public.is_accounting_source_excluded(text, uuid)` currently denies both `anon` and `authenticated` execution; its ACL grants execution only to the database owner and `service_role`. This matches the intended effect of the repository helper-restriction file, but does not prove which migration or manual operation produced the state.
+- `public.generate_abla_invoice_number()` currently has the proprietor/administrator/finance role check and denies anon execution; its body is semantically consistent with the repository-only hardening file.
+- `public.set_updated_at()` currently has `search_path=pg_catalog`, also consistent with that repository-only file.
+- `public.staff_revoke_student_qr_credential(uuid, text)` currently matches the checked-in QR revocation routine's core body and grants authenticated execution while denying anon.
+- `abla_private.auto_revoke_student_qr_credentials()` currently has a null explicit ACL and effective anon/authenticated EXECUTE according to PostgreSQL privilege checks. The private schema's usage restrictions and trigger-only return type limit ordinary invocation, but explicit ACL hardening remains outstanding.
+
+These checks establish current-state facts only. They do not recover the exact historical SQL, prove the original migration version, or justify migration-history repair.
+
 ## Git branch and commit recovery search
 
 A read-only search was made across the migration-sync branch and relevant feature, release and security branch tips:
