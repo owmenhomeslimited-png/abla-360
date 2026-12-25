@@ -38,7 +38,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 9px
 </section>
 <main id="ablaMain" hidden>
  <div class="topline"><div><div class="eyebrow">Student management · Phase 1</div><h2>Student Registry</h2></div><div class="actions"><button class="secondary" id="exportBtn">Export backup</button><button class="secondary" id="importBtn" disabled title="Cloud import will be enabled after migration safeguards are added">Import backup (temporarily unavailable)</button><button class="gold" id="addBtn">＋ Register student</button><input type="file" id="importFile" accept=".json,application/json" hidden></div></div>
- <div class="notice" id="cloudStatus"><b>Cloud status:</b> Checking authorised access and student records. Your earlier device records will be preserved separately and will not be uploaded automatically. Use fictional test records only during this stage.</div>
+ <div class="notice" id="cloudStatus"><b>Cloud status:</b> Checking authorised access and student records. Your earlier device records will be preserved separately and will not be uploaded automatically. Review the existing live cloud records before making changes. Do not add fictional test pupils, charges or payments to production.</div>
  <section class="cards">
   <div class="card"><div class="label">REGISTERED STUDENTS</div><div class="num" id="total">0</div><div class="sub">All saved student records</div></div>
   <div class="card"><div class="label">ACTIVE STUDENTS</div><div class="num" id="active">0</div><div class="sub">Currently enrolled</div></div>
@@ -50,7 +50,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 9px
  <section class="panel"><div class="panelhead"><h3>Upcoming birthdays</h3><span class="pill">Next 30 days</span></div><div id="birthdayRows" class="birthdaylist"><div class="empty">No upcoming birthdays recorded.</div></div></section>
  <section class="panel" id="financeModule" hidden>
   <div class="panelhead"><div><div class="eyebrow">Leadership controls</div><h3>School Finance & Corrections</h3></div><button class="secondary" type="button" id="financeRefresh">Refresh finance data</button></div>
-  <div class="notice" style="margin-bottom:12px">Leadership-only area. Corrections are recorded as new, traceable entries; original payments and fee charges are not overwritten. Use fictional test records while testing.</div>
+  <div class="notice" style="margin-bottom:12px">Leadership-only area. Corrections are recorded as new, traceable entries; original payments and fee charges are not overwritten. Test-only records are labelled and excluded from invoice creation. Do not use them for collection.</div>
   <div id="financeMessage" role="status" style="font-size:13px;margin:8px 0 14px;color:#425466">Finance data has not been loaded yet.</div>
   <div class="cards" style="grid-template-columns:repeat(4,1fr)">
    <div class="card"><div class="label">FEES CHARGED</div><div class="num" id="finCharges">—</div></div>
@@ -507,7 +507,7 @@ load();render();
       const previousJson = localStorage.getItem(KEY) || '[]';
       if (previousJson !== nextJson) localStorage.setItem(KEY, nextJson);
       cloudReady = true;
-      setStatus('Connected. Showing ' + records.length + ' cloud student record(s). Your previous device-only records are preserved in a separate local backup and have NOT been uploaded. Add a fictional test student first.', true);
+      setStatus('Connected. Showing ' + records.length + ' cloud student record(s). Your previous device-only records are preserved in a separate local backup and have NOT been uploaded. Review the existing live pupil records before making changes. Do not add fictional test pupils to the production register.', true);
       if (previousJson !== nextJson) window.location.reload();
     } catch (error) {
       cloudReady = false;
