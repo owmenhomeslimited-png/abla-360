@@ -1322,7 +1322,8 @@
       "functions_calling_global_has_staff_role": 8,
       "functions_with_school_or_tenant_key": 0
     },
-    "foreign_key_register": "docs/architecture/foreign-key-tenant-dependency-register-2026-12-25.json"
+    "foreign_key_register": "docs/architecture/foreign-key-tenant-dependency-register-2026-12-25.json",
+    "migration_history_register": "docs/architecture/migration-history-register-2026-12-25.json"
   },
   "ownership_refinements": [
     {
@@ -1357,6 +1358,9 @@
     "live_entries_without_exact_file": 24,
     "same_name_timestamp_mismatches": 2,
     "repository_files_not_in_live_history": 4,
-    "production_history_modified": false
+    "production_history_modified": false,
+    "repository_files_not_exact_match": 4,
+    "possible_different_name_counterparts": 1,
+    "repository_only_without_candidate": 1
   }
 }
