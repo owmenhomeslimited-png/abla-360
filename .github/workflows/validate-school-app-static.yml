@@ -1,6 +1,8 @@
 name: Validate ABLA 360 school app
 
 on:
+  push:
+    branches: [feature/multi-school-foundation-assessment]
   pull_request:
     branches: [main]
     paths:
