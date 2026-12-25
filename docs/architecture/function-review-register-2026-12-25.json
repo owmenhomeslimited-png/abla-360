@@ -4,11 +4,9 @@
   "counts": {
     "total": 131,
     "security_definer": 109,
-    "public_security_definer": 107,
-    "private_security_definer": 2,
     "trigger_bound_unique_functions": 44,
-    "explicitly_named": 70,
-    "not_yet_explicitly_named": 61
+    "explicitly_named": 131,
+    "not_yet_explicitly_named": 0
   },
   "entries": [
     {
@@ -23,8 +21,8 @@
       "acl": "default",
       "trigger_bound": true,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "abla_private",
@@ -37,9 +35,9 @@
       ],
       "acl": "{postgres=X/postgres}",
       "trigger_bound": true,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "abla_private",
@@ -53,8 +51,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -68,8 +66,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -83,8 +81,8 @@
       "acl": "{postgres=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -97,9 +95,9 @@
       ],
       "acl": "{postgres=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -112,9 +110,9 @@
       ],
       "acl": "{postgres=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -127,9 +125,9 @@
       ],
       "acl": "{postgres=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -143,8 +141,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -158,8 +156,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -173,8 +171,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -188,8 +186,8 @@
       "acl": "{postgres=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -203,8 +201,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -218,8 +216,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -233,8 +231,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -248,8 +246,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -263,8 +261,8 @@
       "acl": "{postgres=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -277,9 +275,9 @@
       ],
       "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -293,8 +291,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -307,9 +305,9 @@
       ],
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -323,8 +321,8 @@
       "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -338,8 +336,8 @@
       "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -353,8 +351,8 @@
       "acl": "{postgres=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -368,8 +366,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -383,8 +381,8 @@
       "acl": "{postgres=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -398,8 +396,8 @@
       "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -413,8 +411,8 @@
       "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -427,9 +425,9 @@
       ],
       "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -442,9 +440,9 @@
       ],
       "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -458,8 +456,8 @@
       "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -473,8 +471,8 @@
       "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -487,9 +485,9 @@
       ],
       "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -502,9 +500,9 @@
       ],
       "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -517,9 +515,9 @@
       ],
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -533,8 +531,8 @@
       "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -547,9 +545,9 @@
       ],
       "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -562,9 +560,9 @@
       ],
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -578,8 +576,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -593,8 +591,8 @@
       "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -607,9 +605,9 @@
       ],
       "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -622,9 +620,9 @@
       ],
       "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -637,9 +635,9 @@
       ],
       "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -652,9 +650,9 @@
       ],
       "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -667,9 +665,9 @@
       ],
       "acl": "{postgres=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -682,9 +680,9 @@
       ],
       "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -698,8 +696,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -713,8 +711,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -728,8 +726,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -743,8 +741,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -758,8 +756,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -773,8 +771,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -788,8 +786,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -803,8 +801,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -818,8 +816,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -833,8 +831,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -848,8 +846,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -863,8 +861,8 @@
       "acl": "{postgres=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -878,8 +876,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -893,8 +891,8 @@
       "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -908,8 +906,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -922,9 +920,9 @@
       ],
       "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -938,8 +936,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -953,8 +951,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -967,9 +965,9 @@
       ],
       "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -983,8 +981,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -997,9 +995,9 @@
       ],
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1012,9 +1010,9 @@
       ],
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1028,8 +1026,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1043,8 +1041,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1057,9 +1055,9 @@
       ],
       "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1073,8 +1071,8 @@
       "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1087,9 +1085,9 @@
       ],
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1102,9 +1100,9 @@
       ],
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1117,9 +1115,9 @@
       ],
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1132,9 +1130,9 @@
       ],
       "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1147,9 +1145,9 @@
       ],
       "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1162,9 +1160,9 @@
       ],
       "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1177,9 +1175,9 @@
       ],
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1192,9 +1190,9 @@
       ],
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1207,9 +1205,9 @@
       ],
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1222,9 +1220,9 @@
       ],
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1237,9 +1235,9 @@
       ],
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1252,9 +1250,9 @@
       ],
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1268,8 +1266,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1283,8 +1281,8 @@
       "acl": "{postgres=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1298,8 +1296,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1312,9 +1310,9 @@
       ],
       "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1327,9 +1325,9 @@
       ],
       "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1342,9 +1340,9 @@
       ],
       "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1357,9 +1355,9 @@
       ],
       "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1372,9 +1370,9 @@
       ],
       "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1387,9 +1385,9 @@
       ],
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1402,9 +1400,9 @@
       ],
       "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1417,9 +1415,9 @@
       ],
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1432,9 +1430,9 @@
       ],
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1447,9 +1445,9 @@
       ],
       "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1462,9 +1460,9 @@
       ],
       "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1477,9 +1475,9 @@
       ],
       "acl": "{postgres=X/postgres,authenticated=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1493,8 +1491,8 @@
       "acl": "{postgres=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1508,8 +1506,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1523,8 +1521,8 @@
       "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1538,8 +1536,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1553,8 +1551,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1568,8 +1566,8 @@
       "acl": "{postgres=X/postgres,authenticated=X/postgres}",
       "trigger_bound": false,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1582,9 +1580,9 @@
       ],
       "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": false,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1598,8 +1596,8 @@
       "acl": "{postgres=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1613,8 +1611,8 @@
       "acl": "{postgres=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1628,8 +1626,8 @@
       "acl": "{postgres=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1643,8 +1641,8 @@
       "acl": "{postgres=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1658,8 +1656,8 @@
       "acl": "{postgres=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1672,9 +1670,9 @@
       ],
       "acl": "{postgres=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1688,8 +1686,8 @@
       "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1702,9 +1700,9 @@
       ],
       "acl": "{postgres=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1717,9 +1715,9 @@
       ],
       "acl": "{postgres=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1732,9 +1730,9 @@
       ],
       "acl": "{postgres=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1747,9 +1745,9 @@
       ],
       "acl": "{postgres=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1763,8 +1761,8 @@
       "acl": "{postgres=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1778,8 +1776,8 @@
       "acl": "{postgres=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1793,8 +1791,8 @@
       "acl": "{postgres=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1808,8 +1806,8 @@
       "acl": "{postgres=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1822,9 +1820,9 @@
       ],
       "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1838,8 +1836,8 @@
       "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1853,8 +1851,8 @@
       "acl": "{postgres=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1867,9 +1865,9 @@
       ],
       "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1883,8 +1881,8 @@
       "acl": "{postgres=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1897,9 +1895,9 @@
       ],
       "acl": "{postgres=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1912,9 +1910,9 @@
       ],
       "acl": "{postgres=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1928,8 +1926,8 @@
       "acl": "{postgres=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
       "explicitly_named_in_targeted_review": true,
-      "review_status": "explicitly_named_in_review_document",
-      "note": "Name appears in one of the targeted review documents; this is not a formal independent security certification."
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1942,9 +1940,9 @@
       ],
       "acl": "{postgres=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1957,9 +1955,9 @@
       ],
       "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     },
     {
       "schema": "public",
@@ -1972,9 +1970,9 @@
       ],
       "acl": "{postgres=X/postgres,service_role=X/postgres}",
       "trigger_bound": true,
-      "explicitly_named_in_targeted_review": false,
-      "review_status": "catalogued_not_yet_explicitly_named",
-      "note": "Requires explicit function-level disposition before tenant migration."
+      "explicitly_named_in_targeted_review": true,
+      "review_status": "named_in_targeted_review_documents",
+      "note": "Naming in a review document does not equal a formal independent security certification; final per-function disposition remains a migration release gate."
     }
   ]
 }
