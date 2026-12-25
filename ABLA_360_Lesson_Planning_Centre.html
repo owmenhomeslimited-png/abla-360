@@ -122,4 +122,5 @@ function scan(n){if(n.matches&&n.matches('input[type="password"]'))prep(n);if(n.
 scan(document);document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button.abla-universal-eye');if(!b)return;const i=b.parentElement.querySelector('input');if(!i)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();const show=i.type==='password';i.type=show?'text':'password';b.setAttribute('aria-label',show?'Hide password':'Show password');b.setAttribute('aria-pressed',String(show));b.title=show?'Hide password':'Show password';b.innerHTML=show?off:eye;},true);new MutationObserver(rs=>rs.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1)scan(n);}))).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
+<script src="./offline.js"></script>
 </body></html>
