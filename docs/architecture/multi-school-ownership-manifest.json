@@ -19,7 +19,8 @@
     "note": "The full read-only PostgreSQL catalogue export was executed on 2026-12-25 and committed as JSON shards under docs/architecture/catalogue-export-2026-12-25/. Component checks and the full export reconcile to 70 base tables, 1,072 relation columns, 481 constraints, 170 foreign keys, 118 RLS policies, 25 views, 131 functions, 109 SECURITY DEFINER functions, 101 triggers and 217 indexes.",
     "targeted_reviews_expanded": true,
     "production_schema_unchanged": true,
-    "ownership_classification_refined": true
+    "ownership_classification_refined": true,
+    "control_plane_schema_blueprint_added": true
   },
   "verified_counts": {
     "public_base_tables": 61,
@@ -1299,7 +1300,8 @@
       "docs/architecture/SUPABASE_ADVISORS_AND_PERFORMANCE_REVIEW.md",
       "docs/architecture/TENANT_FOREIGN_KEY_DEPENDENCY_REVIEW.md",
       "docs/architecture/SCHOOL_OWNERSHIP_MAPPING.md",
-      "docs/architecture/TENANT_FOREIGN_KEY_DEPENDENCY_REVIEW.md"
+      "docs/architecture/TENANT_FOREIGN_KEY_DEPENDENCY_REVIEW.md",
+      "docs/architecture/TENANT_CONTROL_PLANE_SCHEMA_BLUEPRINT.md"
     ],
     "function_inventory_counts": {
       "total": 131,
