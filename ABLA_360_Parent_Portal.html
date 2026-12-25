@@ -57,7 +57,7 @@ main{max-width:1100px;margin:22px auto;padding:0 16px 40px}.panel{background:#ff
  const authBox=$('parentAuth'), app=$('parentApp'), form=$('parentLoginForm'), loginButton=$('parentLoginButton');
  let busy=false, currentUserId=null, children=[], finances=[], invoices=[], receipts=[], announcements=[], threads=[], activeThreadId=null, conversationMessages=[], calendarEvents=[], financeDataQuarantined=false;
  const money=v=>'GHS'+Number(v||0).toLocaleString('en-GH',{minimumFractionDigits:2,maximumFractionDigits:2});
- const isTestLabel=v=>/\\b(test|demo|sample)\\b/i.test(String(v||''));
+ const isTestLabel=v=>/\b(test|demo|sample)\b/i.test(String(v||''));
  function invoiceItems(value){if(Array.isArray(value))return value;if(typeof value==='string'){try{const parsed=JSON.parse(value);return Array.isArray(parsed)?parsed:[]}catch(_){return []}}return [];}
  function isTestInvoice(row){return invoiceItems(row?.invoice_items).some(item=>isTestLabel(item.description||item.fee_description||item.charge_category));}
  function isTestReceipt(row){return String(row?.receipt_number||'').toUpperCase().startsWith('ABLA-TEST-')||(row?.children_and_allocations||[]).some(item=>isTestLabel(item.fee_description||item.description));}
