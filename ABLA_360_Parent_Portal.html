@@ -59,8 +59,9 @@ main{max-width:1100px;margin:22px auto;padding:0 16px 40px}.panel{background:#ff
  const money=v=>'GHS'+Number(v||0).toLocaleString('en-GH',{minimumFractionDigits:2,maximumFractionDigits:2});
  const isTestLabel=v=>/\b(test|demo|sample)\b/i.test(String(v||''));
  function invoiceItems(value){if(Array.isArray(value))return value;if(typeof value==='string'){try{const parsed=JSON.parse(value);return Array.isArray(parsed)?parsed:[]}catch(_){return []}}return [];}
- function isTestInvoice(row){return invoiceItems(row?.invoice_items).some(item=>isTestLabel(item.description||item.fee_description||item.charge_category));}
- function isTestReceipt(row){return String(row?.receipt_number||'').toUpperCase().startsWith('ABLA-TEST-')||(row?.children_and_allocations||[]).some(item=>isTestLabel(item.fee_description||item.description));}
+ function isTestStudentRecord(row){return /^ABLA-TEST-/i.test(String(row?.admission_number||''));}
+ function isTestInvoice(row){return isTestStudentRecord(row)||invoiceItems(row?.invoice_items).some(item=>isTestLabel(item.description||item.fee_description||item.charge_category));}
+ function isTestReceipt(row){return String(row?.receipt_number||'').toUpperCase().startsWith('ABLA-TEST-')||(row?.children_and_allocations||[]).some(item=>isTestStudentRecord(item)||isTestLabel(item.fee_description||item.description));}
  const date=v=>{if(!v)return 'Not recorded';const d=new Date(v);return Number.isNaN(d.getTime())?'Not recorded':d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});};
  const dateTime=v=>{if(!v)return '';const d=new Date(v);return Number.isNaN(d.getTime())?'':d.toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});};
  const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -114,7 +115,9 @@ main{max-width:1100px;margin:22px auto;padding:0 16px 40px}.panel{background:#ff
  async function loadPortal(user){if(busy)return;busy=true;try{
    const {data:childrenData,error:childrenError}=await db.rpc('parent_portal_my_children');if(childrenError)throw childrenError;
    if(!childrenData||!childrenData.length){clearPortal();await db.auth.signOut();status('This login is not linked to an active parent account. Please contact the school office.',true);return;}
-   currentUserId=user.id;children=childrenData;
+   const hasTestLinkedChildren=childrenData.some(isTestStudentRecord);children=childrenData.filter(x=>!isTestStudentRecord(x));
+   if(!children.length){clearPortal();await db.auth.signOut();status('No live pupil records are linked to this parent account. Test records are excluded. Please contact the school office.',true);return;}
+   currentUserId=user.id;
    const results=await Promise.all([
     db.rpc('parent_portal_family_financial_summary'),
     db.rpc('parent_portal_my_invoices'),
@@ -124,9 +127,9 @@ main{max-width:1100px;margin:22px auto;padding:0 16px 40px}.panel{background:#ff
    ]);
    const labels=['Family financial summary','Invoices','Payment receipts','School announcements','Private messages'];
    results.forEach((r,i)=>{if(r.error)throw new Error(labels[i]+': '+r.error.message)});
-   finances=results[0].data||[];const rawInvoices=results[1].data||[],rawReceipts=results[2].data||[];financeDataQuarantined=rawInvoices.some(isTestInvoice)||rawReceipts.some(isTestReceipt);invoices=rawInvoices.filter(x=>!isTestInvoice(x));receipts=rawReceipts.filter(x=>!isTestReceipt(x));announcements=results[3].data||[];threads=results[4].data||[];activeThreadId=null;conversationMessages=[];
+   const linkedChildIds=new Set(children.map(x=>x.student_id));const rawInvoices=results[1].data||[],rawReceipts=results[2].data||[];financeDataQuarantined=hasTestLinkedChildren||rawInvoices.some(isTestInvoice)||rawReceipts.some(isTestReceipt);finances=(results[0].data||[]).filter(x=>linkedChildIds.has(x.student_id));invoices=rawInvoices.filter(x=>linkedChildIds.has(x.student_id)&&!isTestInvoice(x));receipts=rawReceipts.filter(x=>!isTestReceipt(x));announcements=results[3].data||[];threads=results[4].data||[];activeThreadId=null;conversationMessages=[];
    $('welcomeTitle').textContent='Welcome to your family account';$('welcomeSub').textContent='Secure parent access · '+children.length+' linked '+(children.length===1?'child':'children');
-   renderChildren();renderFinances();renderInvoices();renderReceipts();renderAnnouncements();renderThreads();await loadParentCalendar();authBox.classList.add('hidden');app.classList.remove('hidden');status('Signed in securely.',false);portalStatus('Your family information, school communications and parent calendar were refreshed from ABLA 360.',false);
+   renderChildren();renderFinances();renderInvoices();renderReceipts();renderAnnouncements();renderThreads();await loadParentCalendar();authBox.classList.add('hidden');app.classList.remove('hidden');status('Signed in securely.',false);portalStatus(hasTestLinkedChildren?'Test pupil records were excluded from this family view. Financial totals are withheld until the school verifies all linked charges and receipts.':'Your family information, school communications and parent calendar were refreshed from ABLA 360.',false);
   }catch(e){clearPortal();status('Your parent portal could not be loaded: '+(e.message||String(e)),true);}finally{busy=false;}}
  form.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;loginButton.disabled=true;status('Signing in securely…',false);try{const {data,error}=await db.auth.signInWithPassword({email:$('parentEmail').value.trim(),password:$('parentPassword').value});if(error)throw error;$('parentPassword').value='';await loadPortal(data.user);}catch(e){status('Sign-in failed: '+(e.message||String(e)),true);}finally{loginButton.disabled=false;}});
  $('parentSignOut').addEventListener('click',async()=>{const {error}=await db.auth.signOut();if(error){portalStatus('Sign-out failed: '+error.message,true);return;}clearPortal();authBox.classList.remove('hidden');status('You have signed out.',false);});
