@@ -99,13 +99,24 @@ select jsonb_build_object(
     select coalesce(jsonb_agg(jsonb_build_object(
       'schema',ns.nspname,'routine',p.proname,
       'identity_arguments',pg_get_function_identity_arguments(p.oid),
-      'grantee',grantee.rolname,'privilege',acl.privilege_type,
+      'grantee',case when acl.grantee=0 then 'PUBLIC' else grantee.rolname end,'privilege',acl.privilege_type,
       'grantable',acl.is_grantable
     ) order by ns.nspname,p.proname,grantee.rolname),'[]'::jsonb)
     from pg_proc p join pg_namespace ns on ns.oid=p.pronamespace
     cross join lateral aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) acl
-    join pg_roles grantee on grantee.oid=acl.grantee
+    left join pg_roles grantee on grantee.oid=acl.grantee
     where ns.nspname in ('public','abla_private') and p.prokind='f'
+  ),
+  'storage', (
+    select jsonb_build_object(
+      'buckets',coalesce((select jsonb_agg(jsonb_build_object(
+        'id',id,'name',name,'public',public,'file_size_limit',file_size_limit,
+        'allowed_mime_types',allowed_mime_types
+      ) order by id) from storage.buckets),'[]'::jsonb),
+      'object_policies',coalesce((select jsonb_agg(jsonb_build_object(
+        'policy',policyname,'command',cmd,'roles',roles,'using',qual,'with_check',with_check
+      ) order by policyname) from pg_policies where schemaname='storage' and tablename='objects'),'[]'::jsonb)
+    )
   )
 ) as abla_catalogue_inventory;
 
