@@ -10,10 +10,12 @@ The live database contains 170 foreign keys:
 - 147 originate from public tables;
 - 23 originate from private attendance/QR tables;
 - 57 point to `auth.users` as global actor/identity references;
-- 79 connect tables classified in the same proposed ownership domain;
-- 34 connect different or unresolved ownership domains and need explicit relationship decisions.
+- 93 connect tables in the same refined proposed ownership domain;
+- 20 cross-domain relationships remain for explicit same-school or intentionally global decisions.
 
-The complete register records source/target schemas, tables and columns, delete/update actions, constraint definitions and proposed ownership classes:
+The ownership map has since been refined: `staff_profiles`, `guardians`, `guardian_accounts` and `audit_logs` are now classified as school-owned records, with global Auth identity and platform audit kept separate. `curriculum_frameworks` and `curriculum_subjects` remain hybrid because the live data includes both the Ghana NaCCA reference framework and an ABLA-specific ECD framework.
+
+The complete register records source/target schemas, tables and columns, delete/update actions, constraint definitions and refined proposed ownership classes:
 
 [`foreign-key-tenant-dependency-register-2026-12-25.json`](foreign-key-tenant-dependency-register-2026-12-25.json)
 
