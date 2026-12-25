@@ -408,4 +408,5 @@ start();
  el('assessmentReviewQueue').addEventListener('click',async e=>{const b=e.target.closest('[data-approve]');if(!b)return;b.disabled=true;b.textContent='Approving…';const out=await client.from('academic_subject_results').update({status:'approved',approved_by:state.user.id,approved_at:new Date().toISOString()}).eq('id',b.dataset.approve).eq('status','submitted').select('id').single();if(out.error){b.disabled=false;b.textContent='Approve';say('Approval failed: '+out.error.message,true);return}say('Subject result approved. It is not yet published to parents.');await loadReviewQueue();});
 })();
 </script>
+<script src="./offline.js"></script>
 </body></html>
