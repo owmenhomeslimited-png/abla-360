@@ -1,0 +1,331 @@
+{
+  "captured_date": "2026-12-25",
+  "project_ref": "ffpxqqwtxfffmvmacweo",
+  "counts": {
+    "live_applied": 31,
+    "repository_files": 11,
+    "exact_matches": 7,
+    "same_name_timestamp_mismatches": 2,
+    "possible_different_name_counterparts": 1,
+    "live_without_any_candidate": 21,
+    "repository_only": 1
+  },
+  "live_migrations": [
+    {
+      "live_version": "20261217121208",
+      "live_name": "student_qr_withdrawal_revocation",
+      "live_key": "20261217121208_student_qr_withdrawal_revocation",
+      "exact_repository_file": false,
+      "repository_candidate": "20261217000100_student_qr_withdrawal_revocation",
+      "classification": "same_name_timestamp_mismatch"
+    },
+    {
+      "live_version": "20261218072337",
+      "live_name": "add_staff_attendance_dashboard_summary_v1",
+      "live_key": "20261218072337_add_staff_attendance_dashboard_summary_v1",
+      "exact_repository_file": false,
+      "repository_candidate": null,
+      "classification": "no_repository_candidate"
+    },
+    {
+      "live_version": "20261218130822",
+      "live_name": "create_live_desk_message_registers",
+      "live_key": "20261218130822_create_live_desk_message_registers",
+      "exact_repository_file": false,
+      "repository_candidate": null,
+      "classification": "no_repository_candidate"
+    },
+    {
+      "live_version": "20261218130832",
+      "live_name": "tighten_live_desk_message_grants",
+      "live_key": "20261218130832_tighten_live_desk_message_grants",
+      "exact_repository_file": false,
+      "repository_candidate": null,
+      "classification": "no_repository_candidate"
+    },
+    {
+      "live_version": "20261218130849",
+      "live_name": "audit_live_desk_message_changes",
+      "live_key": "20261218130849_audit_live_desk_message_changes",
+      "exact_repository_file": false,
+      "repository_candidate": null,
+      "classification": "no_repository_candidate"
+    },
+    {
+      "live_version": "20261218142158",
+      "live_name": "create_academic_foundation_registers",
+      "live_key": "20261218142158_create_academic_foundation_registers",
+      "exact_repository_file": false,
+      "repository_candidate": null,
+      "classification": "no_repository_candidate"
+    },
+    {
+      "live_version": "20261218142242",
+      "live_name": "allow_level_specific_subject_catalogue_entries",
+      "live_key": "20261218142242_allow_level_specific_subject_catalogue_entries",
+      "exact_repository_file": false,
+      "repository_candidate": null,
+      "classification": "no_repository_candidate"
+    },
+    {
+      "live_version": "20261218142254",
+      "live_name": "seed_ghana_curriculum_subject_catalogue",
+      "live_key": "20261218142254_seed_ghana_curriculum_subject_catalogue",
+      "exact_repository_file": false,
+      "repository_candidate": null,
+      "classification": "no_repository_candidate"
+    },
+    {
+      "live_version": "20261218142308",
+      "live_name": "classify_kindergarten_pe_as_timetable_activity",
+      "live_key": "20261218142308_classify_kindergarten_pe_as_timetable_activity",
+      "exact_repository_file": false,
+      "repository_candidate": null,
+      "classification": "no_repository_candidate"
+    },
+    {
+      "live_version": "20261218142333",
+      "live_name": "create_teacher_allocation_and_timetable_registers",
+      "live_key": "20261218142333_create_teacher_allocation_and_timetable_registers",
+      "exact_repository_file": false,
+      "repository_candidate": null,
+      "classification": "no_repository_candidate"
+    },
+    {
+      "live_version": "20261218142345",
+      "live_name": "secure_timetable_read_scope_and_validate_assignments",
+      "live_key": "20261218142345_secure_timetable_read_scope_and_validate_assignments",
+      "exact_repository_file": false,
+      "repository_candidate": null,
+      "classification": "no_repository_candidate"
+    },
+    {
+      "live_version": "20261218150248",
+      "live_name": "make_timetable_periods_day_configurable_and_prevent_overlaps",
+      "live_key": "20261218150248_make_timetable_periods_day_configurable_and_prevent_overlaps",
+      "exact_repository_file": false,
+      "repository_candidate": null,
+      "classification": "no_repository_candidate"
+    },
+    {
+      "live_version": "20261218155615",
+      "live_name": "link_timetable_lessons_to_class_teachers",
+      "live_key": "20261218155615_link_timetable_lessons_to_class_teachers",
+      "exact_repository_file": false,
+      "repository_candidate": null,
+      "classification": "no_repository_candidate"
+    },
+    {
+      "live_version": "20261218165603",
+      "live_name": "allow_multiple_custom_timed_lessons_per_block",
+      "live_key": "20261218165603_allow_multiple_custom_timed_lessons_per_block",
+      "exact_repository_file": false,
+      "repository_candidate": null,
+      "classification": "no_repository_candidate"
+    },
+    {
+      "live_version": "20261218170304",
+      "live_name": "add_combined_class_timetable_sessions",
+      "live_key": "20261218170304_add_combined_class_timetable_sessions",
+      "exact_repository_file": false,
+      "repository_candidate": null,
+      "classification": "no_repository_candidate"
+    },
+    {
+      "live_version": "20261218170359",
+      "live_name": "prevent_overlapping_combined_class_sessions",
+      "live_key": "20261218170359_prevent_overlapping_combined_class_sessions",
+      "exact_repository_file": false,
+      "repository_candidate": null,
+      "classification": "no_repository_candidate"
+    },
+    {
+      "live_version": "20261218170426",
+      "live_name": "enforce_combined_timetable_conflicts",
+      "live_key": "20261218170426_enforce_combined_timetable_conflicts",
+      "exact_repository_file": false,
+      "repository_candidate": null,
+      "classification": "no_repository_candidate"
+    },
+    {
+      "live_version": "20261218194500",
+      "live_name": "create_academic_lesson_planning_foundation",
+      "live_key": "20261218194500_create_academic_lesson_planning_foundation",
+      "exact_repository_file": false,
+      "repository_candidate": null,
+      "classification": "no_repository_candidate"
+    },
+    {
+      "live_version": "20261218194517",
+      "live_name": "secure_lesson_plan_submission_and_review",
+      "live_key": "20261218194517_secure_lesson_plan_submission_and_review",
+      "exact_repository_file": false,
+      "repository_candidate": null,
+      "classification": "no_repository_candidate"
+    },
+    {
+      "live_version": "20261218194536",
+      "live_name": "add_atomic_lesson_plan_review_action",
+      "live_key": "20261218194536_add_atomic_lesson_plan_review_action",
+      "exact_repository_file": false,
+      "repository_candidate": null,
+      "classification": "no_repository_candidate"
+    },
+    {
+      "live_version": "20261218194720",
+      "live_name": "allow_teachers_to_read_academic_terms",
+      "live_key": "20261218194720_allow_teachers_to_read_academic_terms",
+      "exact_repository_file": false,
+      "repository_candidate": null,
+      "classification": "no_repository_candidate"
+    },
+    {
+      "live_version": "20261218194735",
+      "live_name": "validate_lesson_plan_term_and_timetable_dates",
+      "live_key": "20261218194735_validate_lesson_plan_term_and_timetable_dates",
+      "exact_repository_file": false,
+      "repository_candidate": null,
+      "classification": "no_repository_candidate"
+    },
+    {
+      "live_version": "20261223214658",
+      "live_name": "create_primary_assessment_registers",
+      "live_key": "20261223214658_create_primary_assessment_registers",
+      "exact_repository_file": true,
+      "repository_candidate": "20261223214658_create_primary_assessment_registers",
+      "classification": "exact_match"
+    },
+    {
+      "live_version": "20261223223645",
+      "live_name": "add_secure_report_card_details",
+      "live_key": "20261223223645_add_secure_report_card_details",
+      "exact_repository_file": true,
+      "repository_candidate": "20261223223645_add_secure_report_card_details",
+      "classification": "exact_match"
+    },
+    {
+      "live_version": "20261223224455",
+      "live_name": "add_report_card_attendance_summary_rpc",
+      "live_key": "20261223224455_add_report_card_attendance_summary_rpc",
+      "exact_repository_file": true,
+      "repository_candidate": "20261223224455_add_report_card_attendance_summary_rpc",
+      "classification": "exact_match"
+    },
+    {
+      "live_version": "20261223224547",
+      "live_name": "secure_report_card_attendance_rpc",
+      "live_key": "20261223224547_secure_report_card_attendance_rpc",
+      "exact_repository_file": true,
+      "repository_candidate": "20261223224547_secure_report_card_attendance_rpc",
+      "classification": "exact_match"
+    },
+    {
+      "live_version": "20261224081212",
+      "live_name": "revoke_authenticated_execute_on_security_definer_triggers",
+      "live_key": "20261224081212_revoke_authenticated_execute_on_security_definer_triggers",
+      "exact_repository_file": true,
+      "repository_candidate": "20261224081212_revoke_authenticated_execute_on_security_definer_triggers",
+      "classification": "exact_match"
+    },
+    {
+      "live_version": "20261224081357",
+      "live_name": "restrict_internal_accounting_helper_execution",
+      "live_key": "20261224081357_restrict_internal_accounting_helper_execution",
+      "exact_repository_file": false,
+      "repository_candidate": "20261224000200_restrict_internal_accounting_helper",
+      "classification": "possible_different_name_counterpart"
+    },
+    {
+      "live_version": "20261224081638",
+      "live_name": "optimise_rls_auth_function_evaluation",
+      "live_key": "20261224081638_optimise_rls_auth_function_evaluation",
+      "exact_repository_file": true,
+      "repository_candidate": "20261224081638_optimise_rls_auth_function_evaluation",
+      "classification": "exact_match"
+    },
+    {
+      "live_version": "20261224083523",
+      "live_name": "consolidate_duplicate_academic_read_policies",
+      "live_key": "20261224083523_consolidate_duplicate_academic_read_policies",
+      "exact_repository_file": true,
+      "repository_candidate": "20261224083523_consolidate_duplicate_academic_read_policies",
+      "classification": "exact_match"
+    },
+    {
+      "live_version": "20261224084414",
+      "live_name": "remove_anon_access_to_public_tables_and_sequences",
+      "live_key": "20261224084414_remove_anon_access_to_public_tables_and_sequences",
+      "exact_repository_file": false,
+      "repository_candidate": "20261224090000_remove_anon_access_to_public_tables_and_sequences",
+      "classification": "same_name_timestamp_mismatch"
+    }
+  ],
+  "repository_files": [
+    {
+      "repository_file": "20261217000100_student_qr_withdrawal_revocation",
+      "exact_live_match": false,
+      "candidate_live_key": "20261217121208_student_qr_withdrawal_revocation",
+      "classification": "candidate_counterpart_unverified"
+    },
+    {
+      "repository_file": "20261223214658_create_primary_assessment_registers",
+      "exact_live_match": true,
+      "candidate_live_key": null,
+      "classification": "exact_match"
+    },
+    {
+      "repository_file": "20261223223645_add_secure_report_card_details",
+      "exact_live_match": true,
+      "candidate_live_key": null,
+      "classification": "exact_match"
+    },
+    {
+      "repository_file": "20261223224455_add_report_card_attendance_summary_rpc",
+      "exact_live_match": true,
+      "candidate_live_key": null,
+      "classification": "exact_match"
+    },
+    {
+      "repository_file": "20261223224547_secure_report_card_attendance_rpc",
+      "exact_live_match": true,
+      "candidate_live_key": null,
+      "classification": "exact_match"
+    },
+    {
+      "repository_file": "20261224000100_harden_public_security_definer_execution",
+      "exact_live_match": false,
+      "candidate_live_key": null,
+      "classification": "repository_only_not_in_live_history"
+    },
+    {
+      "repository_file": "20261224000200_restrict_internal_accounting_helper",
+      "exact_live_match": false,
+      "candidate_live_key": "20261224081357_restrict_internal_accounting_helper_execution",
+      "classification": "candidate_counterpart_unverified"
+    },
+    {
+      "repository_file": "20261224081212_revoke_authenticated_execute_on_security_definer_triggers",
+      "exact_live_match": true,
+      "candidate_live_key": null,
+      "classification": "exact_match"
+    },
+    {
+      "repository_file": "20261224081638_optimise_rls_auth_function_evaluation",
+      "exact_live_match": true,
+      "candidate_live_key": null,
+      "classification": "exact_match"
+    },
+    {
+      "repository_file": "20261224083523_consolidate_duplicate_academic_read_policies",
+      "exact_live_match": true,
+      "candidate_live_key": null,
+      "classification": "exact_match"
+    },
+    {
+      "repository_file": "20261224090000_remove_anon_access_to_public_tables_and_sequences",
+      "exact_live_match": false,
+      "candidate_live_key": "20261224084414_remove_anon_access_to_public_tables_and_sequences",
+      "classification": "candidate_counterpart_unverified"
+    }
+  ]
+}
