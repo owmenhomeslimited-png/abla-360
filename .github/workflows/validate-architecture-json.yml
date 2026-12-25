@@ -42,7 +42,7 @@ jobs:
 
           for (const file of files.sort()) {
             JSON.parse(fs.readFileSync(file, 'utf8'));
-            process.stdout.write('Valid JSON: ' + file + '\\n');
+            process.stdout.write('Valid JSON: ' + file + '\n');
           }
 
           process.stdout.write('Validated ' + files.length + ' architecture JSON files.\\n');
