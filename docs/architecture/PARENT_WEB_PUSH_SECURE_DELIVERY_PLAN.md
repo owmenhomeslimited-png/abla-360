@@ -5,7 +5,8 @@ Status: design and implementation gate only. No database changes or secrets are 
 ## Confirmed current state
 
 - Parent Portal is `ABLA_360_Parent_Portal.html`; its install panel uses the Web App Manifest and native browser install prompt where supported, with Safari home-screen instructions.
-- The manifest uses standalone display and starts at the central dashboard. The service worker is `sw.js`, cache version `abla360-shell-v14`.
+- The Parent Portal now uses its own `parent-manifest.webmanifest`, with standalone display and `start_url` set to `./ABLA_360_Parent_Portal.html`; this avoids launching the staff dashboard from the parent app icon. The global staff manifest remains separate.
+- The dedicated Parent Portal manifest and the updated `sw.js` cache shell (`abla360-shell-v15`) are merged to `main` in commit `6f1fd6278b8ebe9dfe2e4f840972c525774ebd2d`. GitHub Pages deployment run `51865819548` completed successfully on that commit. Real-device install acceptance is still outstanding.
 - The service worker can display a received `push` event and route a notification click back into the same-origin application scope.
 - This is not yet an end-to-end push system: no client subscription registration, subscription persistence, VAPID sender or delivery confirmation has been implemented.
 - Existing `guardian_notification_preferences` has only `whatsapp_opt_in` and `sms_opt_in`. Existing consent events record those channels. Do not treat either flag as Web Push consent.
@@ -97,4 +98,4 @@ Before applying any schema or RLS migration:
 
 ## Current release decision
 
-PWA installation/display foundation is merged and its GitHub Pages deployment succeeded. Real push subscription and sending remain **not enabled**. Do not apply production schema changes until the migration gate above is satisfied.
+The Parent Portal installation/display foundation is merged and the GitHub Pages deployment workflow succeeded for the dedicated Parent Portal manifest. This does not establish real-device installation acceptance. Real push subscription and sending remain **not enabled**. Do not apply production schema changes until the migration gate above is satisfied.
