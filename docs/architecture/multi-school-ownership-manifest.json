@@ -16,7 +16,9 @@
     "catalogue_export_scope": "PostgreSQL catalogues for public and abla_private; storage inventory and Edge Function metadata captured separately.",
     "catalogue_inventory_reconciled": true,
     "full_definition_export_executed": true,
-    "note": "The full read-only PostgreSQL catalogue export was executed on 2026-12-25 and committed as JSON shards under docs/architecture/catalogue-export-2026-12-25/. Component checks and the full export reconcile to 70 base tables, 1,072 relation columns, 481 constraints, 170 foreign keys, 118 RLS policies, 25 views, 131 functions, 109 SECURITY DEFINER functions, 101 triggers and 217 indexes."
+    "note": "The full read-only PostgreSQL catalogue export was executed on 2026-12-25 and committed as JSON shards under docs/architecture/catalogue-export-2026-12-25/. Component checks and the full export reconcile to 70 base tables, 1,072 relation columns, 481 constraints, 170 foreign keys, 118 RLS policies, 25 views, 131 functions, 109 SECURITY DEFINER functions, 101 triggers and 217 indexes.",
+    "targeted_reviews_expanded": true,
+    "production_schema_unchanged": true
   },
   "verified_counts": {
     "public_base_tables": 61,
@@ -1275,5 +1277,37 @@
       ],
       "ownership_class": "school_owned"
     }
-  ]
+  ],
+  "review_registers": {
+    "function_register": "docs/architecture/function-review-register-2026-12-25.json",
+    "trigger_register": "docs/architecture/trigger-review-register-2026-12-25.json",
+    "generated_catalogue": "docs/architecture/catalogue-export-2026-12-25/",
+    "targeted_reviews": [
+      "docs/architecture/TENANT_FUNCTION_REVIEW.md",
+      "docs/architecture/TENANT_FINANCE_FUNCTION_REVIEW.md",
+      "docs/architecture/TENANT_ATTENDANCE_COMMUNICATION_ACADEMIC_EDGE_REVIEW.md",
+      "docs/architecture/TENANT_FINANCE_TRIGGER_WORKER_REVIEW.md",
+      "docs/architecture/TENANT_FUNCTION_REVIEW_APPENDIX.md",
+      "docs/architecture/TENANT_APPLICATION_ROUTE_REVIEW.md",
+      "docs/architecture/TENANT_RLS_AND_GRANTS_REVIEW.md",
+      "docs/architecture/DEPLOYMENT_PIPELINE_REVIEW.md",
+      "docs/architecture/SUPABASE_ADVISORS_AND_PERFORMANCE_REVIEW.md"
+    ],
+    "function_inventory_counts": {
+      "total": 131,
+      "security_definer": 109,
+      "distinct_trigger_bound_functions": 44,
+      "trigger_bindings": 101,
+      "functions_named_in_targeted_review_documents": 131
+    },
+    "trigger_review_counts": {
+      "total_triggers": 101,
+      "distinct_functions": 44,
+      "security_definer_functions": 29,
+      "functions_with_search_path_config": 44,
+      "functions_referencing_auth_uid": 15,
+      "functions_calling_global_has_staff_role": 8,
+      "functions_with_school_or_tenant_key": 0
+    }
+  }
 }
