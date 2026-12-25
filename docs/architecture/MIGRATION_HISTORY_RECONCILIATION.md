@@ -102,6 +102,8 @@ The GitHub repository currently exposes 51 branches. The migration directory at 
 
 This exhausts the current 51 branch tips and the GitHub commit history for the 24 exact live filenames. It does not cover deleted repositories, inaccessible forks, developer local clones, external archives, or database-provider backups. The conclusion is therefore that the missing SQL is not recoverable from the currently accessible repository branches/path history, not that no backup exists anywhere.
 
+The repository-wide GitHub Actions artifact listing also returned only two unexpired `github-pages` build artifacts (both from 2026-12-24); no migration or database backup artifact was present. This artifact check does not include external CI systems or manually downloaded archives.
+
 ## Why this matters
 
 Supabase tracks applied migration versions in `supabase_migrations.schema_migrations`; Git tracks SQL files. These are separate records. The live schema catalogue export is a valuable snapshot of current objects, but it is not a substitute for the exact historical migration SQL.
