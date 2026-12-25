@@ -1,14 +1,17 @@
-const CACHE_VERSION='abla360-shell-v11';
+const CACHE_VERSION='abla360-shell-v12';
 const SUPABASE_CLIENT='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 const SHELL=[
   './',
   './index.html',
   './ABLA_360_Central_Dashboard.html',
   './ABLA_360_Gate_Attendance.html',
+  './ABLA_360_Attendance_Settings.html',
+  './ABLA_360_Attendance_Discrepancy_Report.html',
   './ABLA_360_Daily_Teaching_Confirmation.html',
   './ABLA_360_School_Calendar.html',
   './ABLA_360_Academic_Calendar.html',
   './ABLA_360_Curriculum_Timetable_Manager.html',
+  './ABLA_360_Academic_Performance_Report_Cards.html',
   './ABLA_360_Lesson_Planning_Centre.html',
   './ABLA_360_Staff_Communications.html',
   './ABLA_360_Staff_Management.html',
@@ -19,6 +22,7 @@ const SHELL=[
   './ABLA_360_Finance_Recording.html',
   './ABLA_360_Financial_Year_Setup.html',
   './ABLA_360_Finance_Control_Centre.html',
+  './offline.js',
   './manifest.webmanifest',
   './icons/abla-192.svg',
   './icons/abla-512.svg'
@@ -53,38 +57,33 @@ self.addEventListener('fetch',event=>{
   if(url.href===SUPABASE_CLIENT){
     event.respondWith((async()=>{
       const cache=await caches.open(CACHE_VERSION);
-      const cached=await cache.match(SUPABASE_CLIENT);
-      if(cached) return cached;
-      return fetch(request);
-    })());
-    return;
-  }
-  if(url.origin!==self.location.origin) return;
-  if(url.pathname.includes('/rest/')||url.pathname.includes('/auth/')||url.pathname.includes('/storage/')) return;
-  if(request.mode==='navigate'){
-    event.respondWith((async()=>{
       try{
         const response=await fetch(request);
-        if(response.ok){
-          const cache=await caches.open(CACHE_VERSION);
-          await cache.put(request,response.clone());
-        }
+        if(response.ok) await cache.put(SUPABASE_CLIENT,response.clone());
         return response;
       }catch(_){
-        const cache=await caches.open(CACHE_VERSION);
-        return await cache.match(request)||await cache.match(new URL('./index.html',self.location.href).href)||new Response('ABLA 360 is offline. Open a page you have previously loaded.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
+        return await cache.match(SUPABASE_CLIENT)||new Response('',{status:503});
       }
     })());
     return;
   }
+  if(url.origin!==self.location.origin) return;
+  if(url.pathname.includes('/rest/')||url.pathname.includes('/auth/')||url.pathname.includes('/storage/')||url.pathname.includes('/functions/')) return;
   event.respondWith((async()=>{
     const cache=await caches.open(CACHE_VERSION);
-    const cached=await cache.match(request);
-    if(cached) return cached;
     try{
       const response=await fetch(request);
       if(response.ok&&response.type==='basic') await cache.put(request,response.clone());
       return response;
-    }catch(_){return new Response('',{status:503});}
+    }catch(_){
+      const cached=await cache.match(request);
+      if(cached) return cached;
+      if(request.mode==='navigate'){
+        const home=await cache.match(new URL('./index.html',self.location.href).href);
+        if(home) return home;
+        return new Response('ABLA 360 is offline. Open a page you have previously loaded.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
+      }
+      return new Response('',{status:503});
+    }
   })());
 });
