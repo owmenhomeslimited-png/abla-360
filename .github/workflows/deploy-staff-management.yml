@@ -1,25 +1,40 @@
 name: Deploy ABLA 360 Staff Management
+
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - .github/workflows/deploy-staff-management.yml
-      - ABLA_360_Staff_Management.html
-      - supabase/functions/staff-management/index.ts
+
+permissions:
+  contents: read
+
+concurrency:
+  group: abla360-production-staff-management
+  cancel-in-progress: false
 
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    environment: production
     steps:
-      - name: Check out ABLA 360 Edge Functions
+      - name: Check out the selected main release commit
         uses: actions/checkout@v4
+
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
         with:
-          ref: attendance-qr-development
+          deno-version: v2.x
+
+      - name: Validate Staff Management Edge Function
+        run: deno check supabase/functions/staff-management/index.ts
+
       - name: Set up Supabase CLI
         uses: supabase/setup-cli@v1
         with:
           version: latest
+
       - name: Deploy Staff Management Edge Function
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: supabase functions deploy staff-management --project-ref ffpxqqwtxfffmvmacweo --yes
+        run: |
+          test -n "$SUPABASE_ACCESS_TOKEN" || { echo "Missing GitHub secret SUPABASE_ACCESS_TOKEN"; exit 1; }
+          supabase functions deploy staff-management --project-ref ffpxqqwtxfffmvmacweo --yes
