@@ -50,7 +50,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 9px
  <section class="panel"><div class="panelhead"><h3>Upcoming birthdays</h3><span class="pill">Next 30 days</span></div><div id="birthdayRows" class="birthdaylist"><div class="empty">No upcoming birthdays recorded.</div></div></section>
  <section class="panel" id="financeModule" hidden>
   <div class="panelhead"><div><div class="eyebrow">Leadership controls</div><h3>School Finance & Corrections</h3></div><button class="secondary" type="button" id="financeRefresh">Refresh finance data</button></div>
-  <div class="notice" style="margin-bottom:12px">Leadership-only area. Corrections are recorded as new, traceable entries; original payments and fee charges are not overwritten. Test-only records are labelled and excluded from invoice creation. Do not use them for collection.</div>
+  <div class="notice" style="margin-bottom:12px">Leadership-only area. Corrections are recorded as new, traceable entries; original payments and fee charges are not overwritten. Test-only records are excluded from new invoice creation, but the current aggregate totals and family balances still include them. Do not use displayed balances or test receipts for collection until the live records are verified.</div>
   <div id="financeMessage" role="status" style="font-size:13px;margin:8px 0 14px;color:#425466">Finance data has not been loaded yet.</div>
   <div class="cards" style="grid-template-columns:repeat(4,1fr)">
    <div class="card"><div class="label">FEES CHARGED</div><div class="num" id="finCharges">—</div></div>
@@ -679,11 +679,12 @@ load();render();
       $('feeAdjustmentCharge').innerHTML = '<option value="">Select a fee charge</option>' + feeCharges.map(c => {
         const st = studentsById.get(c.student_id);
         const who = st ? st.full_name + ' · ' + st.admission_number : 'Student record';
-        return optionHtml(c.id, who + ' — ' + (c.description || 'Fee') + ' — ' + money(c.amount));
+        const testOnly=['test','demo','sample'].some(word=>String(c.description||'').toLowerCase().includes(word));
+        return optionHtml(c.id, (testOnly?'TEST ONLY — DO NOT COLLECT — ':'') + who + ' — ' + (c.description || 'Fee') + ' — ' + money(c.amount));
       }).join('');
-      $('correctionPayment').innerHTML = '<option value="">Select an original payment</option>' + payments.map(p => optionHtml(p.id, (p.receipt_number || 'No receipt') + ' — ' + (p.payer_name || 'Unknown payer') + ' — ' + money(p.amount))).join('');
+      $('correctionPayment').innerHTML = '<option value="">Select an original payment</option>' + payments.map(p => {const testOnly=String(p.receipt_number||'').toUpperCase().startsWith('ABLA-TEST-');return optionHtml(p.id, (testOnly?'TEST ONLY — DO NOT COLLECT — ':'') + (p.receipt_number || 'No receipt') + ' — ' + (p.payer_name || 'Unknown payer') + ' — ' + money(p.amount));}).join('');
       updateAllocationOptions();
-      message('Finance data loaded. ' + studentRows.length + ' student account(s), ' + payments.length + ' payment(s), and ' + feeCharges.length + ' fee charge(s).', true);
+      const hasTestCharges=feeCharges.some(c=>['test','demo','sample'].some(word=>String(c.description||'').toLowerCase().includes(word)));const hasTestPayments=payments.some(p=>String(p.receipt_number||'').toUpperCase().startsWith('ABLA-TEST-'));message('Finance data loaded. ' + studentRows.length + ' student account(s), ' + payments.length + ' payment(s), and ' + feeCharges.length + ' fee charge(s).' + ((hasTestCharges||hasTestPayments)?' TEST DATA PRESENT: aggregate balances include test entries and must not be used for collection.':'') , true);
     } catch (e) {
       message('Finance data could not be loaded: ' + (e.message || String(e)), false);
     } finally {
