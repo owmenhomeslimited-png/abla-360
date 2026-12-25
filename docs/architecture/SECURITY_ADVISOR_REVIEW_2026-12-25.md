@@ -45,3 +45,20 @@ Parent PWA installation and service-worker display handling are present, but Web
 ## Status
 
 This document records a read-only snapshot and a safe remediation plan. It does not certify the production database as fully secure or ready for unrestricted commercial multi-school deployment.
+
+
+## Targeted parent, guardian and finance function review
+
+A read-only source review was performed for five high-impact SECURITY DEFINER routines. All five set an empty function-level `search_path`; that is positive hardening, but the routines still require caller/ownership and business-rule review.
+
+| Function | Observed safeguards | Follow-up |
+|---|---|---|
+| `create_abla_invoice(...)` | Requires a signed-in user with proprietor, administrator or finance role; validates charge ownership, academic year/term, duplicates and already-invoiced charges. | The function body contains no test/demo-record guard. Add server-side test-record exclusion only after migration history and accounting dependencies are reconciled. |
+| `create_fee_charge_batch(...)` | Requires signed-in authorised finance/leadership staff; validates an active academic term, positive amount, target type and active enrolment. | The function body contains no test/demo-record guard. Verify test/demo pupil exclusion at the database boundary before genuine bulk billing. |
+| `link_parent_account(...)` | Restricts linking to proprietor/administrator and requires the target Auth user to have a verified email or phone. | Confirm guardian ownership, uniqueness and account activation lifecycle as part of the complete parent-onboarding review. |
+| `parent_portal_my_children()` | Resolves children through the signed-in user's active guardian account and guardian-to-student links; filters to active enrolment. | Retain this user-bound filtering and test with two unrelated parent accounts to verify isolation. |
+| `staff_link_guardian_to_student(...)` | Restricts changes to proprietor/administrator, locks and verifies an active pupil, validates guardian input and avoids duplicate relationship rows. | Test primary-guardian changes and concurrent linking in an isolated environment before production hardening. |
+
+**Important finance safeguard:** the two finance routines above do not themselves identify test/demo records in their function bodies. Existing application-side filters must not be treated as the sole protection against test charges being invoiced or new charges being generated. Do not run bulk billing or invoice test records. The required server-side correction remains blocked until the production migration-history mismatch is reconciled and a reviewed migration can be prepared safely.
+
+This is a source-level review, not a penetration test or proof that every caller path is safe.
