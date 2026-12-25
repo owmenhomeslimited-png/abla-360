@@ -59,7 +59,7 @@ main{max-width:1100px;margin:22px auto;padding:0 16px 40px}.panel{background:#ff
  const money=v=>'GHS'+Number(v||0).toLocaleString('en-GH',{minimumFractionDigits:2,maximumFractionDigits:2});
  const isTestLabel=v=>/\b(test|demo|sample)\b/i.test(String(v||''));
  function invoiceItems(value){if(Array.isArray(value))return value;if(typeof value==='string'){try{const parsed=JSON.parse(value);return Array.isArray(parsed)?parsed:[]}catch(_){return []}}return [];}
- function isTestStudentRecord(row){return /^ABLA-TEST-/i.test(String(row?.admission_number||''));}
+ function isTestStudentRecord(row){return isTestLabel(row?.admission_number)||isTestLabel(row?.full_name);}
  function isTestInvoice(row){return isTestStudentRecord(row)||invoiceItems(row?.invoice_items).some(item=>isTestLabel(item.description||item.fee_description||item.charge_category));}
  function isTestReceipt(row){return String(row?.receipt_number||'').toUpperCase().startsWith('ABLA-TEST-')||(row?.children_and_allocations||[]).some(item=>isTestStudentRecord(item)||isTestLabel(item.fee_description||item.description));}
  const date=v=>{if(!v)return 'Not recorded';const d=new Date(v);return Number.isNaN(d.getTime())?'Not recorded':d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});};
