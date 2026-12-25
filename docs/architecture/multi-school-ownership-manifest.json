@@ -12,11 +12,11 @@
     "database_mutated": false,
     "classification_policy": "Only clearly identifiable ownership is assigned. Ambiguous tables remain needs_review; no tenant ownership is inferred from naming alone.",
     "refresh_required_before_migration": true,
-    "catalogue_export_executed": false,
+    "catalogue_export_executed": true,
     "catalogue_export_scope": "PostgreSQL catalogues for public and abla_private; storage inventory and Edge Function metadata captured separately.",
     "catalogue_inventory_reconciled": true,
-    "full_definition_export_executed": false,
-    "note": "Live catalogue sections were queried and reconciled into this manifest. The repeatable full-definition SQL export was updated but has not yet been run and saved as one complete JSON payload."
+    "full_definition_export_executed": true,
+    "note": "The full read-only PostgreSQL catalogue export was executed on 2026-12-25 and committed as JSON shards under docs/architecture/catalogue-export-2026-12-25/. Component checks and the full export reconcile to 70 base tables, 1,072 relation columns, 481 constraints, 170 foreign keys, 118 RLS policies, 25 views, 131 functions, 109 SECURITY DEFINER functions, 101 triggers and 217 indexes."
   },
   "verified_counts": {
     "public_base_tables": 61,
@@ -329,10 +329,9 @@
     "A synthetic second-school pilot passes before production onboarding."
   ],
   "limitations": [
-    "This version serialises per-table column counts, constraint counts, foreign-key counts, RLS state, policy counts, direct anon/authenticated/PUBLIC table grant roles, and proposed ownership class for all 70 base tables.",
-    "The companion read-only SQL exporter is the reproducible source for full column definitions, constraint definitions, RLS policy expressions, view definitions, function bodies/configuration/ACLs, trigger definitions, indexes, table/routine grants and storage bucket/object policy metadata. Its full JSON payload has not yet been executed and committed as one generated file.",
-    "Storage bucket and object policy metadata are captured separately. Supabase Edge Function deployment metadata is captured through the project API, not PostgreSQL catalogues.",
-    "Ownership labels are a first-pass review classification, not an approved migration specification. Any unclassified table must block migration until resolved.",
+    "The generated JSON shards contain the full catalogue definitions returned by the repeatable read-only exporter: relation columns, all PostgreSQL constraints, RLS expressions, view definitions, function definitions/configuration/ACLs, trigger definitions, indexes, table/routine grants and storage bucket/object policy metadata.",
+    "Edge Function deployment metadata is recorded separately in this manifest; Edge Function source code and application source-code call graphs are not part of PostgreSQL catalogue export.",
+    "Ownership labels are a first-pass review classification, not an approved migration specification. Any future schema or application dependency discovered during code review must be added before migration.",
     "Counts are a 2026-12-25 snapshot and must be regenerated immediately before any migration."
   ],
   "table_inventory": [
