@@ -13,6 +13,13 @@ The Supabase Security Advisor reported:
 
 The Performance Advisor also reported foreign-key indexes that may be missing, unused indexes, and multiple permissive policies. These are optimisation candidates, not automatic instructions to change production. Confirm query patterns, constraints and policy semantics before applying changes.
 
+
+## Additional catalog verification
+
+A read-only PostgreSQL catalog check found 107 SECURITY DEFINER functions across `public` and `abla_private`: 75 in `public` are executable by `authenticated`, and none in `public` are executable by `anon`. The inspected functions had an explicit empty `search_path` function setting, which is a useful hardening measure but does not replace per-function authorisation review.
+
+One private-schema trigger function, `abla_private.auto_revoke_student_qr_credentials()`, inherits EXECUTE from the default ACL, but `anon` has no USAGE privilege on `abla_private`; this does not make the function directly reachable through the Data API. It should remain classified as an internal trigger routine unless a reviewed design requires otherwise. This illustrates why advisor/catalog flags must be interpreted alongside schema privileges and actual call paths.
+
 ## Required remediation approach
 
 1. Obtain a trusted backup/export or reviewed schema baseline and reconcile the repository's migration history before schema changes.
