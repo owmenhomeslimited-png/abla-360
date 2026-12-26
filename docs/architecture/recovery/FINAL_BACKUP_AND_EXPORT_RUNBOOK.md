@@ -1,58 +1,71 @@
-# ABLA 360 — final backup and schema-export runbook
+# ABLA 360 — backup, restore rehearsal and migration recovery runbook
 
-This runbook is for the remaining operations that cannot be completed by the currently connected GitHub/Supabase tools.
+Date: 2026-12-26  
+Project: Supabase `ffpxqqwtxfffmvmacweo`  
+Recovery branch: `recovery/live-schema-baseline-2026-12-26`
 
-## Current status
+## Verified encrypted database backup
 
-The live Supabase database was inspected read-only. Recovery evidence is committed on branch `recovery/live-schema-baseline-2026-12-26`.
+The manually triggered GitHub Actions workflow completed successfully.
 
-The connected tools do not expose:
-- a downloadable full database backup (schema + data),
-- a Supabase CLI shell or container runtime,
-- the database password / connection URI needed by `pg_dump`.
+- Workflow: `Secure ABLA 360 database backup`
+- Run: https://github.com/owmenhomeslimited-png/abla-360/actions/runs/52008178689
+- Artifact: `abla-360-encrypted-database-backup`
+- Artifact ID: `17936663236`
+- Size: 2,550,775 bytes
+- Expiry: 2027-01-02 (7-day retention)
+- Contents: `roles.sql.enc`, `schema.sql.enc`, `data.sql.enc`, `declarative-schema.tar.gz.enc`, `SHA256SUMS.txt`
 
-No backup has been claimed or fabricated. Do not treat the JSON catalogue snapshots as a restorable database backup.
+The ZIP was downloaded and inspected. Its SHA-256 is:
 
-## Required full backup\n\nThe linked Supabase organisation is confirmed on the **Free** plan. Supabase's current backup documentation says automatic daily database backups are provided for Pro, Team and Enterprise projects; Free projects should export their own backups using the CLI. Do not upgrade the plan just for this recovery without first comparing cost and alternatives.
+`1e14bd38e2c48c5052a2078bb52fdac1ac70fcdb11d54258e2dddaf4f38dac37`
 
-A manually triggered GitHub Actions workflow has been prepared at `.github/workflows/abla-secure-db-backup.yml`. It uses the GitHub-hosted runner (Docker is available), runs the official Supabase declarative schema export, creates role/schema/data dumps, encrypts each output with OpenSSL, removes plaintext from the runner workspace, and uploads only encrypted files as a one-day artifact. It does not run automatically.\n\nBefore running it, add these two **repository Actions secrets** under GitHub → Settings → Secrets and variables → Actions:\n- `ABLA_DB_URL`: the PostgreSQL connection URI copied securely from Supabase Dashboard → ABLA-360 → Connect.\n- `ABLA_BACKUP_PASSPHRASE`: a randomly generated passphrase of at least 24 characters. Store it separately in a password manager; it is required to decrypt the backup.\n\nNever paste either secret into ChatGPT, commit them to the repository, or print them in workflow logs. The repository is public, so only the encrypted artifact is retained by Actions. Download it within 24 hours and move it to encrypted private storage. Do not leave it as the only backup copy.
+This matches the GitHub Actions upload digest. Each encrypted payload also matches the SHA-256 manifest inside the ZIP.
 
-1. Open Supabase Dashboard → ABLA-360 → Connect and copy a database connection string using a secure session.
-2. Run the Supabase CLI dump commands from the repository root, storing output outside the public repository and encrypting it at rest:
+**The repository owner should download the artifact before expiry and retain it in a second, private, encrypted location.** Keep the database password and backup encryption passphrase separate in a password manager. Do not paste either secret into chat or commit them.
 
-```sh
-supabase db dump --db-url "$SUPABASE_DB_URL" -f /secure-backup/abla-roles.sql --role-only
-supabase db dump --db-url "$SUPABASE_DB_URL" -f /secure-backup/abla-schema.sql
-supabase db dump --db-url "$SUPABASE_DB_URL" -f /secure-backup/abla-data.sql --use-copy --data-only
-```
+## Backup scope and cautions
 
-3. Keep all three files in encrypted, access-controlled storage. The data dump may contain pupil/guardian personal information and authentication-related records. Never commit it to GitHub.
-4. Record backup date, Postgres version (17.12), file sizes and SHA-256 checksums in a private backup log.
-5. Verify the files can be read and restore them only into an isolated test database, never over production.
+- The workflow exports database roles, schema, data and a Supabase CLI declarative schema snapshot.
+- Supabase-managed Auth and Storage content is not included in these database dump commands. Separate recovery arrangements are required for Auth users/settings and Storage objects.
+- The data-only dump emitted circular foreign-key warnings for `chart_of_accounts` and `journal_entries`. A restore rehearsal must explicitly handle those dependencies, for example by using a controlled restore sequence and trigger handling in a disposable test database.
+- Plaintext dumps were removed from the GitHub runner after encryption.
+- The workflow did not execute SQL writes, migrations, resets or restores against production.
 
-## Declarative schema export
+## Safe restore rehearsal — not yet completed
 
-With the CLI authenticated and the project linked, from the repository root:
+1. Download the encrypted artifact from the Actions run above.
+2. Verify the ZIP SHA-256 against the value recorded above.
+3. In a private working directory, extract the ZIP and verify each encrypted file against `SHA256SUMS.txt`.
+4. Decrypt the files using the separate `ABLA_BACKUP_PASSPHRASE` stored in the password manager. Never put the passphrase in shell history, logs or Git.
+5. Start a disposable PostgreSQL/Supabase test environment that matches PostgreSQL 17.12 and the required extensions. Do not use the production project.
+6. Restore roles and schema into the disposable environment first. Resolve any platform-specific dependencies such as Supabase Auth functions/extensions using the local Supabase stack rather than copying production Auth data.
+7. Restore data using a documented method that handles circular foreign keys in `chart_of_accounts` and `journal_entries`. Do not assume a simple data-only replay will work.
+8. Compare object counts and definitions against the committed catalogue evidence: tables, views, functions, policies, triggers, constraints, indexes, grants, sequences and extensions.
+9. Run application-level smoke tests for staff sign-in, Student Registry read access, attendance QR flows, timetable, lesson plans, family/guardian access and finance read-only views.
+10. Record test results, unresolved gaps and checksums. Destroy the disposable environment after the rehearsal.
 
-```sh
-supabase db schema declarative generate --remote
-```
+No restore has yet been attempted. A successful encrypted upload is not proof that the database can be restored.
 
-This exports schema files under `supabase/schemas/`; it does not export table data and does not reconstruct the original historical migration sequence.
+## Declarative schema and migration recovery
 
-Commit the export to the recovery branch only after checking for secrets, unexpected data literals, and unintended changes. Do not run declarative `sync` against the incomplete historical migration chain.
+The encrypted archive contains the Supabase CLI declarative schema output. It represents current schema state; it does not reproduce the historical sequence of migrations.
 
-## Historical migrations
+The 21 missing historical versions and four candidate filename mismatches are assessed in `docs/architecture/MIGRATION_RECONSTRUCTION_ASSESSMENT_2026-12-26.md`.
 
-The 21 missing migration versions are documented in `MIGRATION_RECOVERY_WORKLOG_2026-12-26.md`. The captured live object definitions can guide reconstruction, but they cannot prove the exact historical SQL or ordering. Any reconstructed migrations must be labelled as reconstructed and tested against a clean isolated Postgres/Supabase instance.
+Do not fabricate original SQL from final-state metadata. Build a separately labelled current-state baseline only after the declarative export has been privately decrypted, reviewed, reconciled with the existing migrations and tested in isolation. The Ghana curriculum seed migration requires verified row data; do not invent subject rows.
 
 ## Production safety
 
-Do not run any of the following against production as part of recovery:
+Do not run any of the following against production as part of this recovery:
 - `supabase db reset`
 - `supabase db push`
 - `supabase migration repair`
 - reconstructed or guessed DDL
-- a restore operation
+- restore operations
 
-Production migration history and school data must remain unchanged until a verified, backed-up, tested recovery plan exists.
+Keep all 36 existing production migration-history records intact until a fully reviewed, backed-up and tested recovery plan exists.
+
+## Repository confidentiality
+
+The GitHub repository is currently public. The recovery branch and draft PR expose detailed schema, RLS policies, grants, database function definitions and Edge Function source. They do not include pupil row data or credentials, but they disclose internal application architecture. Do not commit decrypted dumps, student/guardian records, database passwords, service-role keys or backup passphrases. Review repository visibility and the recovery PR contents before further publication.
