@@ -124,7 +124,7 @@ jobs:
           print('Local references are valid across repository HTML pages.')
           PY
 
-      - name: Verify test-batch invoice safeguards
+      - name: Verify committed database catalogue export\n        run: node scripts/verify-catalogue-export.mjs\n\n      - name: Verify test-batch invoice safeguards
         shell: bash
         run: |
           node <<'NODE'
