@@ -1,0 +1,576 @@
+[
+  {
+    "items": [
+      {
+        "name": "attendance_record_events",
+        "schema": "abla_private",
+        "type_kind": "c",
+        "definition": "abla_private.attendance_record_events"
+      },
+      {
+        "name": "attendance_records",
+        "schema": "abla_private",
+        "type_kind": "c",
+        "definition": "abla_private.attendance_records"
+      },
+      {
+        "name": "attendance_settings",
+        "schema": "abla_private",
+        "type_kind": "c",
+        "definition": "abla_private.attendance_settings"
+      },
+      {
+        "name": "attendance_station_operators",
+        "schema": "abla_private",
+        "type_kind": "c",
+        "definition": "abla_private.attendance_station_operators"
+      },
+      {
+        "name": "attendance_stations",
+        "schema": "abla_private",
+        "type_kind": "c",
+        "definition": "abla_private.attendance_stations"
+      },
+      {
+        "name": "class_master",
+        "schema": "abla_private",
+        "type_kind": "c",
+        "definition": "abla_private.class_master"
+      },
+      {
+        "name": "class_teacher_assignments",
+        "schema": "abla_private",
+        "type_kind": "c",
+        "definition": "abla_private.class_teacher_assignments"
+      },
+      {
+        "name": "student_qr_credential_events",
+        "schema": "abla_private",
+        "type_kind": "c",
+        "definition": "abla_private.student_qr_credential_events"
+      },
+      {
+        "name": "student_qr_credentials",
+        "schema": "abla_private",
+        "type_kind": "c",
+        "definition": "abla_private.student_qr_credentials"
+      },
+      {
+        "name": "academic_assessment_configs",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "academic_assessment_configs"
+      },
+      {
+        "name": "academic_class_teacher_assignments",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "academic_class_teacher_assignments"
+      },
+      {
+        "name": "academic_classes",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "academic_classes"
+      },
+      {
+        "name": "academic_report_card_details",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "academic_report_card_details"
+      },
+      {
+        "name": "academic_subject_results",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "academic_subject_results"
+      },
+      {
+        "name": "academic_subject_teacher_assignments",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "academic_subject_teacher_assignments"
+      },
+      {
+        "name": "academic_terms",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "academic_terms"
+      },
+      {
+        "name": "accounting_event_queue",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "accounting_event_queue"
+      },
+      {
+        "name": "accounting_periods",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "accounting_periods"
+      },
+      {
+        "name": "accounting_source_exclusions",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "accounting_source_exclusions"
+      },
+      {
+        "name": "accounting_years",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "accounting_years"
+      },
+      {
+        "name": "announcement_notification_attempts",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "announcement_notification_attempts"
+      },
+      {
+        "name": "announcement_notification_deliveries",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "announcement_notification_deliveries"
+      },
+      {
+        "name": "announcement_recipients",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "announcement_recipients"
+      },
+      {
+        "name": "audit_logs",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "audit_logs"
+      },
+      {
+        "name": "balance_sheet_account_activity",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "balance_sheet_account_activity"
+      },
+      {
+        "name": "balance_sheet_account_summary",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "balance_sheet_account_summary"
+      },
+      {
+        "name": "bank_reconciliation_matches",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "bank_reconciliation_matches"
+      },
+      {
+        "name": "bank_reconciliation_statement_activity",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "bank_reconciliation_statement_activity"
+      },
+      {
+        "name": "bank_reconciliation_statement_summary",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "bank_reconciliation_statement_summary"
+      },
+      {
+        "name": "bank_reconciliation_unmatched_cashbook",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "bank_reconciliation_unmatched_cashbook"
+      },
+      {
+        "name": "bank_statement_imports",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "bank_statement_imports"
+      },
+      {
+        "name": "bank_statement_transactions",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "bank_statement_transactions"
+      },
+      {
+        "name": "cashbook_account_activity",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "cashbook_account_activity"
+      },
+      {
+        "name": "cashbook_running_balances",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "cashbook_running_balances"
+      },
+      {
+        "name": "chart_of_accounts",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "chart_of_accounts"
+      },
+      {
+        "name": "class_subjects",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "class_subjects"
+      },
+      {
+        "name": "class_timetable_entries",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "class_timetable_entries"
+      },
+      {
+        "name": "class_timetables",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "class_timetables"
+      },
+      {
+        "name": "combined_class_timetable_classes",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "combined_class_timetable_classes"
+      },
+      {
+        "name": "combined_class_timetable_sessions",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "combined_class_timetable_sessions"
+      },
+      {
+        "name": "curriculum_frameworks",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "curriculum_frameworks"
+      },
+      {
+        "name": "curriculum_subjects",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "curriculum_subjects"
+      },
+      {
+        "name": "family_financial_balances",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "family_financial_balances"
+      },
+      {
+        "name": "fee_charge_adjustments",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "fee_charge_adjustments"
+      },
+      {
+        "name": "fee_charge_batches",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "fee_charge_batches"
+      },
+      {
+        "name": "fee_charge_outstanding_details",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "fee_charge_outstanding_details"
+      },
+      {
+        "name": "fee_charges",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "fee_charges"
+      },
+      {
+        "name": "financial_system_settings",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "financial_system_settings"
+      },
+      {
+        "name": "general_ledger_account_activity",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "general_ledger_account_activity"
+      },
+      {
+        "name": "general_ledger_trial_balance",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "general_ledger_trial_balance"
+      },
+      {
+        "name": "general_ledger_trial_balance_summary",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "general_ledger_trial_balance_summary"
+      },
+      {
+        "name": "guardian_accounts",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "guardian_accounts"
+      },
+      {
+        "name": "guardian_notification_consent_events",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "guardian_notification_consent_events"
+      },
+      {
+        "name": "guardian_notification_preferences",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "guardian_notification_preferences"
+      },
+      {
+        "name": "guardians",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "guardians"
+      },
+      {
+        "name": "income_statement_account_activity",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "income_statement_account_activity"
+      },
+      {
+        "name": "income_statement_summary",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "income_statement_summary"
+      },
+      {
+        "name": "invoice_financial_details",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "invoice_financial_details"
+      },
+      {
+        "name": "invoice_items",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "invoice_items"
+      },
+      {
+        "name": "invoices",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "invoices"
+      },
+      {
+        "name": "journal_entries",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "journal_entries"
+      },
+      {
+        "name": "journal_lines",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "journal_lines"
+      },
+      {
+        "name": "lesson_plan_reviews",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "lesson_plan_reviews"
+      },
+      {
+        "name": "lesson_plans",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "lesson_plans"
+      },
+      {
+        "name": "live_desk_management_messages",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "live_desk_management_messages"
+      },
+      {
+        "name": "live_desk_system_messages",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "live_desk_system_messages"
+      },
+      {
+        "name": "parent_announcement_reads",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "parent_announcement_reads"
+      },
+      {
+        "name": "parent_message_reads",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "parent_message_reads"
+      },
+      {
+        "name": "parent_message_threads",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "parent_message_threads"
+      },
+      {
+        "name": "parent_messages",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "parent_messages"
+      },
+      {
+        "name": "payment_allocation_reversals",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "payment_allocation_reversals"
+      },
+      {
+        "name": "payment_allocations",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "payment_allocations"
+      },
+      {
+        "name": "payment_reversals",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "payment_reversals"
+      },
+      {
+        "name": "payments",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "payments"
+      },
+      {
+        "name": "school_announcements",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "school_announcements"
+      },
+      {
+        "name": "school_calendar_approved_instructional_days",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "school_calendar_approved_instructional_days"
+      },
+      {
+        "name": "school_calendar_day_confirmations",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "school_calendar_day_confirmations"
+      },
+      {
+        "name": "school_calendar_days",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "school_calendar_days"
+      },
+      {
+        "name": "school_calendar_events",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "school_calendar_events"
+      },
+      {
+        "name": "school_calendar_parent_events",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "school_calendar_parent_events"
+      },
+      {
+        "name": "school_daily_collections",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "school_daily_collections"
+      },
+      {
+        "name": "school_expense_category_summary",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "school_expense_category_summary"
+      },
+      {
+        "name": "school_expense_summary",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "school_expense_summary"
+      },
+      {
+        "name": "school_expenses",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "school_expenses"
+      },
+      {
+        "name": "school_fee_financial_summary",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "school_fee_financial_summary"
+      },
+      {
+        "name": "school_monthly_expense_reports",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "school_monthly_expense_reports"
+      },
+      {
+        "name": "school_termly_fee_reports",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "school_termly_fee_reports"
+      },
+      {
+        "name": "school_timetable_periods",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "school_timetable_periods"
+      },
+      {
+        "name": "staff_profiles",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "staff_profiles"
+      },
+      {
+        "name": "student_financial_balances",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "student_financial_balances"
+      },
+      {
+        "name": "student_guardians",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "student_guardians"
+      },
+      {
+        "name": "students",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "students"
+      },
+      {
+        "name": "tuition_income_recognition_ledger",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "tuition_income_recognition_ledger"
+      },
+      {
+        "name": "tuition_income_recognition_schedule",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "tuition_income_recognition_schedule"
+      },
+      {
+        "name": "tuition_income_recognition_snapshots",
+        "schema": "public",
+        "type_kind": "c",
+        "definition": "tuition_income_recognition_snapshots"
+      }
+    ]
+  }
+]
