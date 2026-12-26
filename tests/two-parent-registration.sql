@@ -47,12 +47,18 @@ CREATE TABLE public.student_guardians (
 
 CREATE OR REPLACE FUNCTION public.has_staff_role(required_roles text[])
 RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=''
-AS $$ SELECT current_setting('test.staff_role', true) = 'true' $$;
+AS $$ SELECT current_setting('test.staff_role', true) = ANY(required_roles) $$;
 
 \i supabase/migrations/20261226000100_add_two_parent_registration.sql
 
+ALTER TABLE public.student_guardians ENABLE ROW LEVEL SECURITY;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.student_guardians TO authenticated;
+CREATE POLICY student_guardians_authorised_read ON public.student_guardians FOR SELECT TO authenticated USING (public.has_staff_role(ARRAY['proprietor','administrator','finance']::text[]));
+CREATE POLICY student_guardians_authorised_delete ON public.student_guardians FOR DELETE TO authenticated USING (public.has_staff_role(ARRAY['proprietor','administrator']::text[]));
+\i supabase/migrations/20261226162000_restrict_student_guardian_link_writes.sql
+
 SELECT set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
-SELECT set_config('test.staff_role','true',true);
+SELECT set_config('test.staff_role','proprietor',true);
 
 DO $$
 DECLARE
@@ -100,7 +106,7 @@ BEGIN
   IF NOT (SELECT is_primary FROM public.student_guardians WHERE student_id=v_student AND guardian_id=v_father) THEN RAISE EXCEPTION 'Father should be primary when he is the only supplied parent'; END IF;
 END $$;
 
-SELECT set_config('test.staff_role','false',true);
+SELECT set_config('test.staff_role','teacher',true);
 DO $$
 DECLARE v_blocked boolean := false;
 BEGIN
@@ -113,6 +119,59 @@ BEGIN
   IF NOT v_blocked THEN RAISE EXCEPTION 'Unauthorised registration was not blocked'; END IF;
   IF EXISTS (SELECT 1 FROM public.students WHERE admission_number='TEST-UNAUTH') THEN
     RAISE EXCEPTION 'Unauthorised pupil record was created';
+  END IF;
+END $$;
+
+
+-- Verify that finance retains read access but cannot add or change family links.
+INSERT INTO public.students(admission_number,full_name) VALUES('TEST-RLS-001','RLS Pupil') RETURNING id \gset pupil_
+SELECT set_config('test.student_id', :'pupil_id', true);
+INSERT INTO public.guardians(full_name,relationship) VALUES('RLS Guardian One','Mother') RETURNING id \gset guardian_one_
+SELECT set_config('test.guardian_one_id', :'guardian_one_id', true);
+INSERT INTO public.guardians(full_name,relationship) VALUES('RLS Guardian Two','Father') RETURNING id \gset guardian_two_
+SELECT set_config('test.guardian_two_id', :'guardian_two_id', true);
+INSERT INTO public.student_guardians(student_id,guardian_id,is_primary)
+VALUES (:'pupil_id', :'guardian_one_id', true);
+
+SELECT set_config('test.staff_role','finance',true);
+SET ROLE authenticated;
+DO $$
+DECLARE v_blocked boolean := false; v_rows integer;
+BEGIN
+  IF (SELECT count(*) FROM public.student_guardians) < 1 THEN
+    RAISE EXCEPTION 'Finance role should retain read access to family links';
+  END IF;
+  BEGIN
+    INSERT INTO public.student_guardians(student_id,guardian_id,is_primary)
+    VALUES (current_setting('test.student_id')::uuid, current_setting('test.guardian_two_id')::uuid, false);
+  EXCEPTION WHEN insufficient_privilege THEN v_blocked := true;
+  END;
+  IF NOT v_blocked THEN RAISE EXCEPTION 'Finance role was able to create a family link'; END IF;
+
+  UPDATE public.student_guardians
+  SET is_primary=false
+  WHERE student_id=current_setting('test.student_id')::uuid AND guardian_id=current_setting('test.guardian_one_id')::uuid;
+  GET DIAGNOSTICS v_rows = ROW_COUNT;
+  IF v_rows <> 0 THEN RAISE EXCEPTION 'Finance role was able to update a family link'; END IF;
+END $$;
+RESET ROLE;
+
+SELECT set_config('test.staff_role','administrator',true);
+SET ROLE authenticated;
+INSERT INTO public.student_guardians(student_id,guardian_id,is_primary)
+VALUES (current_setting('test.student_id')::uuid, current_setting('test.guardian_two_id')::uuid, false);
+UPDATE public.student_guardians
+SET is_primary=false
+WHERE student_id=current_setting('test.student_id')::uuid AND guardian_id=current_setting('test.guardian_one_id')::uuid;
+RESET ROLE;
+
+DO $$
+BEGIN
+  IF (SELECT count(*) FROM public.student_guardians WHERE student_id=current_setting('test.student_id')::uuid) <> 2 THEN
+    RAISE EXCEPTION 'Administrator should be able to maintain family links';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.student_guardians WHERE student_id=current_setting('test.student_id')::uuid AND guardian_id=current_setting('test.guardian_one_id')::uuid AND is_primary) THEN
+    RAISE EXCEPTION 'Administrator update did not apply';
   END IF;
 END $$;
 

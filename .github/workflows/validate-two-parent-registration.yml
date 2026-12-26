@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'supabase/migrations/20261226000100_add_two_parent_registration.sql'
+      - 'supabase/migrations/20261226162000_restrict_student_guardian_link_writes.sql'
       - 'tests/two-parent-registration.sql'
       - '.github/workflows/validate-two-parent-registration.yml'
   push:
