@@ -62,3 +62,15 @@ A read-only source review was performed for five high-impact SECURITY DEFINER ro
 **Important finance safeguard:** the two finance routines above do not themselves identify test/demo records in their function bodies. Existing application-side filters must not be treated as the sole protection against test charges being invoiced or new charges being generated. Do not run bulk billing or invoice test records. The required server-side correction remains blocked until the production migration-history mismatch is reconciled and a reviewed migration can be prepared safely.
 
 This is a source-level review, not a penetration test or proof that every caller path is safe.
+
+
+## Follow-up: test-marked fee batches and invoice selection
+
+A further read-only data check found one fee-charge batch marked as test/demo/sample, with one linked fee charge and one existing invoice linked to that test-marked source. The fee-charge table has no dedicated `is_test` flag; the current operational marker is carried by batch metadata and/or charge descriptions. This makes it important to inspect the linked batch, not only the charge description.
+
+The invoice selection code previously filtered test labels from each charge description, but did not inspect `fee_charge_batches.description` or `batch_reference`. A small application-side correction is being prepared in the invoice and family-statement pages to:
+- fetch the linked fee-batch marker for each charge;
+- hide charges whose own description or linked batch description/reference is marked test/demo/sample; and
+- flag invoices whose linked invoice items originate from a test-marked fee batch.
+
+This is an additional user-interface safeguard only. It does **not** replace a database-side validation in `create_abla_invoice`, which remains a required follow-up after migration-history reconciliation. The current invoice view exposes `invoice_id` as its key; the client-side test-invoice matching uses that key.
