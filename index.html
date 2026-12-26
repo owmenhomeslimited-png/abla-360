@@ -127,7 +127,8 @@ filter:drop-shadow(0 1px 3px #0008);pointer-events:none}
    <div class="field"><label style="display:flex;align-items:center;gap:9px;font-weight:600"><input id="familyMakePrimary" type="checkbox" style="width:auto"> Make this guardian the primary contact for each selected pupil</label><small style="color:#728092">Leave unticked to add this guardian without changing an existing primary contact.</small></div>
    <div class="formactions"><button class="gold" id="familyLinkSubmit" type="submit">Link guardian to selected pupils</button></div>
   </form>
-  <div id="familyLinkStatus" role="status" aria-live="polite" class="notice" style="margin-top:12px">Family links will appear here after the cloud records load.</div>
+  <div id="familyLinkedSummary" class="notice" style="margin-top:12px" aria-live="polite">Loading family relationships from the cloud…</div>
+  <div id="familyLinkStatus" role="status" aria-live="polite" class="notice" style="margin-top:8px">Ready to manage family links.</div>
   <div class="panel" style="padding:12px;margin-top:12px">
    <div class="panelhead"><h3>Pupils without a guardian</h3><span class="pill" id="familyUnlinkedCount">0</span></div>
    <div id="familyUnlinkedList" style="font-size:13px;color:#728092">Loading family links…</div>
@@ -679,6 +680,25 @@ window.addEventListener('abla:students-updated', event => {
             familyEscape(s.admission_number) + ' · ' + familyEscape(s.class_name || '') +
             (linked ? ' · ' + linked + ' guardian(s)' : ' · No guardian') + '</option>';
         }).join('');
+    }
+    const linkedPupils = familyStudents.filter(s => familyLinks.some(l => l.student_id === s.id));
+    const linkedSummary = $('familyLinkedSummary');
+    if (linkedSummary) {
+      const guardianById = new Map(cloudGuardians.map(g => [g.id, g]));
+      const linkCount = familyLinks.filter(l => familyStudents.some(s => s.id === l.student_id)).length;
+      linkedSummary.innerHTML = linkedPupils.length
+        ? '<strong>' + linkedPupils.length + ' of ' + familyStudents.length + ' active pupils have guardian links</strong> · ' +
+          linkCount + ' relationship(s) recorded.' +
+          '<div style="margin-top:8px">' + linkedPupils.slice().sort((a,b) => (a.full_name || '').localeCompare(b.full_name || '')).map(s => {
+            const names = familyLinks.filter(l => l.student_id === s.id).map(l => {
+              const g = guardianById.get(l.guardian_id);
+              return g ? familyEscape(g.full_name || 'Unnamed guardian') + (l.is_primary ? ' <span style="color:#19845a">(Primary)</span>' : '') : '';
+            }).filter(Boolean);
+            return '<div style="padding:6px 0;border-top:1px solid #e7edf2"><strong>' + familyEscape(s.full_name) +
+              '</strong> <span style="color:#728092">· ' + familyEscape(s.admission_number) + '</span><div>' +
+              (names.join(' · ') || 'Guardian record unavailable') + '</div></div>';
+          }).join('') + '</div>'
+        : 'No guardian relationships are currently linked to active pupils.';
     }
     const count = $('familyLinkPupilCount');
     if (count) count.textContent = familyStudents.length + ' active pupils';
