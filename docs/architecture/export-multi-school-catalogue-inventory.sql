@@ -116,6 +116,82 @@ select jsonb_build_object(
         'policy',policyname,'command',cmd,'roles',roles,'using',qual,'with_check',with_check
       ) order by policyname) from pg_policies where schemaname='storage' and tablename='objects'),'[]'::jsonb)
     )
+  ),
+  'extensions', (
+    select coalesce(jsonb_agg(jsonb_build_object('name',e.extname,'version',e.extversion,'schema',n.nspname) order by e.extname),'[]'::jsonb)
+    from pg_extension e join pg_namespace n on n.oid=e.extnamespace
+  ),
+  'custom_types', (
+    select coalesce(jsonb_agg(jsonb_build_object(
+      'schema',n.nspname,'name',t.typname,'kind',t.typtype,
+      'definition',case
+        when t.typtype='e' then (select jsonb_agg(en.enumlabel order by en.enumsortorder) from pg_enum en where en.enumtypid=t.oid)
+        when t.typtype='d' then jsonb_build_object('base_type',format_type(t.typbasetype,t.typtypmod),'not_null',t.typnotnull,'default',t.typdefault)
+        when t.typtype='r' then jsonb_build_object('subtype',format_type(r.rngsubtype,null))
+        else null end
+    ) order by n.nspname,t.typname),'[]'::jsonb)
+    from pg_type t join pg_namespace n on n.oid=t.typnamespace
+    left join pg_range r on r.rngtypid=t.oid
+    where n.nspname in ('public','abla_private') and t.typtype in ('e','d','r')
+  ),
+  'sequences', (
+    select coalesce(jsonb_agg(jsonb_build_object(
+      'schema',n.nspname,'name',c.relname,'owner',pg_get_userbyid(c.relowner),
+      'owned_by_table',(select jsonb_build_object('schema',tn.nspname,'table',tc.relname,'column',a.attname,'dependency_type',d.deptype)
+        from pg_depend d join pg_class tc on tc.oid=d.refobjid join pg_namespace tn on tn.oid=tc.relnamespace
+        join pg_attribute a on a.attrelid=tc.oid and a.attnum=d.refobjsubid
+        where d.objid=c.oid and d.classid='pg_class'::regclass and d.refclassid='pg_class'::regclass and d.deptype in ('a','i') limit 1),
+      'options',jsonb_build_object('start',s.seqstart,'increment',s.seqincrement,'min',s.seqmin,'max',s.seqmax,'cache',s.seqcache,'cycle',s.seqcycle)
+    ) order by n.nspname,c.relname),'[]'::jsonb)
+    from pg_class c join pg_namespace n on n.oid=c.relnamespace join pg_sequence s on s.seqrelid=c.oid
+    where n.nspname in ('public','abla_private') and c.relkind='S'
+  ),
+  'relation_owners', (
+    select coalesce(jsonb_agg(jsonb_build_object('schema',n.nspname,'name',c.relname,'kind',c.relkind,'owner',pg_get_userbyid(c.relowner),'options',c.reloptions)
+      order by n.nspname,c.relname),'[]'::jsonb)
+    from pg_class c join pg_namespace n on n.oid=c.relnamespace
+    where n.nspname in ('public','abla_private') and c.relkind in ('r','p','v','m','S')
+  ),
+  'generated_identity_columns', (
+    select coalesce(jsonb_agg(jsonb_build_object(
+      'schema',table_schema,'table',table_name,'column',column_name,
+      'identity',is_identity,'identity_generation',identity_generation,
+      'generated',is_generated,'generation_expression',generation_expression,'default',column_default
+    ) order by table_schema,table_name,ordinal_position),'[]'::jsonb)
+    from information_schema.columns
+    where table_schema in ('public','abla_private') and (is_identity='YES' or is_generated<>'NEVER')
+  ),
+  'materialized_views', (
+    select coalesce(jsonb_agg(jsonb_build_object('schema',n.nspname,'name',c.relname,'definition',pg_get_viewdef(c.oid,true))
+      order by n.nspname,c.relname),'[]'::jsonb)
+    from pg_class c join pg_namespace n on n.oid=c.relnamespace
+    where n.nspname in ('public','abla_private') and c.relkind='m'
+  ),
+  'event_triggers', (
+    select coalesce(jsonb_agg(jsonb_build_object('name',e.evtname,'event',e.evtevent,'enabled',e.evtenabled,'function_schema',n.nspname,'function',p.proname)
+      order by e.evtname),'[]'::jsonb)
+    from pg_event_trigger e join pg_proc p on p.oid=e.evtfoid join pg_namespace n on n.oid=p.pronamespace
+  ),
+  'publications', (
+    select coalesce(jsonb_agg(jsonb_build_object(
+      'name',p.pubname,'all_tables',p.puballtables,'insert',p.pubinsert,'update',p.pubupdate,'delete',p.pubdelete,'truncate',p.pubtruncate,
+      'tables',(select coalesce(jsonb_agg(jsonb_build_object('schema',pt.schemaname,'table',pt.tablename) order by pt.schemaname,pt.tablename),'[]'::jsonb)
+        from pg_publication_tables pt where pt.pubname=p.pubname)
+    ) order by p.pubname),'[]'::jsonb)
+    from pg_publication p
+  ),
+  'schema_privileges', (
+    select coalesce(jsonb_agg(jsonb_build_object('schema',n.nspname,'role',r.rolname,
+      'usage',has_schema_privilege(r.oid,n.oid,'USAGE'),'create',has_schema_privilege(r.oid,n.oid,'CREATE'))
+      order by n.nspname,r.rolname),'[]'::jsonb)
+    from pg_namespace n cross join pg_roles r
+    where n.nspname in ('public','abla_private') and r.rolname in ('anon','authenticated','service_role','postgres','supabase_admin')
+  ),
+  'default_privileges', (
+    select coalesce(jsonb_agg(jsonb_build_object('schema',coalesce(n.nspname,'<global>'),
+      'owner',pg_get_userbyid(d.defaclrole),'object_type',d.defaclobjtype,'acl',d.defaclacl::text)
+      order by coalesce(n.nspname,''),d.defaclobjtype,pg_get_userbyid(d.defaclrole)),'[]'::jsonb)
+    from pg_default_acl d left join pg_namespace n on n.oid=d.defaclnamespace
   )
 ) as abla_catalogue_inventory;
 
