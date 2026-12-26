@@ -259,7 +259,7 @@ function render(){
   return queryTokens.every(token => searchable.includes(token));
  }).sort((a,b)=>(a.fullName || '').localeCompare(b.fullName || ''));
  $('shown').textContent=list.length+' record'+(list.length===1?'':'s');
- $('studentRows').innerHTML=list.map(s=>`<tr><td><div style="display:flex;align-items:center;gap:9px"><img class="student-photo" src="${esc(window.ablaStudentPhotoUrls?.[s.id]||'')}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'"><div><strong>${esc(s.fullName)}</strong><br><span style="color:#728092">${esc(s.parentName||'Parent not recorded')}</span></div></div></td><td>${esc(s.admission)}</td><td>${esc(s.className)}</td><td>${dateText(s.dob)}</td><td><span class="pill ${s.status==='Active'?'active':''}">${esc(s.status||'Active')}</span></td><td><button class="secondary viewBtn" data-id="${esc(s.id)}">View</button></td></tr>`).join('');
+ $('studentRows').innerHTML=list.map(s=>`<tr><td><div style="display:flex;align-items:center;gap:9px"><img class="student-photo" src="${esc(window.ablaStudentPhotoUrls?.[s.id]||'')}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'"><div><strong>${esc(s.fullName)}</strong><br><span style="color:#728092">${esc([s.mother?.full_name,s.father?.full_name].filter(Boolean).join(' · ')||s.parentName||'Parent not recorded')}</span></div></div></td><td>${esc(s.admission)}</td><td>${esc(s.className)}</td><td>${dateText(s.dob)}</td><td><span class="pill ${s.status==='Active'?'active':''}">${esc(s.status||'Active')}</span></td><td><button class="secondary viewBtn" data-id="${esc(s.id)}">View</button></td></tr>`).join('');
  $('empty').style.display=list.length?'none':'block';
  const b=students.map(s=>({...s,days:daysToBirthday(s.dob)})).filter(s=>s.status==='Active'&&s.days!==null&&s.days<=30).sort((a,b)=>a.days-b.days);
  $('birthdayRows').innerHTML=b.length?b.map(s=>`<div class="birthday"><b>${esc(s.fullName)}</b><small>${s.days===0?'Birthday today':s.days===1?'Tomorrow':'In '+s.days+' days'} · ${dateText(s.dob).replace(/,\s*\d{4}$/,'')}</small><div style="margin-top:7px"><span class="pill">Turning ${esc(ageOnNextBirthday(s.dob))}</span></div></div>`).join(''):'<div class="empty">No upcoming birthdays recorded. Add dates of birth to see the birthday calendar.</div>';
@@ -274,7 +274,7 @@ function info(label,value){return `<div class="info"><small>${esc(label)}</small
 function showProfile(id){const s=students.find(x=>x.id===id);if(!s)return;selectedId=id;
 $('profileContent').innerHTML=`<div style="margin-bottom:14px"><div class="eyebrow">${esc(s.admission)} · ${esc(s.status)}</div><h2 style="margin:4px 0;color:#10243a">${esc(s.fullName)}</h2><span class="pill">${esc(s.className)}</span></div>
 <div class="eyebrow" style="margin:14px 0 8px">Student identity</div><div class="profilegrid">${info('Date of birth',dateText(s.dob))}${info('Gender',s.gender)}${info('Date admitted',dateText(s.admissionDate))}${info('Age',s.dob?(()=>{let n=new Date(),d=new Date(s.dob+'T12:00:00');let a=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))a--;return a+' years'} )():'Not recorded')}</div>
-<div class="eyebrow" style="margin:16px 0 8px">Parent / guardian</div><div class="profilegrid">${info('Name',s.parentName)}${info('Relationship',s.relationship)}${info('Primary phone',s.phone)}${info('Alternative phone',s.phone2)}${info('Address',s.address)}</div>
+<div class="eyebrow" style="margin:16px 0 8px">Parent / guardian contacts</div><div class="profilegrid">${info('Mother',s.mother?.full_name)}${info('Mother phone',s.mother?.phone)}${info('Mother alternative phone',s.mother?.alternative_phone)}${info('Mother email',s.mother?.email)}${info('Father',s.father?.full_name)}${info('Father phone',s.father?.phone)}${info('Father alternative phone',s.father?.alternative_phone)}${info('Father email',s.father?.email)}${info('Residential address',s.mother?.address||s.father?.address||s.address)}</div>
 <div class="eyebrow" style="margin:16px 0 8px">Interests and development</div><div class="profilegrid">${info('Interests',s.interests)}${info('Hobbies',s.hobbies)}${info('Talents / strengths',s.talents)}${info('Favourite subject / activity',s.favourite)}${info('Aspirations',s.aspirations)}${info('Learning preferences',s.learning)}${info('Positive character observations',s.character)}${info('Conduct / development notes',s.conduct)}${info('Other notes',s.notes)}</div>`;
 window.ablaSelectedStudentId=id;
 const photoUrl=window.ablaStudentPhotoUrls?.[id]||'';
@@ -628,7 +628,19 @@ window.addEventListener('abla:students-updated', event => {
       (linksRes.data || []).forEach(link => {
         if (!primaryByStudent.has(link.student_id) || link.is_primary) primaryByStudent.set(link.student_id, link.guardian_id);
       });
-      const records = (studentsRes.data || []).map(row => mapStudent(row, guardianById.get(primaryByStudent.get(row.id))));
+      const linkedByStudent = new Map();
+      (linksRes.data || []).forEach(link => {
+        const guardian = guardianById.get(link.guardian_id);
+        if (!guardian) return;
+        if (!linkedByStudent.has(link.student_id)) linkedByStudent.set(link.student_id, []);
+        linkedByStudent.get(link.student_id).push({ ...guardian, is_primary: link.is_primary });
+      });
+      const records = (studentsRes.data || []).map(row => {
+        const linked = linkedByStudent.get(row.id) || [];
+        const mother = linked.find(g => String(g.relationship || '').toLowerCase() === 'mother') || null;
+        const father = linked.find(g => String(g.relationship || '').toLowerCase() === 'father') || null;
+        return { ...mapStudent(row, guardianById.get(primaryByStudent.get(row.id))), mother, father, guardians: linked };
+      });
       window.ablaStudentPhotoUrls = {};
       for (const pupil of records) {
         if (pupil.photo_path) {
