@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 'use strict';
-const fs=require('node:fs'),path=require('node:path');
+import fs from 'node:fs';
+import path from 'node:path';
 const root=path.join(__dirname,'..','docs','architecture','catalogue-export-2026-12-25');
 const expected={
   "schemas": 2,
