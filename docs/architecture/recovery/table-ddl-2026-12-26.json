@@ -1,0 +1,356 @@
+[
+  {
+    "items": [
+      {
+        "table_name": "attendance_record_events",
+        "schema_name": "abla_private",
+        "create_table": "CREATE TABLE abla_private.attendance_record_events (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  attendance_record_id uuid NOT NULL,\n  event_type text NOT NULL,\n  previous_state jsonb,\n  new_state jsonb,\n  reason text,\n  actor_user_id uuid NOT NULL,\n  occurred_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "attendance_records",
+        "schema_name": "abla_private",
+        "create_table": "CREATE TABLE abla_private.attendance_records (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  record_reference text DEFAULT ('ATT-'::text || upper(replace((gen_random_uuid())::text, '-'::text, ''::text))) NOT NULL,\n  student_id uuid NOT NULL,\n  calendar_day_id uuid NOT NULL,\n  attendance_status text NOT NULL,\n  arrival_at timestamp with time zone,\n  arrival_method text,\n  arrival_recorded_by uuid,\n  arrival_station_id uuid,\n  arrival_manual_reason text,\n  departure_at timestamp with time zone,\n  departure_method text,\n  departure_recorded_by uuid,\n  departure_station_id uuid,\n  early_departure boolean DEFAULT false NOT NULL,\n  early_departure_reason text,\n  teacher_notes text,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  created_by uuid NOT NULL,\n  updated_at timestamp with time zone DEFAULT now() NOT NULL,\n  classroom_status text,\n  classroom_confirmed_at timestamp with time zone,\n  classroom_confirmed_by uuid,\n  classroom_class_name text,\n  classroom_notes text\n);"
+      },
+      {
+        "table_name": "attendance_settings",
+        "schema_name": "abla_private",
+        "create_table": "CREATE TABLE abla_private.attendance_settings (\n  setting_id boolean DEFAULT true NOT NULL,\n  late_after_minutes smallint NOT NULL,\n  school_day_end_time time without time zone,\n  updated_at timestamp with time zone DEFAULT now() NOT NULL,\n  updated_by uuid NOT NULL,\n  school_day_start_time time without time zone\n);"
+      },
+      {
+        "table_name": "attendance_station_operators",
+        "schema_name": "abla_private",
+        "create_table": "CREATE TABLE abla_private.attendance_station_operators (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  station_id uuid NOT NULL,\n  staff_user_id uuid NOT NULL,\n  assigned_by uuid NOT NULL,\n  assigned_at timestamp with time zone DEFAULT now() NOT NULL,\n  revoked_at timestamp with time zone,\n  revoked_by uuid,\n  revocation_reason text\n);"
+      },
+      {
+        "table_name": "attendance_stations",
+        "schema_name": "abla_private",
+        "create_table": "CREATE TABLE abla_private.attendance_stations (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  station_name text NOT NULL,\n  assigned_staff_user_id uuid NOT NULL,\n  is_active boolean DEFAULT true NOT NULL,\n  created_by uuid NOT NULL,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  deactivated_at timestamp with time zone\n);"
+      },
+      {
+        "table_name": "class_master",
+        "schema_name": "abla_private",
+        "create_table": "CREATE TABLE abla_private.class_master (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  class_name text NOT NULL,\n  class_level text NOT NULL,\n  display_order smallint NOT NULL,\n  is_active boolean DEFAULT true NOT NULL,\n  created_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "class_teacher_assignments",
+        "schema_name": "abla_private",
+        "create_table": "CREATE TABLE abla_private.class_teacher_assignments (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  class_name text NOT NULL,\n  staff_user_id uuid NOT NULL,\n  assigned_by uuid NOT NULL,\n  effective_from date NOT NULL,\n  effective_to date,\n  assignment_status text DEFAULT 'scheduled'::text NOT NULL,\n  assigned_at timestamp with time zone DEFAULT now() NOT NULL,\n  revoked_at timestamp with time zone,\n  revoked_by uuid,\n  revocation_reason text\n);"
+      },
+      {
+        "table_name": "student_qr_credential_events",
+        "schema_name": "abla_private",
+        "create_table": "CREATE TABLE abla_private.student_qr_credential_events (\n  event_id uuid DEFAULT gen_random_uuid() NOT NULL,\n  credential_id uuid NOT NULL,\n  student_id uuid NOT NULL,\n  event_type text NOT NULL,\n  reason text NOT NULL,\n  actor_user_id uuid,\n  created_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "student_qr_credentials",
+        "schema_name": "abla_private",
+        "create_table": "CREATE TABLE abla_private.student_qr_credentials (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  student_id uuid NOT NULL,\n  token_hash bytea NOT NULL,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  created_by uuid,\n  revoked_at timestamp with time zone,\n  revoked_by uuid,\n  revocation_reason text,\n  vault_secret_id uuid,\n  encrypted_token bytea,\n  encryption_nonce bytea,\n  encryption_key_version smallint DEFAULT 1 NOT NULL\n);"
+      },
+      {
+        "table_name": "academic_assessment_configs",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.academic_assessment_configs (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  academic_term_id uuid NOT NULL,\n  education_stage text DEFAULT 'primary'::text NOT NULL,\n  sba_raw_max numeric(6,2) DEFAULT 60 NOT NULL,\n  sba_weight numeric(5,2) DEFAULT 50 NOT NULL,\n  exam_raw_max numeric(6,2) DEFAULT 100 NOT NULL,\n  exam_weight numeric(5,2) DEFAULT 50 NOT NULL,\n  is_active boolean DEFAULT true NOT NULL,\n  created_by uuid,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  updated_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "academic_class_teacher_assignments",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.academic_class_teacher_assignments (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  class_id uuid NOT NULL,\n  staff_profile_id uuid NOT NULL,\n  academic_year text NOT NULL,\n  is_primary boolean DEFAULT false NOT NULL,\n  starts_on date,\n  ends_on date,\n  is_active boolean DEFAULT true NOT NULL,\n  assigned_by uuid,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  updated_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "academic_classes",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.academic_classes (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  class_code text NOT NULL,\n  class_name text NOT NULL,\n  education_stage text NOT NULL,\n  stage_sequence integer NOT NULL,\n  display_order integer NOT NULL,\n  is_active boolean DEFAULT true NOT NULL,\n  created_by uuid,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  updated_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "academic_report_card_details",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.academic_report_card_details (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  academic_term_id uuid NOT NULL,\n  academic_class_id uuid NOT NULL,\n  student_id uuid NOT NULL,\n  days_present integer,\n  total_school_days integer,\n  class_teacher_comment text DEFAULT ''::text NOT NULL,\n  promotion_outcome text DEFAULT 'Not yet decided'::text NOT NULL,\n  created_by uuid DEFAULT auth.uid() NOT NULL,\n  updated_by uuid DEFAULT auth.uid() NOT NULL,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  updated_at timestamp with time zone DEFAULT now() NOT NULL,\n  attendance_days_recorded integer,\n  attendance_register_complete boolean,\n  attendance_calculated_at timestamp with time zone\n);"
+      },
+      {
+        "table_name": "academic_subject_results",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.academic_subject_results (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  academic_term_id uuid NOT NULL,\n  student_id uuid NOT NULL,\n  class_subject_id uuid NOT NULL,\n  task_1_class_test numeric(5,2),\n  task_2_individual_test numeric(5,2),\n  task_3_group_work numeric(5,2),\n  task_4_project_work numeric(5,2),\n  exam_raw_mark numeric(5,2),\n  subject_remark_override text,\n  teacher_comment text,\n  status text DEFAULT 'draft'::text NOT NULL,\n  created_by uuid NOT NULL,\n  approved_by uuid,\n  approved_at timestamp with time zone,\n  published_at timestamp with time zone,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  updated_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "academic_subject_teacher_assignments",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.academic_subject_teacher_assignments (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  class_subject_id uuid NOT NULL,\n  staff_profile_id uuid NOT NULL,\n  academic_year text NOT NULL,\n  is_active boolean DEFAULT true NOT NULL,\n  assigned_by uuid,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  updated_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "academic_terms",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.academic_terms (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  academic_year text NOT NULL,\n  term_name text NOT NULL,\n  sequence_number integer NOT NULL,\n  start_date date NOT NULL,\n  end_date date NOT NULL,\n  is_current boolean DEFAULT false NOT NULL,\n  is_active boolean DEFAULT true NOT NULL,\n  created_by uuid,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  updated_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "accounting_event_queue",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.accounting_event_queue (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  source_schema text DEFAULT 'public'::text NOT NULL,\n  source_table text NOT NULL,\n  source_record_id uuid NOT NULL,\n  event_type text NOT NULL,\n  event_data jsonb DEFAULT '{}'::jsonb NOT NULL,\n  status text DEFAULT 'pending'::text NOT NULL,\n  attempts integer DEFAULT 0 NOT NULL,\n  available_at timestamp with time zone DEFAULT now() NOT NULL,\n  locked_at timestamp with time zone,\n  locked_by uuid,\n  journal_entry_id uuid,\n  last_error text,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  processed_at timestamp with time zone\n);"
+      },
+      {
+        "table_name": "accounting_periods",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.accounting_periods (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  accounting_year_id uuid NOT NULL,\n  academic_term_id uuid,\n  period_code text NOT NULL,\n  period_name text NOT NULL,\n  start_date date NOT NULL,\n  end_date date NOT NULL,\n  status text DEFAULT 'open'::text NOT NULL,\n  is_current boolean DEFAULT false NOT NULL,\n  created_by uuid NOT NULL,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  updated_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "accounting_source_exclusions",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.accounting_source_exclusions (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  source_schema text DEFAULT 'public'::text NOT NULL,\n  source_table text NOT NULL,\n  source_record_id uuid NOT NULL,\n  exclusion_reason text NOT NULL,\n  approved_by uuid NOT NULL,\n  created_by uuid NOT NULL,\n  created_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "accounting_years",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.accounting_years (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  year_code text NOT NULL,\n  year_name text NOT NULL,\n  start_date date NOT NULL,\n  end_date date NOT NULL,\n  status text DEFAULT 'open'::text NOT NULL,\n  is_current boolean DEFAULT false NOT NULL,\n  closed_by uuid,\n  closed_at timestamp with time zone,\n  locked_by uuid,\n  locked_at timestamp with time zone,\n  created_by uuid NOT NULL,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  updated_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "announcement_notification_attempts",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.announcement_notification_attempts (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  delivery_id uuid NOT NULL,\n  attempt_number integer NOT NULL,\n  status text NOT NULL,\n  provider_message_id text,\n  provider_response_code text,\n  error_message text,\n  attempted_at timestamp with time zone DEFAULT now() NOT NULL,\n  completed_at timestamp with time zone\n);"
+      },
+      {
+        "table_name": "announcement_notification_deliveries",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.announcement_notification_deliveries (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  announcement_id uuid NOT NULL,\n  guardian_id uuid NOT NULL,\n  channel text NOT NULL,\n  provider text NOT NULL,\n  status text DEFAULT 'queued'::text NOT NULL,\n  provider_message_id text,\n  error_message text,\n  created_by uuid,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  submitted_at timestamp with time zone,\n  delivered_at timestamp with time zone\n);"
+      },
+      {
+        "table_name": "announcement_recipients",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.announcement_recipients (\n  announcement_id uuid NOT NULL,\n  guardian_id uuid NOT NULL\n);"
+      },
+      {
+        "table_name": "audit_logs",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.audit_logs (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  actor_id uuid,\n  action text NOT NULL,\n  table_name text NOT NULL,\n  record_id uuid,\n  details jsonb,\n  created_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "bank_reconciliation_matches",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.bank_reconciliation_matches (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  statement_transaction_id uuid NOT NULL,\n  journal_line_id uuid NOT NULL,\n  match_method text DEFAULT 'manual'::text NOT NULL,\n  notes text,\n  matched_by uuid NOT NULL,\n  matched_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "bank_statement_imports",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.bank_statement_imports (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  account_id uuid NOT NULL,\n  statement_reference text,\n  statement_start_date date NOT NULL,\n  statement_end_date date NOT NULL,\n  opening_balance numeric(14,2) NOT NULL,\n  closing_balance numeric(14,2) NOT NULL,\n  currency text DEFAULT 'GHS'::text NOT NULL,\n  source_file_name text NOT NULL,\n  source_file_hash text,\n  imported_by uuid NOT NULL,\n  imported_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "bank_statement_transactions",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.bank_statement_transactions (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  statement_import_id uuid NOT NULL,\n  line_number integer NOT NULL,\n  transaction_date date NOT NULL,\n  value_date date,\n  description text NOT NULL,\n  transaction_reference text,\n  statement_debit numeric(14,2) DEFAULT 0 NOT NULL,\n  statement_credit numeric(14,2) DEFAULT 0 NOT NULL,\n  running_balance numeric(14,2),\n  raw_statement_data jsonb,\n  imported_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "chart_of_accounts",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.chart_of_accounts (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  account_code text NOT NULL,\n  account_name text NOT NULL,\n  description text,\n  account_type text NOT NULL,\n  account_subtype text NOT NULL,\n  parent_account_id uuid,\n  normal_balance text NOT NULL,\n  is_active boolean DEFAULT true NOT NULL,\n  is_system_account boolean DEFAULT false NOT NULL,\n  created_by uuid NOT NULL,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  updated_at timestamp with time zone DEFAULT now() NOT NULL,\n  is_posting_account boolean DEFAULT true NOT NULL\n);"
+      },
+      {
+        "table_name": "class_subjects",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.class_subjects (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  class_id uuid NOT NULL,\n  subject_id uuid NOT NULL,\n  academic_year text,\n  is_compulsory boolean DEFAULT true NOT NULL,\n  is_active boolean DEFAULT true NOT NULL,\n  display_order integer DEFAULT 0 NOT NULL,\n  created_by uuid,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  updated_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "class_timetable_entries",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.class_timetable_entries (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  timetable_id uuid NOT NULL,\n  day_of_week integer NOT NULL,\n  period_id uuid NOT NULL,\n  class_subject_id uuid NOT NULL,\n  teacher_assignment_id uuid,\n  room_label text,\n  lesson_note text,\n  created_by uuid,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  updated_at timestamp with time zone DEFAULT now() NOT NULL,\n  class_teacher_assignment_id uuid,\n  lesson_starts_at time without time zone NOT NULL,\n  lesson_ends_at time without time zone NOT NULL\n);"
+      },
+      {
+        "table_name": "class_timetables",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.class_timetables (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  class_id uuid NOT NULL,\n  academic_term_id uuid NOT NULL,\n  academic_year text NOT NULL,\n  version_number integer DEFAULT 1 NOT NULL,\n  version_name text DEFAULT 'Main Timetable'::text NOT NULL,\n  status text DEFAULT 'draft'::text NOT NULL,\n  published_at timestamp with time zone,\n  published_by uuid,\n  created_by uuid,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  updated_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "combined_class_timetable_classes",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.combined_class_timetable_classes (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  session_id uuid NOT NULL,\n  class_id uuid NOT NULL,\n  created_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "combined_class_timetable_sessions",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.combined_class_timetable_sessions (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  academic_term_id uuid NOT NULL,\n  academic_year text NOT NULL,\n  day_of_week smallint NOT NULL,\n  period_id uuid NOT NULL,\n  lesson_starts_at time without time zone NOT NULL,\n  lesson_ends_at time without time zone NOT NULL,\n  session_title text NOT NULL,\n  staff_profile_id uuid NOT NULL,\n  room_label text,\n  lesson_note text,\n  status text DEFAULT 'draft'::text NOT NULL,\n  created_by uuid,\n  published_at timestamp with time zone,\n  published_by uuid,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  updated_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "curriculum_frameworks",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.curriculum_frameworks (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  framework_code text NOT NULL,\n  framework_name text NOT NULL,\n  jurisdiction text DEFAULT 'Ghana'::text NOT NULL,\n  version_label text NOT NULL,\n  effective_from date,\n  effective_to date,\n  status text DEFAULT 'draft'::text NOT NULL,\n  source_reference text,\n  notes text,\n  created_by uuid,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  updated_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "curriculum_subjects",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.curriculum_subjects (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  framework_id uuid NOT NULL,\n  subject_code text NOT NULL,\n  subject_name text NOT NULL,\n  subject_type text NOT NULL,\n  curriculum_status text NOT NULL,\n  description text,\n  is_active boolean DEFAULT true NOT NULL,\n  created_by uuid,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  updated_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "fee_charge_adjustments",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.fee_charge_adjustments (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  charge_id uuid NOT NULL,\n  amount numeric(12,2) NOT NULL,\n  reason text NOT NULL,\n  authorised_by uuid NOT NULL,\n  created_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "fee_charge_batches",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.fee_charge_batches (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  batch_reference text NOT NULL,\n  target_type text NOT NULL,\n  target_class text,\n  charge_category text NOT NULL,\n  description text NOT NULL,\n  academic_year text NOT NULL,\n  term text NOT NULL,\n  amount numeric NOT NULL,\n  due_date date,\n  created_by uuid,\n  created_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "fee_charges",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.fee_charges (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  student_id uuid NOT NULL,\n  charge_category text NOT NULL,\n  description text NOT NULL,\n  academic_year text NOT NULL,\n  term text NOT NULL,\n  amount numeric(12,2) NOT NULL,\n  due_date date,\n  created_by uuid,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  batch_id uuid\n);"
+      },
+      {
+        "table_name": "financial_system_settings",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.financial_system_settings (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  singleton_key boolean DEFAULT true NOT NULL,\n  financial_commencement_date date NOT NULL,\n  status text DEFAULT 'draft'::text NOT NULL,\n  notes text,\n  created_by uuid DEFAULT auth.uid() NOT NULL,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  updated_by uuid DEFAULT auth.uid(),\n  updated_at timestamp with time zone DEFAULT now() NOT NULL,\n  approved_by uuid,\n  approved_at timestamp with time zone\n);"
+      },
+      {
+        "table_name": "guardian_accounts",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.guardian_accounts (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  guardian_id uuid NOT NULL,\n  user_id uuid NOT NULL,\n  is_active boolean DEFAULT true NOT NULL,\n  created_by uuid,\n  created_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "guardian_notification_consent_events",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.guardian_notification_consent_events (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  guardian_id uuid NOT NULL,\n  channel text NOT NULL,\n  action text NOT NULL,\n  method text NOT NULL,\n  recorded_by uuid,\n  evidence_note text,\n  created_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "guardian_notification_preferences",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.guardian_notification_preferences (\n  guardian_id uuid NOT NULL,\n  whatsapp_opt_in boolean DEFAULT false NOT NULL,\n  sms_opt_in boolean DEFAULT false NOT NULL,\n  updated_by uuid,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  updated_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "guardians",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.guardians (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  full_name text NOT NULL,\n  relationship text,\n  phone text,\n  alternative_phone text,\n  address text,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  updated_at timestamp with time zone DEFAULT now() NOT NULL,\n  email text\n);"
+      },
+      {
+        "table_name": "invoice_items",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.invoice_items (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  invoice_id uuid NOT NULL,\n  fee_charge_id uuid NOT NULL,\n  created_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "invoices",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.invoices (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  invoice_number text DEFAULT generate_abla_invoice_number() NOT NULL,\n  student_id uuid NOT NULL,\n  academic_year text NOT NULL,\n  term text NOT NULL,\n  issue_date date DEFAULT CURRENT_DATE NOT NULL,\n  due_date date,\n  created_by uuid,\n  created_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "journal_entries",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.journal_entries (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  journal_number text DEFAULT ('JE-'::text || lpad((nextval('journal_number_seq'::regclass))::text, 8, '0'::text)) NOT NULL,\n  accounting_year_id uuid NOT NULL,\n  accounting_period_id uuid NOT NULL,\n  journal_date date NOT NULL,\n  description text NOT NULL,\n  status text DEFAULT 'draft'::text NOT NULL,\n  source_schema text,\n  source_table text,\n  source_record_id uuid,\n  created_by uuid NOT NULL,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  posted_by uuid,\n  posted_at timestamp with time zone,\n  updated_at timestamp with time zone DEFAULT now() NOT NULL,\n  reversal_of_journal_id uuid,\n  reversal_reason text\n);"
+      },
+      {
+        "table_name": "journal_lines",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.journal_lines (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  journal_entry_id uuid NOT NULL,\n  line_number integer NOT NULL,\n  account_id uuid NOT NULL,\n  description text,\n  debit numeric(14,2) DEFAULT 0 NOT NULL,\n  credit numeric(14,2) DEFAULT 0 NOT NULL,\n  created_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "lesson_plan_reviews",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.lesson_plan_reviews (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  lesson_plan_id uuid NOT NULL,\n  reviewer_staff_profile_id uuid NOT NULL,\n  decision text NOT NULL,\n  feedback text,\n  created_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "lesson_plans",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.lesson_plans (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  academic_term_id uuid NOT NULL,\n  academic_year text NOT NULL,\n  class_id uuid,\n  class_subject_id uuid,\n  timetable_entry_id uuid,\n  combined_session_id uuid,\n  author_staff_profile_id uuid NOT NULL,\n  lesson_date date,\n  week_number smallint,\n  topic text NOT NULL,\n  strand text,\n  sub_strand text,\n  content_standard text,\n  learning_indicator text,\n  learning_objectives text NOT NULL,\n  core_competencies text,\n  teaching_resources text,\n  prior_knowledge text,\n  introduction text,\n  teaching_learning_activities text NOT NULL,\n  differentiation_inclusion text,\n  assessment_evaluation text,\n  conclusion_homework text,\n  teacher_reflection text,\n  status text DEFAULT 'draft'::text NOT NULL,\n  submitted_at timestamp with time zone,\n  reviewed_at timestamp with time zone,\n  reviewed_by uuid,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  updated_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "live_desk_management_messages",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.live_desk_management_messages (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  title text NOT NULL,\n  message_text text NOT NULL,\n  audience text DEFAULT 'all_staff'::text NOT NULL,\n  priority smallint DEFAULT 0 NOT NULL,\n  starts_at timestamp with time zone DEFAULT now() NOT NULL,\n  expires_at timestamp with time zone NOT NULL,\n  is_enabled boolean DEFAULT true NOT NULL,\n  created_by uuid,\n  updated_by uuid,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  updated_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "live_desk_system_messages",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.live_desk_system_messages (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  message_text text NOT NULL,\n  display_order integer DEFAULT 100 NOT NULL,\n  is_active boolean DEFAULT true NOT NULL,\n  created_by uuid,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  updated_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "parent_announcement_reads",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.parent_announcement_reads (\n  announcement_id uuid NOT NULL,\n  guardian_id uuid NOT NULL,\n  read_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "parent_message_reads",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.parent_message_reads (\n  message_id uuid NOT NULL,\n  user_id uuid NOT NULL,\n  read_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "parent_message_threads",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.parent_message_threads (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  guardian_id uuid NOT NULL,\n  subject text NOT NULL,\n  status text DEFAULT 'open'::text NOT NULL,\n  created_by uuid,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  updated_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "parent_messages",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.parent_messages (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  thread_id uuid NOT NULL,\n  sender_user_id uuid NOT NULL,\n  sender_type text NOT NULL,\n  message_body text NOT NULL,\n  sent_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "payment_allocation_reversals",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.payment_allocation_reversals (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  allocation_id uuid NOT NULL,\n  amount numeric(12,2) NOT NULL,\n  reason text NOT NULL,\n  authorised_by uuid NOT NULL,\n  created_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "payment_allocations",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.payment_allocations (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  payment_id uuid NOT NULL,\n  charge_id uuid NOT NULL,\n  amount numeric(12,2) NOT NULL,\n  created_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "payment_reversals",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.payment_reversals (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  payment_id uuid NOT NULL,\n  amount numeric(12,2) NOT NULL,\n  reversal_type text NOT NULL,\n  reason text NOT NULL,\n  authorised_by uuid NOT NULL,\n  created_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "payments",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.payments (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  receipt_number text NOT NULL,\n  guardian_id uuid,\n  payer_name text NOT NULL,\n  payment_method text NOT NULL,\n  transaction_reference text,\n  amount numeric(12,2) NOT NULL,\n  received_at timestamp with time zone DEFAULT now() NOT NULL,\n  recorded_by uuid,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  deposit_account_id uuid,\n  payment_purpose text\n);"
+      },
+      {
+        "table_name": "school_announcements",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.school_announcements (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  title text NOT NULL,\n  body text NOT NULL,\n  audience text DEFAULT 'all_parents'::text NOT NULL,\n  status text DEFAULT 'draft'::text NOT NULL,\n  published_at timestamp with time zone,\n  created_by uuid,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  updated_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "school_calendar_day_confirmations",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.school_calendar_day_confirmations (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  calendar_day_id uuid NOT NULL,\n  teaching_report text NOT NULL,\n  report_notes text,\n  review_status text DEFAULT 'pending'::text NOT NULL,\n  submitted_by uuid NOT NULL,\n  submitted_at timestamp with time zone DEFAULT now() NOT NULL,\n  reviewed_by uuid,\n  reviewed_at timestamp with time zone,\n  review_notes text\n);"
+      },
+      {
+        "table_name": "school_calendar_days",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.school_calendar_days (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  calendar_date date NOT NULL,\n  academic_term_id uuid,\n  day_type text NOT NULL,\n  planned_instructional boolean DEFAULT false NOT NULL,\n  description text,\n  created_by uuid NOT NULL,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  updated_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "school_calendar_events",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.school_calendar_events (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  title text NOT NULL,\n  description text,\n  event_category text NOT NULL,\n  starts_at timestamp with time zone NOT NULL,\n  ends_at timestamp with time zone NOT NULL,\n  all_day boolean DEFAULT false NOT NULL,\n  venue text,\n  is_parent_visible boolean DEFAULT false NOT NULL,\n  status text DEFAULT 'draft'::text NOT NULL,\n  internal_notes text,\n  created_by uuid NOT NULL,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  updated_by uuid,\n  updated_at timestamp with time zone DEFAULT now() NOT NULL,\n  approved_by uuid,\n  approved_at timestamp with time zone\n);"
+      },
+      {
+        "table_name": "school_expenses",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.school_expenses (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  expense_date date DEFAULT ((now() AT TIME ZONE 'Africa/Accra'::text))::date NOT NULL,\n  category text NOT NULL,\n  description text NOT NULL,\n  payee text,\n  amount numeric(12,2) NOT NULL,\n  payment_method text NOT NULL,\n  transaction_reference text,\n  receipt_reference text,\n  recorded_by uuid,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  expense_account_id uuid NOT NULL,\n  paid_from_account_id uuid NOT NULL\n);"
+      },
+      {
+        "table_name": "school_timetable_periods",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.school_timetable_periods (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  academic_year text NOT NULL,\n  period_code text NOT NULL,\n  period_name text NOT NULL,\n  period_order integer NOT NULL,\n  starts_at time without time zone NOT NULL,\n  ends_at time without time zone NOT NULL,\n  period_type text DEFAULT 'lesson'::text NOT NULL,\n  is_active boolean DEFAULT true NOT NULL,\n  created_by uuid,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  updated_at timestamp with time zone DEFAULT now() NOT NULL,\n  days_of_week smallint[] DEFAULT ARRAY[(1)::smallint, (2)::smallint, (3)::smallint, (4)::smallint, (5)::smallint] NOT NULL\n);"
+      },
+      {
+        "table_name": "staff_profiles",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.staff_profiles (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  user_id uuid NOT NULL,\n  full_name text NOT NULL,\n  role text NOT NULL,\n  is_active boolean DEFAULT true NOT NULL,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  updated_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "student_guardians",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.student_guardians (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  student_id uuid NOT NULL,\n  guardian_id uuid NOT NULL,\n  is_primary boolean DEFAULT false NOT NULL,\n  created_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "students",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.students (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  admission_number text NOT NULL,\n  full_name text NOT NULL,\n  date_of_birth date,\n  gender text,\n  class_name text,\n  admission_date date,\n  enrolment_status text DEFAULT 'Active'::text NOT NULL,\n  interests text,\n  hobbies text,\n  talents text,\n  favourite_subject_activity text,\n  aspirations text,\n  learning_preferences text,\n  positive_character_observations text,\n  conduct_development_notes text,\n  other_notes text,\n  created_at timestamp with time zone DEFAULT now() NOT NULL,\n  updated_at timestamp with time zone DEFAULT now() NOT NULL,\n  photo_path text,\n  academic_class_id uuid\n);"
+      },
+      {
+        "table_name": "tuition_income_recognition_ledger",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.tuition_income_recognition_ledger (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  charge_id uuid NOT NULL,\n  academic_term_id uuid NOT NULL,\n  calendar_day_id uuid NOT NULL,\n  confirmation_id uuid NOT NULL,\n  recognition_date date NOT NULL,\n  amount numeric(18,6) NOT NULL,\n  journal_entry_id uuid,\n  created_by uuid NOT NULL,\n  created_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      },
+      {
+        "table_name": "tuition_income_recognition_snapshots",
+        "schema_name": "public",
+        "create_table": "CREATE TABLE public.tuition_income_recognition_snapshots (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,\n  charge_id uuid NOT NULL,\n  academic_term_id uuid NOT NULL,\n  calendar_day_id uuid NOT NULL,\n  confirmation_id uuid NOT NULL,\n  recognition_date date NOT NULL,\n  amount numeric(18,6) NOT NULL,\n  basis_charge_amount numeric(18,6) NOT NULL,\n  remaining_balance_before numeric(18,6) NOT NULL,\n  remaining_days_before integer NOT NULL,\n  rate_basis_adjustment_id uuid,\n  created_by uuid NOT NULL,\n  created_at timestamp with time zone DEFAULT now() NOT NULL\n);"
+      }
+    ]
+  }
+]
