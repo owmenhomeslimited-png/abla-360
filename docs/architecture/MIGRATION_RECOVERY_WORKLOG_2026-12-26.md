@@ -62,7 +62,7 @@ The following 21 migration versions are recorded in Supabase but have no exact m
 6. Validate the baseline and reconstructed files against an isolated local/test database before considering any production change.
 7. Keep future schema changes in version-controlled migration files and verify them before deployment.
 
-## Current status
+## Review handoff\n\n- Draft PR #109 opened against `main`: https://github.com/owmenhomeslimited-png/abla-360/pull/109. It is intentionally unmerged and clearly labels the captured schema artefacts as evidence rather than a complete restorable backup or original migration history.\n- Secret-pattern scan of the captured database function definitions and three live Edge Function source files found no obvious embedded API keys or private-key blocks. This is a heuristic scan, not a guarantee that every secret format is absent.\n\n## Current status
 
 - [x] Confirmed production project is healthy and 36 migration records remain.
 - [x] Reconciled migration history against repository files (PR #107).
