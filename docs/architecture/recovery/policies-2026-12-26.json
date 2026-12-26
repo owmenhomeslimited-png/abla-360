@@ -1,0 +1,1423 @@
+[
+  {
+    "items": [
+      {
+        "cmd": "ALL",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "academic_assessment_configs",
+        "permissive": "PERMISSIVE",
+        "policyname": "academic_assessment_configs_leadership_manage",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'teacher'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "academic_assessment_configs",
+        "permissive": "PERMISSIVE",
+        "policyname": "academic_assessment_configs_staff_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "ALL",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "academic_class_teacher_assignments",
+        "permissive": "PERMISSIVE",
+        "policyname": "academic_class_teacher_manage",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'teacher'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "academic_class_teacher_assignments",
+        "permissive": "PERMISSIVE",
+        "policyname": "academic_class_teacher_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "ALL",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "academic_classes",
+        "permissive": "PERMISSIVE",
+        "policyname": "academic_classes_leadership_manage",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'teacher'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "academic_classes",
+        "permissive": "PERMISSIVE",
+        "policyname": "academic_classes_staff_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "academic_report_card_details",
+        "permissive": "PERMISSIVE",
+        "policyname": "academic_report_card_details_management_insert",
+        "schemaname": "public",
+        "with_check": "(has_staff_role(ARRAY['proprietor'::text, 'administrator'::text]) AND (created_by = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) AND (updated_by = ( SELECT ( SELECT auth.uid() AS uid) AS uid)))"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "academic_report_card_details",
+        "permissive": "PERMISSIVE",
+        "policyname": "academic_report_card_details_management_select",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "academic_report_card_details",
+        "permissive": "PERMISSIVE",
+        "policyname": "academic_report_card_details_management_update",
+        "schemaname": "public",
+        "with_check": "(has_staff_role(ARRAY['proprietor'::text, 'administrator'::text]) AND (updated_by = ( SELECT ( SELECT auth.uid() AS uid) AS uid)))"
+      },
+      {
+        "cmd": "ALL",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "academic_subject_results",
+        "permissive": "PERMISSIVE",
+        "policyname": "academic_subject_results_management_all",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])"
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "academic_subject_results",
+        "permissive": "PERMISSIVE",
+        "policyname": "academic_subject_results_teacher_insert",
+        "schemaname": "public",
+        "with_check": "((created_by = ( SELECT auth.uid() AS uid)) AND (status = ANY (ARRAY['draft'::text, 'submitted'::text])) AND (EXISTS ( SELECT 1\n   FROM ((((academic_subject_teacher_assignments a\n     JOIN staff_profiles sp ON ((sp.id = a.staff_profile_id)))\n     JOIN class_subjects cs ON ((cs.id = academic_subject_results.class_subject_id)))\n     JOIN academic_terms t ON ((t.id = academic_subject_results.academic_term_id)))\n     JOIN students s ON ((s.id = academic_subject_results.student_id)))\n  WHERE ((a.class_subject_id = academic_subject_results.class_subject_id) AND (a.staff_profile_id = sp.id) AND (sp.user_id = ( SELECT auth.uid() AS uid)) AND (sp.is_active = true) AND (a.is_active = true) AND (a.academic_year = t.academic_year) AND (cs.class_id = s.academic_class_id) AND (s.enrolment_status = 'Active'::text)))))"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "(EXISTS ( SELECT 1\n   FROM (((academic_subject_teacher_assignments a\n     JOIN staff_profiles sp ON ((sp.id = a.staff_profile_id)))\n     JOIN class_subjects cs ON ((cs.id = academic_subject_results.class_subject_id)))\n     JOIN academic_terms t ON ((t.id = academic_subject_results.academic_term_id)))\n  WHERE ((a.class_subject_id = academic_subject_results.class_subject_id) AND (a.staff_profile_id = sp.id) AND (sp.user_id = ( SELECT auth.uid() AS uid)) AND (sp.is_active = true) AND (a.is_active = true) AND (a.academic_year = t.academic_year) AND (cs.class_id = ( SELECT s.academic_class_id\n           FROM students s\n          WHERE (s.id = academic_subject_results.student_id))))))",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "academic_subject_results",
+        "permissive": "PERMISSIVE",
+        "policyname": "academic_subject_results_teacher_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "qual": "((created_by = ( SELECT auth.uid() AS uid)) AND (status = ANY (ARRAY['draft'::text, 'returned'::text])) AND (EXISTS ( SELECT 1\n   FROM ((((academic_subject_teacher_assignments a\n     JOIN staff_profiles sp ON ((sp.id = a.staff_profile_id)))\n     JOIN class_subjects cs ON ((cs.id = academic_subject_results.class_subject_id)))\n     JOIN academic_terms t ON ((t.id = academic_subject_results.academic_term_id)))\n     JOIN students s ON ((s.id = academic_subject_results.student_id)))\n  WHERE ((a.class_subject_id = academic_subject_results.class_subject_id) AND (sp.user_id = ( SELECT auth.uid() AS uid)) AND (sp.is_active = true) AND (a.is_active = true) AND (a.academic_year = t.academic_year) AND (cs.class_id = s.academic_class_id)))))",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "academic_subject_results",
+        "permissive": "PERMISSIVE",
+        "policyname": "academic_subject_results_teacher_update",
+        "schemaname": "public",
+        "with_check": "((created_by = ( SELECT auth.uid() AS uid)) AND (status = ANY (ARRAY['draft'::text, 'submitted'::text])) AND (EXISTS ( SELECT 1\n   FROM ((((academic_subject_teacher_assignments a\n     JOIN staff_profiles sp ON ((sp.id = a.staff_profile_id)))\n     JOIN class_subjects cs ON ((cs.id = academic_subject_results.class_subject_id)))\n     JOIN academic_terms t ON ((t.id = academic_subject_results.academic_term_id)))\n     JOIN students s ON ((s.id = academic_subject_results.student_id)))\n  WHERE ((a.class_subject_id = academic_subject_results.class_subject_id) AND (sp.user_id = ( SELECT auth.uid() AS uid)) AND (sp.is_active = true) AND (a.is_active = true) AND (a.academic_year = t.academic_year) AND (cs.class_id = s.academic_class_id)))))"
+      },
+      {
+        "cmd": "ALL",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "academic_subject_teacher_assignments",
+        "permissive": "PERMISSIVE",
+        "policyname": "academic_subject_teacher_manage",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "(has_staff_role(ARRAY['proprietor'::text, 'administrator'::text]) OR (EXISTS ( SELECT 1\n   FROM staff_profiles sp\n  WHERE ((sp.id = academic_subject_teacher_assignments.staff_profile_id) AND (sp.user_id = ( SELECT auth.uid() AS uid)) AND sp.is_active))))",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "academic_subject_teacher_assignments",
+        "permissive": "PERMISSIVE",
+        "policyname": "academic_subject_teacher_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "academic_terms",
+        "permissive": "PERMISSIVE",
+        "policyname": "Leadership can create academic terms",
+        "schemaname": "public",
+        "with_check": "(has_staff_role(ARRAY['proprietor'::text, 'administrator'::text]) AND (created_by = ( SELECT auth.uid() AS uid)))"
+      },
+      {
+        "cmd": "UPDATE",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "academic_terms",
+        "permissive": "PERMISSIVE",
+        "policyname": "Leadership can update academic terms",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text, 'teacher'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "academic_terms",
+        "permissive": "PERMISSIVE",
+        "policyname": "academic_terms_authenticated_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "accounting_event_queue",
+        "permissive": "PERMISSIVE",
+        "policyname": "accounting_event_queue_leadership_finance_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "accounting_periods",
+        "permissive": "PERMISSIVE",
+        "policyname": "accounting_periods_leadership_insert",
+        "schemaname": "public",
+        "with_check": "(has_staff_role(ARRAY['proprietor'::text, 'administrator'::text]) AND (created_by = ( SELECT auth.uid() AS uid)))"
+      },
+      {
+        "cmd": "UPDATE",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "accounting_periods",
+        "permissive": "PERMISSIVE",
+        "policyname": "accounting_periods_leadership_update",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "accounting_periods",
+        "permissive": "PERMISSIVE",
+        "policyname": "accounting_periods_staff_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "accounting_source_exclusions",
+        "permissive": "PERMISSIVE",
+        "policyname": "accounting_source_exclusions_insert",
+        "schemaname": "public",
+        "with_check": "(has_staff_role(ARRAY['proprietor'::text, 'administrator'::text]) AND (approved_by = ( SELECT auth.uid() AS uid)) AND (created_by = ( SELECT auth.uid() AS uid)))"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "accounting_source_exclusions",
+        "permissive": "PERMISSIVE",
+        "policyname": "accounting_source_exclusions_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "accounting_years",
+        "permissive": "PERMISSIVE",
+        "policyname": "accounting_years_leadership_insert",
+        "schemaname": "public",
+        "with_check": "(has_staff_role(ARRAY['proprietor'::text, 'administrator'::text]) AND (created_by = ( SELECT auth.uid() AS uid)))"
+      },
+      {
+        "cmd": "UPDATE",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "accounting_years",
+        "permissive": "PERMISSIVE",
+        "policyname": "accounting_years_leadership_update",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "accounting_years",
+        "permissive": "PERMISSIVE",
+        "policyname": "accounting_years_staff_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "audit_logs",
+        "permissive": "PERMISSIVE",
+        "policyname": "audit_logs_leadership_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "bank_reconciliation_matches",
+        "permissive": "PERMISSIVE",
+        "policyname": "bank_reconciliation_matches_finance_insert",
+        "schemaname": "public",
+        "with_check": "(has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text]) AND (matched_by = ( SELECT auth.uid() AS uid)))"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "bank_reconciliation_matches",
+        "permissive": "PERMISSIVE",
+        "policyname": "bank_reconciliation_matches_finance_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "bank_statement_imports",
+        "permissive": "PERMISSIVE",
+        "policyname": "bank_statement_imports_finance_insert",
+        "schemaname": "public",
+        "with_check": "(has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text]) AND (imported_by = ( SELECT auth.uid() AS uid)))"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "bank_statement_imports",
+        "permissive": "PERMISSIVE",
+        "policyname": "bank_statement_imports_finance_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "bank_statement_transactions",
+        "permissive": "PERMISSIVE",
+        "policyname": "bank_statement_transactions_finance_insert",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "bank_statement_transactions",
+        "permissive": "PERMISSIVE",
+        "policyname": "bank_statement_transactions_finance_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "chart_of_accounts",
+        "permissive": "PERMISSIVE",
+        "policyname": "chart_of_accounts_leadership_insert",
+        "schemaname": "public",
+        "with_check": "(has_staff_role(ARRAY['proprietor'::text, 'administrator'::text]) AND (created_by = ( SELECT auth.uid() AS uid)))"
+      },
+      {
+        "cmd": "UPDATE",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "chart_of_accounts",
+        "permissive": "PERMISSIVE",
+        "policyname": "chart_of_accounts_leadership_update",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "chart_of_accounts",
+        "permissive": "PERMISSIVE",
+        "policyname": "chart_of_accounts_staff_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "ALL",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "class_subjects",
+        "permissive": "PERMISSIVE",
+        "policyname": "class_subjects_leadership_manage",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'teacher'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "class_subjects",
+        "permissive": "PERMISSIVE",
+        "policyname": "class_subjects_staff_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "(has_staff_role(ARRAY['proprietor'::text, 'administrator'::text]) OR can_view_class_timetable_entry(id))",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "class_timetable_entries",
+        "permissive": "PERMISSIVE",
+        "policyname": "class_timetable_entries_assigned_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "ALL",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "class_timetable_entries",
+        "permissive": "PERMISSIVE",
+        "policyname": "class_timetable_entries_leadership_manage",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])"
+      },
+      {
+        "cmd": "ALL",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "class_timetables",
+        "permissive": "PERMISSIVE",
+        "policyname": "class_timetables_leadership_manage",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "(has_staff_role(ARRAY['proprietor'::text, 'administrator'::text]) OR can_view_class_timetable(id))",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "class_timetables",
+        "permissive": "PERMISSIVE",
+        "policyname": "class_timetables_staff_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "ALL",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "combined_class_timetable_classes",
+        "permissive": "PERMISSIVE",
+        "policyname": "combined_members_leadership",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "can_view_combined_class_session(session_id)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "combined_class_timetable_classes",
+        "permissive": "PERMISSIVE",
+        "policyname": "combined_members_staff_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "ALL",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "combined_class_timetable_sessions",
+        "permissive": "PERMISSIVE",
+        "policyname": "combined_sessions_leadership",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "can_view_combined_class_session(id)",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "combined_class_timetable_sessions",
+        "permissive": "PERMISSIVE",
+        "policyname": "combined_sessions_staff_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "ALL",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "curriculum_frameworks",
+        "permissive": "PERMISSIVE",
+        "policyname": "curriculum_frameworks_leadership_manage",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'teacher'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "curriculum_frameworks",
+        "permissive": "PERMISSIVE",
+        "policyname": "curriculum_frameworks_staff_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "ALL",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "curriculum_subjects",
+        "permissive": "PERMISSIVE",
+        "policyname": "curriculum_subjects_leadership_manage",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'teacher'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "curriculum_subjects",
+        "permissive": "PERMISSIVE",
+        "policyname": "curriculum_subjects_staff_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "fee_charge_adjustments",
+        "permissive": "PERMISSIVE",
+        "policyname": "charge_adjustments_insert",
+        "schemaname": "public",
+        "with_check": "((authorised_by = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) AND has_staff_role(ARRAY['proprietor'::text, 'administrator'::text]))"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "fee_charge_adjustments",
+        "permissive": "PERMISSIVE",
+        "policyname": "charge_adjustments_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "fee_charge_batches",
+        "permissive": "PERMISSIVE",
+        "policyname": "Authorised staff can create fee charge batches",
+        "schemaname": "public",
+        "with_check": "(has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text]) AND (created_by = ( SELECT auth.uid() AS uid)))"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "fee_charge_batches",
+        "permissive": "PERMISSIVE",
+        "policyname": "Authorised staff can view fee charge batches",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "fee_charges",
+        "permissive": "PERMISSIVE",
+        "policyname": "Authorised staff can create fee charges",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "fee_charges",
+        "permissive": "PERMISSIVE",
+        "policyname": "Finance staff can view fee charges",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "financial_system_settings",
+        "permissive": "PERMISSIVE",
+        "policyname": "financial_settings_insert",
+        "schemaname": "public",
+        "with_check": "(has_staff_role(ARRAY['proprietor'::text]) AND (created_by = ( SELECT auth.uid() AS uid)))"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "financial_system_settings",
+        "permissive": "PERMISSIVE",
+        "policyname": "financial_settings_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "qual": "has_staff_role(ARRAY['proprietor'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "financial_system_settings",
+        "permissive": "PERMISSIVE",
+        "policyname": "financial_settings_update",
+        "schemaname": "public",
+        "with_check": "(has_staff_role(ARRAY['proprietor'::text]) AND (updated_by = ( SELECT auth.uid() AS uid)))"
+      },
+      {
+        "cmd": "DELETE",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "guardians",
+        "permissive": "PERMISSIVE",
+        "policyname": "guardians_authorised_delete",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "guardians",
+        "permissive": "PERMISSIVE",
+        "policyname": "guardians_authorised_insert",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "guardians",
+        "permissive": "PERMISSIVE",
+        "policyname": "guardians_authorised_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "guardians",
+        "permissive": "PERMISSIVE",
+        "policyname": "guardians_authorised_update",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])"
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "invoice_items",
+        "permissive": "PERMISSIVE",
+        "policyname": "abla_invoice_items_create",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "invoice_items",
+        "permissive": "PERMISSIVE",
+        "policyname": "abla_invoice_items_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "invoices",
+        "permissive": "PERMISSIVE",
+        "policyname": "abla_invoice_create",
+        "schemaname": "public",
+        "with_check": "(has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text]) AND (created_by = ( SELECT auth.uid() AS uid)))"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "invoices",
+        "permissive": "PERMISSIVE",
+        "policyname": "abla_invoice_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "journal_entries",
+        "permissive": "PERMISSIVE",
+        "policyname": "journal_entries_staff_insert",
+        "schemaname": "public",
+        "with_check": "(has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text]) AND (created_by = ( SELECT auth.uid() AS uid)))"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "journal_entries",
+        "permissive": "PERMISSIVE",
+        "policyname": "journal_entries_staff_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "journal_entries",
+        "permissive": "PERMISSIVE",
+        "policyname": "journal_entries_staff_update",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])"
+      },
+      {
+        "cmd": "DELETE",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "journal_lines",
+        "permissive": "PERMISSIVE",
+        "policyname": "journal_lines_staff_delete",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "journal_lines",
+        "permissive": "PERMISSIVE",
+        "policyname": "journal_lines_staff_insert",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "journal_lines",
+        "permissive": "PERMISSIVE",
+        "policyname": "journal_lines_staff_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "journal_lines",
+        "permissive": "PERMISSIVE",
+        "policyname": "journal_lines_staff_update",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "(has_staff_role(ARRAY['proprietor'::text, 'administrator'::text]) OR (EXISTS ( SELECT 1\n   FROM lesson_plans lp\n  WHERE ((lp.id = lesson_plan_reviews.lesson_plan_id) AND (lp.author_staff_profile_id IN ( SELECT sp.id\n           FROM staff_profiles sp\n          WHERE ((sp.user_id = ( SELECT auth.uid() AS uid)) AND sp.is_active)))))))",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "lesson_plan_reviews",
+        "permissive": "PERMISSIVE",
+        "policyname": "lesson_plan_reviews_authenticated_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "lesson_plan_reviews",
+        "permissive": "PERMISSIVE",
+        "policyname": "lesson_plan_reviews_leadership_insert",
+        "schemaname": "public",
+        "with_check": "(has_staff_role(ARRAY['proprietor'::text, 'administrator'::text]) AND (reviewer_staff_profile_id IN ( SELECT sp.id\n   FROM staff_profiles sp\n  WHERE ((sp.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) AND sp.is_active))))"
+      },
+      {
+        "cmd": "ALL",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "lesson_plans",
+        "permissive": "PERMISSIVE",
+        "policyname": "lesson_plans_leadership_all",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])"
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "lesson_plans",
+        "permissive": "PERMISSIVE",
+        "policyname": "lesson_plans_teacher_insert_assigned",
+        "schemaname": "public",
+        "with_check": "((author_staff_profile_id IN ( SELECT sp.id\n   FROM staff_profiles sp\n  WHERE ((sp.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) AND sp.is_active))) AND (((class_id IS NOT NULL) AND (EXISTS ( SELECT 1\n   FROM academic_class_teacher_assignments a\n  WHERE ((a.class_id = lesson_plans.class_id) AND (a.staff_profile_id = lesson_plans.author_staff_profile_id) AND (a.academic_year = lesson_plans.academic_year) AND a.is_primary AND a.is_active)))) OR ((combined_session_id IS NOT NULL) AND (EXISTS ( SELECT 1\n   FROM combined_class_timetable_sessions s\n  WHERE ((s.id = lesson_plans.combined_session_id) AND (s.staff_profile_id = lesson_plans.author_staff_profile_id) AND (s.academic_term_id = lesson_plans.academic_term_id)))))))"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "(author_staff_profile_id IN ( SELECT sp.id\n   FROM staff_profiles sp\n  WHERE ((sp.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) AND sp.is_active)))",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "lesson_plans",
+        "permissive": "PERMISSIVE",
+        "policyname": "lesson_plans_teacher_read_own",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "qual": "((status = ANY (ARRAY['draft'::text, 'returned'::text])) AND (author_staff_profile_id IN ( SELECT sp.id\n   FROM staff_profiles sp\n  WHERE ((sp.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) AND sp.is_active))))",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "lesson_plans",
+        "permissive": "PERMISSIVE",
+        "policyname": "lesson_plans_teacher_update_own_draft",
+        "schemaname": "public",
+        "with_check": "((status = ANY (ARRAY['draft'::text, 'returned'::text, 'submitted'::text])) AND (author_staff_profile_id IN ( SELECT sp.id\n   FROM staff_profiles sp\n  WHERE ((sp.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) AND sp.is_active))) AND (((class_id IS NOT NULL) AND (EXISTS ( SELECT 1\n   FROM academic_class_teacher_assignments a\n  WHERE ((a.class_id = lesson_plans.class_id) AND (a.staff_profile_id = lesson_plans.author_staff_profile_id) AND (a.academic_year = lesson_plans.academic_year) AND a.is_primary AND a.is_active)))) OR ((combined_session_id IS NOT NULL) AND (EXISTS ( SELECT 1\n   FROM combined_class_timetable_sessions s\n  WHERE ((s.id = lesson_plans.combined_session_id) AND (s.staff_profile_id = lesson_plans.author_staff_profile_id) AND (s.academic_term_id = lesson_plans.academic_term_id)))))))"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "((EXISTS ( SELECT 1\n   FROM staff_profiles sp\n  WHERE ((sp.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) AND (sp.is_active = true)))) AND ((audience = 'all_staff'::text) OR has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])))",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "live_desk_management_messages",
+        "permissive": "PERMISSIVE",
+        "policyname": "Active staff can read Live Desk management messages",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "ALL",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "live_desk_management_messages",
+        "permissive": "PERMISSIVE",
+        "policyname": "Leadership manages Live Desk management messages",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "(EXISTS ( SELECT 1\n   FROM staff_profiles sp\n  WHERE ((sp.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) AND (sp.is_active = true))))",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "live_desk_system_messages",
+        "permissive": "PERMISSIVE",
+        "policyname": "Active staff can read Live Desk system messages",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "ALL",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "live_desk_system_messages",
+        "permissive": "PERMISSIVE",
+        "policyname": "Leadership manages Live Desk system messages",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])"
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "payment_allocation_reversals",
+        "permissive": "PERMISSIVE",
+        "policyname": "allocation_reversals_insert",
+        "schemaname": "public",
+        "with_check": "((authorised_by = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) AND has_staff_role(ARRAY['proprietor'::text, 'administrator'::text]))"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "payment_allocation_reversals",
+        "permissive": "PERMISSIVE",
+        "policyname": "allocation_reversals_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "payment_allocations",
+        "permissive": "PERMISSIVE",
+        "policyname": "Authorised staff can allocate payments",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "payment_allocations",
+        "permissive": "PERMISSIVE",
+        "policyname": "Finance staff can view allocations",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "payment_reversals",
+        "permissive": "PERMISSIVE",
+        "policyname": "payment_reversals_insert",
+        "schemaname": "public",
+        "with_check": "((authorised_by = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) AND has_staff_role(ARRAY['proprietor'::text, 'administrator'::text]))"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "payment_reversals",
+        "permissive": "PERMISSIVE",
+        "policyname": "payment_reversals_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "payments",
+        "permissive": "PERMISSIVE",
+        "policyname": "Authorised staff can record payments",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "payments",
+        "permissive": "PERMISSIVE",
+        "policyname": "Finance staff can view payments",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "qual": "((review_status = 'pending'::text) AND has_staff_role(ARRAY['proprietor'::text, 'administrator'::text]))",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "school_calendar_day_confirmations",
+        "permissive": "PERMISSIVE",
+        "policyname": "calendar_confirmations_leadership_review",
+        "schemaname": "public",
+        "with_check": "(has_staff_role(ARRAY['proprietor'::text, 'administrator'::text]) AND (reviewed_by = ( SELECT auth.uid() AS uid)))"
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "school_calendar_day_confirmations",
+        "permissive": "PERMISSIVE",
+        "policyname": "calendar_confirmations_staff_insert",
+        "schemaname": "public",
+        "with_check": "(has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'teacher'::text]) AND (submitted_by = ( SELECT auth.uid() AS uid)))"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'teacher'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "school_calendar_day_confirmations",
+        "permissive": "PERMISSIVE",
+        "policyname": "calendar_confirmations_staff_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "school_calendar_days",
+        "permissive": "PERMISSIVE",
+        "policyname": "calendar_days_leadership_insert",
+        "schemaname": "public",
+        "with_check": "(has_staff_role(ARRAY['proprietor'::text, 'administrator'::text]) AND (created_by = ( SELECT auth.uid() AS uid)))"
+      },
+      {
+        "cmd": "UPDATE",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "school_calendar_days",
+        "permissive": "PERMISSIVE",
+        "policyname": "calendar_days_leadership_update",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'teacher'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "school_calendar_days",
+        "permissive": "PERMISSIVE",
+        "policyname": "calendar_days_staff_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "((status = 'approved'::text) AND (is_parent_visible = true))",
+        "roles": [
+          "anon",
+          "authenticated"
+        ],
+        "tablename": "school_calendar_events",
+        "permissive": "PERMISSIVE",
+        "policyname": "calendar_events_parent_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "school_calendar_events",
+        "permissive": "PERMISSIVE",
+        "policyname": "calendar_events_staff_insert",
+        "schemaname": "public",
+        "with_check": "(has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'teacher'::text, 'finance'::text]) AND (created_by = ( SELECT auth.uid() AS uid)))"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'teacher'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "school_calendar_events",
+        "permissive": "PERMISSIVE",
+        "policyname": "calendar_events_staff_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "qual": "(has_staff_role(ARRAY['proprietor'::text, 'administrator'::text]) OR ((created_by = ( SELECT auth.uid() AS uid)) AND (status = ANY (ARRAY['draft'::text, 'submitted'::text])) AND has_staff_role(ARRAY['teacher'::text, 'finance'::text])))",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "school_calendar_events",
+        "permissive": "PERMISSIVE",
+        "policyname": "calendar_events_staff_update",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'teacher'::text, 'finance'::text])"
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "school_expenses",
+        "permissive": "PERMISSIVE",
+        "policyname": "Authorised staff can record expenses",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "school_expenses",
+        "permissive": "PERMISSIVE",
+        "policyname": "Finance staff can view expenses",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "ALL",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "school_timetable_periods",
+        "permissive": "PERMISSIVE",
+        "policyname": "school_timetable_periods_leadership_manage",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'teacher'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "school_timetable_periods",
+        "permissive": "PERMISSIVE",
+        "policyname": "school_timetable_periods_staff_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "((user_id = ( SELECT auth.uid() AS uid)) OR has_staff_role(ARRAY['proprietor'::text, 'administrator'::text]))",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "staff_profiles",
+        "permissive": "PERMISSIVE",
+        "policyname": "staff_profiles_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "DELETE",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "student_guardians",
+        "permissive": "PERMISSIVE",
+        "policyname": "student_guardians_authorised_delete",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "student_guardians",
+        "permissive": "PERMISSIVE",
+        "policyname": "student_guardians_authorised_insert",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "student_guardians",
+        "permissive": "PERMISSIVE",
+        "policyname": "student_guardians_authorised_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "student_guardians",
+        "permissive": "PERMISSIVE",
+        "policyname": "student_guardians_authorised_update",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])"
+      },
+      {
+        "cmd": "DELETE",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "students",
+        "permissive": "PERMISSIVE",
+        "policyname": "students_admin_delete",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "qual": null,
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "students",
+        "permissive": "PERMISSIVE",
+        "policyname": "students_admin_insert",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])"
+      },
+      {
+        "cmd": "UPDATE",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "students",
+        "permissive": "PERMISSIVE",
+        "policyname": "students_admin_update",
+        "schemaname": "public",
+        "with_check": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text])"
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'teacher'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "students",
+        "permissive": "PERMISSIVE",
+        "policyname": "students_staff_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "tuition_income_recognition_ledger",
+        "permissive": "PERMISSIVE",
+        "policyname": "tuition_recognition_finance_read",
+        "schemaname": "public",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "qual": "has_staff_role(ARRAY['proprietor'::text, 'administrator'::text, 'finance'::text])",
+        "roles": [
+          "authenticated"
+        ],
+        "tablename": "tuition_income_recognition_snapshots",
+        "permissive": "PERMISSIVE",
+        "policyname": "tuition_recognition_snapshots_finance_read",
+        "schemaname": "public",
+        "with_check": null
+      }
+    ]
+  }
+]
