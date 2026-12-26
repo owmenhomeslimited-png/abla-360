@@ -47,12 +47,12 @@ CREATE TABLE public.student_guardians (
 
 CREATE OR REPLACE FUNCTION public.has_staff_role(required_roles text[])
 RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=''
-AS $$ SELECT current_setting('test.staff_role', true) = 'true' $$;
+AS $ SELECT current_setting('test.staff_role', true) = ANY(required_roles) $;
 
 \i supabase/migrations/20261226000100_add_two_parent_registration.sql
 
 SELECT set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
-SELECT set_config('test.staff_role','true',true);
+SELECT set_config('test.staff_role','proprietor',true);
 
 DO $$
 DECLARE
@@ -100,7 +100,7 @@ BEGIN
   IF NOT (SELECT is_primary FROM public.student_guardians WHERE student_id=v_student AND guardian_id=v_father) THEN RAISE EXCEPTION 'Father should be primary when he is the only supplied parent'; END IF;
 END $$;
 
-SELECT set_config('test.staff_role','false',true);
+SELECT set_config('test.staff_role','teacher',true);
 DO $$
 DECLARE v_blocked boolean := false;
 BEGIN
