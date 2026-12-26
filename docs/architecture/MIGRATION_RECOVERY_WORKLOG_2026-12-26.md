@@ -86,6 +86,13 @@ The following 21 migration versions are recorded in Supabase but have no exact m
 
 The repository is currently public. The recovery branch and draft PR expose detailed schema, RLS, grants, function definitions and Edge Function source. They do not include pupil row data or database credentials, but they disclose internal application architecture. Review repository visibility and PR contents before making further recovery evidence public. Do not commit passwords, service-role keys, backup passphrases or decrypted database dumps.
 
+## Additional recovery documentation and checks
+
+- Added `docs/architecture/MIGRATION_RECONSTRUCTION_ASSESSMENT_2026-12-26.md`, mapping all 21 missing migration versions to current catalogue evidence and recording four filename/version mismatch candidates.
+- Corrected `docs/architecture/recovery/FINAL_BACKUP_AND_EXPORT_RUNBOOK.md` to reflect the successful 7-day backup artifact, its verified checksums, restore limitations and safe isolated restore procedure.
+- Updated draft PR #109 with the successful backup evidence, exact artifact expiry, restore warnings and repository confidentiality caution. PR remains open, draft and unmerged.
+- Architecture-register validation workflow run `52014148387` completed successfully for commit `59f78fe276a0ca35e1d8c054e768021bb441ef32`. Subsequent changes are documentation-only; no SQL or production changes were introduced.
+
 ## Current status
 
 - [x] Confirmed production project is healthy and 36 migration records remain.
@@ -97,8 +104,8 @@ The repository is currently public. The recovery branch and draft PR expose deta
 - [x] Obtain an encrypted schema-and-data database backup artifact (GitHub Actions run `52008178689`, artifact `17936663236`, created 2026-12-26, 2,550,775 bytes, expires 2027-01-02 21:45:37 UTC).
 - [ ] Produce and commit a reviewed declarative schema export to this recovery branch.
 - [ ] Compare the exported schema against existing migration files and PR source.
-- [x] Complete an evidence-based reconstruction assessment for all 21 missing versions. The assessment concludes that exact historical SQL cannot safely be inferred from end-state catalogue data alone; see `docs/architecture/MIGRATION_RECONSTRUCTION_ASSESSMENT_2026-12-26.md`.
-- [ ] Build a separately labelled current-state baseline; do not fabricate the 21 original historical files.
+- [x] Complete an evidence-based reconstruction assessment for all 21 missing versions and four candidate filename/version mismatches. The assessment concludes that exact historical SQL cannot safely be inferred from end-state catalogue data alone; see `docs/architecture/MIGRATION_RECONSTRUCTION_ASSESSMENT_2026-12-26.md`.
+- [ ] Build a separately labelled current-state baseline from the encrypted declarative export; do not fabricate the 21 original historical files.
 - [ ] Validate a clean rebuild and data restore in an isolated environment, including circular-FK handling.
 - [ ] Establish and document the forward migration workflow.
 
