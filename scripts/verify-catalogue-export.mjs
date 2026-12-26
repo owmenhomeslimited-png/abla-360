@@ -2,7 +2,7 @@
 'use strict';
 import fs from 'node:fs';
 import path from 'node:path';
-const root=path.join(__dirname,'..','docs','architecture','catalogue-export-2026-12-25');
+const root=path.resolve(process.cwd(),'docs','architecture','catalogue-export-2026-12-25');
 const expected={
   "schemas": 2,
   "relations": 95,
