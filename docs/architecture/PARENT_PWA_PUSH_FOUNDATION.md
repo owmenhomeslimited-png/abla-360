@@ -26,3 +26,9 @@ Push delivery is not yet active. A service worker can display a push event, but 
 - Install control is keyboard accessible and provides Android/iOS guidance.
 - Push handler validates navigation remains within the ABLA 360 origin and app scope.
 - A real push subscription and end-to-end delivery test remain required before describing notifications as live.
+
+## 2026-12-26 lock-screen privacy hardening
+
+The service-worker display handler now ignores all push payload text and URL fields. It displays a fixed generic message and always opens the Parent Portal, rather than accepting a caller-supplied same-origin deep link. This is defence in depth: even if a future sender accidentally includes pupil, attendance or finance details in a push payload, those fields are not rendered on the lock screen by this worker.
+
+The service-worker shell cache is now `abla360-shell-v17`. This does not activate Web Push delivery, create subscriptions, request notification permission or send notifications. The backend migration and sender release gates remain unchanged.
