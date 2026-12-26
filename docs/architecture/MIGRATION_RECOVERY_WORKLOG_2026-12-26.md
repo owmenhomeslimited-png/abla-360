@@ -93,6 +93,15 @@ The repository is currently public. The recovery branch and draft PR expose deta
 - Updated draft PR #109 with the successful backup evidence, exact artifact expiry, restore warnings and repository confidentiality caution. PR remains open, draft and unmerged.
 - Architecture-register validation workflow run `52014148387` completed successfully for commit `59f78fe276a0ca35e1d8c054e768021bb441ef32`. Subsequent changes are documentation-only; no SQL or production changes were introduced.
 
+
+## Additional source-recovery and restore-safety checks — 2026-12-26 22:20 UTC
+
+- Rechecked the recovery branch and PR #109: branch exists at `b70b651d7d7b3cddab45da5cb1cdcb7c6709bede`; PR #109 remains open, draft and unmerged.
+- Re-ran exact-name GitHub code searches for representative missing migration filenames (staff attendance summary, Live Desk registers, academic foundation, lesson-planning foundation); no indexed matches were returned.
+- Inspected relevant feature branches for academic/timetable, lesson planning, Live Desk, combined-class timetable and attendance QR. The exact missing SQL filenames were not present at the expected `supabase/migrations/` paths in the feature branches checked. Comparisons against `main` show those feature branches do not provide the missing migration SQL in their current diffs. This is not proof that no historical commit or external copy exists; it means these obvious branch recovery paths did not recover the files.
+- Reviewed restore-test execution safety. A workflow that decrypts the backup using repository secrets must not run from an untrusted public pull-request context. The repository is public, and the draft recovery PR is not a suitable place to expose the backup passphrase to arbitrary workflow code. No restore workflow was added or run. Use a controlled, trusted runner or private repository/environment with narrowly scoped secrets and an isolated disposable PostgreSQL target.
+- No database writes, migrations, branch resets, restores, or production changes were performed during these checks.
+
 ## Current status
 
 - [x] Confirmed production project is healthy and 36 migration records remain.
