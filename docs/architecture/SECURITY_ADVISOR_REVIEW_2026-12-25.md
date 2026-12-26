@@ -74,3 +74,38 @@ The invoice selection code previously filtered test labels from each charge desc
 - flag invoices whose linked invoice items originate from a test-marked fee batch.
 
 This is an additional user-interface safeguard only. It does **not** replace a database-side validation in `create_abla_invoice`, which remains a required follow-up after migration-history reconciliation. The current invoice view exposes `invoice_id` as its key; the client-side test-invoice matching uses that key.
+
+## 2026-12-26 follow-up: database-side invoice guard design (read-only inspection)
+
+The live project was checked again after the invoice-page safeguards were merged. The project reported `ACTIVE_HEALTHY`. No database writes were made.
+
+### Confirmed live function behaviour
+
+The live definition of `public.create_abla_invoice(uuid,text,text,uuid[],date,date)`:
+- requires an authenticated proprietor, administrator or finance staff role;
+- locks the selected `fee_charges` rows with `FOR UPDATE`;
+- checks that every charge exists and belongs to the requested pupil, academic year and term;
+- rejects duplicate selections and charges already present in `invoice_items`;
+- inserts the invoice and its invoice-item links.
+
+The function does not inspect test/demo/sample labels before inserting invoice items.
+
+### Confirmed schema relationships
+
+- `fee_charges.batch_id` is nullable and references `fee_charge_batches.id` with `ON DELETE RESTRICT`.
+- `fee_charges` and `fee_charge_batches` both contain `description`.
+- `fee_charge_batches` contains unique `batch_reference`.
+- `invoice_items.fee_charge_id` references `fee_charges.id` and is unique.
+- `invoice_items.invoice_id` references `invoices.id`.
+
+There is no dedicated `is_test` column on either fee table in the inspected schema. The existing classification therefore relies on textual markers in the charge description and, where present, the linked batch description/reference.
+
+### Proposed server-side rule for the future reviewed migration
+
+Before creating an invoice, the database routine should reject the selection if any selected charge has a test/demo/sample marker in its own description or in the description/reference of its linked batch. The check must be performed inside the same SECURITY DEFINER function and transaction as the invoice creation, after validating/locking the selected charges and before inserting the invoice. It must handle a null `batch_id` by still checking the charge description.
+
+A later hardening pass should consider replacing textual markers with a dedicated, explicitly governed test-record attribute, but that is a separate schema and data-migration decision. Do not infer or automatically relabel historical finance records.
+
+### Release gate remains unchanged
+
+This design note is not an executable migration and has not been applied. The live migration register still contains 31 applied entries while the repository currently tracks only 11 migration SQL files, with the previously recorded missing historical SQL unresolved. Do not apply the function replacement, repair migration history, or run production `db push` until trusted migration source material or a reviewed schema baseline is recovered and compared. No invoice, fee charge, guardian, pupil or payment records were modified.
