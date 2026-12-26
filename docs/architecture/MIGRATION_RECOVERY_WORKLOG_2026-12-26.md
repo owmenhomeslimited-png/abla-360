@@ -100,7 +100,8 @@ The repository is currently public. The recovery branch and draft PR expose deta
 - [x] Added verified live-schema inventory (PR #108).
 - [x] Inspected relevant feature PR file lists and patches.
 - [x] Searched exact migration names in GitHub commit history.
-- [x] Captured the verbose live table catalogue and generated database TypeScript types in the recovery branch.\n- [x] Export a declarative schema snapshot from the live database using Supabase CLI strict-coverage generation (captured in the encrypted backup artifact; not yet committed as plaintext to this recovery branch).
+- [x] Captured the verbose live table catalogue and generated database TypeScript types in the recovery branch.
+- [x] Export a declarative schema snapshot from the live database using Supabase CLI strict-coverage generation (captured in the encrypted backup artifact; not yet committed as plaintext to this recovery branch).
 - [x] Obtain an encrypted schema-and-data database backup artifact (GitHub Actions run `52008178689`, artifact `17936663236`, created 2026-12-26, 2,550,775 bytes, expires 2027-01-02 21:45:37 UTC).
 - [ ] Produce and commit a reviewed declarative schema export to this recovery branch.
 - [ ] Compare the exported schema against existing migration files and PR source.
