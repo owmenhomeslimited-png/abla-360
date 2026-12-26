@@ -16,7 +16,7 @@ Recover source control for the live ABLA 360 database without resetting, changin
 - Migration history: 36 entries remain present in Supabase.
 - Previous verified inventory (PR #108): 70 tables, all RLS enabled; 118 RLS policies; 101 non-internal triggers; 481 constraints; 129 public functions and 3 abla_private functions.
 - A read-only catalog query on 2026-12-26 returned 983 columns in public and 90 columns in abla_private; 86 public relations and 9 private relations (information_schema.tables includes views).
-- A read-only function-definition inspection confirmed live academic/timetable/lesson-plan and Live Desk functions exist in the database. This inspection did not change them.
+- A read-only function-definition inspection confirmed live academic/timetable/lesson-plan and Live Desk functions exist in the database. This inspection did not change them.\n- A verbose Supabase catalogue snapshot was committed at `docs/architecture/recovery/live-catalog-2026-12-26.json` (70 tables, columns, primary keys, foreign keys and RLS flags; table row counts are metadata only).\n- Generated TypeScript database definitions for `public` and `abla_private` were committed at `docs/architecture/recovery/Database.types.2026-12-26.ts` (200,156 characters). This is a type snapshot, not executable DDL or a full declarative schema export.
 
 ## Repository-history findings
 
@@ -69,7 +69,7 @@ The following 21 migration versions are recorded in Supabase but have no exact m
 - [x] Added verified live-schema inventory (PR #108).
 - [x] Inspected relevant feature PR file lists and patches.
 - [x] Searched exact migration names in GitHub commit history.
-- [x] Began read-only live catalogue inspection.
+- [x] Captured the verbose live table catalogue and generated database TypeScript types in the recovery branch.\n- [ ] Export complete declarative schema including policies, functions, triggers, grants and other DDL objects.
 - [ ] Obtain a full schema-and-data backup.
 - [ ] Produce and commit a complete declarative schema export.
 - [ ] Compare the exported schema against existing migration files and PR source.
