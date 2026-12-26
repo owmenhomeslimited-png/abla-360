@@ -123,3 +123,38 @@ jobs:
               raise SystemExit(1)
           print('Local references are valid across repository HTML pages.')
           PY
+
+      - name: Verify test-batch invoice safeguards
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const files = [
+            'ABLA_360_Invoices_Integrated_Fixed.html',
+            'ABLA_360_Family_Statements_Integrated.html'
+          ];
+          const required = [
+            ['linked fee-batch relation', /fee_charge_batches/],
+            ['batch reference marker', /batch_reference/],
+            ['invoice primary key matching', /invoice_id/],
+            ['test/demo/sample marker', /test\|demo\|sample/i],
+            ['test-charge predicate', /isTestCharge/]
+          ];
+          let failed = false;
+          for (const file of files) {
+            if (!fs.existsSync(file)) {
+              console.error(file + ': missing required invoice page');
+              failed = true;
+              continue;
+            }
+            const source = fs.readFileSync(file, 'utf8');
+            for (const [label, pattern] of required) {
+              if (!pattern.test(source)) {
+                console.error(file + ': missing ' + label);
+                failed = true;
+              }
+            }
+          }
+          if (failed) process.exit(1);
+          console.log('Test-batch invoice safeguards are present in both finance pages.');
+          NODE
