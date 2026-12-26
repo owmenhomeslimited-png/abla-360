@@ -42,10 +42,13 @@ jobs:
           set -euo pipefail
           umask 077
           mkdir -p /tmp/abla-backup/plain /tmp/abla-backup/encrypted
+          npx --yes supabase@latest db schema declarative generate --remote="$ABLA_DB_URL" --output-dir=/tmp/abla-backup/plain/declarative --overwrite --strict-coverage
+          tar -czf /tmp/abla-backup/plain/declarative-schema.tar.gz -C /tmp/abla-backup/plain declarative
+          rm -rf /tmp/abla-backup/plain/declarative
           npx --yes supabase@latest db dump --remote="$ABLA_DB_URL" -f /tmp/abla-backup/plain/roles.sql --role-only
           npx --yes supabase@latest db dump --remote="$ABLA_DB_URL" -f /tmp/abla-backup/plain/schema.sql
           npx --yes supabase@latest db dump --remote="$ABLA_DB_URL" -f /tmp/abla-backup/plain/data.sql --use-copy --data-only
-          for file in /tmp/abla-backup/plain/*.sql; do
+          for file in /tmp/abla-backup/plain/*.sql /tmp/abla-backup/plain/*.tar.gz; do
             name="$(basename "$file")"
             openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 \
               -pass env:ABLA_BACKUP_PASSPHRASE \
@@ -65,4 +68,4 @@ jobs:
           name: abla-360-encrypted-database-backup
           path: /tmp/abla-backup/encrypted/*
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 7
