@@ -1,4 +1,4 @@
-const CACHE_VERSION='abla360-shell-v16';
+const CACHE_VERSION='abla360-shell-v17';
 const SUPABASE_CLIENT='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 const SHELL=[
   './',
@@ -90,38 +90,21 @@ self.addEventListener('fetch',event=>{
 });
 
 // Parent PWA push display foundation. Server subscription/delivery is not activated yet.
+// Lock-screen content is deliberately generic: never trust push payload text or deep links.
 self.addEventListener('push',event=>{
-  let payload={};
-  try{payload=event.data?event.data.json():{};}catch(_){
-    try{payload={body:event.data?event.data.text():''};}catch(__){}
-  }
-  const title=String(payload.title||'ABLA 360').slice(0,80);
-  const body=String(payload.body||'You have a new message from Ampontuah Best Link Academy.').slice(0,240);
-  const fallback=new URL('./ABLA_360_Parent_Portal.html',self.registration.scope);
-  let target=fallback;
-  try{
-    const candidate=new URL(payload.url||fallback.href);
-    const scopeUrl=new URL(self.registration.scope);
-    if(candidate.origin===scopeUrl.origin&&candidate.pathname.startsWith(scopeUrl.pathname))target=candidate;
-  }catch(_){}
-  event.waitUntil(self.registration.showNotification(title,{
-    body,
+  const parentPortal=new URL('./ABLA_360_Parent_Portal.html',self.registration.scope);
+  event.waitUntil(self.registration.showNotification('ABLA 360',{
+    body:'You have a new message from Ampontuah Best Link Academy. Sign in to view it.',
     icon:new URL('./icons/abla-192.svg',self.registration.scope).href,
     badge:new URL('./icons/abla-192.svg',self.registration.scope).href,
-    tag:String(payload.tag||'abla360-parent-message').slice(0,100),
-    data:{url:target.href},
+    tag:'abla360-parent-message',
+    data:{url:parentPortal.href},
     renotify:false
   }));
 });
 self.addEventListener('notificationclick',event=>{
   event.notification.close();
-  const fallback=new URL('./ABLA_360_Parent_Portal.html',self.registration.scope);
-  let target=fallback;
-  try{
-    const candidate=new URL(event.notification.data&&event.notification.data.url||fallback.href);
-    const scopeUrl=new URL(self.registration.scope);
-    if(candidate.origin===scopeUrl.origin&&candidate.pathname.startsWith(scopeUrl.pathname))target=candidate;
-  }catch(_){}
+  const target=new URL('./ABLA_360_Parent_Portal.html',self.registration.scope);
   event.waitUntil((async()=>{
     const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
     for(const client of windows){
