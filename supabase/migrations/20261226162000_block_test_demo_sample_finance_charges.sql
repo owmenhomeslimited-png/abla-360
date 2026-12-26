@@ -39,16 +39,10 @@ BEGIN
     'public.create_abla_invoice(uuid,text,text,uuid[],date,date)'::regprocedure
   );
 
-  v_rewritten := regexp_replace(
+  v_rewritten := replace(
     v_invoice_definition,
-    'IF p_due_date IS NOT NULL[[:space:]]+AND p_due_date < p_issue_date THEN[[:space:]]+RAISE EXCEPTION ''Due date cannot be before issue date.'';[[:space:]]+END IF;',
-    $replacement$IF p_due_date IS NOT NULL
-       AND p_due_date < p_issue_date
-    THEN
-      RAISE EXCEPTION 'Due date cannot be before issue date.';
-    END IF;
-
-    -- ABLA_TEST_INVOICE_SAFEGUARD
+    '-- Lock selected charges while validating them.',
+    $replacement$-- ABLA_TEST_INVOICE_SAFEGUARD
     IF EXISTS (
       SELECT 1
       FROM public.fee_charges fc
@@ -61,8 +55,9 @@ BEGIN
         )
     ) THEN
       RAISE EXCEPTION 'Test, demo or sample charges cannot be invoiced or collected.';
-    END IF;$replacement$,
-    'i'
+    END IF;
+
+    -- Lock selected charges while validating them.$replacement$
   );
 
   IF v_rewritten = v_invoice_definition
