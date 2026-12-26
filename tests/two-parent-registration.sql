@@ -55,7 +55,7 @@ ALTER TABLE public.student_guardians ENABLE ROW LEVEL SECURITY;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.student_guardians TO authenticated;
 CREATE POLICY student_guardians_authorised_read ON public.student_guardians FOR SELECT TO authenticated USING (public.has_staff_role(ARRAY['proprietor','administrator','finance']::text[]));
 CREATE POLICY student_guardians_authorised_delete ON public.student_guardians FOR DELETE TO authenticated USING (public.has_staff_role(ARRAY['proprietor','administrator']::text[]));
-\i supabase/migrations/20261226162000_restrict_student_guardian_link_writes.sql
+\i supabase/migrations/20261226164654_restrict_student_guardian_link_writes.sql
 
 SELECT set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
 SELECT set_config('test.staff_role','proprietor',true);
