@@ -1,0 +1,2892 @@
+[
+  {
+    "items": [
+      {
+        "name": "attendance_event_reason_required",
+        "table": "attendance_record_events",
+        "schema": "abla_private",
+        "definition": "CHECK ((event_type <> ALL (ARRAY['status_changed'::text, 'record_corrected'::text])) OR length(TRIM(BOTH FROM COALESCE(reason, ''::text))) > 0)"
+      },
+      {
+        "name": "attendance_record_events_actor_user_id_fkey",
+        "table": "attendance_record_events",
+        "schema": "abla_private",
+        "definition": "FOREIGN KEY (actor_user_id) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "attendance_record_events_attendance_record_id_fkey",
+        "table": "attendance_record_events",
+        "schema": "abla_private",
+        "definition": "FOREIGN KEY (attendance_record_id) REFERENCES abla_private.attendance_records(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "attendance_record_events_event_type_check",
+        "table": "attendance_record_events",
+        "schema": "abla_private",
+        "definition": "CHECK (event_type = ANY (ARRAY['check_in'::text, 'check_out'::text, 'status_changed'::text, 'record_corrected'::text, 'approval_granted'::text, 'note_added'::text, 'class_confirmation'::text]))"
+      },
+      {
+        "name": "attendance_record_events_pkey",
+        "table": "attendance_record_events",
+        "schema": "abla_private",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "attendance_arrival_fields_consistent",
+        "table": "attendance_records",
+        "schema": "abla_private",
+        "definition": "CHECK (arrival_at IS NULL AND arrival_method IS NULL AND arrival_recorded_by IS NULL AND arrival_station_id IS NULL AND arrival_manual_reason IS NULL OR arrival_at IS NOT NULL AND arrival_method IS NOT NULL AND arrival_recorded_by IS NOT NULL AND (arrival_method <> 'manual'::text OR length(TRIM(BOTH FROM COALESCE(arrival_manual_reason, ''::text))) > 0))"
+      },
+      {
+        "name": "attendance_classroom_confirmation_consistent",
+        "table": "attendance_records",
+        "schema": "abla_private",
+        "definition": "CHECK (classroom_status IS NULL AND classroom_confirmed_at IS NULL AND classroom_confirmed_by IS NULL AND classroom_class_name IS NULL OR classroom_status IS NOT NULL AND classroom_confirmed_at IS NOT NULL AND classroom_confirmed_by IS NOT NULL AND classroom_class_name IS NOT NULL AND length(btrim(classroom_class_name)) >= 2)"
+      },
+      {
+        "name": "attendance_classroom_confirmed_by_fkey",
+        "table": "attendance_records",
+        "schema": "abla_private",
+        "definition": "FOREIGN KEY (classroom_confirmed_by) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "attendance_classroom_status_check",
+        "table": "attendance_records",
+        "schema": "abla_private",
+        "definition": "CHECK (classroom_status IS NULL OR (classroom_status = ANY (ARRAY['present'::text, 'absent'::text, 'sick'::text, 'excused'::text, 'authorised_leave'::text])))"
+      },
+      {
+        "name": "attendance_departure_fields_consistent",
+        "table": "attendance_records",
+        "schema": "abla_private",
+        "definition": "CHECK (departure_at IS NULL AND departure_method IS NULL AND departure_recorded_by IS NULL AND departure_station_id IS NULL OR departure_at IS NOT NULL AND departure_method IS NOT NULL AND departure_recorded_by IS NOT NULL)"
+      },
+      {
+        "name": "attendance_departure_not_before_arrival",
+        "table": "attendance_records",
+        "schema": "abla_private",
+        "definition": "CHECK (departure_at IS NULL OR arrival_at IS NOT NULL AND departure_at >= arrival_at)"
+      },
+      {
+        "name": "attendance_early_departure_reason_required",
+        "table": "attendance_records",
+        "schema": "abla_private",
+        "definition": "CHECK (early_departure = false OR departure_at IS NOT NULL AND length(TRIM(BOTH FROM COALESCE(early_departure_reason, ''::text))) > 0)"
+      },
+      {
+        "name": "attendance_one_record_per_pupil_per_day",
+        "table": "attendance_records",
+        "schema": "abla_private",
+        "definition": "UNIQUE (student_id, calendar_day_id)"
+      },
+      {
+        "name": "attendance_records_arrival_method_check",
+        "table": "attendance_records",
+        "schema": "abla_private",
+        "definition": "CHECK (arrival_method = ANY (ARRAY['qr'::text, 'manual'::text]))"
+      },
+      {
+        "name": "attendance_records_arrival_recorded_by_fkey",
+        "table": "attendance_records",
+        "schema": "abla_private",
+        "definition": "FOREIGN KEY (arrival_recorded_by) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "attendance_records_arrival_station_id_fkey",
+        "table": "attendance_records",
+        "schema": "abla_private",
+        "definition": "FOREIGN KEY (arrival_station_id) REFERENCES abla_private.attendance_stations(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "attendance_records_attendance_status_check",
+        "table": "attendance_records",
+        "schema": "abla_private",
+        "definition": "CHECK (attendance_status = ANY (ARRAY['present'::text, 'late'::text, 'absent'::text, 'sick'::text, 'excused'::text, 'authorised_leave'::text]))"
+      },
+      {
+        "name": "attendance_records_calendar_day_id_fkey",
+        "table": "attendance_records",
+        "schema": "abla_private",
+        "definition": "FOREIGN KEY (calendar_day_id) REFERENCES school_calendar_days(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "attendance_records_created_by_fkey",
+        "table": "attendance_records",
+        "schema": "abla_private",
+        "definition": "FOREIGN KEY (created_by) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "attendance_records_departure_method_check",
+        "table": "attendance_records",
+        "schema": "abla_private",
+        "definition": "CHECK (departure_method = ANY (ARRAY['qr'::text, 'staff_manual'::text, 'admin_correction'::text]))"
+      },
+      {
+        "name": "attendance_records_departure_recorded_by_fkey",
+        "table": "attendance_records",
+        "schema": "abla_private",
+        "definition": "FOREIGN KEY (departure_recorded_by) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "attendance_records_departure_station_id_fkey",
+        "table": "attendance_records",
+        "schema": "abla_private",
+        "definition": "FOREIGN KEY (departure_station_id) REFERENCES abla_private.attendance_stations(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "attendance_records_pkey",
+        "table": "attendance_records",
+        "schema": "abla_private",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "attendance_records_record_reference_key",
+        "table": "attendance_records",
+        "schema": "abla_private",
+        "definition": "UNIQUE (record_reference)"
+      },
+      {
+        "name": "attendance_records_student_id_fkey",
+        "table": "attendance_records",
+        "schema": "abla_private",
+        "definition": "FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "attendance_settings_late_after_minutes_check",
+        "table": "attendance_settings",
+        "schema": "abla_private",
+        "definition": "CHECK (late_after_minutes >= 0 AND late_after_minutes <= 240)"
+      },
+      {
+        "name": "attendance_settings_pkey",
+        "table": "attendance_settings",
+        "schema": "abla_private",
+        "definition": "PRIMARY KEY (setting_id)"
+      },
+      {
+        "name": "attendance_settings_setting_id_check",
+        "table": "attendance_settings",
+        "schema": "abla_private",
+        "definition": "CHECK (setting_id = true)"
+      },
+      {
+        "name": "attendance_settings_updated_by_fkey",
+        "table": "attendance_settings",
+        "schema": "abla_private",
+        "definition": "FOREIGN KEY (updated_by) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "attendance_settings_valid_day_times",
+        "table": "attendance_settings",
+        "schema": "abla_private",
+        "definition": "CHECK (school_day_start_time IS NULL OR school_day_end_time IS NULL OR school_day_start_time < school_day_end_time)"
+      },
+      {
+        "name": "attendance_operator_revocation_consistency",
+        "table": "attendance_station_operators",
+        "schema": "abla_private",
+        "definition": "CHECK (revoked_at IS NULL AND revoked_by IS NULL OR revoked_at IS NOT NULL AND revoked_by IS NOT NULL AND length(btrim(revocation_reason)) >= 3)"
+      },
+      {
+        "name": "attendance_station_operators_assigned_by_fkey",
+        "table": "attendance_station_operators",
+        "schema": "abla_private",
+        "definition": "FOREIGN KEY (assigned_by) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "attendance_station_operators_pkey",
+        "table": "attendance_station_operators",
+        "schema": "abla_private",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "attendance_station_operators_revoked_by_fkey",
+        "table": "attendance_station_operators",
+        "schema": "abla_private",
+        "definition": "FOREIGN KEY (revoked_by) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "attendance_station_operators_staff_user_id_fkey",
+        "table": "attendance_station_operators",
+        "schema": "abla_private",
+        "definition": "FOREIGN KEY (staff_user_id) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "attendance_station_operators_station_id_fkey",
+        "table": "attendance_station_operators",
+        "schema": "abla_private",
+        "definition": "FOREIGN KEY (station_id) REFERENCES abla_private.attendance_stations(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "attendance_station_deactivation_check",
+        "table": "attendance_stations",
+        "schema": "abla_private",
+        "definition": "CHECK (is_active AND deactivated_at IS NULL OR NOT is_active AND deactivated_at IS NOT NULL)"
+      },
+      {
+        "name": "attendance_station_name_check",
+        "table": "attendance_stations",
+        "schema": "abla_private",
+        "definition": "CHECK (length(btrim(station_name)) >= 3 AND length(btrim(station_name)) <= 80)"
+      },
+      {
+        "name": "attendance_stations_assigned_staff_user_id_fkey",
+        "table": "attendance_stations",
+        "schema": "abla_private",
+        "definition": "FOREIGN KEY (assigned_staff_user_id) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "attendance_stations_created_by_fkey",
+        "table": "attendance_stations",
+        "schema": "abla_private",
+        "definition": "FOREIGN KEY (created_by) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "attendance_stations_pkey",
+        "table": "attendance_stations",
+        "schema": "abla_private",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "attendance_stations_station_name_key",
+        "table": "attendance_stations",
+        "schema": "abla_private",
+        "definition": "UNIQUE (station_name)"
+      },
+      {
+        "name": "class_master_class_name_key",
+        "table": "class_master",
+        "schema": "abla_private",
+        "definition": "UNIQUE (class_name)"
+      },
+      {
+        "name": "class_master_display_order_key",
+        "table": "class_master",
+        "schema": "abla_private",
+        "definition": "UNIQUE (display_order)"
+      },
+      {
+        "name": "class_master_level_check",
+        "table": "class_master",
+        "schema": "abla_private",
+        "definition": "CHECK (class_level = ANY (ARRAY['Crèche'::text, 'Nursery'::text, 'KG'::text, 'Primary'::text, 'JHS'::text]))"
+      },
+      {
+        "name": "class_master_name_check",
+        "table": "class_master",
+        "schema": "abla_private",
+        "definition": "CHECK (length(btrim(class_name)) >= 2)"
+      },
+      {
+        "name": "class_master_pkey",
+        "table": "class_master",
+        "schema": "abla_private",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "class_assignment_dates_check",
+        "table": "class_teacher_assignments",
+        "schema": "abla_private",
+        "definition": "CHECK (effective_to IS NULL OR effective_to >= effective_from)"
+      },
+      {
+        "name": "class_assignment_revocation_check",
+        "table": "class_teacher_assignments",
+        "schema": "abla_private",
+        "definition": "CHECK (assignment_status <> 'revoked'::text AND revoked_at IS NULL AND revoked_by IS NULL AND revocation_reason IS NULL OR assignment_status = 'revoked'::text AND revoked_at IS NOT NULL AND revoked_by IS NOT NULL AND length(btrim(revocation_reason)) >= 3)"
+      },
+      {
+        "name": "class_teacher_assignments_assigned_by_fkey",
+        "table": "class_teacher_assignments",
+        "schema": "abla_private",
+        "definition": "FOREIGN KEY (assigned_by) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "class_teacher_assignments_assignment_status_check",
+        "table": "class_teacher_assignments",
+        "schema": "abla_private",
+        "definition": "CHECK (assignment_status = ANY (ARRAY['scheduled'::text, 'active'::text, 'completed'::text, 'revoked'::text]))"
+      },
+      {
+        "name": "class_teacher_assignments_class_name_check",
+        "table": "class_teacher_assignments",
+        "schema": "abla_private",
+        "definition": "CHECK (length(btrim(class_name)) >= 2 AND length(btrim(class_name)) <= 80)"
+      },
+      {
+        "name": "class_teacher_assignments_pkey",
+        "table": "class_teacher_assignments",
+        "schema": "abla_private",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "class_teacher_assignments_revoked_by_fkey",
+        "table": "class_teacher_assignments",
+        "schema": "abla_private",
+        "definition": "FOREIGN KEY (revoked_by) REFERENCES staff_profiles(user_id)"
+      },
+      {
+        "name": "class_teacher_assignments_staff_user_id_fkey",
+        "table": "class_teacher_assignments",
+        "schema": "abla_private",
+        "definition": "FOREIGN KEY (staff_user_id) REFERENCES staff_profiles(user_id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "student_qr_credential_events_event_type_check",
+        "table": "student_qr_credential_events",
+        "schema": "abla_private",
+        "definition": "CHECK (event_type = 'revoked'::text)"
+      },
+      {
+        "name": "student_qr_credential_events_pkey",
+        "table": "student_qr_credential_events",
+        "schema": "abla_private",
+        "definition": "PRIMARY KEY (event_id)"
+      },
+      {
+        "name": "student_qr_credential_events_reason_check",
+        "table": "student_qr_credential_events",
+        "schema": "abla_private",
+        "definition": "CHECK (length(btrim(reason)) >= 3 AND length(btrim(reason)) <= 250)"
+      },
+      {
+        "name": "student_qr_credentials_created_by_fkey",
+        "table": "student_qr_credentials",
+        "schema": "abla_private",
+        "definition": "FOREIGN KEY (created_by) REFERENCES staff_profiles(user_id) ON DELETE SET NULL"
+      },
+      {
+        "name": "student_qr_credentials_encryption_key_version_check",
+        "table": "student_qr_credentials",
+        "schema": "abla_private",
+        "definition": "CHECK (encryption_key_version > 0)"
+      },
+      {
+        "name": "student_qr_credentials_pkey",
+        "table": "student_qr_credentials",
+        "schema": "abla_private",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "student_qr_credentials_revoked_by_fkey",
+        "table": "student_qr_credentials",
+        "schema": "abla_private",
+        "definition": "FOREIGN KEY (revoked_by) REFERENCES staff_profiles(user_id) ON DELETE SET NULL"
+      },
+      {
+        "name": "student_qr_credentials_student_id_fkey",
+        "table": "student_qr_credentials",
+        "schema": "abla_private",
+        "definition": "FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "student_qr_credentials_token_hash_key",
+        "table": "student_qr_credentials",
+        "schema": "abla_private",
+        "definition": "UNIQUE (token_hash)"
+      },
+      {
+        "name": "student_qr_encrypted_data_check",
+        "table": "student_qr_credentials",
+        "schema": "abla_private",
+        "definition": "CHECK (encrypted_token IS NULL AND encryption_nonce IS NULL OR encrypted_token IS NOT NULL AND encryption_nonce IS NOT NULL AND octet_length(encryption_nonce) = 12 AND octet_length(encrypted_token) >= 16)"
+      },
+      {
+        "name": "student_qr_revocation_time_check",
+        "table": "student_qr_credentials",
+        "schema": "abla_private",
+        "definition": "CHECK (revoked_at IS NULL OR revoked_at >= created_at)"
+      },
+      {
+        "name": "student_qr_token_hash_length",
+        "table": "student_qr_credentials",
+        "schema": "abla_private",
+        "definition": "CHECK (octet_length(token_hash) = 32)"
+      },
+      {
+        "name": "academic_assessment_configs_academic_term_id_education_stag_key",
+        "table": "academic_assessment_configs",
+        "schema": "public",
+        "definition": "UNIQUE (academic_term_id, education_stage)"
+      },
+      {
+        "name": "academic_assessment_configs_academic_term_id_fkey",
+        "table": "academic_assessment_configs",
+        "schema": "public",
+        "definition": "FOREIGN KEY (academic_term_id) REFERENCES academic_terms(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "academic_assessment_configs_check",
+        "table": "academic_assessment_configs",
+        "schema": "public",
+        "definition": "CHECK ((sba_weight + exam_weight) = 100::numeric)"
+      },
+      {
+        "name": "academic_assessment_configs_created_by_fkey",
+        "table": "academic_assessment_configs",
+        "schema": "public",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "academic_assessment_configs_education_stage_check",
+        "table": "academic_assessment_configs",
+        "schema": "public",
+        "definition": "CHECK (education_stage = 'primary'::text)"
+      },
+      {
+        "name": "academic_assessment_configs_exam_raw_max_check",
+        "table": "academic_assessment_configs",
+        "schema": "public",
+        "definition": "CHECK (exam_raw_max = 100::numeric)"
+      },
+      {
+        "name": "academic_assessment_configs_exam_weight_check",
+        "table": "academic_assessment_configs",
+        "schema": "public",
+        "definition": "CHECK (exam_weight = 50::numeric)"
+      },
+      {
+        "name": "academic_assessment_configs_pkey",
+        "table": "academic_assessment_configs",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "academic_assessment_configs_sba_raw_max_check",
+        "table": "academic_assessment_configs",
+        "schema": "public",
+        "definition": "CHECK (sba_raw_max = 60::numeric)"
+      },
+      {
+        "name": "academic_assessment_configs_sba_weight_check",
+        "table": "academic_assessment_configs",
+        "schema": "public",
+        "definition": "CHECK (sba_weight = 50::numeric)"
+      },
+      {
+        "name": "academic_class_teacher_assign_class_id_staff_profile_id_aca_key",
+        "table": "academic_class_teacher_assignments",
+        "schema": "public",
+        "definition": "UNIQUE (class_id, staff_profile_id, academic_year)"
+      },
+      {
+        "name": "academic_class_teacher_assignments_assigned_by_fkey",
+        "table": "academic_class_teacher_assignments",
+        "schema": "public",
+        "definition": "FOREIGN KEY (assigned_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "academic_class_teacher_assignments_check",
+        "table": "academic_class_teacher_assignments",
+        "schema": "public",
+        "definition": "CHECK (ends_on IS NULL OR starts_on IS NULL OR ends_on >= starts_on)"
+      },
+      {
+        "name": "academic_class_teacher_assignments_class_id_fkey",
+        "table": "academic_class_teacher_assignments",
+        "schema": "public",
+        "definition": "FOREIGN KEY (class_id) REFERENCES academic_classes(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "academic_class_teacher_assignments_pkey",
+        "table": "academic_class_teacher_assignments",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "academic_class_teacher_assignments_staff_profile_id_fkey",
+        "table": "academic_class_teacher_assignments",
+        "schema": "public",
+        "definition": "FOREIGN KEY (staff_profile_id) REFERENCES staff_profiles(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "academic_classes_class_code_key",
+        "table": "academic_classes",
+        "schema": "public",
+        "definition": "UNIQUE (class_code)"
+      },
+      {
+        "name": "academic_classes_class_name_key",
+        "table": "academic_classes",
+        "schema": "public",
+        "definition": "UNIQUE (class_name)"
+      },
+      {
+        "name": "academic_classes_created_by_fkey",
+        "table": "academic_classes",
+        "schema": "public",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "academic_classes_display_order_key",
+        "table": "academic_classes",
+        "schema": "public",
+        "definition": "UNIQUE (display_order)"
+      },
+      {
+        "name": "academic_classes_education_stage_check",
+        "table": "academic_classes",
+        "schema": "public",
+        "definition": "CHECK (education_stage = ANY (ARRAY['early_childhood'::text, 'kindergarten'::text, 'primary'::text]))"
+      },
+      {
+        "name": "academic_classes_pkey",
+        "table": "academic_classes",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "academic_classes_stage_sequence_check",
+        "table": "academic_classes",
+        "schema": "public",
+        "definition": "CHECK (stage_sequence > 0)"
+      },
+      {
+        "name": "academic_report_card_comment_length",
+        "table": "academic_report_card_details",
+        "schema": "public",
+        "definition": "CHECK (char_length(class_teacher_comment) <= 1200)"
+      },
+      {
+        "name": "academic_report_card_days_nonnegative",
+        "table": "academic_report_card_details",
+        "schema": "public",
+        "definition": "CHECK ((days_present IS NULL OR days_present >= 0) AND (total_school_days IS NULL OR total_school_days >= 0) AND (days_present IS NULL OR total_school_days IS NULL OR total_school_days > 0 AND days_present <= total_school_days))"
+      },
+      {
+        "name": "academic_report_card_details_academic_class_id_fkey",
+        "table": "academic_report_card_details",
+        "schema": "public",
+        "definition": "FOREIGN KEY (academic_class_id) REFERENCES academic_classes(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "academic_report_card_details_academic_term_id_fkey",
+        "table": "academic_report_card_details",
+        "schema": "public",
+        "definition": "FOREIGN KEY (academic_term_id) REFERENCES academic_terms(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "academic_report_card_details_pkey",
+        "table": "academic_report_card_details",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "academic_report_card_details_student_id_fkey",
+        "table": "academic_report_card_details",
+        "schema": "public",
+        "definition": "FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "academic_report_card_details_unique",
+        "table": "academic_report_card_details",
+        "schema": "public",
+        "definition": "UNIQUE (academic_term_id, student_id)"
+      },
+      {
+        "name": "academic_report_card_promotion_allowed",
+        "table": "academic_report_card_details",
+        "schema": "public",
+        "definition": "CHECK (promotion_outcome = ANY (ARRAY['Not yet decided'::text, 'Promoted'::text, 'Promoted with support'::text, 'Repeat class'::text, 'Pending review'::text]))"
+      },
+      {
+        "name": "academic_subject_results_academic_term_id_fkey",
+        "table": "academic_subject_results",
+        "schema": "public",
+        "definition": "FOREIGN KEY (academic_term_id) REFERENCES academic_terms(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "academic_subject_results_academic_term_id_student_id_class__key",
+        "table": "academic_subject_results",
+        "schema": "public",
+        "definition": "UNIQUE (academic_term_id, student_id, class_subject_id)"
+      },
+      {
+        "name": "academic_subject_results_approved_by_fkey",
+        "table": "academic_subject_results",
+        "schema": "public",
+        "definition": "FOREIGN KEY (approved_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "academic_subject_results_class_subject_id_fkey",
+        "table": "academic_subject_results",
+        "schema": "public",
+        "definition": "FOREIGN KEY (class_subject_id) REFERENCES class_subjects(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "academic_subject_results_created_by_fkey",
+        "table": "academic_subject_results",
+        "schema": "public",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "academic_subject_results_exam_raw_mark_check",
+        "table": "academic_subject_results",
+        "schema": "public",
+        "definition": "CHECK (exam_raw_mark >= 0::numeric AND exam_raw_mark <= 100::numeric)"
+      },
+      {
+        "name": "academic_subject_results_pkey",
+        "table": "academic_subject_results",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "academic_subject_results_status_check",
+        "table": "academic_subject_results",
+        "schema": "public",
+        "definition": "CHECK (status = ANY (ARRAY['draft'::text, 'submitted'::text, 'returned'::text, 'approved'::text, 'published'::text]))"
+      },
+      {
+        "name": "academic_subject_results_student_id_fkey",
+        "table": "academic_subject_results",
+        "schema": "public",
+        "definition": "FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "academic_subject_results_subject_remark_override_check",
+        "table": "academic_subject_results",
+        "schema": "public",
+        "definition": "CHECK (subject_remark_override IS NULL OR length(subject_remark_override) <= 240)"
+      },
+      {
+        "name": "academic_subject_results_task_1_class_test_check",
+        "table": "academic_subject_results",
+        "schema": "public",
+        "definition": "CHECK (task_1_class_test >= 0::numeric AND task_1_class_test <= 15::numeric)"
+      },
+      {
+        "name": "academic_subject_results_task_2_individual_test_check",
+        "table": "academic_subject_results",
+        "schema": "public",
+        "definition": "CHECK (task_2_individual_test >= 0::numeric AND task_2_individual_test <= 15::numeric)"
+      },
+      {
+        "name": "academic_subject_results_task_3_group_work_check",
+        "table": "academic_subject_results",
+        "schema": "public",
+        "definition": "CHECK (task_3_group_work >= 0::numeric AND task_3_group_work <= 15::numeric)"
+      },
+      {
+        "name": "academic_subject_results_task_4_project_work_check",
+        "table": "academic_subject_results",
+        "schema": "public",
+        "definition": "CHECK (task_4_project_work >= 0::numeric AND task_4_project_work <= 15::numeric)"
+      },
+      {
+        "name": "academic_subject_results_teacher_comment_check",
+        "table": "academic_subject_results",
+        "schema": "public",
+        "definition": "CHECK (teacher_comment IS NULL OR length(teacher_comment) <= 1200)"
+      },
+      {
+        "name": "academic_subject_teacher_assi_class_subject_id_staff_profil_key",
+        "table": "academic_subject_teacher_assignments",
+        "schema": "public",
+        "definition": "UNIQUE (class_subject_id, staff_profile_id, academic_year)"
+      },
+      {
+        "name": "academic_subject_teacher_assignments_assigned_by_fkey",
+        "table": "academic_subject_teacher_assignments",
+        "schema": "public",
+        "definition": "FOREIGN KEY (assigned_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "academic_subject_teacher_assignments_class_subject_id_fkey",
+        "table": "academic_subject_teacher_assignments",
+        "schema": "public",
+        "definition": "FOREIGN KEY (class_subject_id) REFERENCES class_subjects(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "academic_subject_teacher_assignments_pkey",
+        "table": "academic_subject_teacher_assignments",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "academic_subject_teacher_assignments_staff_profile_id_fkey",
+        "table": "academic_subject_teacher_assignments",
+        "schema": "public",
+        "definition": "FOREIGN KEY (staff_profile_id) REFERENCES staff_profiles(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "academic_terms_created_by_fkey",
+        "table": "academic_terms",
+        "schema": "public",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)"
+      },
+      {
+        "name": "academic_terms_dates_check",
+        "table": "academic_terms",
+        "schema": "public",
+        "definition": "CHECK (end_date >= start_date)"
+      },
+      {
+        "name": "academic_terms_name_check",
+        "table": "academic_terms",
+        "schema": "public",
+        "definition": "CHECK (length(TRIM(BOTH FROM term_name)) > 0)"
+      },
+      {
+        "name": "academic_terms_pkey",
+        "table": "academic_terms",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "academic_terms_sequence_check",
+        "table": "academic_terms",
+        "schema": "public",
+        "definition": "CHECK (sequence_number > 0)"
+      },
+      {
+        "name": "academic_terms_year_check",
+        "table": "academic_terms",
+        "schema": "public",
+        "definition": "CHECK (length(TRIM(BOTH FROM academic_year)) > 0)"
+      },
+      {
+        "name": "academic_terms_year_sequence_unique",
+        "table": "academic_terms",
+        "schema": "public",
+        "definition": "UNIQUE (academic_year, sequence_number)"
+      },
+      {
+        "name": "academic_terms_year_term_unique",
+        "table": "academic_terms",
+        "schema": "public",
+        "definition": "UNIQUE (academic_year, term_name)"
+      },
+      {
+        "name": "accounting_event_attempts_nonnegative",
+        "table": "accounting_event_queue",
+        "schema": "public",
+        "definition": "CHECK (attempts >= 0)"
+      },
+      {
+        "name": "accounting_event_queue_journal_entry_id_fkey",
+        "table": "accounting_event_queue",
+        "schema": "public",
+        "definition": "FOREIGN KEY (journal_entry_id) REFERENCES journal_entries(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "accounting_event_queue_pkey",
+        "table": "accounting_event_queue",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "accounting_event_source_schema_valid",
+        "table": "accounting_event_queue",
+        "schema": "public",
+        "definition": "CHECK (source_schema = 'public'::text)"
+      },
+      {
+        "name": "accounting_event_source_table_valid",
+        "table": "accounting_event_queue",
+        "schema": "public",
+        "definition": "CHECK (source_table = ANY (ARRAY['payments'::text, 'payment_allocations'::text, 'payment_allocation_reversals'::text, 'payment_reversals'::text, 'fee_charges'::text, 'fee_charge_adjustments'::text, 'school_expenses'::text]))"
+      },
+      {
+        "name": "accounting_event_source_type_match",
+        "table": "accounting_event_queue",
+        "schema": "public",
+        "definition": "CHECK (source_table = 'payments'::text AND event_type = 'payment_received'::text OR source_table = 'payment_allocations'::text AND event_type = 'payment_allocated'::text OR source_table = 'payment_allocation_reversals'::text AND event_type = 'allocation_reversed'::text OR source_table = 'payment_reversals'::text AND event_type = 'payment_reversed'::text OR source_table = 'fee_charges'::text AND event_type = 'fee_charged'::text OR source_table = 'fee_charge_adjustments'::text AND event_type = 'fee_charge_adjusted'::text OR source_table = 'school_expenses'::text AND event_type = 'school_expense_recorded'::text)"
+      },
+      {
+        "name": "accounting_event_source_unique",
+        "table": "accounting_event_queue",
+        "schema": "public",
+        "definition": "UNIQUE (source_schema, source_table, source_record_id, event_type)"
+      },
+      {
+        "name": "accounting_event_status_valid",
+        "table": "accounting_event_queue",
+        "schema": "public",
+        "definition": "CHECK (status = ANY (ARRAY['pending'::text, 'processing'::text, 'processed'::text, 'failed'::text, 'ignored'::text]))"
+      },
+      {
+        "name": "accounting_event_type_valid",
+        "table": "accounting_event_queue",
+        "schema": "public",
+        "definition": "CHECK (event_type = ANY (ARRAY['payment_received'::text, 'payment_allocated'::text, 'allocation_reversed'::text, 'payment_reversed'::text, 'fee_charged'::text, 'fee_charge_adjusted'::text, 'school_expense_recorded'::text]))"
+      },
+      {
+        "name": "accounting_periods_academic_term_id_fkey",
+        "table": "accounting_periods",
+        "schema": "public",
+        "definition": "FOREIGN KEY (academic_term_id) REFERENCES academic_terms(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "accounting_periods_accounting_year_id_fkey",
+        "table": "accounting_periods",
+        "schema": "public",
+        "definition": "FOREIGN KEY (accounting_year_id) REFERENCES accounting_years(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "accounting_periods_code_nonempty",
+        "table": "accounting_periods",
+        "schema": "public",
+        "definition": "CHECK (length(TRIM(BOTH FROM period_code)) > 0)"
+      },
+      {
+        "name": "accounting_periods_created_by_fkey",
+        "table": "accounting_periods",
+        "schema": "public",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)"
+      },
+      {
+        "name": "accounting_periods_current_open",
+        "table": "accounting_periods",
+        "schema": "public",
+        "definition": "CHECK (is_current = false OR status = 'open'::text)"
+      },
+      {
+        "name": "accounting_periods_dates_valid",
+        "table": "accounting_periods",
+        "schema": "public",
+        "definition": "CHECK (end_date >= start_date)"
+      },
+      {
+        "name": "accounting_periods_name_nonempty",
+        "table": "accounting_periods",
+        "schema": "public",
+        "definition": "CHECK (length(TRIM(BOTH FROM period_name)) > 0)"
+      },
+      {
+        "name": "accounting_periods_no_overlap",
+        "table": "accounting_periods",
+        "schema": "public",
+        "definition": "EXCLUDE USING gist (daterange(start_date, end_date, '[]'::text) WITH &&)"
+      },
+      {
+        "name": "accounting_periods_period_code_key",
+        "table": "accounting_periods",
+        "schema": "public",
+        "definition": "UNIQUE (period_code)"
+      },
+      {
+        "name": "accounting_periods_pkey",
+        "table": "accounting_periods",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "accounting_periods_status_valid",
+        "table": "accounting_periods",
+        "schema": "public",
+        "definition": "CHECK (status = ANY (ARRAY['open'::text, 'closed'::text, 'locked'::text]))"
+      },
+      {
+        "name": "accounting_source_exclusions_approved_by_fkey",
+        "table": "accounting_source_exclusions",
+        "schema": "public",
+        "definition": "FOREIGN KEY (approved_by) REFERENCES auth.users(id)"
+      },
+      {
+        "name": "accounting_source_exclusions_created_by_fkey",
+        "table": "accounting_source_exclusions",
+        "schema": "public",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)"
+      },
+      {
+        "name": "accounting_source_exclusions_pkey",
+        "table": "accounting_source_exclusions",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "accounting_source_exclusions_reason_check",
+        "table": "accounting_source_exclusions",
+        "schema": "public",
+        "definition": "CHECK (length(TRIM(BOTH FROM exclusion_reason)) >= 10)"
+      },
+      {
+        "name": "accounting_source_exclusions_schema_check",
+        "table": "accounting_source_exclusions",
+        "schema": "public",
+        "definition": "CHECK (source_schema = 'public'::text)"
+      },
+      {
+        "name": "accounting_source_exclusions_source_unique",
+        "table": "accounting_source_exclusions",
+        "schema": "public",
+        "definition": "UNIQUE (source_schema, source_table, source_record_id)"
+      },
+      {
+        "name": "accounting_source_exclusions_table_check",
+        "table": "accounting_source_exclusions",
+        "schema": "public",
+        "definition": "CHECK (source_table ~ '^[a-z][a-z0-9_]{0,62}$'::text)"
+      },
+      {
+        "name": "accounting_years_closed_by_fkey",
+        "table": "accounting_years",
+        "schema": "public",
+        "definition": "FOREIGN KEY (closed_by) REFERENCES auth.users(id)"
+      },
+      {
+        "name": "accounting_years_code_nonempty",
+        "table": "accounting_years",
+        "schema": "public",
+        "definition": "CHECK (length(TRIM(BOTH FROM year_code)) > 0)"
+      },
+      {
+        "name": "accounting_years_created_by_fkey",
+        "table": "accounting_years",
+        "schema": "public",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)"
+      },
+      {
+        "name": "accounting_years_current_open",
+        "table": "accounting_years",
+        "schema": "public",
+        "definition": "CHECK (is_current = false OR status = 'open'::text)"
+      },
+      {
+        "name": "accounting_years_dates_valid",
+        "table": "accounting_years",
+        "schema": "public",
+        "definition": "CHECK (end_date >= start_date)"
+      },
+      {
+        "name": "accounting_years_locked_by_fkey",
+        "table": "accounting_years",
+        "schema": "public",
+        "definition": "FOREIGN KEY (locked_by) REFERENCES auth.users(id)"
+      },
+      {
+        "name": "accounting_years_name_nonempty",
+        "table": "accounting_years",
+        "schema": "public",
+        "definition": "CHECK (length(TRIM(BOTH FROM year_name)) > 0)"
+      },
+      {
+        "name": "accounting_years_no_overlap",
+        "table": "accounting_years",
+        "schema": "public",
+        "definition": "EXCLUDE USING gist (daterange(start_date, end_date, '[]'::text) WITH &&)"
+      },
+      {
+        "name": "accounting_years_pkey",
+        "table": "accounting_years",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "accounting_years_status_valid",
+        "table": "accounting_years",
+        "schema": "public",
+        "definition": "CHECK (status = ANY (ARRAY['open'::text, 'closed'::text, 'locked'::text]))"
+      },
+      {
+        "name": "accounting_years_year_code_key",
+        "table": "accounting_years",
+        "schema": "public",
+        "definition": "UNIQUE (year_code)"
+      },
+      {
+        "name": "announcement_notification_attemp_delivery_id_attempt_number_key",
+        "table": "announcement_notification_attempts",
+        "schema": "public",
+        "definition": "UNIQUE (delivery_id, attempt_number)"
+      },
+      {
+        "name": "announcement_notification_attempts_attempt_number_check",
+        "table": "announcement_notification_attempts",
+        "schema": "public",
+        "definition": "CHECK (attempt_number > 0)"
+      },
+      {
+        "name": "announcement_notification_attempts_delivery_id_fkey",
+        "table": "announcement_notification_attempts",
+        "schema": "public",
+        "definition": "FOREIGN KEY (delivery_id) REFERENCES announcement_notification_deliveries(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "announcement_notification_attempts_pkey",
+        "table": "announcement_notification_attempts",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "announcement_notification_attempts_status_check",
+        "table": "announcement_notification_attempts",
+        "schema": "public",
+        "definition": "CHECK (status = ANY (ARRAY['submitted'::text, 'delivered'::text, 'failed'::text]))"
+      },
+      {
+        "name": "announcement_notification_del_announcement_id_guardian_id_c_key",
+        "table": "announcement_notification_deliveries",
+        "schema": "public",
+        "definition": "UNIQUE (announcement_id, guardian_id, channel)"
+      },
+      {
+        "name": "announcement_notification_deliveries_announcement_id_fkey",
+        "table": "announcement_notification_deliveries",
+        "schema": "public",
+        "definition": "FOREIGN KEY (announcement_id) REFERENCES school_announcements(id)"
+      },
+      {
+        "name": "announcement_notification_deliveries_channel_check",
+        "table": "announcement_notification_deliveries",
+        "schema": "public",
+        "definition": "CHECK (channel = ANY (ARRAY['whatsapp'::text, 'sms'::text]))"
+      },
+      {
+        "name": "announcement_notification_deliveries_created_by_fkey",
+        "table": "announcement_notification_deliveries",
+        "schema": "public",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "announcement_notification_deliveries_guardian_id_fkey",
+        "table": "announcement_notification_deliveries",
+        "schema": "public",
+        "definition": "FOREIGN KEY (guardian_id) REFERENCES guardians(id)"
+      },
+      {
+        "name": "announcement_notification_deliveries_pkey",
+        "table": "announcement_notification_deliveries",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "announcement_notification_deliveries_provider_check",
+        "table": "announcement_notification_deliveries",
+        "schema": "public",
+        "definition": "CHECK (provider = ANY (ARRAY['hubtel'::text, 'whatsapp_business'::text]))"
+      },
+      {
+        "name": "announcement_notification_deliveries_status_check",
+        "table": "announcement_notification_deliveries",
+        "schema": "public",
+        "definition": "CHECK (status = ANY (ARRAY['queued'::text, 'submitted'::text, 'delivered'::text, 'failed'::text, 'skipped'::text, 'cancelled'::text]))"
+      },
+      {
+        "name": "announcement_recipients_announcement_id_fkey",
+        "table": "announcement_recipients",
+        "schema": "public",
+        "definition": "FOREIGN KEY (announcement_id) REFERENCES school_announcements(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "announcement_recipients_guardian_id_fkey",
+        "table": "announcement_recipients",
+        "schema": "public",
+        "definition": "FOREIGN KEY (guardian_id) REFERENCES guardians(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "announcement_recipients_pkey",
+        "table": "announcement_recipients",
+        "schema": "public",
+        "definition": "PRIMARY KEY (announcement_id, guardian_id)"
+      },
+      {
+        "name": "audit_logs_actor_id_fkey",
+        "table": "audit_logs",
+        "schema": "public",
+        "definition": "FOREIGN KEY (actor_id) REFERENCES auth.users(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "audit_logs_pkey",
+        "table": "audit_logs",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "bank_reconciliation_matches_journal_line_id_fkey",
+        "table": "bank_reconciliation_matches",
+        "schema": "public",
+        "definition": "FOREIGN KEY (journal_line_id) REFERENCES journal_lines(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "bank_reconciliation_matches_match_method_check",
+        "table": "bank_reconciliation_matches",
+        "schema": "public",
+        "definition": "CHECK (match_method = ANY (ARRAY['manual'::text, 'reference'::text, 'amount_date'::text]))"
+      },
+      {
+        "name": "bank_reconciliation_matches_matched_by_fkey",
+        "table": "bank_reconciliation_matches",
+        "schema": "public",
+        "definition": "FOREIGN KEY (matched_by) REFERENCES auth.users(id)"
+      },
+      {
+        "name": "bank_reconciliation_matches_pkey",
+        "table": "bank_reconciliation_matches",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "bank_reconciliation_matches_statement_transaction_id_fkey",
+        "table": "bank_reconciliation_matches",
+        "schema": "public",
+        "definition": "FOREIGN KEY (statement_transaction_id) REFERENCES bank_statement_transactions(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "reconciliation_journal_line_unique",
+        "table": "bank_reconciliation_matches",
+        "schema": "public",
+        "definition": "UNIQUE (journal_line_id)"
+      },
+      {
+        "name": "reconciliation_match_notes_valid",
+        "table": "bank_reconciliation_matches",
+        "schema": "public",
+        "definition": "CHECK (notes IS NULL OR length(TRIM(BOTH FROM notes)) > 0)"
+      },
+      {
+        "name": "reconciliation_statement_transaction_unique",
+        "table": "bank_reconciliation_matches",
+        "schema": "public",
+        "definition": "UNIQUE (statement_transaction_id)"
+      },
+      {
+        "name": "bank_statement_dates_valid",
+        "table": "bank_statement_imports",
+        "schema": "public",
+        "definition": "CHECK (statement_end_date >= statement_start_date)"
+      },
+      {
+        "name": "bank_statement_file_hash_valid",
+        "table": "bank_statement_imports",
+        "schema": "public",
+        "definition": "CHECK (source_file_hash IS NULL OR length(TRIM(BOTH FROM source_file_hash)) > 0)"
+      },
+      {
+        "name": "bank_statement_filename_valid",
+        "table": "bank_statement_imports",
+        "schema": "public",
+        "definition": "CHECK (length(TRIM(BOTH FROM source_file_name)) > 0)"
+      },
+      {
+        "name": "bank_statement_import_reference_unique",
+        "table": "bank_statement_imports",
+        "schema": "public",
+        "definition": "UNIQUE (account_id, statement_reference)"
+      },
+      {
+        "name": "bank_statement_imports_account_id_fkey",
+        "table": "bank_statement_imports",
+        "schema": "public",
+        "definition": "FOREIGN KEY (account_id) REFERENCES chart_of_accounts(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "bank_statement_imports_currency_check",
+        "table": "bank_statement_imports",
+        "schema": "public",
+        "definition": "CHECK (currency = 'GHS'::text)"
+      },
+      {
+        "name": "bank_statement_imports_imported_by_fkey",
+        "table": "bank_statement_imports",
+        "schema": "public",
+        "definition": "FOREIGN KEY (imported_by) REFERENCES auth.users(id)"
+      },
+      {
+        "name": "bank_statement_imports_pkey",
+        "table": "bank_statement_imports",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "bank_statement_reference_valid",
+        "table": "bank_statement_imports",
+        "schema": "public",
+        "definition": "CHECK (statement_reference IS NULL OR length(TRIM(BOTH FROM statement_reference)) > 0)"
+      },
+      {
+        "name": "bank_statement_transaction_amounts_valid",
+        "table": "bank_statement_transactions",
+        "schema": "public",
+        "definition": "CHECK (statement_debit >= 0::numeric AND statement_credit >= 0::numeric AND (statement_debit > 0::numeric AND statement_credit = 0::numeric OR statement_credit > 0::numeric AND statement_debit = 0::numeric))"
+      },
+      {
+        "name": "bank_statement_transaction_description_valid",
+        "table": "bank_statement_transactions",
+        "schema": "public",
+        "definition": "CHECK (length(TRIM(BOTH FROM description)) > 0)"
+      },
+      {
+        "name": "bank_statement_transaction_line_unique",
+        "table": "bank_statement_transactions",
+        "schema": "public",
+        "definition": "UNIQUE (statement_import_id, line_number)"
+      },
+      {
+        "name": "bank_statement_transaction_line_valid",
+        "table": "bank_statement_transactions",
+        "schema": "public",
+        "definition": "CHECK (line_number > 0)"
+      },
+      {
+        "name": "bank_statement_transaction_reference_valid",
+        "table": "bank_statement_transactions",
+        "schema": "public",
+        "definition": "CHECK (transaction_reference IS NULL OR length(TRIM(BOTH FROM transaction_reference)) > 0)"
+      },
+      {
+        "name": "bank_statement_transactions_pkey",
+        "table": "bank_statement_transactions",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "bank_statement_transactions_statement_import_id_fkey",
+        "table": "bank_statement_transactions",
+        "schema": "public",
+        "definition": "FOREIGN KEY (statement_import_id) REFERENCES bank_statement_imports(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "chart_accounts_subtype_nonempty",
+        "table": "chart_of_accounts",
+        "schema": "public",
+        "definition": "CHECK (length(TRIM(BOTH FROM account_subtype)) > 0)"
+      },
+      {
+        "name": "chart_of_accounts_account_code_key",
+        "table": "chart_of_accounts",
+        "schema": "public",
+        "definition": "UNIQUE (account_code)"
+      },
+      {
+        "name": "chart_of_accounts_code_check",
+        "table": "chart_of_accounts",
+        "schema": "public",
+        "definition": "CHECK (account_code ~ '^[1-6][0-9]{3}$'::text)"
+      },
+      {
+        "name": "chart_of_accounts_code_type_check",
+        "table": "chart_of_accounts",
+        "schema": "public",
+        "definition": "CHECK (account_code ~~ '1%'::text AND account_type = 'asset'::text OR account_code ~~ '2%'::text AND account_type = 'liability'::text OR account_code ~~ '3%'::text AND account_type = 'equity'::text OR account_code ~~ '4%'::text AND account_type = 'income'::text OR account_code ~~ '5%'::text AND account_type = 'expense'::text OR account_code ~~ '6%'::text AND account_type = 'expense'::text)"
+      },
+      {
+        "name": "chart_of_accounts_created_by_fkey",
+        "table": "chart_of_accounts",
+        "schema": "public",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)"
+      },
+      {
+        "name": "chart_of_accounts_name_check",
+        "table": "chart_of_accounts",
+        "schema": "public",
+        "definition": "CHECK (length(TRIM(BOTH FROM account_name)) > 0)"
+      },
+      {
+        "name": "chart_of_accounts_normal_balance_check",
+        "table": "chart_of_accounts",
+        "schema": "public",
+        "definition": "CHECK (normal_balance = ANY (ARRAY['debit'::text, 'credit'::text]))"
+      },
+      {
+        "name": "chart_of_accounts_normal_type_check",
+        "table": "chart_of_accounts",
+        "schema": "public",
+        "definition": "CHECK (account_type = 'asset'::text AND account_subtype = 'contra_asset'::text AND normal_balance = 'credit'::text OR account_type = 'asset'::text AND account_subtype <> 'contra_asset'::text AND normal_balance = 'debit'::text OR account_type = 'equity'::text AND account_subtype = 'contra_equity'::text AND normal_balance = 'debit'::text OR account_type = 'equity'::text AND account_subtype <> 'contra_equity'::text AND normal_balance = 'credit'::text OR account_type = 'expense'::text AND normal_balance = 'debit'::text OR (account_type = ANY (ARRAY['liability'::text, 'income'::text])) AND normal_balance = 'credit'::text)"
+      },
+      {
+        "name": "chart_of_accounts_parent_account_id_fkey",
+        "table": "chart_of_accounts",
+        "schema": "public",
+        "definition": "FOREIGN KEY (parent_account_id) REFERENCES chart_of_accounts(id)"
+      },
+      {
+        "name": "chart_of_accounts_parent_check",
+        "table": "chart_of_accounts",
+        "schema": "public",
+        "definition": "CHECK (parent_account_id IS NULL OR parent_account_id <> id)"
+      },
+      {
+        "name": "chart_of_accounts_pkey",
+        "table": "chart_of_accounts",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "chart_of_accounts_type_check",
+        "table": "chart_of_accounts",
+        "schema": "public",
+        "definition": "CHECK (account_type = ANY (ARRAY['asset'::text, 'liability'::text, 'equity'::text, 'income'::text, 'expense'::text]))"
+      },
+      {
+        "name": "class_subjects_class_id_fkey",
+        "table": "class_subjects",
+        "schema": "public",
+        "definition": "FOREIGN KEY (class_id) REFERENCES academic_classes(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "class_subjects_class_id_subject_id_academic_year_key",
+        "table": "class_subjects",
+        "schema": "public",
+        "definition": "UNIQUE (class_id, subject_id, academic_year)"
+      },
+      {
+        "name": "class_subjects_created_by_fkey",
+        "table": "class_subjects",
+        "schema": "public",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "class_subjects_pkey",
+        "table": "class_subjects",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "class_subjects_subject_id_fkey",
+        "table": "class_subjects",
+        "schema": "public",
+        "definition": "FOREIGN KEY (subject_id) REFERENCES curriculum_subjects(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "class_timetable_entries_class_subject_id_fkey",
+        "table": "class_timetable_entries",
+        "schema": "public",
+        "definition": "FOREIGN KEY (class_subject_id) REFERENCES class_subjects(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "class_timetable_entries_class_teacher_assignment_id_fkey",
+        "table": "class_timetable_entries",
+        "schema": "public",
+        "definition": "FOREIGN KEY (class_teacher_assignment_id) REFERENCES academic_class_teacher_assignments(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "class_timetable_entries_created_by_fkey",
+        "table": "class_timetable_entries",
+        "schema": "public",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "class_timetable_entries_day_of_week_check",
+        "table": "class_timetable_entries",
+        "schema": "public",
+        "definition": "CHECK (day_of_week >= 1 AND day_of_week <= 5)"
+      },
+      {
+        "name": "class_timetable_entries_one_teacher_assignment",
+        "table": "class_timetable_entries",
+        "schema": "public",
+        "definition": "CHECK (NOT (teacher_assignment_id IS NOT NULL AND class_teacher_assignment_id IS NOT NULL))"
+      },
+      {
+        "name": "class_timetable_entries_period_id_fkey",
+        "table": "class_timetable_entries",
+        "schema": "public",
+        "definition": "FOREIGN KEY (period_id) REFERENCES school_timetable_periods(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "class_timetable_entries_pkey",
+        "table": "class_timetable_entries",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "class_timetable_entries_teacher_assignment_id_fkey",
+        "table": "class_timetable_entries",
+        "schema": "public",
+        "definition": "FOREIGN KEY (teacher_assignment_id) REFERENCES academic_subject_teacher_assignments(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "class_timetable_entries_timetable_id_fkey",
+        "table": "class_timetable_entries",
+        "schema": "public",
+        "definition": "FOREIGN KEY (timetable_id) REFERENCES class_timetables(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "class_timetable_entries_valid_lesson_time",
+        "table": "class_timetable_entries",
+        "schema": "public",
+        "definition": "CHECK (lesson_ends_at > lesson_starts_at)"
+      },
+      {
+        "name": "class_timetables_academic_term_id_fkey",
+        "table": "class_timetables",
+        "schema": "public",
+        "definition": "FOREIGN KEY (academic_term_id) REFERENCES academic_terms(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "class_timetables_class_id_academic_term_id_version_number_key",
+        "table": "class_timetables",
+        "schema": "public",
+        "definition": "UNIQUE (class_id, academic_term_id, version_number)"
+      },
+      {
+        "name": "class_timetables_class_id_fkey",
+        "table": "class_timetables",
+        "schema": "public",
+        "definition": "FOREIGN KEY (class_id) REFERENCES academic_classes(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "class_timetables_created_by_fkey",
+        "table": "class_timetables",
+        "schema": "public",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "class_timetables_pkey",
+        "table": "class_timetables",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "class_timetables_published_by_fkey",
+        "table": "class_timetables",
+        "schema": "public",
+        "definition": "FOREIGN KEY (published_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "class_timetables_status_check",
+        "table": "class_timetables",
+        "schema": "public",
+        "definition": "CHECK (status = ANY (ARRAY['draft'::text, 'published'::text, 'archived'::text]))"
+      },
+      {
+        "name": "class_timetables_version_number_check",
+        "table": "class_timetables",
+        "schema": "public",
+        "definition": "CHECK (version_number > 0)"
+      },
+      {
+        "name": "combined_class_timetable_classes_class_id_fkey",
+        "table": "combined_class_timetable_classes",
+        "schema": "public",
+        "definition": "FOREIGN KEY (class_id) REFERENCES academic_classes(id)"
+      },
+      {
+        "name": "combined_class_timetable_classes_pkey",
+        "table": "combined_class_timetable_classes",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "combined_class_timetable_classes_session_id_class_id_key",
+        "table": "combined_class_timetable_classes",
+        "schema": "public",
+        "definition": "UNIQUE (session_id, class_id)"
+      },
+      {
+        "name": "combined_class_timetable_classes_session_id_fkey",
+        "table": "combined_class_timetable_classes",
+        "schema": "public",
+        "definition": "FOREIGN KEY (session_id) REFERENCES combined_class_timetable_sessions(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "combined_class_timetable_sessions_academic_term_id_fkey",
+        "table": "combined_class_timetable_sessions",
+        "schema": "public",
+        "definition": "FOREIGN KEY (academic_term_id) REFERENCES academic_terms(id)"
+      },
+      {
+        "name": "combined_class_timetable_sessions_check",
+        "table": "combined_class_timetable_sessions",
+        "schema": "public",
+        "definition": "CHECK (lesson_ends_at > lesson_starts_at)"
+      },
+      {
+        "name": "combined_class_timetable_sessions_created_by_fkey",
+        "table": "combined_class_timetable_sessions",
+        "schema": "public",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)"
+      },
+      {
+        "name": "combined_class_timetable_sessions_day_of_week_check",
+        "table": "combined_class_timetable_sessions",
+        "schema": "public",
+        "definition": "CHECK (day_of_week >= 1 AND day_of_week <= 5)"
+      },
+      {
+        "name": "combined_class_timetable_sessions_period_id_fkey",
+        "table": "combined_class_timetable_sessions",
+        "schema": "public",
+        "definition": "FOREIGN KEY (period_id) REFERENCES school_timetable_periods(id)"
+      },
+      {
+        "name": "combined_class_timetable_sessions_pkey",
+        "table": "combined_class_timetable_sessions",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "combined_class_timetable_sessions_published_by_fkey",
+        "table": "combined_class_timetable_sessions",
+        "schema": "public",
+        "definition": "FOREIGN KEY (published_by) REFERENCES auth.users(id)"
+      },
+      {
+        "name": "combined_class_timetable_sessions_session_title_check",
+        "table": "combined_class_timetable_sessions",
+        "schema": "public",
+        "definition": "CHECK (length(TRIM(BOTH FROM session_title)) >= 2 AND length(TRIM(BOTH FROM session_title)) <= 120)"
+      },
+      {
+        "name": "combined_class_timetable_sessions_staff_profile_id_fkey",
+        "table": "combined_class_timetable_sessions",
+        "schema": "public",
+        "definition": "FOREIGN KEY (staff_profile_id) REFERENCES staff_profiles(id)"
+      },
+      {
+        "name": "combined_class_timetable_sessions_status_check",
+        "table": "combined_class_timetable_sessions",
+        "schema": "public",
+        "definition": "CHECK (status = ANY (ARRAY['draft'::text, 'published'::text, 'archived'::text]))"
+      },
+      {
+        "name": "curriculum_frameworks_check",
+        "table": "curriculum_frameworks",
+        "schema": "public",
+        "definition": "CHECK (effective_to IS NULL OR effective_from IS NULL OR effective_to >= effective_from)"
+      },
+      {
+        "name": "curriculum_frameworks_created_by_fkey",
+        "table": "curriculum_frameworks",
+        "schema": "public",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "curriculum_frameworks_framework_code_key",
+        "table": "curriculum_frameworks",
+        "schema": "public",
+        "definition": "UNIQUE (framework_code)"
+      },
+      {
+        "name": "curriculum_frameworks_pkey",
+        "table": "curriculum_frameworks",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "curriculum_frameworks_status_check",
+        "table": "curriculum_frameworks",
+        "schema": "public",
+        "definition": "CHECK (status = ANY (ARRAY['draft'::text, 'active'::text, 'superseded'::text, 'retired'::text]))"
+      },
+      {
+        "name": "curriculum_subjects_created_by_fkey",
+        "table": "curriculum_subjects",
+        "schema": "public",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "curriculum_subjects_curriculum_status_check",
+        "table": "curriculum_subjects",
+        "schema": "public",
+        "definition": "CHECK (curriculum_status = ANY (ARRAY['nacca_prescribed'::text, 'school_level'::text, 'developmental'::text]))"
+      },
+      {
+        "name": "curriculum_subjects_framework_id_fkey",
+        "table": "curriculum_subjects",
+        "schema": "public",
+        "definition": "FOREIGN KEY (framework_id) REFERENCES curriculum_frameworks(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "curriculum_subjects_framework_id_subject_code_key",
+        "table": "curriculum_subjects",
+        "schema": "public",
+        "definition": "UNIQUE (framework_id, subject_code)"
+      },
+      {
+        "name": "curriculum_subjects_pkey",
+        "table": "curriculum_subjects",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "curriculum_subjects_subject_type_check",
+        "table": "curriculum_subjects",
+        "schema": "public",
+        "definition": "CHECK (subject_type = ANY (ARRAY['subject'::text, 'learning_area'::text, 'developmental_area'::text]))"
+      },
+      {
+        "name": "fee_charge_adjustments_amount_check",
+        "table": "fee_charge_adjustments",
+        "schema": "public",
+        "definition": "CHECK (amount <> 0::numeric)"
+      },
+      {
+        "name": "fee_charge_adjustments_authorised_by_fkey",
+        "table": "fee_charge_adjustments",
+        "schema": "public",
+        "definition": "FOREIGN KEY (authorised_by) REFERENCES auth.users(id)"
+      },
+      {
+        "name": "fee_charge_adjustments_charge_id_fkey",
+        "table": "fee_charge_adjustments",
+        "schema": "public",
+        "definition": "FOREIGN KEY (charge_id) REFERENCES fee_charges(id)"
+      },
+      {
+        "name": "fee_charge_adjustments_pkey",
+        "table": "fee_charge_adjustments",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "fee_charge_adjustments_reason_check",
+        "table": "fee_charge_adjustments",
+        "schema": "public",
+        "definition": "CHECK (length(TRIM(BOTH FROM reason)) >= 5)"
+      },
+      {
+        "name": "fee_charge_batches_amount_check",
+        "table": "fee_charge_batches",
+        "schema": "public",
+        "definition": "CHECK (amount > 0::numeric)"
+      },
+      {
+        "name": "fee_charge_batches_batch_reference_key",
+        "table": "fee_charge_batches",
+        "schema": "public",
+        "definition": "UNIQUE (batch_reference)"
+      },
+      {
+        "name": "fee_charge_batches_charge_category_check",
+        "table": "fee_charge_batches",
+        "schema": "public",
+        "definition": "CHECK (charge_category = ANY (ARRAY['tuition'::text, 'development'::text, 'canteen'::text, 'uniform'::text, 'admission'::text, 'extra_class'::text, 'other'::text]))"
+      },
+      {
+        "name": "fee_charge_batches_class_check",
+        "table": "fee_charge_batches",
+        "schema": "public",
+        "definition": "CHECK (target_type = 'class'::text AND target_class IS NOT NULL OR target_type <> 'class'::text AND target_class IS NULL)"
+      },
+      {
+        "name": "fee_charge_batches_created_by_fkey",
+        "table": "fee_charge_batches",
+        "schema": "public",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)"
+      },
+      {
+        "name": "fee_charge_batches_description_check",
+        "table": "fee_charge_batches",
+        "schema": "public",
+        "definition": "CHECK (length(TRIM(BOTH FROM description)) > 0)"
+      },
+      {
+        "name": "fee_charge_batches_pkey",
+        "table": "fee_charge_batches",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "fee_charge_batches_target_type_check",
+        "table": "fee_charge_batches",
+        "schema": "public",
+        "definition": "CHECK (target_type = ANY (ARRAY['individual'::text, 'selected'::text, 'class'::text, 'all_active'::text]))"
+      },
+      {
+        "name": "fee_charge_batches_term_check",
+        "table": "fee_charge_batches",
+        "schema": "public",
+        "definition": "CHECK (length(TRIM(BOTH FROM term)) > 0)"
+      },
+      {
+        "name": "fee_charge_batches_year_check",
+        "table": "fee_charge_batches",
+        "schema": "public",
+        "definition": "CHECK (length(TRIM(BOTH FROM academic_year)) > 0)"
+      },
+      {
+        "name": "fee_charges_amount_check",
+        "table": "fee_charges",
+        "schema": "public",
+        "definition": "CHECK (amount > 0::numeric)"
+      },
+      {
+        "name": "fee_charges_batch_id_fkey",
+        "table": "fee_charges",
+        "schema": "public",
+        "definition": "FOREIGN KEY (batch_id) REFERENCES fee_charge_batches(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "fee_charges_charge_category_check",
+        "table": "fee_charges",
+        "schema": "public",
+        "definition": "CHECK (charge_category = ANY (ARRAY['tuition'::text, 'development'::text, 'canteen'::text, 'uniform'::text, 'admission'::text, 'extra_class'::text, 'other'::text]))"
+      },
+      {
+        "name": "fee_charges_created_by_fkey",
+        "table": "fee_charges",
+        "schema": "public",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)"
+      },
+      {
+        "name": "fee_charges_pkey",
+        "table": "fee_charges",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "fee_charges_student_id_fkey",
+        "table": "fee_charges",
+        "schema": "public",
+        "definition": "FOREIGN KEY (student_id) REFERENCES students(id)"
+      },
+      {
+        "name": "financial_settings_approval_check",
+        "table": "financial_system_settings",
+        "schema": "public",
+        "definition": "CHECK (status = 'draft'::text AND approved_by IS NULL AND approved_at IS NULL OR status = 'active'::text AND approved_by IS NOT NULL AND approved_at IS NOT NULL)"
+      },
+      {
+        "name": "financial_system_settings_pkey",
+        "table": "financial_system_settings",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "financial_system_settings_singleton_key_check",
+        "table": "financial_system_settings",
+        "schema": "public",
+        "definition": "CHECK (singleton_key = true)"
+      },
+      {
+        "name": "financial_system_settings_singleton_key_key",
+        "table": "financial_system_settings",
+        "schema": "public",
+        "definition": "UNIQUE (singleton_key)"
+      },
+      {
+        "name": "financial_system_settings_status_check",
+        "table": "financial_system_settings",
+        "schema": "public",
+        "definition": "CHECK (status = ANY (ARRAY['draft'::text, 'active'::text]))"
+      },
+      {
+        "name": "guardian_accounts_created_by_fkey",
+        "table": "guardian_accounts",
+        "schema": "public",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "guardian_accounts_guardian_id_fkey",
+        "table": "guardian_accounts",
+        "schema": "public",
+        "definition": "FOREIGN KEY (guardian_id) REFERENCES guardians(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "guardian_accounts_guardian_id_key",
+        "table": "guardian_accounts",
+        "schema": "public",
+        "definition": "UNIQUE (guardian_id)"
+      },
+      {
+        "name": "guardian_accounts_pkey",
+        "table": "guardian_accounts",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "guardian_accounts_user_id_fkey",
+        "table": "guardian_accounts",
+        "schema": "public",
+        "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "guardian_accounts_user_id_key",
+        "table": "guardian_accounts",
+        "schema": "public",
+        "definition": "UNIQUE (user_id)"
+      },
+      {
+        "name": "guardian_notification_consent_events_action_check",
+        "table": "guardian_notification_consent_events",
+        "schema": "public",
+        "definition": "CHECK (action = ANY (ARRAY['granted'::text, 'withdrawn'::text]))"
+      },
+      {
+        "name": "guardian_notification_consent_events_channel_check",
+        "table": "guardian_notification_consent_events",
+        "schema": "public",
+        "definition": "CHECK (channel = ANY (ARRAY['whatsapp'::text, 'sms'::text]))"
+      },
+      {
+        "name": "guardian_notification_consent_events_guardian_id_fkey",
+        "table": "guardian_notification_consent_events",
+        "schema": "public",
+        "definition": "FOREIGN KEY (guardian_id) REFERENCES guardians(id)"
+      },
+      {
+        "name": "guardian_notification_consent_events_method_check",
+        "table": "guardian_notification_consent_events",
+        "schema": "public",
+        "definition": "CHECK (method = ANY (ARRAY['parent_portal'::text, 'staff_recorded'::text]))"
+      },
+      {
+        "name": "guardian_notification_consent_events_pkey",
+        "table": "guardian_notification_consent_events",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "guardian_notification_consent_events_recorded_by_fkey",
+        "table": "guardian_notification_consent_events",
+        "schema": "public",
+        "definition": "FOREIGN KEY (recorded_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "guardian_notification_preferences_guardian_id_fkey",
+        "table": "guardian_notification_preferences",
+        "schema": "public",
+        "definition": "FOREIGN KEY (guardian_id) REFERENCES guardians(id)"
+      },
+      {
+        "name": "guardian_notification_preferences_pkey",
+        "table": "guardian_notification_preferences",
+        "schema": "public",
+        "definition": "PRIMARY KEY (guardian_id)"
+      },
+      {
+        "name": "guardian_notification_preferences_updated_by_fkey",
+        "table": "guardian_notification_preferences",
+        "schema": "public",
+        "definition": "FOREIGN KEY (updated_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "guardians_pkey",
+        "table": "guardians",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "invoice_items_fee_charge_id_fkey",
+        "table": "invoice_items",
+        "schema": "public",
+        "definition": "FOREIGN KEY (fee_charge_id) REFERENCES fee_charges(id)"
+      },
+      {
+        "name": "invoice_items_fee_charge_id_key",
+        "table": "invoice_items",
+        "schema": "public",
+        "definition": "UNIQUE (fee_charge_id)"
+      },
+      {
+        "name": "invoice_items_invoice_id_fkey",
+        "table": "invoice_items",
+        "schema": "public",
+        "definition": "FOREIGN KEY (invoice_id) REFERENCES invoices(id)"
+      },
+      {
+        "name": "invoice_items_pkey",
+        "table": "invoice_items",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "invoices_created_by_fkey",
+        "table": "invoices",
+        "schema": "public",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)"
+      },
+      {
+        "name": "invoices_due_date_check",
+        "table": "invoices",
+        "schema": "public",
+        "definition": "CHECK (due_date IS NULL OR due_date >= issue_date)"
+      },
+      {
+        "name": "invoices_invoice_number_key",
+        "table": "invoices",
+        "schema": "public",
+        "definition": "UNIQUE (invoice_number)"
+      },
+      {
+        "name": "invoices_pkey",
+        "table": "invoices",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "invoices_student_id_fkey",
+        "table": "invoices",
+        "schema": "public",
+        "definition": "FOREIGN KEY (student_id) REFERENCES students(id)"
+      },
+      {
+        "name": "journal_entries_accounting_period_id_fkey",
+        "table": "journal_entries",
+        "schema": "public",
+        "definition": "FOREIGN KEY (accounting_period_id) REFERENCES accounting_periods(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "journal_entries_accounting_year_id_fkey",
+        "table": "journal_entries",
+        "schema": "public",
+        "definition": "FOREIGN KEY (accounting_year_id) REFERENCES accounting_years(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "journal_entries_created_by_fkey",
+        "table": "journal_entries",
+        "schema": "public",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)"
+      },
+      {
+        "name": "journal_entries_description_nonempty",
+        "table": "journal_entries",
+        "schema": "public",
+        "definition": "CHECK (length(TRIM(BOTH FROM description)) > 0)"
+      },
+      {
+        "name": "journal_entries_journal_number_key",
+        "table": "journal_entries",
+        "schema": "public",
+        "definition": "UNIQUE (journal_number)"
+      },
+      {
+        "name": "journal_entries_pkey",
+        "table": "journal_entries",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "journal_entries_posted_by_fkey",
+        "table": "journal_entries",
+        "schema": "public",
+        "definition": "FOREIGN KEY (posted_by) REFERENCES auth.users(id)"
+      },
+      {
+        "name": "journal_entries_posting_metadata",
+        "table": "journal_entries",
+        "schema": "public",
+        "definition": "CHECK (status = 'draft'::text AND posted_by IS NULL AND posted_at IS NULL OR status = 'posted'::text AND posted_by IS NOT NULL AND posted_at IS NOT NULL)"
+      },
+      {
+        "name": "journal_entries_reversal_of_journal_id_fkey",
+        "table": "journal_entries",
+        "schema": "public",
+        "definition": "FOREIGN KEY (reversal_of_journal_id) REFERENCES journal_entries(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "journal_entries_source_complete",
+        "table": "journal_entries",
+        "schema": "public",
+        "definition": "CHECK (source_schema IS NULL AND source_table IS NULL AND source_record_id IS NULL OR source_schema IS NOT NULL AND source_table IS NOT NULL AND source_record_id IS NOT NULL AND source_schema ~ '^[a-z_][a-z0-9_]*$'::text AND source_table ~ '^[a-z_][a-z0-9_]*$'::text)"
+      },
+      {
+        "name": "journal_entries_status_valid",
+        "table": "journal_entries",
+        "schema": "public",
+        "definition": "CHECK (status = ANY (ARRAY['draft'::text, 'posted'::text]))"
+      },
+      {
+        "name": "journal_reversal_metadata_valid",
+        "table": "journal_entries",
+        "schema": "public",
+        "definition": "CHECK (reversal_of_journal_id IS NULL AND reversal_reason IS NULL OR reversal_of_journal_id IS NOT NULL AND reversal_reason IS NOT NULL AND length(TRIM(BOTH FROM reversal_reason)) >= 5)"
+      },
+      {
+        "name": "journal_lines_account_id_fkey",
+        "table": "journal_lines",
+        "schema": "public",
+        "definition": "FOREIGN KEY (account_id) REFERENCES chart_of_accounts(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "journal_lines_amount_positive",
+        "table": "journal_lines",
+        "schema": "public",
+        "definition": "CHECK (debit >= 0::numeric AND credit >= 0::numeric)"
+      },
+      {
+        "name": "journal_lines_journal_entry_id_fkey",
+        "table": "journal_lines",
+        "schema": "public",
+        "definition": "FOREIGN KEY (journal_entry_id) REFERENCES journal_entries(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "journal_lines_number_positive",
+        "table": "journal_lines",
+        "schema": "public",
+        "definition": "CHECK (line_number > 0)"
+      },
+      {
+        "name": "journal_lines_number_unique",
+        "table": "journal_lines",
+        "schema": "public",
+        "definition": "UNIQUE (journal_entry_id, line_number)"
+      },
+      {
+        "name": "journal_lines_one_side_only",
+        "table": "journal_lines",
+        "schema": "public",
+        "definition": "CHECK (debit > 0::numeric AND credit = 0::numeric OR credit > 0::numeric AND debit = 0::numeric)"
+      },
+      {
+        "name": "journal_lines_pkey",
+        "table": "journal_lines",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "lesson_plan_reviews_decision_check",
+        "table": "lesson_plan_reviews",
+        "schema": "public",
+        "definition": "CHECK (decision = ANY (ARRAY['approved'::text, 'returned'::text]))"
+      },
+      {
+        "name": "lesson_plan_reviews_lesson_plan_id_fkey",
+        "table": "lesson_plan_reviews",
+        "schema": "public",
+        "definition": "FOREIGN KEY (lesson_plan_id) REFERENCES lesson_plans(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "lesson_plan_reviews_pkey",
+        "table": "lesson_plan_reviews",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "lesson_plan_reviews_reviewer_staff_profile_id_fkey",
+        "table": "lesson_plan_reviews",
+        "schema": "public",
+        "definition": "FOREIGN KEY (reviewer_staff_profile_id) REFERENCES staff_profiles(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "lesson_plans_academic_term_id_fkey",
+        "table": "lesson_plans",
+        "schema": "public",
+        "definition": "FOREIGN KEY (academic_term_id) REFERENCES academic_terms(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "lesson_plans_author_staff_profile_id_fkey",
+        "table": "lesson_plans",
+        "schema": "public",
+        "definition": "FOREIGN KEY (author_staff_profile_id) REFERENCES staff_profiles(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "lesson_plans_class_id_fkey",
+        "table": "lesson_plans",
+        "schema": "public",
+        "definition": "FOREIGN KEY (class_id) REFERENCES academic_classes(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "lesson_plans_class_subject_id_fkey",
+        "table": "lesson_plans",
+        "schema": "public",
+        "definition": "FOREIGN KEY (class_subject_id) REFERENCES class_subjects(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "lesson_plans_combined_session_id_fkey",
+        "table": "lesson_plans",
+        "schema": "public",
+        "definition": "FOREIGN KEY (combined_session_id) REFERENCES combined_class_timetable_sessions(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "lesson_plans_content_check",
+        "table": "lesson_plans",
+        "schema": "public",
+        "definition": "CHECK (length(TRIM(BOTH FROM topic)) > 0 AND length(TRIM(BOTH FROM learning_objectives)) > 0 AND length(TRIM(BOTH FROM teaching_learning_activities)) > 0)"
+      },
+      {
+        "name": "lesson_plans_pkey",
+        "table": "lesson_plans",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "lesson_plans_reviewed_by_fkey",
+        "table": "lesson_plans",
+        "schema": "public",
+        "definition": "FOREIGN KEY (reviewed_by) REFERENCES staff_profiles(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "lesson_plans_scope_check",
+        "table": "lesson_plans",
+        "schema": "public",
+        "definition": "CHECK (class_id IS NOT NULL AND class_subject_id IS NOT NULL AND combined_session_id IS NULL OR class_id IS NULL AND class_subject_id IS NULL AND combined_session_id IS NOT NULL)"
+      },
+      {
+        "name": "lesson_plans_status_check",
+        "table": "lesson_plans",
+        "schema": "public",
+        "definition": "CHECK (status = ANY (ARRAY['draft'::text, 'submitted'::text, 'returned'::text, 'approved'::text]))"
+      },
+      {
+        "name": "lesson_plans_timetable_entry_id_fkey",
+        "table": "lesson_plans",
+        "schema": "public",
+        "definition": "FOREIGN KEY (timetable_entry_id) REFERENCES class_timetable_entries(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "lesson_plans_week_number_check",
+        "table": "lesson_plans",
+        "schema": "public",
+        "definition": "CHECK (week_number >= 1 AND week_number <= 20)"
+      },
+      {
+        "name": "live_desk_management_message_dates_chk",
+        "table": "live_desk_management_messages",
+        "schema": "public",
+        "definition": "CHECK (expires_at > starts_at)"
+      },
+      {
+        "name": "live_desk_management_messages_audience_check",
+        "table": "live_desk_management_messages",
+        "schema": "public",
+        "definition": "CHECK (audience = ANY (ARRAY['all_staff'::text, 'leadership_only'::text]))"
+      },
+      {
+        "name": "live_desk_management_messages_created_by_fkey",
+        "table": "live_desk_management_messages",
+        "schema": "public",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "live_desk_management_messages_message_text_check",
+        "table": "live_desk_management_messages",
+        "schema": "public",
+        "definition": "CHECK (length(TRIM(BOTH FROM message_text)) >= 1 AND length(TRIM(BOTH FROM message_text)) <= 5000)"
+      },
+      {
+        "name": "live_desk_management_messages_pkey",
+        "table": "live_desk_management_messages",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "live_desk_management_messages_priority_check",
+        "table": "live_desk_management_messages",
+        "schema": "public",
+        "definition": "CHECK (priority >= 0 AND priority <= 2)"
+      },
+      {
+        "name": "live_desk_management_messages_title_check",
+        "table": "live_desk_management_messages",
+        "schema": "public",
+        "definition": "CHECK (length(TRIM(BOTH FROM title)) >= 1 AND length(TRIM(BOTH FROM title)) <= 200)"
+      },
+      {
+        "name": "live_desk_management_messages_updated_by_fkey",
+        "table": "live_desk_management_messages",
+        "schema": "public",
+        "definition": "FOREIGN KEY (updated_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "live_desk_system_messages_created_by_fkey",
+        "table": "live_desk_system_messages",
+        "schema": "public",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "live_desk_system_messages_display_order_check",
+        "table": "live_desk_system_messages",
+        "schema": "public",
+        "definition": "CHECK (display_order >= 0)"
+      },
+      {
+        "name": "live_desk_system_messages_message_text_check",
+        "table": "live_desk_system_messages",
+        "schema": "public",
+        "definition": "CHECK (length(TRIM(BOTH FROM message_text)) >= 1 AND length(TRIM(BOTH FROM message_text)) <= 2000)"
+      },
+      {
+        "name": "live_desk_system_messages_pkey",
+        "table": "live_desk_system_messages",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "parent_announcement_reads_announcement_id_fkey",
+        "table": "parent_announcement_reads",
+        "schema": "public",
+        "definition": "FOREIGN KEY (announcement_id) REFERENCES school_announcements(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "parent_announcement_reads_guardian_id_fkey",
+        "table": "parent_announcement_reads",
+        "schema": "public",
+        "definition": "FOREIGN KEY (guardian_id) REFERENCES guardians(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "parent_announcement_reads_pkey",
+        "table": "parent_announcement_reads",
+        "schema": "public",
+        "definition": "PRIMARY KEY (announcement_id, guardian_id)"
+      },
+      {
+        "name": "parent_message_reads_message_id_fkey",
+        "table": "parent_message_reads",
+        "schema": "public",
+        "definition": "FOREIGN KEY (message_id) REFERENCES parent_messages(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "parent_message_reads_pkey",
+        "table": "parent_message_reads",
+        "schema": "public",
+        "definition": "PRIMARY KEY (message_id, user_id)"
+      },
+      {
+        "name": "parent_message_reads_user_id_fkey",
+        "table": "parent_message_reads",
+        "schema": "public",
+        "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id)"
+      },
+      {
+        "name": "parent_message_threads_created_by_fkey",
+        "table": "parent_message_threads",
+        "schema": "public",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)"
+      },
+      {
+        "name": "parent_message_threads_guardian_id_fkey",
+        "table": "parent_message_threads",
+        "schema": "public",
+        "definition": "FOREIGN KEY (guardian_id) REFERENCES guardians(id)"
+      },
+      {
+        "name": "parent_message_threads_pkey",
+        "table": "parent_message_threads",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "parent_message_threads_status_check",
+        "table": "parent_message_threads",
+        "schema": "public",
+        "definition": "CHECK (status = ANY (ARRAY['open'::text, 'closed'::text]))"
+      },
+      {
+        "name": "parent_message_threads_subject_check",
+        "table": "parent_message_threads",
+        "schema": "public",
+        "definition": "CHECK (length(TRIM(BOTH FROM subject)) > 0)"
+      },
+      {
+        "name": "parent_messages_message_body_check",
+        "table": "parent_messages",
+        "schema": "public",
+        "definition": "CHECK (length(TRIM(BOTH FROM message_body)) > 0)"
+      },
+      {
+        "name": "parent_messages_pkey",
+        "table": "parent_messages",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "parent_messages_sender_type_check",
+        "table": "parent_messages",
+        "schema": "public",
+        "definition": "CHECK (sender_type = ANY (ARRAY['staff'::text, 'parent'::text]))"
+      },
+      {
+        "name": "parent_messages_sender_user_id_fkey",
+        "table": "parent_messages",
+        "schema": "public",
+        "definition": "FOREIGN KEY (sender_user_id) REFERENCES auth.users(id)"
+      },
+      {
+        "name": "parent_messages_thread_id_fkey",
+        "table": "parent_messages",
+        "schema": "public",
+        "definition": "FOREIGN KEY (thread_id) REFERENCES parent_message_threads(id) ON DELETE CASCADE"
+      },
+      {
+        "name": "payment_allocation_reversals_allocation_id_fkey",
+        "table": "payment_allocation_reversals",
+        "schema": "public",
+        "definition": "FOREIGN KEY (allocation_id) REFERENCES payment_allocations(id)"
+      },
+      {
+        "name": "payment_allocation_reversals_amount_check",
+        "table": "payment_allocation_reversals",
+        "schema": "public",
+        "definition": "CHECK (amount > 0::numeric)"
+      },
+      {
+        "name": "payment_allocation_reversals_authorised_by_fkey",
+        "table": "payment_allocation_reversals",
+        "schema": "public",
+        "definition": "FOREIGN KEY (authorised_by) REFERENCES auth.users(id)"
+      },
+      {
+        "name": "payment_allocation_reversals_pkey",
+        "table": "payment_allocation_reversals",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "payment_allocation_reversals_reason_check",
+        "table": "payment_allocation_reversals",
+        "schema": "public",
+        "definition": "CHECK (length(TRIM(BOTH FROM reason)) >= 5)"
+      },
+      {
+        "name": "payment_allocations_amount_check",
+        "table": "payment_allocations",
+        "schema": "public",
+        "definition": "CHECK (amount > 0::numeric)"
+      },
+      {
+        "name": "payment_allocations_charge_id_fkey",
+        "table": "payment_allocations",
+        "schema": "public",
+        "definition": "FOREIGN KEY (charge_id) REFERENCES fee_charges(id)"
+      },
+      {
+        "name": "payment_allocations_payment_id_charge_id_key",
+        "table": "payment_allocations",
+        "schema": "public",
+        "definition": "UNIQUE (payment_id, charge_id)"
+      },
+      {
+        "name": "payment_allocations_payment_id_fkey",
+        "table": "payment_allocations",
+        "schema": "public",
+        "definition": "FOREIGN KEY (payment_id) REFERENCES payments(id)"
+      },
+      {
+        "name": "payment_allocations_pkey",
+        "table": "payment_allocations",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "payment_reversals_amount_check",
+        "table": "payment_reversals",
+        "schema": "public",
+        "definition": "CHECK (amount > 0::numeric)"
+      },
+      {
+        "name": "payment_reversals_authorised_by_fkey",
+        "table": "payment_reversals",
+        "schema": "public",
+        "definition": "FOREIGN KEY (authorised_by) REFERENCES auth.users(id)"
+      },
+      {
+        "name": "payment_reversals_payment_id_fkey",
+        "table": "payment_reversals",
+        "schema": "public",
+        "definition": "FOREIGN KEY (payment_id) REFERENCES payments(id)"
+      },
+      {
+        "name": "payment_reversals_pkey",
+        "table": "payment_reversals",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "payment_reversals_reason_check",
+        "table": "payment_reversals",
+        "schema": "public",
+        "definition": "CHECK (length(TRIM(BOTH FROM reason)) >= 5)"
+      },
+      {
+        "name": "payment_reversals_reversal_type_check",
+        "table": "payment_reversals",
+        "schema": "public",
+        "definition": "CHECK (reversal_type = ANY (ARRAY['refund'::text, 'void'::text, 'correction'::text]))"
+      },
+      {
+        "name": "payments_amount_check",
+        "table": "payments",
+        "schema": "public",
+        "definition": "CHECK (amount > 0::numeric)"
+      },
+      {
+        "name": "payments_deposit_account_id_fkey",
+        "table": "payments",
+        "schema": "public",
+        "definition": "FOREIGN KEY (deposit_account_id) REFERENCES chart_of_accounts(id)"
+      },
+      {
+        "name": "payments_guardian_id_fkey",
+        "table": "payments",
+        "schema": "public",
+        "definition": "FOREIGN KEY (guardian_id) REFERENCES guardians(id)"
+      },
+      {
+        "name": "payments_payment_method_check",
+        "table": "payments",
+        "schema": "public",
+        "definition": "CHECK (payment_method = ANY (ARRAY['cash'::text, 'mobile_money'::text, 'bank_transfer'::text, 'cheque'::text, 'other'::text]))"
+      },
+      {
+        "name": "payments_payment_purpose_valid",
+        "table": "payments",
+        "schema": "public",
+        "definition": "CHECK (payment_purpose IS NULL OR (payment_purpose = ANY (ARRAY['unallocated'::text, 'advance_school_fees'::text])))"
+      },
+      {
+        "name": "payments_pkey",
+        "table": "payments",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "payments_receipt_number_key",
+        "table": "payments",
+        "schema": "public",
+        "definition": "UNIQUE (receipt_number)"
+      },
+      {
+        "name": "payments_recorded_by_fkey",
+        "table": "payments",
+        "schema": "public",
+        "definition": "FOREIGN KEY (recorded_by) REFERENCES auth.users(id)"
+      },
+      {
+        "name": "school_announcements_audience_check",
+        "table": "school_announcements",
+        "schema": "public",
+        "definition": "CHECK (audience = ANY (ARRAY['all_parents'::text, 'selected_parents'::text]))"
+      },
+      {
+        "name": "school_announcements_body_check",
+        "table": "school_announcements",
+        "schema": "public",
+        "definition": "CHECK (length(TRIM(BOTH FROM body)) > 0)"
+      },
+      {
+        "name": "school_announcements_created_by_fkey",
+        "table": "school_announcements",
+        "schema": "public",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)"
+      },
+      {
+        "name": "school_announcements_pkey",
+        "table": "school_announcements",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "school_announcements_status_check",
+        "table": "school_announcements",
+        "schema": "public",
+        "definition": "CHECK (status = ANY (ARRAY['draft'::text, 'published'::text, 'archived'::text]))"
+      },
+      {
+        "name": "school_announcements_title_check",
+        "table": "school_announcements",
+        "schema": "public",
+        "definition": "CHECK (length(TRIM(BOTH FROM title)) > 0)"
+      },
+      {
+        "name": "confirmation_review_fields_check",
+        "table": "school_calendar_day_confirmations",
+        "schema": "public",
+        "definition": "CHECK (review_status = 'pending'::text AND reviewed_by IS NULL AND reviewed_at IS NULL OR (review_status = ANY (ARRAY['approved'::text, 'rejected'::text])) AND reviewed_by IS NOT NULL AND reviewed_at IS NOT NULL)"
+      },
+      {
+        "name": "school_calendar_day_confirmations_calendar_day_id_fkey",
+        "table": "school_calendar_day_confirmations",
+        "schema": "public",
+        "definition": "FOREIGN KEY (calendar_day_id) REFERENCES school_calendar_days(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "school_calendar_day_confirmations_pkey",
+        "table": "school_calendar_day_confirmations",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "school_calendar_day_confirmations_review_status_check",
+        "table": "school_calendar_day_confirmations",
+        "schema": "public",
+        "definition": "CHECK (review_status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text]))"
+      },
+      {
+        "name": "school_calendar_day_confirmations_reviewed_by_fkey",
+        "table": "school_calendar_day_confirmations",
+        "schema": "public",
+        "definition": "FOREIGN KEY (reviewed_by) REFERENCES auth.users(id)"
+      },
+      {
+        "name": "school_calendar_day_confirmations_submitted_by_fkey",
+        "table": "school_calendar_day_confirmations",
+        "schema": "public",
+        "definition": "FOREIGN KEY (submitted_by) REFERENCES auth.users(id)"
+      },
+      {
+        "name": "school_calendar_day_confirmations_teaching_report_check",
+        "table": "school_calendar_day_confirmations",
+        "schema": "public",
+        "definition": "CHECK (teaching_report = ANY (ARRAY['teaching_held'::text, 'teaching_not_held'::text]))"
+      },
+      {
+        "name": "school_calendar_days_academic_term_id_fkey",
+        "table": "school_calendar_days",
+        "schema": "public",
+        "definition": "FOREIGN KEY (academic_term_id) REFERENCES academic_terms(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "school_calendar_days_calendar_date_key",
+        "table": "school_calendar_days",
+        "schema": "public",
+        "definition": "UNIQUE (calendar_date)"
+      },
+      {
+        "name": "school_calendar_days_created_by_fkey",
+        "table": "school_calendar_days",
+        "schema": "public",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)"
+      },
+      {
+        "name": "school_calendar_days_day_type_check",
+        "table": "school_calendar_days",
+        "schema": "public",
+        "definition": "CHECK (day_type = ANY (ARRAY['instructional'::text, 'examination'::text, 'school_activity'::text, 'weekend'::text, 'public_holiday'::text, 'vacation'::text, 'school_closure'::text, 'other'::text]))"
+      },
+      {
+        "name": "school_calendar_days_pkey",
+        "table": "school_calendar_days",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "school_calendar_non_instructional_check",
+        "table": "school_calendar_days",
+        "schema": "public",
+        "definition": "CHECK ((day_type <> ALL (ARRAY['weekend'::text, 'public_holiday'::text, 'vacation'::text, 'school_closure'::text])) OR planned_instructional = false)"
+      },
+      {
+        "name": "calendar_event_approval_check",
+        "table": "school_calendar_events",
+        "schema": "public",
+        "definition": "CHECK (status = 'approved'::text AND approved_by IS NOT NULL AND approved_at IS NOT NULL OR status <> 'approved'::text AND approved_by IS NULL AND approved_at IS NULL)"
+      },
+      {
+        "name": "calendar_event_dates_check",
+        "table": "school_calendar_events",
+        "schema": "public",
+        "definition": "CHECK (ends_at >= starts_at)"
+      },
+      {
+        "name": "school_calendar_events_approved_by_fkey",
+        "table": "school_calendar_events",
+        "schema": "public",
+        "definition": "FOREIGN KEY (approved_by) REFERENCES auth.users(id)"
+      },
+      {
+        "name": "school_calendar_events_created_by_fkey",
+        "table": "school_calendar_events",
+        "schema": "public",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)"
+      },
+      {
+        "name": "school_calendar_events_event_category_check",
+        "table": "school_calendar_events",
+        "schema": "public",
+        "definition": "CHECK (event_category = ANY (ARRAY['academic'::text, 'examination'::text, 'school_activity'::text, 'staff_meeting'::text, 'financial_deadline'::text, 'holiday'::text, 'parent_meeting'::text, 'other'::text]))"
+      },
+      {
+        "name": "school_calendar_events_pkey",
+        "table": "school_calendar_events",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "school_calendar_events_status_check",
+        "table": "school_calendar_events",
+        "schema": "public",
+        "definition": "CHECK (status = ANY (ARRAY['draft'::text, 'submitted'::text, 'approved'::text, 'cancelled'::text]))"
+      },
+      {
+        "name": "school_calendar_events_title_check",
+        "table": "school_calendar_events",
+        "schema": "public",
+        "definition": "CHECK (length(TRIM(BOTH FROM title)) > 0)"
+      },
+      {
+        "name": "school_calendar_events_updated_by_fkey",
+        "table": "school_calendar_events",
+        "schema": "public",
+        "definition": "FOREIGN KEY (updated_by) REFERENCES auth.users(id)"
+      },
+      {
+        "name": "school_expenses_amount_check",
+        "table": "school_expenses",
+        "schema": "public",
+        "definition": "CHECK (amount > 0::numeric)"
+      },
+      {
+        "name": "school_expenses_category_check",
+        "table": "school_expenses",
+        "schema": "public",
+        "definition": "CHECK (category = ANY (ARRAY['salary'::text, 'food'::text, 'utilities'::text, 'canteen'::text, 'maintenance'::text, 'administration'::text, 'statutory'::text, 'transport'::text, 'teaching_learning'::text, 'security'::text, 'insurance'::text, 'other'::text]))"
+      },
+      {
+        "name": "school_expenses_expense_account_fkey",
+        "table": "school_expenses",
+        "schema": "public",
+        "definition": "FOREIGN KEY (expense_account_id) REFERENCES chart_of_accounts(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "school_expenses_paid_from_account_fkey",
+        "table": "school_expenses",
+        "schema": "public",
+        "definition": "FOREIGN KEY (paid_from_account_id) REFERENCES chart_of_accounts(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "school_expenses_payment_method_check",
+        "table": "school_expenses",
+        "schema": "public",
+        "definition": "CHECK (payment_method = ANY (ARRAY['cash'::text, 'mobile_money'::text, 'bank_transfer'::text, 'cheque'::text, 'other'::text]))"
+      },
+      {
+        "name": "school_expenses_pkey",
+        "table": "school_expenses",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "school_expenses_recorded_by_fkey",
+        "table": "school_expenses",
+        "schema": "public",
+        "definition": "FOREIGN KEY (recorded_by) REFERENCES auth.users(id)"
+      },
+      {
+        "name": "school_timetable_periods_academic_year_period_code_key",
+        "table": "school_timetable_periods",
+        "schema": "public",
+        "definition": "UNIQUE (academic_year, period_code)"
+      },
+      {
+        "name": "school_timetable_periods_academic_year_period_order_key",
+        "table": "school_timetable_periods",
+        "schema": "public",
+        "definition": "UNIQUE (academic_year, period_order)"
+      },
+      {
+        "name": "school_timetable_periods_check",
+        "table": "school_timetable_periods",
+        "schema": "public",
+        "definition": "CHECK (ends_at > starts_at)"
+      },
+      {
+        "name": "school_timetable_periods_created_by_fkey",
+        "table": "school_timetable_periods",
+        "schema": "public",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+      },
+      {
+        "name": "school_timetable_periods_days_valid",
+        "table": "school_timetable_periods",
+        "schema": "public",
+        "definition": "CHECK (cardinality(days_of_week) >= 1 AND cardinality(days_of_week) <= 5 AND days_of_week <@ ARRAY[1::smallint, 2::smallint, 3::smallint, 4::smallint, 5::smallint])"
+      },
+      {
+        "name": "school_timetable_periods_period_order_check",
+        "table": "school_timetable_periods",
+        "schema": "public",
+        "definition": "CHECK (period_order > 0)"
+      },
+      {
+        "name": "school_timetable_periods_period_type_check",
+        "table": "school_timetable_periods",
+        "schema": "public",
+        "definition": "CHECK (period_type = ANY (ARRAY['assembly'::text, 'lesson'::text, 'break'::text, 'lunch'::text, 'closing'::text, 'activity'::text]))"
+      },
+      {
+        "name": "school_timetable_periods_pkey",
+        "table": "school_timetable_periods",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "staff_profiles_pkey",
+        "table": "staff_profiles",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "staff_profiles_role_check",
+        "table": "staff_profiles",
+        "schema": "public",
+        "definition": "CHECK (role = ANY (ARRAY['proprietor'::text, 'administrator'::text, 'teacher'::text, 'finance'::text]))"
+      },
+      {
+        "name": "staff_profiles_user_id_fkey",
+        "table": "staff_profiles",
+        "schema": "public",
+        "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "staff_profiles_user_id_key",
+        "table": "staff_profiles",
+        "schema": "public",
+        "definition": "UNIQUE (user_id)"
+      },
+      {
+        "name": "student_guardians_guardian_id_fkey",
+        "table": "student_guardians",
+        "schema": "public",
+        "definition": "FOREIGN KEY (guardian_id) REFERENCES guardians(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "student_guardians_pkey",
+        "table": "student_guardians",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "student_guardians_student_id_fkey",
+        "table": "student_guardians",
+        "schema": "public",
+        "definition": "FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "student_guardians_student_id_guardian_id_key",
+        "table": "student_guardians",
+        "schema": "public",
+        "definition": "UNIQUE (student_id, guardian_id)"
+      },
+      {
+        "name": "students_academic_class_id_fkey",
+        "table": "students",
+        "schema": "public",
+        "definition": "FOREIGN KEY (academic_class_id) REFERENCES academic_classes(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "students_pkey",
+        "table": "students",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "tuition_income_recognition_ledger_academic_term_id_fkey",
+        "table": "tuition_income_recognition_ledger",
+        "schema": "public",
+        "definition": "FOREIGN KEY (academic_term_id) REFERENCES academic_terms(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "tuition_income_recognition_ledger_amount_check",
+        "table": "tuition_income_recognition_ledger",
+        "schema": "public",
+        "definition": "CHECK (amount > 0::numeric)"
+      },
+      {
+        "name": "tuition_income_recognition_ledger_calendar_day_id_fkey",
+        "table": "tuition_income_recognition_ledger",
+        "schema": "public",
+        "definition": "FOREIGN KEY (calendar_day_id) REFERENCES school_calendar_days(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "tuition_income_recognition_ledger_charge_id_fkey",
+        "table": "tuition_income_recognition_ledger",
+        "schema": "public",
+        "definition": "FOREIGN KEY (charge_id) REFERENCES fee_charges(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "tuition_income_recognition_ledger_confirmation_id_fkey",
+        "table": "tuition_income_recognition_ledger",
+        "schema": "public",
+        "definition": "FOREIGN KEY (confirmation_id) REFERENCES school_calendar_day_confirmations(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "tuition_income_recognition_ledger_created_by_fkey",
+        "table": "tuition_income_recognition_ledger",
+        "schema": "public",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "tuition_income_recognition_ledger_journal_entry_id_fkey",
+        "table": "tuition_income_recognition_ledger",
+        "schema": "public",
+        "definition": "FOREIGN KEY (journal_entry_id) REFERENCES journal_entries(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "tuition_income_recognition_ledger_journal_entry_id_key",
+        "table": "tuition_income_recognition_ledger",
+        "schema": "public",
+        "definition": "UNIQUE (journal_entry_id)"
+      },
+      {
+        "name": "tuition_income_recognition_ledger_pkey",
+        "table": "tuition_income_recognition_ledger",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "tuition_recognition_charge_day_unique",
+        "table": "tuition_income_recognition_ledger",
+        "schema": "public",
+        "definition": "UNIQUE (charge_id, calendar_day_id)"
+      },
+      {
+        "name": "tuition_recognition_journal_date_check",
+        "table": "tuition_income_recognition_ledger",
+        "schema": "public",
+        "definition": "CHECK (recognition_date IS NOT NULL)"
+      },
+      {
+        "name": "tuition_income_recognition_snaps_remaining_balance_before_check",
+        "table": "tuition_income_recognition_snapshots",
+        "schema": "public",
+        "definition": "CHECK (remaining_balance_before > 0::numeric)"
+      },
+      {
+        "name": "tuition_income_recognition_snapsh_rate_basis_adjustment_id_fkey",
+        "table": "tuition_income_recognition_snapshots",
+        "schema": "public",
+        "definition": "FOREIGN KEY (rate_basis_adjustment_id) REFERENCES fee_charge_adjustments(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "tuition_income_recognition_snapshot_remaining_days_before_check",
+        "table": "tuition_income_recognition_snapshots",
+        "schema": "public",
+        "definition": "CHECK (remaining_days_before > 0)"
+      },
+      {
+        "name": "tuition_income_recognition_snapshots_academic_term_id_fkey",
+        "table": "tuition_income_recognition_snapshots",
+        "schema": "public",
+        "definition": "FOREIGN KEY (academic_term_id) REFERENCES academic_terms(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "tuition_income_recognition_snapshots_amount_check",
+        "table": "tuition_income_recognition_snapshots",
+        "schema": "public",
+        "definition": "CHECK (amount > 0::numeric)"
+      },
+      {
+        "name": "tuition_income_recognition_snapshots_basis_charge_amount_check",
+        "table": "tuition_income_recognition_snapshots",
+        "schema": "public",
+        "definition": "CHECK (basis_charge_amount > 0::numeric)"
+      },
+      {
+        "name": "tuition_income_recognition_snapshots_calendar_day_id_fkey",
+        "table": "tuition_income_recognition_snapshots",
+        "schema": "public",
+        "definition": "FOREIGN KEY (calendar_day_id) REFERENCES school_calendar_days(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "tuition_income_recognition_snapshots_charge_id_fkey",
+        "table": "tuition_income_recognition_snapshots",
+        "schema": "public",
+        "definition": "FOREIGN KEY (charge_id) REFERENCES fee_charges(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "tuition_income_recognition_snapshots_confirmation_id_fkey",
+        "table": "tuition_income_recognition_snapshots",
+        "schema": "public",
+        "definition": "FOREIGN KEY (confirmation_id) REFERENCES school_calendar_day_confirmations(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "tuition_income_recognition_snapshots_created_by_fkey",
+        "table": "tuition_income_recognition_snapshots",
+        "schema": "public",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE RESTRICT"
+      },
+      {
+        "name": "tuition_income_recognition_snapshots_pkey",
+        "table": "tuition_income_recognition_snapshots",
+        "schema": "public",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "name": "tuition_recognition_snapshot_charge_confirmation_unique",
+        "table": "tuition_income_recognition_snapshots",
+        "schema": "public",
+        "definition": "UNIQUE (charge_id, confirmation_id)"
+      },
+      {
+        "name": "tuition_recognition_snapshot_charge_day_unique",
+        "table": "tuition_income_recognition_snapshots",
+        "schema": "public",
+        "definition": "UNIQUE (charge_id, calendar_day_id)"
+      }
+    ]
+  }
+]
