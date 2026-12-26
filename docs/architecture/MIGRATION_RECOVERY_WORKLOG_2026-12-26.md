@@ -72,6 +72,20 @@ The following 21 migration versions are recorded in Supabase but have no exact m
 - Restore caution: `pg_dump` reported circular foreign-key constraints in `chart_of_accounts` and `journal_entries` for the data-only dump. A restore rehearsal must account for these constraints; no restore has been attempted.
 - The successful backup workflow only read/exported production data; it did not run migrations or alter school records.
 
+## Backup evidence — verified 2026-12-26
+
+- Workflow `Secure ABLA 360 database backup` run `52008178689`; latest job ID `160819768822`, conclusion `success`.
+- Artifact `abla-360-encrypted-database-backup`, ID `17936663236`, size 2,550,775 bytes; retention 7 days, expiry 2027-01-02.
+- Encrypted files: `roles.sql.enc`, `schema.sql.enc`, `data.sql.enc`, `declarative-schema.tar.gz.enc`, plus `SHA256SUMS.txt`.
+- Downloaded ZIP SHA-256: `1e14bd38e2c48c5052a2078bb52fdac1ac70fcdb11d54258e2dddaf4f38dac37`, matching the digest reported by GitHub Actions. Each encrypted payload hash also matches the included manifest.
+- Data dump warnings: circular foreign-key constraints on `chart_of_accounts` and `journal_entries`; restore testing must explicitly handle these.
+- Scope limitation: Supabase-managed Auth and Storage contents are excluded.
+- Plaintext dump files were removed from the GitHub runner after encryption. No production database writes occurred.
+
+## Repository visibility caution
+
+The repository is currently public. The recovery branch and draft PR expose detailed schema, RLS, grants, function definitions and Edge Function source. They do not include pupil row data or database credentials, but they disclose internal application architecture. Review repository visibility and PR contents before making further recovery evidence public. Do not commit passwords, service-role keys, backup passphrases or decrypted database dumps.
+
 ## Current status
 
 - [x] Confirmed production project is healthy and 36 migration records remain.
@@ -83,8 +97,9 @@ The following 21 migration versions are recorded in Supabase but have no exact m
 - [x] Obtain an encrypted schema-and-data database backup artifact (GitHub Actions run `52008178689`, artifact `17936663236`, created 2026-12-26, 2,550,775 bytes, expires 2027-01-02 21:45:37 UTC).
 - [ ] Produce and commit a reviewed declarative schema export to this recovery branch.
 - [ ] Compare the exported schema against existing migration files and PR source.
-- [ ] Reconstruct missing historical SQL only where the original cannot be recovered.
-- [ ] Validate a clean rebuild in an isolated environment.
+- [x] Complete an evidence-based reconstruction assessment for all 21 missing versions. The assessment concludes that exact historical SQL cannot safely be inferred from end-state catalogue data alone; see `docs/architecture/MIGRATION_RECONSTRUCTION_ASSESSMENT_2026-12-26.md`.
+- [ ] Build a separately labelled current-state baseline; do not fabricate the 21 original historical files.
+- [ ] Validate a clean rebuild and data restore in an isolated environment, including circular-FK handling.
 - [ ] Establish and document the forward migration workflow.
 
 **This branch is a recovery work area. It must not be merged into `main` until the schema export, reconstruction review and isolated rebuild validation are complete.**
