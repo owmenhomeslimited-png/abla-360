@@ -913,16 +913,21 @@ window.addEventListener('abla:students-updated', event => {
     if((motherId&&!motherExisting)||(fatherId&&!fatherExisting)){alert('A selected parent is no longer available. Refresh and select again.');return;}
     if(motherId&&$('motherName').value.trim()&&$('motherName').value.trim()!==motherExisting.full_name){alert('Selected mother name does not match. Clear selection or use registered record.');return;}
     if(fatherId&&$('fatherName').value.trim()&&$('fatherName').value.trim()!==fatherExisting.full_name){alert('Selected father name does not match. Clear selection or use registered record.');return;}
+    const payload = {
+      admission_number: record.admission.trim(), full_name: record.fullName.trim(),
+      date_of_birth: record.dob || null, gender: record.gender || null,
+      class_name: record.className || null, admission_date: record.admissionDate || null,
+      enrolment_status: record.status, interests: record.interests || null,
+      hobbies: record.hobbies || null, talents: record.talents || null,
+      favourite_subject_activity: record.favourite || null, aspirations: record.aspirations || null,
+      learning_preferences: record.learning || null,
+      positive_character_observations: record.character || null,
+      conduct_development_notes: record.conduct || null, other_notes: record.notes || null
+    };
     const guardianAddress=record.parentAddress||null;
     const motherPayload=motherId?null:(record.motherName?{full_name:record.motherName,relationship:'Mother',phone:record.motherPhone||null,alternative_phone:record.motherPhone2||null,email:record.motherEmail||null,address:guardianAddress}:null);
     const fatherPayload=fatherId?null:(record.fatherName?{full_name:record.fatherName,relationship:'Father',phone:record.fatherPhone||null,alternative_phone:record.fatherPhone2||null,email:record.fatherEmail||null,address:guardianAddress}:null);
-const guardianPayload = guardianId ? null : (record.parentName ? {
-      full_name: record.parentName,
-      relationship: record.relationship || null,
-      phone: record.phone || null,
-      alternative_phone: record.phone2 || null,
-      address: record.address || null
-    } : null);
+
 
     const submit = form.querySelector('button[type="submit"]');
     submit.disabled = true; submit.textContent = 'Saving securely…';
