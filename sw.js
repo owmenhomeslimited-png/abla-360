@@ -108,7 +108,7 @@ self.addEventListener('notificationclick',event=>{
   event.waitUntil((async()=>{
     const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
     for(const client of windows){
-      if(new URL(client.url).origin===target.origin){
+      if(new URL(client.url).origin===target.origin&&new URL(client.url).pathname===target.pathname){
         await client.focus();
         if('navigate' in client)await client.navigate(target.href);
         return;
