@@ -211,15 +211,11 @@ filter:drop-shadow(0 1px 3px #0008);pointer-events:none}
   <div class="field"><label for="admissionDate">Date admitted</label><input id="admissionDate" type="date"></div>
   <div class="field"><label for="status">Enrolment status</label><select id="status"><option>Active</option><option>Withdrawn</option><option>Graduated</option><option>Transferred</option></select></div>
  </div>
- <div class="eyebrow">B. Parent / guardian</div>
- <div class="grid2">
-  <div class="field" style="grid-column:1/-1"><label for="existingGuardian">Link an existing guardian (optional)</label><select id="existingGuardian"><option value="">Create a new guardian / no guardian recorded</option></select><small style="color:#728092">Choose an existing guardian when this pupil belongs to a family already registered. Check the name and phone number carefully before selecting.</small><small id="guardianSelectionStatus" role="status" style="display:block;margin-top:6px;font-weight:700;color:#8a5b00">No existing guardian selected.</small></div>
-  <div class="field"><label for="parentName">Parent/guardian name</label><input id="parentName"></div>
-  <div class="field"><label for="relationship">Relationship</label><select id="relationship"><option value="">Select</option><option>Mother</option><option>Father</option><option>Guardian</option><option>Other</option></select></div>
-  <div class="field"><label for="phone">Primary phone</label><input id="phone" type="tel" placeholder="e.g. 024 XXX XXXX"></div>
-  <div class="field"><label for="phone2">Alternative phone</label><input id="phone2" type="tel"></div>
-  <div class="field" style="grid-column:1/-1"><label for="address">Residential address / area</label><input id="address"></div>
- </div>
+ <div class="eyebrow">B. Parent / guardian contacts</div>
+ <p style="color:#728092;font-size:13px;margin:0 0 10px">Record either or both parents. Link existing guardians to avoid duplicate family records.</p>
+ <div class="panel" style="padding:12px;margin-bottom:12px"><h3>Mother</h3><div class="field"><label for="motherExisting">Link existing mother</label><select id="motherExisting"><option value="">Add new / not recorded</option></select></div><div class="grid2"><div class="field"><label for="motherName">Full name</label><input id="motherName"></div><div class="field"><label for="motherPhone">Primary phone</label><input id="motherPhone" type="tel"></div><div class="field"><label for="motherPhone2">Alternative phone</label><input id="motherPhone2" type="tel"></div><div class="field"><label for="motherEmail">Email</label><input id="motherEmail" type="email"></div></div></div>
+ <div class="panel" style="padding:12px;margin-bottom:12px"><h3>Father</h3><div class="field"><label for="fatherExisting">Link existing father</label><select id="fatherExisting"><option value="">Add new / not recorded</option></select></div><div class="grid2"><div class="field"><label for="fatherName">Full name</label><input id="fatherName"></div><div class="field"><label for="fatherPhone">Primary phone</label><input id="fatherPhone" type="tel"></div><div class="field"><label for="fatherPhone2">Alternative phone</label><input id="fatherPhone2" type="tel"></div><div class="field"><label for="fatherEmail">Email</label><input id="fatherEmail" type="email"></div></div></div>
+ <div class="field"><label for="parentAddress">Shared residential address / area</label><input id="parentAddress"></div>
  <div class="eyebrow">C. Interests and development</div>
  <div class="grid2">
   <div class="field"><label for="interests">Interests</label><textarea id="interests" rows="2" placeholder="What topics or activities attract the child?"></textarea></div>
@@ -255,7 +251,7 @@ function render(){
  const queryTokens = normaliseSearch($('search').value).split(' ').filter(Boolean), cl=$('classFilter').value;
  const list=students.filter(s=>{
   if (cl && s.className !== cl) return false;
-  const searchable = normaliseSearch([s.fullName,s.admission,s.className,s.parentName,s.phone].join(' '));
+  const searchable = normaliseSearch([s.fullName,s.admission,s.className,s.parentName,s.phone,s.mother?.full_name,s.mother?.phone,s.father?.full_name,s.father?.phone].join(' '));
   return queryTokens.every(token => searchable.includes(token));
  }).sort((a,b)=>(a.fullName || '').localeCompare(b.fullName || ''));
  $('shown').textContent=list.length+' record'+(list.length===1?'':'s');
@@ -265,8 +261,11 @@ function render(){
  $('birthdayRows').innerHTML=b.length?b.map(s=>`<div class="birthday"><b>${esc(s.fullName)}</b><small>${s.days===0?'Birthday today':s.days===1?'Tomorrow':'In '+s.days+' days'} · ${dateText(s.dob).replace(/,\s*\d{4}$/,'')}</small><div style="margin-top:7px"><span class="pill">Turning ${esc(ageOnNextBirthday(s.dob))}</span></div></div>`).join(''):'<div class="empty">No upcoming birthdays recorded. Add dates of birth to see the birthday calendar.</div>';
  document.querySelectorAll('.viewBtn').forEach(btn=>btn.addEventListener('click',()=>showProfile(btn.dataset.id)));
 }
-const fields=['admission','fullName','dob','gender','className','admissionDate','status','parentName','relationship','phone','phone2','address','interests','hobbies','talents','favourite','aspirations','learning','character','conduct','notes'];
-function openForm(s){editingId=s?s.id:null;$('studentForm').dataset.cloudId=s?.cloudId||'';$('studentForm').dataset.guardianId=s?.guardianId||'';$('studentForm').reset();$('formTitle').textContent=s?'Edit student record':'Register student';fields.forEach(k=>$(k).value=s?.[k]||'');const guardianSelect=$('existingGuardian');if(guardianSelect){guardianSelect.value=s?.guardianId||'';guardianSelect.dispatchEvent(new Event('change'))}else{const guardianFields=['parentName','relationship','phone','phone2','address'];guardianFields.forEach(k=>{$(k).disabled=Boolean(s?.guardianId);$(k).title=s?.guardianId?'This existing guardian is protected from accidental changes in the pupil form.':''})}$('formModal').classList.add('show')}
+const fields=['admission','fullName','dob','gender','className','admissionDate','status','motherName','motherPhone','motherPhone2','motherEmail','fatherName','fatherPhone','fatherPhone2','fatherEmail','parentAddress','interests','hobbies','talents','favourite','aspirations','learning','character','conduct','notes'];
+function openForm(s){editingId=s?s.id:null;$('studentForm').dataset.cloudId=s?.cloudId||'';$('studentForm').reset();$('formTitle').textContent=s?'Edit student record':'Register student';fields.forEach(k=>$(k).value=s?.[k]||'');const m=s?.mother||null,f=s?.father||null;$('motherExisting').value=m?.id||'';$('fatherExisting').value=f?.id||'';syncParentFields('mother');syncParentFields('father');$('parentAddress').value=m?.address||f?.address||'';$('parentAddress').disabled=Boolean(m&&f);$('formModal').classList.add('show')}
+function syncParentFields(prefix){const isMother=prefix==='mother';const id=$(prefix+'Existing').value||'';const guardian=id?cloudGuardians.find(g=>String(g.id)===id):null;const fields=isMother?['Name','Phone','Phone2','Email']:['Name','Phone','Phone2','Email'];const map={Name:'full_name',Phone:'phone',Phone2:'alternative_phone',Email:'email'};fields.forEach(suffix=>{const field=$(prefix+suffix);if(!field)return;field.value=guardian?(guardian[map[suffix]]||''):'';field.disabled=Boolean(guardian);field.title=guardian?'Existing guardian details are protected here; update the guardian record through the authorised guardian workflow.':'';});const address=$('parentAddress');if(address)address.disabled=Boolean($('motherExisting').value&&$('fatherExisting').value);}
+$('motherExisting').addEventListener('change',()=>syncParentFields('mother'));
+$('fatherExisting').addEventListener('change',()=>syncParentFields('father'));
 function closeForm(){$('formModal').classList.remove('show')}
 $('addBtn').onclick=()=>openForm(null);$('closeForm').onclick=closeForm;$('cancelForm').onclick=closeForm;
 $('studentForm').onsubmit=e=>{e.preventDefault();const r={};fields.forEach(k=>r[k]=$(k).value.trim());r.status=r.status||'Active';r.id=editingId||('st_'+Date.now()+'_'+Math.random().toString(36).slice(2,8));if(students.some(s=>s.admission.toLowerCase()===r.admission.toLowerCase()&&s.id!==r.id)){alert('That admission number is already in use. Please check it.');return}if(editingId){students=students.map(s=>s.id===editingId?r:s)}else{students.push(r)}save();closeForm();};
@@ -565,7 +564,7 @@ window.addEventListener('abla:students-updated', event => {
   const form = document.getElementById('studentForm');
   const $ = id => document.getElementById(id);
   const toText = value => value == null ? '' : String(value);
-  const localFields = ['admission','fullName','dob','gender','className','admissionDate','status','parentName','relationship','phone','phone2','address','interests','hobbies','talents','favourite','aspirations','learning','character','conduct','notes'];
+  const localFields = ['admission','fullName','dob','gender','className','admissionDate','status','motherName','motherPhone','motherPhone2','motherEmail','fatherName','fatherPhone','fatherPhone2','fatherEmail','parentAddress','interests','hobbies','talents','favourite','aspirations','learning','character','conduct','notes'];
   let cloudReady = false;
   let cloudGuardians = [];
   let familyStudents = [];
@@ -616,31 +615,15 @@ window.addEventListener('abla:students-updated', event => {
       familyStudents = (studentsRes.data || []).filter(s => s.enrolment_status === 'Active');
       familyLinks = linksRes.data || [];
       renderFamilyLinkOptions();
-      const guardianSelect = $('existingGuardian');
-      if (guardianSelect) {
-        const selectedValue = guardianSelect.value;
-        const safe = value => String(value || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-        guardianSelect.innerHTML = '<option value="">Create a new guardian / no guardian recorded</option>' + cloudGuardians.slice().sort((a,b) => (a.full_name || '').localeCompare(b.full_name || '')).map(g => '<option value="' + safe(g.id) + '">' + safe(g.full_name || 'Unnamed guardian') + (g.phone ? ' · ' + safe(g.phone) : '') + '</option>').join('');
-        if (selectedValue && cloudGuardians.some(g => g.id === selectedValue)) guardianSelect.value = selectedValue;
-      }
+      const safe=value=>String(value||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+      [['motherExisting','Mother'],['fatherExisting','Father']].forEach(([id,relation])=>{const select=$(id);if(!select)return;const old=select.value;select.innerHTML='<option value="">Add new / not recorded</option>'+cloudGuardians.filter(g=>String(g.relationship||'').toLowerCase()===relation.toLowerCase()).sort((a,b)=>(a.full_name||'').localeCompare(b.full_name||'')).map(g=>'<option value="'+safe(g.id)+'">'+safe(g.full_name)+(g.phone?' · '+safe(g.phone):'')+'</option>').join('');if(old&&cloudGuardians.some(g=>g.id===old))select.value=old;});
       const guardianById = new Map(cloudGuardians.map(g => [g.id, g]));
       const primaryByStudent = new Map();
       (linksRes.data || []).forEach(link => {
         if (!primaryByStudent.has(link.student_id) || link.is_primary) primaryByStudent.set(link.student_id, link.guardian_id);
       });
-      const linkedByStudent = new Map();
-      (linksRes.data || []).forEach(link => {
-        const guardian = guardianById.get(link.guardian_id);
-        if (!guardian) return;
-        if (!linkedByStudent.has(link.student_id)) linkedByStudent.set(link.student_id, []);
-        linkedByStudent.get(link.student_id).push({ ...guardian, is_primary: link.is_primary });
-      });
-      const records = (studentsRes.data || []).map(row => {
-        const linked = linkedByStudent.get(row.id) || [];
-        const mother = linked.find(g => String(g.relationship || '').toLowerCase() === 'mother') || null;
-        const father = linked.find(g => String(g.relationship || '').toLowerCase() === 'father') || null;
-        return { ...mapStudent(row, guardianById.get(primaryByStudent.get(row.id))), mother, father, guardians: linked };
-      });
+      const linkedByStudent=new Map();(linksRes.data||[]).forEach(link=>{const g=guardianById.get(link.guardian_id);if(!g)return;if(!linkedByStudent.has(link.student_id))linkedByStudent.set(link.student_id,[]);linkedByStudent.get(link.student_id).push({...g,is_primary:link.is_primary});});
+      const records=(studentsRes.data||[]).map(row=>{const linked=linkedByStudent.get(row.id)||[];const mother=linked.find(g=>String(g.relationship||'').toLowerCase()==='mother')||null;const father=linked.find(g=>String(g.relationship||'').toLowerCase()==='father')||null;const primary=linked.find(g=>g.is_primary)||linked[0]||null;return {...mapStudent(row,primary),mother,father,guardians:linked};});
       window.ablaStudentPhotoUrls = {};
       for (const pupil of records) {
         if (pupil.photo_path) {
@@ -810,29 +793,6 @@ window.addEventListener('abla:students-updated', event => {
     }
   });
 
-  function applyGuardianSelection() {
-    const select = $('existingGuardian');
-    if (!select) return;
-    const guardianId = select.value || '';
-    form.dataset.guardianId = guardianId;
-    const guardian = cloudGuardians.find(g => String(g.id) === String(guardianId));
-    const selectionStatus = $('guardianSelectionStatus');
-    if (selectionStatus) selectionStatus.textContent = guardian ? 'Selected guardian: ' + guardian.full_name + (guardian.phone ? ' · ' + guardian.phone : '') : 'No existing guardian selected. A new guardian can be entered below, or leave blank.';
-    const values = guardian ? {
-      parentName: guardian.full_name || '', relationship: guardian.relationship || '',
-      phone: guardian.phone || '', phone2: guardian.alternative_phone || '', address: guardian.address || ''
-    } : null;
-    ['parentName','relationship','phone','phone2','address'].forEach(key => {
-      const field = $(key);
-      field.disabled = Boolean(guardian);
-      field.title = guardian ? 'Existing guardian selected. Details are protected here; update the guardian record through an authorised process.' : '';
-      if (values) field.value = values[key];
-      else field.value = '';
-    });
-  }
-
-  $('existingGuardian')?.addEventListener('change', applyGuardianSelection);
-
   function updateQrPanelVisibility() {
     const profile = window.ablaStaffProfile;
     const panel = $('qrCredentialPanel');
@@ -928,20 +888,11 @@ window.addEventListener('abla:students-updated', event => {
     if (!record.admission || !record.fullName) { alert('Admission number and full name are required.'); return; }
 
     const cloudId = form.dataset.cloudId || null;
-    const guardianSelect = $('existingGuardian');
-    const guardianId = guardianSelect ? (guardianSelect.value || null) : (form.dataset.guardianId || null);
-    const recordedGuardianId = form.dataset.guardianId || null;
-    if (guardianSelect && recordedGuardianId !== guardianId) {
-      setStatus('Save stopped: the guardian selection did not synchronise with the form. Please close and reopen the form; no save was attempted.', false);
-      alert('The guardian selection has not synchronised. No save was attempted. Please close and reopen the form.');
-      return;
-    }
-    const selectedGuardian = guardianId ? cloudGuardians.find(g => String(g.id) === String(guardianId)) : null;
-    if (guardianId && !selectedGuardian) {
-      alert('The selected guardian is not available in the current registry list. Refresh the page and select the guardian again.');
-      setStatus('Save stopped: selected guardian could not be matched to the current guardian list.', false);
-      return;
-    }
+    const motherId=$('motherExisting').value||null,fatherId=$('fatherExisting').value||null;
+    const motherExisting=motherId?cloudGuardians.find(g=>String(g.id)===motherId):null,fatherExisting=fatherId?cloudGuardians.find(g=>String(g.id)===fatherId):null;
+    if((motherId&&!motherExisting)||(fatherId&&!fatherExisting)){alert('A selected parent is no longer available. Refresh and select again.');return;}
+    if(motherId&&$('motherName').value.trim()&&$('motherName').value.trim()!==motherExisting.full_name){alert('Selected mother name does not match. Clear selection or use registered record.');return;}
+    if(fatherId&&$('fatherName').value.trim()&&$('fatherName').value.trim()!==fatherExisting.full_name){alert('Selected father name does not match. Clear selection or use registered record.');return;}
     const payload = {
       admission_number: record.admission.trim(), full_name: record.fullName.trim(),
       date_of_birth: record.dob || null, gender: record.gender || null,
@@ -953,26 +904,16 @@ window.addEventListener('abla:students-updated', event => {
       positive_character_observations: record.character || null,
       conduct_development_notes: record.conduct || null, other_notes: record.notes || null
     };
+    const guardianAddress=record.parentAddress||null;
+    const motherPayload=motherId?null:(record.motherName?{full_name:record.motherName,relationship:'Mother',phone:record.motherPhone||null,alternative_phone:record.motherPhone2||null,email:record.motherEmail||null,address:guardianAddress}:null);
+    const fatherPayload=fatherId?null:(record.fatherName?{full_name:record.fatherName,relationship:'Father',phone:record.fatherPhone||null,alternative_phone:record.fatherPhone2||null,email:record.fatherEmail||null,address:guardianAddress}:null);
 
-    // Existing guardian details are locked in the form; never create or overwrite a duplicate on pupil edits.
-    const guardianPayload = guardianId ? null : (record.parentName ? {
-      full_name: record.parentName,
-      relationship: record.relationship || null,
-      phone: record.phone || null,
-      alternative_phone: record.phone2 || null,
-      address: record.address || null
-    } : null);
 
     const submit = form.querySelector('button[type="submit"]');
     submit.disabled = true; submit.textContent = 'Saving securely…';
     try {
-      setStatus(guardianId ? 'Saving pupil and linking selected guardian: ' + selectedGuardian.full_name + '…' : 'Saving pupil without an existing guardian…', false);
-      const result = await db.rpc('staff_save_student_registration', {
-        p_student: payload,
-        p_student_id: cloudId,
-        p_guardian: guardianPayload,
-        p_guardian_id: guardianId
-      });
+      setStatus('Saving pupil and parent/guardian links securely…',false);
+      const result=await db.rpc('staff_save_student_registration_two_parents',{p_student:payload,p_student_id:cloudId,p_mother:motherPayload,p_father:fatherPayload,p_mother_id:motherId,p_father_id:fatherId});
       if (result.error) throw result.error;
       if (!result.data || result.data.success !== true || !result.data.student_id) {
         throw new Error('The database did not confirm a completed registration.');
@@ -981,17 +922,10 @@ window.addEventListener('abla:students-updated', event => {
       // writes in one transaction and returns the authoritative IDs. Do not perform
       // a second RLS-protected read here: a readback failure must not misreport a
       // completed save as a failed registration.
-      const returnedGuardianId = result.data.guardian_id || null;
-      if (guardianId && returnedGuardianId !== guardianId) {
-        throw new Error('The pupil save returned an unexpected guardian ID. Please ask the proprietor to verify the record before retrying.');
-      }
-      if (!guardianId && guardianPayload && !returnedGuardianId) {
-        throw new Error('The pupil was saved, but the new guardian ID was not returned. Please ask the proprietor to verify the family link before retrying.');
-      }
-      if (!guardianId && !guardianPayload && returnedGuardianId) {
-        throw new Error('The pupil save returned an unexpected guardian ID. Please ask the proprietor to verify the record before retrying.');
-      }
-
+      if(motherId&&result.data.mother_id!==motherId)throw new Error('Mother link verification failed. Ask the proprietor to verify before retrying.');
+      if(fatherId&&result.data.father_id!==fatherId)throw new Error('Father link verification failed. Ask the proprietor to verify before retrying.');
+      if(motherPayload&&!result.data.mother_id)throw new Error('Mother link was not confirmed. Ask the proprietor to verify before retrying.');
+      if(fatherPayload&&!result.data.father_id)throw new Error('Father link was not confirmed. Ask the proprietor to verify before retrying.');
       let qrIssued = false;
       let qrPendingMessage = '';
       if (record.status === 'Active') {
@@ -1009,9 +943,7 @@ window.addEventListener('abla:students-updated', event => {
       $('formModal').classList.remove('show');
       const refreshed = await loadCloud({ silent: true });
       setStatus(refreshed
-        ? (returnedGuardianId
-          ? 'Saved successfully: pupil and guardian relationship confirmed by the database.'
-          : 'Saved successfully: pupil record confirmed by the database.') +
+        ? ((result.data.mother_id||result.data.father_id) ? 'Saved successfully: pupil and parent/guardian relationships confirmed by the database.' : 'Saved successfully: pupil record confirmed by the database.') +
             (qrIssued ? ' QR credential issued automatically.' : qrPendingMessage)
         : 'Pupil save confirmed by the database, but the registry could not refresh. Please refresh the page before making another change.',
         refreshed && !qrPendingMessage);

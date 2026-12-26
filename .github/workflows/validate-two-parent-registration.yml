@@ -1,0 +1,47 @@
+name: Validate two-parent registration migration
+
+on:
+  pull_request:
+    paths:
+      - 'supabase/migrations/20261226000100_add_two_parent_registration.sql'
+      - 'tests/two-parent-registration.sql'
+      - '.github/workflows/validate-two-parent-registration.yml'
+  push:
+    branches:
+      - feature/two-parent-registration
+    paths:
+      - 'supabase/migrations/20261226000100_add_two_parent_registration.sql'
+      - 'tests/two-parent-registration.sql'
+      - '.github/workflows/validate-two-parent-registration.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-migration-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: abla_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d abla_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Apply migration and run isolated registration tests
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql --host localhost --username postgres --dbname abla_test --set ON_ERROR_STOP=1 --file tests/two-parent-registration.sql
