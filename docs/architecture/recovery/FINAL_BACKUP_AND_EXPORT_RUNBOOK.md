@@ -13,7 +13,7 @@ The connected tools do not expose:
 
 No backup has been claimed or fabricated. Do not treat the JSON catalogue snapshots as a restorable database backup.
 
-## Required full backup
+## Required full backup\n\nThe linked Supabase organisation is confirmed on the **Free** plan. Supabase's current backup documentation says automatic daily database backups are provided for Pro, Team and Enterprise projects; Free projects should export their own backups using the CLI. Do not upgrade the plan just for this recovery without first comparing cost and alternatives.
 
 Use a trusted computer or secured CI runner with Supabase CLI installed and authenticated. Do not paste the database password, connection string, service-role key, or backup contents into ChatGPT or a public GitHub repository.
 
