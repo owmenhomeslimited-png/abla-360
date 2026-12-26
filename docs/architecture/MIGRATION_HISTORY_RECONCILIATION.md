@@ -144,3 +144,39 @@ Supabase tracks applied migration versions in `supabase_migrations.schema_migrat
 - GitHub deployment workflow files were statically inspected and YAML parsed, but no production workflow was dispatched.
 
 **Release gate:** recover or safely baseline migration history, then pass a fresh local rebuild before authoring or deploying tenant migrations.
+
+## 2026-12-26 verification refresh
+
+A fresh read-only comparison was repeated against the live Supabase migration list and the current `main` branch migration directory.
+
+| Measure | Refreshed result |
+|---|---:|
+| Live project status | `ACTIVE_HEALTHY` |
+| Live applied migration entries | 31 |
+| SQL files on current `main` | 11 |
+| Exact version-and-name matches | 7 |
+| Live entries without an exact repository file | 24 |
+| Same-name timestamp mismatches | 2 |
+| Possible differently named accounting-helper counterpart | 1 |
+| Live entries with no repository candidate | 21 |
+| Repository files not present by exact version in live history | 4 |
+
+The refreshed comparison confirms the same underlying mismatch. The seven exact matches are the four assessment/report-card migrations and the three 2026-12-24 security/performance migrations at versions `20261224081212`, `20261224081638` and `20261224083523`.
+
+The two same-name timestamp mismatches remain:
+- Live `20261217121208_student_qr_withdrawal_revocation` versus repository `20261217000100_student_qr_withdrawal_revocation.sql`.
+- Live `20261224084414_remove_anon_access_to_public_tables_and_sequences` versus repository `20261224090000_remove_anon_access_to_public_tables_and_sequences.sql`.
+
+The possible accounting-helper counterpart remains unverified:
+- Live `20261224081357_restrict_internal_accounting_helper_execution`.
+- Repository `20261224000200_restrict_internal_accounting_helper.sql`.
+
+The four repository files whose version does not appear in live history are the two QR/anonymous-access timestamp candidates above, plus `20261224000100_harden_public_security_definer_execution.sql` and `20261224000200_restrict_internal_accounting_helper.sql`. The latter may correspond semantically to the live accounting-helper migration, but this is not established by the version/name register.
+
+The current project remains healthy and queryable. No supported Supabase backup/export operation is exposed in the connected project tools, and no Supabase development branch was created because branch compute may incur charges and the user has chosen to avoid additional Supabase spend. The repository branch/path recovery work already documented above remains the limit of the currently accessible GitHub recovery search.
+
+### Next safe action
+
+Obtain the original migration SQL from a trusted developer local clone, archived deployment workspace, external backup or Supabase support/export route. If none exists, create a schema-baseline recovery plan from a reviewed live catalogue export and test it in a separately provisioned local PostgreSQL environment before touching the production migration register. Do not change production history or apply new DDL to work around this discrepancy.
+
+**Status after refresh:** still blocked for production schema migrations; read-only inventory only. No data, schema, function definitions or migration records were changed by this verification.
