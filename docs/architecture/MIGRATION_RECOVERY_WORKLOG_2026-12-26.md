@@ -62,16 +62,26 @@ The following 21 migration versions are recorded in Supabase but have no exact m
 6. Validate the baseline and reconstructed files against an isolated local/test database before considering any production change.
 7. Keep future schema changes in version-controlled migration files and verify them before deployment.
 
-## Review handoff\n\n- Draft PR #109 opened against `main`: https://github.com/owmenhomeslimited-png/abla-360/pull/109. It is intentionally unmerged and clearly labels the captured schema artefacts as evidence rather than a complete restorable backup or original migration history.\n- Secret-pattern scan of the captured database function definitions and three live Edge Function source files found no obvious embedded API keys or private-key blocks. This is a heuristic scan, not a guarantee that every secret format is absent.\n\n## Current status
+## Review handoff\n\n- Draft PR #109 opened against `main`: https://github.com/owmenhomeslimited-png/abla-360/pull/109. It is intentionally unmerged and clearly labels the captured schema artefacts as evidence rather than a complete restorable backup or original migration history.\n- Secret-pattern scan of the captured database function definitions and three live Edge Function source files found no obvious embedded API keys or private-key blocks. This is a heuristic scan, not a guarantee that every secret format is absent.\n\n## Backup evidence — 2026-12-26
+
+- GitHub Actions workflow `Secure ABLA 360 database backup` completed successfully on retry; run: https://github.com/owmenhomeslimited-png/abla-360/actions/runs/52008178689.
+- Encrypted artifact: `abla-360-encrypted-database-backup` (artifact ID `17936663236`, 2,550,775 bytes; expiry 2027-01-02 21:45:37 UTC).
+- Contents: `roles.sql.enc`, `schema.sql.enc`, `data.sql.enc`, `declarative-schema.tar.gz.enc`, and `SHA256SUMS.txt`. Plaintext dump files were removed from the GitHub runner workspace after encryption.
+- The backup is encrypted with the repository secret `ABLA_BACKUP_PASSPHRASE`; retain that passphrase separately and securely. The artifact must be downloaded before expiry and stored in a second secure location.
+- Scope limitation: Supabase-managed Auth and Storage content are not included by these database dump commands. This is a database backup, not a complete Supabase project backup.
+- Restore caution: `pg_dump` reported circular foreign-key constraints in `chart_of_accounts` and `journal_entries` for the data-only dump. A restore rehearsal must account for these constraints; no restore has been attempted.
+- The successful backup workflow only read/exported production data; it did not run migrations or alter school records.
+
+## Current status
 
 - [x] Confirmed production project is healthy and 36 migration records remain.
 - [x] Reconciled migration history against repository files (PR #107).
 - [x] Added verified live-schema inventory (PR #108).
 - [x] Inspected relevant feature PR file lists and patches.
 - [x] Searched exact migration names in GitHub commit history.
-- [x] Captured the verbose live table catalogue and generated database TypeScript types in the recovery branch.\n- [ ] Export complete declarative schema including policies, functions, triggers, grants and other DDL objects.
-- [ ] Obtain a full schema-and-data backup.
-- [ ] Produce and commit a complete declarative schema export.
+- [x] Captured the verbose live table catalogue and generated database TypeScript types in the recovery branch.\n- [x] Export a declarative schema snapshot from the live database using Supabase CLI strict-coverage generation (captured in the encrypted backup artifact; not yet committed as plaintext to this recovery branch).
+- [x] Obtain an encrypted schema-and-data database backup artifact (GitHub Actions run `52008178689`, artifact `17936663236`, created 2026-12-26, 2,550,775 bytes, expires 2027-01-02 21:45:37 UTC).
+- [ ] Produce and commit a reviewed declarative schema export to this recovery branch.
 - [ ] Compare the exported schema against existing migration files and PR source.
 - [ ] Reconstruct missing historical SQL only where the original cannot be recovered.
 - [ ] Validate a clean rebuild in an isolated environment.
