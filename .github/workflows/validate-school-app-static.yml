@@ -158,3 +158,37 @@ jobs:
           if (failed) process.exit(1);
           console.log('Test-batch invoice safeguards are present in both finance pages.');
           NODE
+
+      - name: Verify parent push lock-screen privacy
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const source = fs.readFileSync('sw.js', 'utf8');
+          const required = [
+            ['generic notification title', /showNotification\('ABLA 360'/],
+            ['generic lock-screen body', /You have a new message from Ampontuah Best Link Academy/],
+            ['fixed Parent Portal destination', /new URL\('\.\/ABLA_360_Parent_Portal\.html'/],
+            ['cache version v17', /abla360-shell-v17/]
+          ];
+          const forbidden = [
+            ['push payload text parsing', /event\.data/],
+            ['payload-controlled notification title/body', /payload\.(title|body)/],
+            ['payload-controlled navigation', /payload\.url|notification\.data\s*&&\s*event\.notification\.data\.url/]
+          ];
+          let failed = false;
+          for (const [label, pattern] of required) {
+            if (!pattern.test(source)) {
+              console.error('Missing ' + label);
+              failed = true;
+            }
+          }
+          for (const [label, pattern] of forbidden) {
+            if (pattern.test(source)) {
+              console.error('Unsafe ' + label + ' detected');
+              failed = true;
+            }
+          }
+          if (failed) process.exit(1);
+          console.log('Parent push lock-screen privacy safeguards are present.');
+          NODE
