@@ -55,6 +55,9 @@ BEGIN
  END IF;
 
  -- Add/update only supplied parent links; never delete or silently replace existing links.
+ IF v_mother_id IS NOT NULL OR v_father_id IS NOT NULL THEN
+  UPDATE public.student_guardians SET is_primary=false WHERE student_id=v_student_id;
+ END IF;
  IF v_mother_id IS NOT NULL THEN
   INSERT INTO public.student_guardians(student_id,guardian_id,is_primary) VALUES(v_student_id,v_mother_id,true)
   ON CONFLICT(student_id,guardian_id) DO UPDATE SET is_primary=true;
