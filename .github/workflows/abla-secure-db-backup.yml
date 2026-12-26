@@ -42,7 +42,7 @@ jobs:
           set -euo pipefail
           umask 077
           mkdir -p /tmp/abla-backup/plain /tmp/abla-backup/encrypted
-          npx --yes supabase@latest db schema declarative generate --remote="$ABLA_DB_URL" --output-dir=/tmp/abla-backup/plain/declarative --overwrite --strict-coverage
+          npx --yes supabase@latest db schema declarative generate --experimental --remote="$ABLA_DB_URL" --output-dir=/tmp/abla-backup/plain/declarative --overwrite --strict-coverage
           tar -czf /tmp/abla-backup/plain/declarative-schema.tar.gz -C /tmp/abla-backup/plain declarative
           rm -rf /tmp/abla-backup/plain/declarative
           npx --yes supabase@latest db dump --remote="$ABLA_DB_URL" -f /tmp/abla-backup/plain/roles.sql --role-only
