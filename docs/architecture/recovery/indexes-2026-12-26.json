@@ -1,0 +1,1308 @@
+[
+  {
+    "items": [
+      {
+        "name": "attendance_events_record_time_idx",
+        "table": "attendance_record_events",
+        "schema": "abla_private",
+        "definition": "CREATE INDEX attendance_events_record_time_idx ON abla_private.attendance_record_events USING btree (attendance_record_id, occurred_at DESC)"
+      },
+      {
+        "name": "attendance_record_events_pkey",
+        "table": "attendance_record_events",
+        "schema": "abla_private",
+        "definition": "CREATE UNIQUE INDEX attendance_record_events_pkey ON abla_private.attendance_record_events USING btree (id)"
+      },
+      {
+        "name": "attendance_one_record_per_pupil_per_day",
+        "table": "attendance_records",
+        "schema": "abla_private",
+        "definition": "CREATE UNIQUE INDEX attendance_one_record_per_pupil_per_day ON abla_private.attendance_records USING btree (student_id, calendar_day_id)"
+      },
+      {
+        "name": "attendance_records_calendar_day_idx",
+        "table": "attendance_records",
+        "schema": "abla_private",
+        "definition": "CREATE INDEX attendance_records_calendar_day_idx ON abla_private.attendance_records USING btree (calendar_day_id)"
+      },
+      {
+        "name": "attendance_records_pkey",
+        "table": "attendance_records",
+        "schema": "abla_private",
+        "definition": "CREATE UNIQUE INDEX attendance_records_pkey ON abla_private.attendance_records USING btree (id)"
+      },
+      {
+        "name": "attendance_records_record_reference_key",
+        "table": "attendance_records",
+        "schema": "abla_private",
+        "definition": "CREATE UNIQUE INDEX attendance_records_record_reference_key ON abla_private.attendance_records USING btree (record_reference)"
+      },
+      {
+        "name": "attendance_records_status_idx",
+        "table": "attendance_records",
+        "schema": "abla_private",
+        "definition": "CREATE INDEX attendance_records_status_idx ON abla_private.attendance_records USING btree (attendance_status)"
+      },
+      {
+        "name": "attendance_records_student_idx",
+        "table": "attendance_records",
+        "schema": "abla_private",
+        "definition": "CREATE INDEX attendance_records_student_idx ON abla_private.attendance_records USING btree (student_id)"
+      },
+      {
+        "name": "attendance_settings_pkey",
+        "table": "attendance_settings",
+        "schema": "abla_private",
+        "definition": "CREATE UNIQUE INDEX attendance_settings_pkey ON abla_private.attendance_settings USING btree (setting_id)"
+      },
+      {
+        "name": "attendance_station_one_active_operator_assignment",
+        "table": "attendance_station_operators",
+        "schema": "abla_private",
+        "definition": "CREATE UNIQUE INDEX attendance_station_one_active_operator_assignment ON abla_private.attendance_station_operators USING btree (station_id, staff_user_id) WHERE (revoked_at IS NULL)"
+      },
+      {
+        "name": "attendance_station_operators_pkey",
+        "table": "attendance_station_operators",
+        "schema": "abla_private",
+        "definition": "CREATE UNIQUE INDEX attendance_station_operators_pkey ON abla_private.attendance_station_operators USING btree (id)"
+      },
+      {
+        "name": "attendance_station_operators_staff_idx",
+        "table": "attendance_station_operators",
+        "schema": "abla_private",
+        "definition": "CREATE INDEX attendance_station_operators_staff_idx ON abla_private.attendance_station_operators USING btree (staff_user_id)"
+      },
+      {
+        "name": "attendance_stations_pkey",
+        "table": "attendance_stations",
+        "schema": "abla_private",
+        "definition": "CREATE UNIQUE INDEX attendance_stations_pkey ON abla_private.attendance_stations USING btree (id)"
+      },
+      {
+        "name": "attendance_stations_station_name_key",
+        "table": "attendance_stations",
+        "schema": "abla_private",
+        "definition": "CREATE UNIQUE INDEX attendance_stations_station_name_key ON abla_private.attendance_stations USING btree (station_name)"
+      },
+      {
+        "name": "class_master_class_name_key",
+        "table": "class_master",
+        "schema": "abla_private",
+        "definition": "CREATE UNIQUE INDEX class_master_class_name_key ON abla_private.class_master USING btree (class_name)"
+      },
+      {
+        "name": "class_master_display_order_key",
+        "table": "class_master",
+        "schema": "abla_private",
+        "definition": "CREATE UNIQUE INDEX class_master_display_order_key ON abla_private.class_master USING btree (display_order)"
+      },
+      {
+        "name": "class_master_pkey",
+        "table": "class_master",
+        "schema": "abla_private",
+        "definition": "CREATE UNIQUE INDEX class_master_pkey ON abla_private.class_master USING btree (id)"
+      },
+      {
+        "name": "class_teacher_assignments_pkey",
+        "table": "class_teacher_assignments",
+        "schema": "abla_private",
+        "definition": "CREATE UNIQUE INDEX class_teacher_assignments_pkey ON abla_private.class_teacher_assignments USING btree (id)"
+      },
+      {
+        "name": "class_teacher_assignments_staff_idx",
+        "table": "class_teacher_assignments",
+        "schema": "abla_private",
+        "definition": "CREATE INDEX class_teacher_assignments_staff_idx ON abla_private.class_teacher_assignments USING btree (staff_user_id)"
+      },
+      {
+        "name": "class_teacher_one_active_assignment",
+        "table": "class_teacher_assignments",
+        "schema": "abla_private",
+        "definition": "CREATE UNIQUE INDEX class_teacher_one_active_assignment ON abla_private.class_teacher_assignments USING btree (lower(btrim(class_name))) WHERE (assignment_status = 'active'::text)"
+      },
+      {
+        "name": "student_qr_credential_events_pkey",
+        "table": "student_qr_credential_events",
+        "schema": "abla_private",
+        "definition": "CREATE UNIQUE INDEX student_qr_credential_events_pkey ON abla_private.student_qr_credential_events USING btree (event_id)"
+      },
+      {
+        "name": "student_qr_credentials_pkey",
+        "table": "student_qr_credentials",
+        "schema": "abla_private",
+        "definition": "CREATE UNIQUE INDEX student_qr_credentials_pkey ON abla_private.student_qr_credentials USING btree (id)"
+      },
+      {
+        "name": "student_qr_credentials_token_hash_key",
+        "table": "student_qr_credentials",
+        "schema": "abla_private",
+        "definition": "CREATE UNIQUE INDEX student_qr_credentials_token_hash_key ON abla_private.student_qr_credentials USING btree (token_hash)"
+      },
+      {
+        "name": "student_qr_one_active_per_student",
+        "table": "student_qr_credentials",
+        "schema": "abla_private",
+        "definition": "CREATE UNIQUE INDEX student_qr_one_active_per_student ON abla_private.student_qr_credentials USING btree (student_id) WHERE (revoked_at IS NULL)"
+      },
+      {
+        "name": "academic_assessment_configs_academic_term_id_education_stag_key",
+        "table": "academic_assessment_configs",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX academic_assessment_configs_academic_term_id_education_stag_key ON public.academic_assessment_configs USING btree (academic_term_id, education_stage)"
+      },
+      {
+        "name": "academic_assessment_configs_pkey",
+        "table": "academic_assessment_configs",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX academic_assessment_configs_pkey ON public.academic_assessment_configs USING btree (id)"
+      },
+      {
+        "name": "academic_class_teacher_assign_class_id_staff_profile_id_aca_key",
+        "table": "academic_class_teacher_assignments",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX academic_class_teacher_assign_class_id_staff_profile_id_aca_key ON public.academic_class_teacher_assignments USING btree (class_id, staff_profile_id, academic_year)"
+      },
+      {
+        "name": "academic_class_teacher_assignments_pkey",
+        "table": "academic_class_teacher_assignments",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX academic_class_teacher_assignments_pkey ON public.academic_class_teacher_assignments USING btree (id)"
+      },
+      {
+        "name": "academic_one_primary_teacher_per_class_year",
+        "table": "academic_class_teacher_assignments",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX academic_one_primary_teacher_per_class_year ON public.academic_class_teacher_assignments USING btree (class_id, academic_year) WHERE (is_primary AND is_active)"
+      },
+      {
+        "name": "academic_classes_class_code_key",
+        "table": "academic_classes",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX academic_classes_class_code_key ON public.academic_classes USING btree (class_code)"
+      },
+      {
+        "name": "academic_classes_class_name_key",
+        "table": "academic_classes",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX academic_classes_class_name_key ON public.academic_classes USING btree (class_name)"
+      },
+      {
+        "name": "academic_classes_display_order_key",
+        "table": "academic_classes",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX academic_classes_display_order_key ON public.academic_classes USING btree (display_order)"
+      },
+      {
+        "name": "academic_classes_pkey",
+        "table": "academic_classes",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX academic_classes_pkey ON public.academic_classes USING btree (id)"
+      },
+      {
+        "name": "academic_classes_stage_active_idx",
+        "table": "academic_classes",
+        "schema": "public",
+        "definition": "CREATE INDEX academic_classes_stage_active_idx ON public.academic_classes USING btree (education_stage, is_active, display_order)"
+      },
+      {
+        "name": "academic_report_card_details_class_term_idx",
+        "table": "academic_report_card_details",
+        "schema": "public",
+        "definition": "CREATE INDEX academic_report_card_details_class_term_idx ON public.academic_report_card_details USING btree (academic_term_id, academic_class_id)"
+      },
+      {
+        "name": "academic_report_card_details_pkey",
+        "table": "academic_report_card_details",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX academic_report_card_details_pkey ON public.academic_report_card_details USING btree (id)"
+      },
+      {
+        "name": "academic_report_card_details_unique",
+        "table": "academic_report_card_details",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX academic_report_card_details_unique ON public.academic_report_card_details USING btree (academic_term_id, student_id)"
+      },
+      {
+        "name": "academic_subject_results_academic_term_id_student_id_class__key",
+        "table": "academic_subject_results",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX academic_subject_results_academic_term_id_student_id_class__key ON public.academic_subject_results USING btree (academic_term_id, student_id, class_subject_id)"
+      },
+      {
+        "name": "academic_subject_results_pkey",
+        "table": "academic_subject_results",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX academic_subject_results_pkey ON public.academic_subject_results USING btree (id)"
+      },
+      {
+        "name": "academic_subject_teacher_assi_class_subject_id_staff_profil_key",
+        "table": "academic_subject_teacher_assignments",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX academic_subject_teacher_assi_class_subject_id_staff_profil_key ON public.academic_subject_teacher_assignments USING btree (class_subject_id, staff_profile_id, academic_year)"
+      },
+      {
+        "name": "academic_subject_teacher_assignments_pkey",
+        "table": "academic_subject_teacher_assignments",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX academic_subject_teacher_assignments_pkey ON public.academic_subject_teacher_assignments USING btree (id)"
+      },
+      {
+        "name": "academic_subject_teacher_staff_active_idx",
+        "table": "academic_subject_teacher_assignments",
+        "schema": "public",
+        "definition": "CREATE INDEX academic_subject_teacher_staff_active_idx ON public.academic_subject_teacher_assignments USING btree (staff_profile_id, academic_year, is_active)"
+      },
+      {
+        "name": "academic_terms_only_one_current_idx",
+        "table": "academic_terms",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX academic_terms_only_one_current_idx ON public.academic_terms USING btree (is_current) WHERE (is_current = true)"
+      },
+      {
+        "name": "academic_terms_pkey",
+        "table": "academic_terms",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX academic_terms_pkey ON public.academic_terms USING btree (id)"
+      },
+      {
+        "name": "academic_terms_sequence_idx",
+        "table": "academic_terms",
+        "schema": "public",
+        "definition": "CREATE INDEX academic_terms_sequence_idx ON public.academic_terms USING btree (academic_year, sequence_number)"
+      },
+      {
+        "name": "academic_terms_year_sequence_unique",
+        "table": "academic_terms",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX academic_terms_year_sequence_unique ON public.academic_terms USING btree (academic_year, sequence_number)"
+      },
+      {
+        "name": "academic_terms_year_term_unique",
+        "table": "academic_terms",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX academic_terms_year_term_unique ON public.academic_terms USING btree (academic_year, term_name)"
+      },
+      {
+        "name": "accounting_event_queue_pkey",
+        "table": "accounting_event_queue",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX accounting_event_queue_pkey ON public.accounting_event_queue USING btree (id)"
+      },
+      {
+        "name": "accounting_event_source_unique",
+        "table": "accounting_event_queue",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX accounting_event_source_unique ON public.accounting_event_queue USING btree (source_schema, source_table, source_record_id, event_type)"
+      },
+      {
+        "name": "idx_accounting_event_queue_journal",
+        "table": "accounting_event_queue",
+        "schema": "public",
+        "definition": "CREATE INDEX idx_accounting_event_queue_journal ON public.accounting_event_queue USING btree (journal_entry_id) WHERE (journal_entry_id IS NOT NULL)"
+      },
+      {
+        "name": "idx_accounting_event_queue_pending",
+        "table": "accounting_event_queue",
+        "schema": "public",
+        "definition": "CREATE INDEX idx_accounting_event_queue_pending ON public.accounting_event_queue USING btree (available_at, created_at) WHERE (status = ANY (ARRAY['pending'::text, 'failed'::text]))"
+      },
+      {
+        "name": "idx_accounting_event_queue_status",
+        "table": "accounting_event_queue",
+        "schema": "public",
+        "definition": "CREATE INDEX idx_accounting_event_queue_status ON public.accounting_event_queue USING btree (status, created_at)"
+      },
+      {
+        "name": "accounting_periods_dates_idx",
+        "table": "accounting_periods",
+        "schema": "public",
+        "definition": "CREATE INDEX accounting_periods_dates_idx ON public.accounting_periods USING btree (start_date, end_date)"
+      },
+      {
+        "name": "accounting_periods_no_overlap",
+        "table": "accounting_periods",
+        "schema": "public",
+        "definition": "CREATE INDEX accounting_periods_no_overlap ON public.accounting_periods USING gist (daterange(start_date, end_date, '[]'::text))"
+      },
+      {
+        "name": "accounting_periods_one_current",
+        "table": "accounting_periods",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX accounting_periods_one_current ON public.accounting_periods USING btree (is_current) WHERE (is_current = true)"
+      },
+      {
+        "name": "accounting_periods_period_code_key",
+        "table": "accounting_periods",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX accounting_periods_period_code_key ON public.accounting_periods USING btree (period_code)"
+      },
+      {
+        "name": "accounting_periods_pkey",
+        "table": "accounting_periods",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX accounting_periods_pkey ON public.accounting_periods USING btree (id)"
+      },
+      {
+        "name": "accounting_periods_status_idx",
+        "table": "accounting_periods",
+        "schema": "public",
+        "definition": "CREATE INDEX accounting_periods_status_idx ON public.accounting_periods USING btree (status)"
+      },
+      {
+        "name": "accounting_periods_term_idx",
+        "table": "accounting_periods",
+        "schema": "public",
+        "definition": "CREATE INDEX accounting_periods_term_idx ON public.accounting_periods USING btree (academic_term_id)"
+      },
+      {
+        "name": "accounting_periods_year_idx",
+        "table": "accounting_periods",
+        "schema": "public",
+        "definition": "CREATE INDEX accounting_periods_year_idx ON public.accounting_periods USING btree (accounting_year_id)"
+      },
+      {
+        "name": "accounting_source_exclusions_pkey",
+        "table": "accounting_source_exclusions",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX accounting_source_exclusions_pkey ON public.accounting_source_exclusions USING btree (id)"
+      },
+      {
+        "name": "accounting_source_exclusions_source_unique",
+        "table": "accounting_source_exclusions",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX accounting_source_exclusions_source_unique ON public.accounting_source_exclusions USING btree (source_schema, source_table, source_record_id)"
+      },
+      {
+        "name": "accounting_years_dates_idx",
+        "table": "accounting_years",
+        "schema": "public",
+        "definition": "CREATE INDEX accounting_years_dates_idx ON public.accounting_years USING btree (start_date, end_date)"
+      },
+      {
+        "name": "accounting_years_no_overlap",
+        "table": "accounting_years",
+        "schema": "public",
+        "definition": "CREATE INDEX accounting_years_no_overlap ON public.accounting_years USING gist (daterange(start_date, end_date, '[]'::text))"
+      },
+      {
+        "name": "accounting_years_one_current",
+        "table": "accounting_years",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX accounting_years_one_current ON public.accounting_years USING btree (is_current) WHERE (is_current = true)"
+      },
+      {
+        "name": "accounting_years_pkey",
+        "table": "accounting_years",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX accounting_years_pkey ON public.accounting_years USING btree (id)"
+      },
+      {
+        "name": "accounting_years_status_idx",
+        "table": "accounting_years",
+        "schema": "public",
+        "definition": "CREATE INDEX accounting_years_status_idx ON public.accounting_years USING btree (status)"
+      },
+      {
+        "name": "accounting_years_year_code_key",
+        "table": "accounting_years",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX accounting_years_year_code_key ON public.accounting_years USING btree (year_code)"
+      },
+      {
+        "name": "announcement_notification_attemp_delivery_id_attempt_number_key",
+        "table": "announcement_notification_attempts",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX announcement_notification_attemp_delivery_id_attempt_number_key ON public.announcement_notification_attempts USING btree (delivery_id, attempt_number)"
+      },
+      {
+        "name": "announcement_notification_attempts_pkey",
+        "table": "announcement_notification_attempts",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX announcement_notification_attempts_pkey ON public.announcement_notification_attempts USING btree (id)"
+      },
+      {
+        "name": "idx_notification_attempt_delivery",
+        "table": "announcement_notification_attempts",
+        "schema": "public",
+        "definition": "CREATE INDEX idx_notification_attempt_delivery ON public.announcement_notification_attempts USING btree (delivery_id)"
+      },
+      {
+        "name": "announcement_notification_del_announcement_id_guardian_id_c_key",
+        "table": "announcement_notification_deliveries",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX announcement_notification_del_announcement_id_guardian_id_c_key ON public.announcement_notification_deliveries USING btree (announcement_id, guardian_id, channel)"
+      },
+      {
+        "name": "announcement_notification_deliveries_pkey",
+        "table": "announcement_notification_deliveries",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX announcement_notification_deliveries_pkey ON public.announcement_notification_deliveries USING btree (id)"
+      },
+      {
+        "name": "idx_notification_delivery_announcement",
+        "table": "announcement_notification_deliveries",
+        "schema": "public",
+        "definition": "CREATE INDEX idx_notification_delivery_announcement ON public.announcement_notification_deliveries USING btree (announcement_id, status)"
+      },
+      {
+        "name": "idx_notification_delivery_guardian",
+        "table": "announcement_notification_deliveries",
+        "schema": "public",
+        "definition": "CREATE INDEX idx_notification_delivery_guardian ON public.announcement_notification_deliveries USING btree (guardian_id)"
+      },
+      {
+        "name": "announcement_recipients_pkey",
+        "table": "announcement_recipients",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX announcement_recipients_pkey ON public.announcement_recipients USING btree (announcement_id, guardian_id)"
+      },
+      {
+        "name": "audit_logs_created_at_index",
+        "table": "audit_logs",
+        "schema": "public",
+        "definition": "CREATE INDEX audit_logs_created_at_index ON public.audit_logs USING btree (created_at DESC)"
+      },
+      {
+        "name": "audit_logs_pkey",
+        "table": "audit_logs",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX audit_logs_pkey ON public.audit_logs USING btree (id)"
+      },
+      {
+        "name": "bank_reconciliation_matches_pkey",
+        "table": "bank_reconciliation_matches",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX bank_reconciliation_matches_pkey ON public.bank_reconciliation_matches USING btree (id)"
+      },
+      {
+        "name": "reconciliation_journal_line_unique",
+        "table": "bank_reconciliation_matches",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX reconciliation_journal_line_unique ON public.bank_reconciliation_matches USING btree (journal_line_id)"
+      },
+      {
+        "name": "reconciliation_statement_transaction_unique",
+        "table": "bank_reconciliation_matches",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX reconciliation_statement_transaction_unique ON public.bank_reconciliation_matches USING btree (statement_transaction_id)"
+      },
+      {
+        "name": "bank_statement_import_reference_unique",
+        "table": "bank_statement_imports",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX bank_statement_import_reference_unique ON public.bank_statement_imports USING btree (account_id, statement_reference)"
+      },
+      {
+        "name": "bank_statement_imports_pkey",
+        "table": "bank_statement_imports",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX bank_statement_imports_pkey ON public.bank_statement_imports USING btree (id)"
+      },
+      {
+        "name": "bank_statement_transaction_line_unique",
+        "table": "bank_statement_transactions",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX bank_statement_transaction_line_unique ON public.bank_statement_transactions USING btree (statement_import_id, line_number)"
+      },
+      {
+        "name": "bank_statement_transactions_date_idx",
+        "table": "bank_statement_transactions",
+        "schema": "public",
+        "definition": "CREATE INDEX bank_statement_transactions_date_idx ON public.bank_statement_transactions USING btree (statement_import_id, transaction_date, line_number)"
+      },
+      {
+        "name": "bank_statement_transactions_pkey",
+        "table": "bank_statement_transactions",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX bank_statement_transactions_pkey ON public.bank_statement_transactions USING btree (id)"
+      },
+      {
+        "name": "chart_of_accounts_account_code_key",
+        "table": "chart_of_accounts",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX chart_of_accounts_account_code_key ON public.chart_of_accounts USING btree (account_code)"
+      },
+      {
+        "name": "chart_of_accounts_parent_idx",
+        "table": "chart_of_accounts",
+        "schema": "public",
+        "definition": "CREATE INDEX chart_of_accounts_parent_idx ON public.chart_of_accounts USING btree (parent_account_id)"
+      },
+      {
+        "name": "chart_of_accounts_pkey",
+        "table": "chart_of_accounts",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX chart_of_accounts_pkey ON public.chart_of_accounts USING btree (id)"
+      },
+      {
+        "name": "chart_of_accounts_type_idx",
+        "table": "chart_of_accounts",
+        "schema": "public",
+        "definition": "CREATE INDEX chart_of_accounts_type_idx ON public.chart_of_accounts USING btree (account_type)"
+      },
+      {
+        "name": "class_subjects_class_active_idx",
+        "table": "class_subjects",
+        "schema": "public",
+        "definition": "CREATE INDEX class_subjects_class_active_idx ON public.class_subjects USING btree (class_id, is_active, display_order)"
+      },
+      {
+        "name": "class_subjects_class_id_subject_id_academic_year_key",
+        "table": "class_subjects",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX class_subjects_class_id_subject_id_academic_year_key ON public.class_subjects USING btree (class_id, subject_id, academic_year)"
+      },
+      {
+        "name": "class_subjects_pkey",
+        "table": "class_subjects",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX class_subjects_pkey ON public.class_subjects USING btree (id)"
+      },
+      {
+        "name": "class_subjects_subject_active_idx",
+        "table": "class_subjects",
+        "schema": "public",
+        "definition": "CREATE INDEX class_subjects_subject_active_idx ON public.class_subjects USING btree (subject_id, is_active)"
+      },
+      {
+        "name": "class_timetable_entries_class_teacher_assignment_idx",
+        "table": "class_timetable_entries",
+        "schema": "public",
+        "definition": "CREATE INDEX class_timetable_entries_class_teacher_assignment_idx ON public.class_timetable_entries USING btree (class_teacher_assignment_id) WHERE (class_teacher_assignment_id IS NOT NULL)"
+      },
+      {
+        "name": "class_timetable_entries_day_time_idx",
+        "table": "class_timetable_entries",
+        "schema": "public",
+        "definition": "CREATE INDEX class_timetable_entries_day_time_idx ON public.class_timetable_entries USING btree (timetable_id, day_of_week, lesson_starts_at, lesson_ends_at)"
+      },
+      {
+        "name": "class_timetable_entries_period_idx",
+        "table": "class_timetable_entries",
+        "schema": "public",
+        "definition": "CREATE INDEX class_timetable_entries_period_idx ON public.class_timetable_entries USING btree (period_id, day_of_week)"
+      },
+      {
+        "name": "class_timetable_entries_pkey",
+        "table": "class_timetable_entries",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX class_timetable_entries_pkey ON public.class_timetable_entries USING btree (id)"
+      },
+      {
+        "name": "class_timetable_entries_subject_idx",
+        "table": "class_timetable_entries",
+        "schema": "public",
+        "definition": "CREATE INDEX class_timetable_entries_subject_idx ON public.class_timetable_entries USING btree (class_subject_id)"
+      },
+      {
+        "name": "class_timetable_entries_teacher_idx",
+        "table": "class_timetable_entries",
+        "schema": "public",
+        "definition": "CREATE INDEX class_timetable_entries_teacher_idx ON public.class_timetable_entries USING btree (teacher_assignment_id)"
+      },
+      {
+        "name": "class_timetables_class_id_academic_term_id_version_number_key",
+        "table": "class_timetables",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX class_timetables_class_id_academic_term_id_version_number_key ON public.class_timetables USING btree (class_id, academic_term_id, version_number)"
+      },
+      {
+        "name": "class_timetables_pkey",
+        "table": "class_timetables",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX class_timetables_pkey ON public.class_timetables USING btree (id)"
+      },
+      {
+        "name": "class_timetables_term_status_idx",
+        "table": "class_timetables",
+        "schema": "public",
+        "definition": "CREATE INDEX class_timetables_term_status_idx ON public.class_timetables USING btree (academic_term_id, status, class_id)"
+      },
+      {
+        "name": "combined_class_members_class_session_idx",
+        "table": "combined_class_timetable_classes",
+        "schema": "public",
+        "definition": "CREATE INDEX combined_class_members_class_session_idx ON public.combined_class_timetable_classes USING btree (class_id, session_id)"
+      },
+      {
+        "name": "combined_class_timetable_classes_pkey",
+        "table": "combined_class_timetable_classes",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX combined_class_timetable_classes_pkey ON public.combined_class_timetable_classes USING btree (id)"
+      },
+      {
+        "name": "combined_class_timetable_classes_session_id_class_id_key",
+        "table": "combined_class_timetable_classes",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX combined_class_timetable_classes_session_id_class_id_key ON public.combined_class_timetable_classes USING btree (session_id, class_id)"
+      },
+      {
+        "name": "combined_class_sessions_term_day_time_idx",
+        "table": "combined_class_timetable_sessions",
+        "schema": "public",
+        "definition": "CREATE INDEX combined_class_sessions_term_day_time_idx ON public.combined_class_timetable_sessions USING btree (academic_term_id, day_of_week, lesson_starts_at, lesson_ends_at)"
+      },
+      {
+        "name": "combined_class_timetable_sessions_pkey",
+        "table": "combined_class_timetable_sessions",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX combined_class_timetable_sessions_pkey ON public.combined_class_timetable_sessions USING btree (id)"
+      },
+      {
+        "name": "curriculum_frameworks_framework_code_key",
+        "table": "curriculum_frameworks",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX curriculum_frameworks_framework_code_key ON public.curriculum_frameworks USING btree (framework_code)"
+      },
+      {
+        "name": "curriculum_frameworks_pkey",
+        "table": "curriculum_frameworks",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX curriculum_frameworks_pkey ON public.curriculum_frameworks USING btree (id)"
+      },
+      {
+        "name": "curriculum_subjects_framework_active_idx",
+        "table": "curriculum_subjects",
+        "schema": "public",
+        "definition": "CREATE INDEX curriculum_subjects_framework_active_idx ON public.curriculum_subjects USING btree (framework_id, is_active, subject_name)"
+      },
+      {
+        "name": "curriculum_subjects_framework_id_subject_code_key",
+        "table": "curriculum_subjects",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX curriculum_subjects_framework_id_subject_code_key ON public.curriculum_subjects USING btree (framework_id, subject_code)"
+      },
+      {
+        "name": "curriculum_subjects_pkey",
+        "table": "curriculum_subjects",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX curriculum_subjects_pkey ON public.curriculum_subjects USING btree (id)"
+      },
+      {
+        "name": "fee_charge_adjustments_pkey",
+        "table": "fee_charge_adjustments",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX fee_charge_adjustments_pkey ON public.fee_charge_adjustments USING btree (id)"
+      },
+      {
+        "name": "idx_charge_adjustments_charge",
+        "table": "fee_charge_adjustments",
+        "schema": "public",
+        "definition": "CREATE INDEX idx_charge_adjustments_charge ON public.fee_charge_adjustments USING btree (charge_id)"
+      },
+      {
+        "name": "fee_charge_batches_batch_reference_key",
+        "table": "fee_charge_batches",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX fee_charge_batches_batch_reference_key ON public.fee_charge_batches USING btree (batch_reference)"
+      },
+      {
+        "name": "fee_charge_batches_pkey",
+        "table": "fee_charge_batches",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX fee_charge_batches_pkey ON public.fee_charge_batches USING btree (id)"
+      },
+      {
+        "name": "fee_charges_batch_id_idx",
+        "table": "fee_charges",
+        "schema": "public",
+        "definition": "CREATE INDEX fee_charges_batch_id_idx ON public.fee_charges USING btree (batch_id)"
+      },
+      {
+        "name": "fee_charges_pkey",
+        "table": "fee_charges",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX fee_charges_pkey ON public.fee_charges USING btree (id)"
+      },
+      {
+        "name": "idx_fee_charges_student",
+        "table": "fee_charges",
+        "schema": "public",
+        "definition": "CREATE INDEX idx_fee_charges_student ON public.fee_charges USING btree (student_id)"
+      },
+      {
+        "name": "idx_fee_charges_year_term",
+        "table": "fee_charges",
+        "schema": "public",
+        "definition": "CREATE INDEX idx_fee_charges_year_term ON public.fee_charges USING btree (academic_year, term)"
+      },
+      {
+        "name": "financial_system_settings_pkey",
+        "table": "financial_system_settings",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX financial_system_settings_pkey ON public.financial_system_settings USING btree (id)"
+      },
+      {
+        "name": "financial_system_settings_singleton_key_key",
+        "table": "financial_system_settings",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX financial_system_settings_singleton_key_key ON public.financial_system_settings USING btree (singleton_key)"
+      },
+      {
+        "name": "guardian_accounts_guardian_id_key",
+        "table": "guardian_accounts",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX guardian_accounts_guardian_id_key ON public.guardian_accounts USING btree (guardian_id)"
+      },
+      {
+        "name": "guardian_accounts_pkey",
+        "table": "guardian_accounts",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX guardian_accounts_pkey ON public.guardian_accounts USING btree (id)"
+      },
+      {
+        "name": "guardian_accounts_user_id_key",
+        "table": "guardian_accounts",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX guardian_accounts_user_id_key ON public.guardian_accounts USING btree (user_id)"
+      },
+      {
+        "name": "guardian_notification_consent_events_pkey",
+        "table": "guardian_notification_consent_events",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX guardian_notification_consent_events_pkey ON public.guardian_notification_consent_events USING btree (id)"
+      },
+      {
+        "name": "idx_notification_consent_guardian",
+        "table": "guardian_notification_consent_events",
+        "schema": "public",
+        "definition": "CREATE INDEX idx_notification_consent_guardian ON public.guardian_notification_consent_events USING btree (guardian_id, channel)"
+      },
+      {
+        "name": "guardian_notification_preferences_pkey",
+        "table": "guardian_notification_preferences",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX guardian_notification_preferences_pkey ON public.guardian_notification_preferences USING btree (guardian_id)"
+      },
+      {
+        "name": "guardians_name_index",
+        "table": "guardians",
+        "schema": "public",
+        "definition": "CREATE INDEX guardians_name_index ON public.guardians USING btree (lower(full_name))"
+      },
+      {
+        "name": "guardians_pkey",
+        "table": "guardians",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX guardians_pkey ON public.guardians USING btree (id)"
+      },
+      {
+        "name": "invoice_items_fee_charge_id_key",
+        "table": "invoice_items",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX invoice_items_fee_charge_id_key ON public.invoice_items USING btree (fee_charge_id)"
+      },
+      {
+        "name": "invoice_items_pkey",
+        "table": "invoice_items",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX invoice_items_pkey ON public.invoice_items USING btree (id)"
+      },
+      {
+        "name": "invoices_invoice_number_key",
+        "table": "invoices",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX invoices_invoice_number_key ON public.invoices USING btree (invoice_number)"
+      },
+      {
+        "name": "invoices_pkey",
+        "table": "invoices",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX invoices_pkey ON public.invoices USING btree (id)"
+      },
+      {
+        "name": "journal_entries_date_idx",
+        "table": "journal_entries",
+        "schema": "public",
+        "definition": "CREATE INDEX journal_entries_date_idx ON public.journal_entries USING btree (journal_date)"
+      },
+      {
+        "name": "journal_entries_journal_number_key",
+        "table": "journal_entries",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX journal_entries_journal_number_key ON public.journal_entries USING btree (journal_number)"
+      },
+      {
+        "name": "journal_entries_one_reversal",
+        "table": "journal_entries",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX journal_entries_one_reversal ON public.journal_entries USING btree (reversal_of_journal_id) WHERE (reversal_of_journal_id IS NOT NULL)"
+      },
+      {
+        "name": "journal_entries_period_idx",
+        "table": "journal_entries",
+        "schema": "public",
+        "definition": "CREATE INDEX journal_entries_period_idx ON public.journal_entries USING btree (accounting_period_id)"
+      },
+      {
+        "name": "journal_entries_pkey",
+        "table": "journal_entries",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX journal_entries_pkey ON public.journal_entries USING btree (id)"
+      },
+      {
+        "name": "journal_entries_source_unique",
+        "table": "journal_entries",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX journal_entries_source_unique ON public.journal_entries USING btree (source_schema, source_table, source_record_id) WHERE (source_record_id IS NOT NULL)"
+      },
+      {
+        "name": "journal_entries_status_idx",
+        "table": "journal_entries",
+        "schema": "public",
+        "definition": "CREATE INDEX journal_entries_status_idx ON public.journal_entries USING btree (status)"
+      },
+      {
+        "name": "journal_entries_year_idx",
+        "table": "journal_entries",
+        "schema": "public",
+        "definition": "CREATE INDEX journal_entries_year_idx ON public.journal_entries USING btree (accounting_year_id)"
+      },
+      {
+        "name": "journal_lines_account_idx",
+        "table": "journal_lines",
+        "schema": "public",
+        "definition": "CREATE INDEX journal_lines_account_idx ON public.journal_lines USING btree (account_id)"
+      },
+      {
+        "name": "journal_lines_entry_idx",
+        "table": "journal_lines",
+        "schema": "public",
+        "definition": "CREATE INDEX journal_lines_entry_idx ON public.journal_lines USING btree (journal_entry_id)"
+      },
+      {
+        "name": "journal_lines_number_unique",
+        "table": "journal_lines",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX journal_lines_number_unique ON public.journal_lines USING btree (journal_entry_id, line_number)"
+      },
+      {
+        "name": "journal_lines_pkey",
+        "table": "journal_lines",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX journal_lines_pkey ON public.journal_lines USING btree (id)"
+      },
+      {
+        "name": "lesson_plan_reviews_pkey",
+        "table": "lesson_plan_reviews",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX lesson_plan_reviews_pkey ON public.lesson_plan_reviews USING btree (id)"
+      },
+      {
+        "name": "lesson_plan_reviews_plan_created_idx",
+        "table": "lesson_plan_reviews",
+        "schema": "public",
+        "definition": "CREATE INDEX lesson_plan_reviews_plan_created_idx ON public.lesson_plan_reviews USING btree (lesson_plan_id, created_at DESC)"
+      },
+      {
+        "name": "lesson_plans_author_status_idx",
+        "table": "lesson_plans",
+        "schema": "public",
+        "definition": "CREATE INDEX lesson_plans_author_status_idx ON public.lesson_plans USING btree (author_staff_profile_id, status, created_at DESC)"
+      },
+      {
+        "name": "lesson_plans_class_subject_idx",
+        "table": "lesson_plans",
+        "schema": "public",
+        "definition": "CREATE INDEX lesson_plans_class_subject_idx ON public.lesson_plans USING btree (class_id, class_subject_id, lesson_date)"
+      },
+      {
+        "name": "lesson_plans_pkey",
+        "table": "lesson_plans",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX lesson_plans_pkey ON public.lesson_plans USING btree (id)"
+      },
+      {
+        "name": "lesson_plans_term_date_idx",
+        "table": "lesson_plans",
+        "schema": "public",
+        "definition": "CREATE INDEX lesson_plans_term_date_idx ON public.lesson_plans USING btree (academic_term_id, lesson_date)"
+      },
+      {
+        "name": "live_desk_management_messages_pkey",
+        "table": "live_desk_management_messages",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX live_desk_management_messages_pkey ON public.live_desk_management_messages USING btree (id)"
+      },
+      {
+        "name": "live_desk_management_messages_rotation_idx",
+        "table": "live_desk_management_messages",
+        "schema": "public",
+        "definition": "CREATE INDEX live_desk_management_messages_rotation_idx ON public.live_desk_management_messages USING btree (is_enabled, starts_at, expires_at, priority DESC)"
+      },
+      {
+        "name": "live_desk_system_messages_pkey",
+        "table": "live_desk_system_messages",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX live_desk_system_messages_pkey ON public.live_desk_system_messages USING btree (id)"
+      },
+      {
+        "name": "live_desk_system_messages_rotation_idx",
+        "table": "live_desk_system_messages",
+        "schema": "public",
+        "definition": "CREATE INDEX live_desk_system_messages_rotation_idx ON public.live_desk_system_messages USING btree (is_active, display_order, created_at)"
+      },
+      {
+        "name": "parent_announcement_reads_pkey",
+        "table": "parent_announcement_reads",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX parent_announcement_reads_pkey ON public.parent_announcement_reads USING btree (announcement_id, guardian_id)"
+      },
+      {
+        "name": "parent_message_reads_pkey",
+        "table": "parent_message_reads",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX parent_message_reads_pkey ON public.parent_message_reads USING btree (message_id, user_id)"
+      },
+      {
+        "name": "idx_message_threads_guardian",
+        "table": "parent_message_threads",
+        "schema": "public",
+        "definition": "CREATE INDEX idx_message_threads_guardian ON public.parent_message_threads USING btree (guardian_id, updated_at DESC)"
+      },
+      {
+        "name": "parent_message_threads_pkey",
+        "table": "parent_message_threads",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX parent_message_threads_pkey ON public.parent_message_threads USING btree (id)"
+      },
+      {
+        "name": "idx_parent_messages_thread_date",
+        "table": "parent_messages",
+        "schema": "public",
+        "definition": "CREATE INDEX idx_parent_messages_thread_date ON public.parent_messages USING btree (thread_id, sent_at)"
+      },
+      {
+        "name": "parent_messages_pkey",
+        "table": "parent_messages",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX parent_messages_pkey ON public.parent_messages USING btree (id)"
+      },
+      {
+        "name": "idx_allocation_reversals_allocation",
+        "table": "payment_allocation_reversals",
+        "schema": "public",
+        "definition": "CREATE INDEX idx_allocation_reversals_allocation ON public.payment_allocation_reversals USING btree (allocation_id)"
+      },
+      {
+        "name": "payment_allocation_reversals_pkey",
+        "table": "payment_allocation_reversals",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX payment_allocation_reversals_pkey ON public.payment_allocation_reversals USING btree (id)"
+      },
+      {
+        "name": "idx_payment_allocations_charge",
+        "table": "payment_allocations",
+        "schema": "public",
+        "definition": "CREATE INDEX idx_payment_allocations_charge ON public.payment_allocations USING btree (charge_id)"
+      },
+      {
+        "name": "idx_payment_allocations_payment",
+        "table": "payment_allocations",
+        "schema": "public",
+        "definition": "CREATE INDEX idx_payment_allocations_payment ON public.payment_allocations USING btree (payment_id)"
+      },
+      {
+        "name": "payment_allocations_payment_id_charge_id_key",
+        "table": "payment_allocations",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX payment_allocations_payment_id_charge_id_key ON public.payment_allocations USING btree (payment_id, charge_id)"
+      },
+      {
+        "name": "payment_allocations_pkey",
+        "table": "payment_allocations",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX payment_allocations_pkey ON public.payment_allocations USING btree (id)"
+      },
+      {
+        "name": "idx_payment_reversals_payment",
+        "table": "payment_reversals",
+        "schema": "public",
+        "definition": "CREATE INDEX idx_payment_reversals_payment ON public.payment_reversals USING btree (payment_id)"
+      },
+      {
+        "name": "payment_reversals_pkey",
+        "table": "payment_reversals",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX payment_reversals_pkey ON public.payment_reversals USING btree (id)"
+      },
+      {
+        "name": "idx_payments_guardian",
+        "table": "payments",
+        "schema": "public",
+        "definition": "CREATE INDEX idx_payments_guardian ON public.payments USING btree (guardian_id)"
+      },
+      {
+        "name": "payments_pkey",
+        "table": "payments",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX payments_pkey ON public.payments USING btree (id)"
+      },
+      {
+        "name": "payments_receipt_number_key",
+        "table": "payments",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX payments_receipt_number_key ON public.payments USING btree (receipt_number)"
+      },
+      {
+        "name": "uq_payments_receipt_normalized",
+        "table": "payments",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX uq_payments_receipt_normalized ON public.payments USING btree (lower(TRIM(BOTH FROM receipt_number)))"
+      },
+      {
+        "name": "idx_announcements_status_date",
+        "table": "school_announcements",
+        "schema": "public",
+        "definition": "CREATE INDEX idx_announcements_status_date ON public.school_announcements USING btree (status, published_at DESC)"
+      },
+      {
+        "name": "school_announcements_pkey",
+        "table": "school_announcements",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX school_announcements_pkey ON public.school_announcements USING btree (id)"
+      },
+      {
+        "name": "idx_calendar_confirmations_day",
+        "table": "school_calendar_day_confirmations",
+        "schema": "public",
+        "definition": "CREATE INDEX idx_calendar_confirmations_day ON public.school_calendar_day_confirmations USING btree (calendar_day_id)"
+      },
+      {
+        "name": "idx_calendar_confirmations_status",
+        "table": "school_calendar_day_confirmations",
+        "schema": "public",
+        "definition": "CREATE INDEX idx_calendar_confirmations_status ON public.school_calendar_day_confirmations USING btree (review_status)"
+      },
+      {
+        "name": "school_calendar_day_confirmations_pkey",
+        "table": "school_calendar_day_confirmations",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX school_calendar_day_confirmations_pkey ON public.school_calendar_day_confirmations USING btree (id)"
+      },
+      {
+        "name": "idx_school_calendar_days_date",
+        "table": "school_calendar_days",
+        "schema": "public",
+        "definition": "CREATE INDEX idx_school_calendar_days_date ON public.school_calendar_days USING btree (calendar_date)"
+      },
+      {
+        "name": "idx_school_calendar_days_term",
+        "table": "school_calendar_days",
+        "schema": "public",
+        "definition": "CREATE INDEX idx_school_calendar_days_term ON public.school_calendar_days USING btree (academic_term_id)"
+      },
+      {
+        "name": "school_calendar_days_calendar_date_key",
+        "table": "school_calendar_days",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX school_calendar_days_calendar_date_key ON public.school_calendar_days USING btree (calendar_date)"
+      },
+      {
+        "name": "school_calendar_days_pkey",
+        "table": "school_calendar_days",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX school_calendar_days_pkey ON public.school_calendar_days USING btree (id)"
+      },
+      {
+        "name": "idx_calendar_events_dates",
+        "table": "school_calendar_events",
+        "schema": "public",
+        "definition": "CREATE INDEX idx_calendar_events_dates ON public.school_calendar_events USING btree (starts_at, ends_at)"
+      },
+      {
+        "name": "idx_calendar_events_parent",
+        "table": "school_calendar_events",
+        "schema": "public",
+        "definition": "CREATE INDEX idx_calendar_events_parent ON public.school_calendar_events USING btree (is_parent_visible, status)"
+      },
+      {
+        "name": "idx_calendar_events_status",
+        "table": "school_calendar_events",
+        "schema": "public",
+        "definition": "CREATE INDEX idx_calendar_events_status ON public.school_calendar_events USING btree (status)"
+      },
+      {
+        "name": "school_calendar_events_pkey",
+        "table": "school_calendar_events",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX school_calendar_events_pkey ON public.school_calendar_events USING btree (id)"
+      },
+      {
+        "name": "idx_school_expenses_category",
+        "table": "school_expenses",
+        "schema": "public",
+        "definition": "CREATE INDEX idx_school_expenses_category ON public.school_expenses USING btree (category)"
+      },
+      {
+        "name": "idx_school_expenses_date",
+        "table": "school_expenses",
+        "schema": "public",
+        "definition": "CREATE INDEX idx_school_expenses_date ON public.school_expenses USING btree (expense_date)"
+      },
+      {
+        "name": "idx_school_expenses_recorded_by",
+        "table": "school_expenses",
+        "schema": "public",
+        "definition": "CREATE INDEX idx_school_expenses_recorded_by ON public.school_expenses USING btree (recorded_by)"
+      },
+      {
+        "name": "school_expenses_pkey",
+        "table": "school_expenses",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX school_expenses_pkey ON public.school_expenses USING btree (id)"
+      },
+      {
+        "name": "school_timetable_periods_academic_year_period_code_key",
+        "table": "school_timetable_periods",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX school_timetable_periods_academic_year_period_code_key ON public.school_timetable_periods USING btree (academic_year, period_code)"
+      },
+      {
+        "name": "school_timetable_periods_academic_year_period_order_key",
+        "table": "school_timetable_periods",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX school_timetable_periods_academic_year_period_order_key ON public.school_timetable_periods USING btree (academic_year, period_order)"
+      },
+      {
+        "name": "school_timetable_periods_pkey",
+        "table": "school_timetable_periods",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX school_timetable_periods_pkey ON public.school_timetable_periods USING btree (id)"
+      },
+      {
+        "name": "staff_profiles_pkey",
+        "table": "staff_profiles",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX staff_profiles_pkey ON public.staff_profiles USING btree (id)"
+      },
+      {
+        "name": "staff_profiles_user_id_key",
+        "table": "staff_profiles",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX staff_profiles_user_id_key ON public.staff_profiles USING btree (user_id)"
+      },
+      {
+        "name": "student_guardians_guardian_index",
+        "table": "student_guardians",
+        "schema": "public",
+        "definition": "CREATE INDEX student_guardians_guardian_index ON public.student_guardians USING btree (guardian_id)"
+      },
+      {
+        "name": "student_guardians_pkey",
+        "table": "student_guardians",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX student_guardians_pkey ON public.student_guardians USING btree (id)"
+      },
+      {
+        "name": "student_guardians_student_id_guardian_id_key",
+        "table": "student_guardians",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX student_guardians_student_id_guardian_id_key ON public.student_guardians USING btree (student_id, guardian_id)"
+      },
+      {
+        "name": "student_guardians_student_index",
+        "table": "student_guardians",
+        "schema": "public",
+        "definition": "CREATE INDEX student_guardians_student_index ON public.student_guardians USING btree (student_id)"
+      },
+      {
+        "name": "students_admission_number_unique",
+        "table": "students",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX students_admission_number_unique ON public.students USING btree (lower(TRIM(BOTH FROM admission_number)))"
+      },
+      {
+        "name": "students_class_index",
+        "table": "students",
+        "schema": "public",
+        "definition": "CREATE INDEX students_class_index ON public.students USING btree (class_name)"
+      },
+      {
+        "name": "students_full_name_index",
+        "table": "students",
+        "schema": "public",
+        "definition": "CREATE INDEX students_full_name_index ON public.students USING btree (lower(full_name))"
+      },
+      {
+        "name": "students_pkey",
+        "table": "students",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX students_pkey ON public.students USING btree (id)"
+      },
+      {
+        "name": "idx_tuition_recognition_charge",
+        "table": "tuition_income_recognition_ledger",
+        "schema": "public",
+        "definition": "CREATE INDEX idx_tuition_recognition_charge ON public.tuition_income_recognition_ledger USING btree (charge_id)"
+      },
+      {
+        "name": "idx_tuition_recognition_date",
+        "table": "tuition_income_recognition_ledger",
+        "schema": "public",
+        "definition": "CREATE INDEX idx_tuition_recognition_date ON public.tuition_income_recognition_ledger USING btree (recognition_date)"
+      },
+      {
+        "name": "idx_tuition_recognition_term",
+        "table": "tuition_income_recognition_ledger",
+        "schema": "public",
+        "definition": "CREATE INDEX idx_tuition_recognition_term ON public.tuition_income_recognition_ledger USING btree (academic_term_id)"
+      },
+      {
+        "name": "tuition_income_recognition_ledger_journal_entry_id_key",
+        "table": "tuition_income_recognition_ledger",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX tuition_income_recognition_ledger_journal_entry_id_key ON public.tuition_income_recognition_ledger USING btree (journal_entry_id)"
+      },
+      {
+        "name": "tuition_income_recognition_ledger_pkey",
+        "table": "tuition_income_recognition_ledger",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX tuition_income_recognition_ledger_pkey ON public.tuition_income_recognition_ledger USING btree (id)"
+      },
+      {
+        "name": "tuition_recognition_charge_day_unique",
+        "table": "tuition_income_recognition_ledger",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX tuition_recognition_charge_day_unique ON public.tuition_income_recognition_ledger USING btree (charge_id, calendar_day_id)"
+      },
+      {
+        "name": "idx_tuition_recognition_snapshots_charge",
+        "table": "tuition_income_recognition_snapshots",
+        "schema": "public",
+        "definition": "CREATE INDEX idx_tuition_recognition_snapshots_charge ON public.tuition_income_recognition_snapshots USING btree (charge_id)"
+      },
+      {
+        "name": "idx_tuition_recognition_snapshots_date",
+        "table": "tuition_income_recognition_snapshots",
+        "schema": "public",
+        "definition": "CREATE INDEX idx_tuition_recognition_snapshots_date ON public.tuition_income_recognition_snapshots USING btree (recognition_date)"
+      },
+      {
+        "name": "idx_tuition_recognition_snapshots_term",
+        "table": "tuition_income_recognition_snapshots",
+        "schema": "public",
+        "definition": "CREATE INDEX idx_tuition_recognition_snapshots_term ON public.tuition_income_recognition_snapshots USING btree (academic_term_id)"
+      },
+      {
+        "name": "tuition_income_recognition_snapshots_pkey",
+        "table": "tuition_income_recognition_snapshots",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX tuition_income_recognition_snapshots_pkey ON public.tuition_income_recognition_snapshots USING btree (id)"
+      },
+      {
+        "name": "tuition_recognition_snapshot_charge_confirmation_unique",
+        "table": "tuition_income_recognition_snapshots",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX tuition_recognition_snapshot_charge_confirmation_unique ON public.tuition_income_recognition_snapshots USING btree (charge_id, confirmation_id)"
+      },
+      {
+        "name": "tuition_recognition_snapshot_charge_day_unique",
+        "table": "tuition_income_recognition_snapshots",
+        "schema": "public",
+        "definition": "CREATE UNIQUE INDEX tuition_recognition_snapshot_charge_day_unique ON public.tuition_income_recognition_snapshots USING btree (charge_id, calendar_day_id)"
+      }
+    ]
+  }
+]

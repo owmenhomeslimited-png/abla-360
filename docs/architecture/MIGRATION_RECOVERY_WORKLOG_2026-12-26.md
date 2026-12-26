@@ -1,0 +1,90 @@
+# ABLA 360 — migration recovery worklog
+
+Date: 2026-12-26  
+Project: Supabase `ffpxqqwtxfffmvmacweo`  
+Recovery branch: `recovery/live-schema-baseline-2026-12-26`  
+Production impact: **None. Read-only database inspection only.**
+
+## Purpose
+
+Recover source control for the live ABLA 360 database without resetting, changing, or re-seeding production. This document records verified evidence and separates original migration history from any future reconstructed baseline.
+
+## Verified production state
+
+- Supabase project status: ACTIVE_HEALTHY.
+- PostgreSQL: 17.12.
+- Migration history: 36 entries remain present in Supabase.
+- Previous verified inventory (PR #108): 70 tables, all RLS enabled; 118 RLS policies; 101 non-internal triggers; 481 constraints; 129 public functions and 3 abla_private functions.
+- A read-only catalog query on 2026-12-26 returned 983 columns in public and 90 columns in abla_private; 86 public relations and 9 private relations (information_schema.tables includes views).
+- A read-only function-definition inspection confirmed live academic/timetable/lesson-plan and Live Desk functions exist in the database. This inspection did not change them.\n- Live Edge Function source was retrieved for `staff-management` (v5), `attendance-qr` (v8), and `lesson-plan-ai` (v1). `attendance-qr` already matched the recovery branch; the other two sources were refreshed from the live deployment on this branch. No function was redeployed.\n- A verbose Supabase catalogue snapshot was committed at `docs/architecture/recovery/live-catalog-2026-12-26.json` (70 tables, columns, primary keys, foreign keys and RLS flags; table row counts are metadata only).\n- Generated TypeScript database definitions for `public` and `abla_private` were committed at `docs/architecture/recovery/Database.types.2026-12-26.ts` (200,156 characters). This is a type snapshot, not executable DDL.\n- Read-only catalogue exports were committed for all 118 RLS policies, 101 non-internal triggers, 132 functions (129 public + 3 private), 481 constraints, 217 indexes, 25 views, 95 custom/composite/domain types, 1,619 table grants, 2 explicit sequences and 5 extensions.\n- Table-column DDL drafts for all 70 tables were generated from PostgreSQL catalog metadata and committed. Constraints, indexes, policies, triggers, functions, views and types are separately captured. These pieces are a substantial recovery reference, but have not been proven to form a complete, dependency-correct executable schema dump.
+
+## Repository-history findings
+
+- GitHub feature PRs #10, #13, #14, #16, #18, #19, #20 and #21 were inspected for the relevant Live Desk, academic curriculum/timetable and lesson-planning work.
+- The changed-file lists and patches for the relevant feature PRs do not contain the missing historical SQL migration files.
+- Exact-name GitHub commit searches for the Live Desk, academic foundation, lesson-planning foundation and curriculum catalogue migrations returned no matching commits.
+- The uploaded `ABLA_360_GitHub_Upload(1).zip` contained only `index.html`; it did not contain the missing migration directory.
+- This establishes that the SQL files are not currently recoverable from the inspected repository paths. It does **not** establish the exact date they went missing or prove that they were deleted. They may have been applied directly to Supabase and never committed.
+
+## Missing historical migration source files
+
+The following 21 migration versions are recorded in Supabase but have no exact matching SQL file in the repository inventory reconciled in PR #107:
+
+1. `20261218072337_add_staff_attendance_dashboard_summary_v1`
+2. `20261218130822_create_live_desk_message_registers`
+3. `20261218130832_tighten_live_desk_message_grants`
+4. `20261218130849_audit_live_desk_message_changes`
+5. `20261218142158_create_academic_foundation_registers`
+6. `20261218142242_allow_level_specific_subject_catalogue_entries`
+7. `20261218142254_seed_ghana_curriculum_subject_catalogue`
+8. `20261218142308_classify_kindergarten_pe_as_timetable_activity`
+9. `20261218142333_create_teacher_allocation_and_timetable_registers`
+10. `20261218142345_secure_timetable_read_scope_and_validate_assignments`
+11. `20261218150248_make_timetable_periods_day_configurable_and_prevent_overlaps`
+12. `20261218155615_link_timetable_lessons_to_class_teachers`
+13. `20261218165603_allow_multiple_custom_timed_lessons_per_block`
+14. `20261218170304_add_combined_class_timetable_sessions`
+15. `20261218170359_prevent_overlapping_combined_class_sessions`
+16. `20261218170426_enforce_combined_timetable_conflicts`
+17. `20261218194500_create_academic_lesson_planning_foundation`
+18. `20261218194517_secure_lesson_plan_submission_and_review`
+19. `20261218194536_add_atomic_lesson_plan_review_action`
+20. `20261218194720_allow_teachers_to_read_academic_terms`
+21. `20261218194735_validate_lesson_plan_term_and_timetable_dates`
+
+## Recovery rules
+
+1. Keep all 36 existing production migration-history records intact.
+2. Do not run `db reset`, `db push`, migration repair, or guessed/reconstructed SQL against production.
+3. Do not treat a schema inventory as a data backup. Obtain a separate full backup of schema and data before any restoration or migration-history operation.
+4. Export a declarative schema snapshot from the live database into a separate recovery artefact. This snapshot describes current state; it is not the original historical migration sequence.
+5. Reconstruct individual historical migrations only where necessary and label each file clearly as reconstructed, with its evidence and limitations. Do not assign a reconstructed file an original timestamp/name in a way that implies provenance.
+6. Validate the baseline and reconstructed files against an isolated local/test database before considering any production change.
+7. Keep future schema changes in version-controlled migration files and verify them before deployment.
+
+## Review handoff\n\n- Draft PR #109 opened against `main`: https://github.com/owmenhomeslimited-png/abla-360/pull/109. It is intentionally unmerged and clearly labels the captured schema artefacts as evidence rather than a complete restorable backup or original migration history.\n- Secret-pattern scan of the captured database function definitions and three live Edge Function source files found no obvious embedded API keys or private-key blocks. This is a heuristic scan, not a guarantee that every secret format is absent.\n\n## Backup evidence — 2026-12-26
+
+- GitHub Actions workflow `Secure ABLA 360 database backup` completed successfully on retry; run: https://github.com/owmenhomeslimited-png/abla-360/actions/runs/52008178689.
+- Encrypted artifact: `abla-360-encrypted-database-backup` (artifact ID `17936663236`, 2,550,775 bytes; expiry 2027-01-02 21:45:37 UTC).
+- Contents: `roles.sql.enc`, `schema.sql.enc`, `data.sql.enc`, `declarative-schema.tar.gz.enc`, and `SHA256SUMS.txt`. Plaintext dump files were removed from the GitHub runner workspace after encryption.
+- The backup is encrypted with the repository secret `ABLA_BACKUP_PASSPHRASE`; retain that passphrase separately and securely. The artifact must be downloaded before expiry and stored in a second secure location.
+- Scope limitation: Supabase-managed Auth and Storage content are not included by these database dump commands. This is a database backup, not a complete Supabase project backup.
+- Restore caution: `pg_dump` reported circular foreign-key constraints in `chart_of_accounts` and `journal_entries` for the data-only dump. A restore rehearsal must account for these constraints; no restore has been attempted.
+- The successful backup workflow only read/exported production data; it did not run migrations or alter school records.
+
+## Current status
+
+- [x] Confirmed production project is healthy and 36 migration records remain.
+- [x] Reconciled migration history against repository files (PR #107).
+- [x] Added verified live-schema inventory (PR #108).
+- [x] Inspected relevant feature PR file lists and patches.
+- [x] Searched exact migration names in GitHub commit history.
+- [x] Captured the verbose live table catalogue and generated database TypeScript types in the recovery branch.\n- [x] Export a declarative schema snapshot from the live database using Supabase CLI strict-coverage generation (captured in the encrypted backup artifact; not yet committed as plaintext to this recovery branch).
+- [x] Obtain an encrypted schema-and-data database backup artifact (GitHub Actions run `52008178689`, artifact `17936663236`, created 2026-12-26, 2,550,775 bytes, expires 2027-01-02 21:45:37 UTC).
+- [ ] Produce and commit a reviewed declarative schema export to this recovery branch.
+- [ ] Compare the exported schema against existing migration files and PR source.
+- [ ] Reconstruct missing historical SQL only where the original cannot be recovered.
+- [ ] Validate a clean rebuild in an isolated environment.
+- [ ] Establish and document the forward migration workflow.
+
+**This branch is a recovery work area. It must not be merged into `main` until the schema export, reconstruction review and isolated rebuild validation are complete.**

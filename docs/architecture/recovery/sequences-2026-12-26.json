@@ -1,0 +1,16 @@
+[
+  {
+    "items": [
+      {
+        "name": "abla_invoice_number_seq",
+        "schema": "public",
+        "owned_by": null
+      },
+      {
+        "name": "journal_number_seq",
+        "schema": "public",
+        "owned_by": null
+      }
+    ]
+  }
+]

@@ -65,13 +65,10 @@ Deno.serve(async (req: Request) => {
     if (fullName.length < 2 || fullName.length > 120) return reply(400, { error: "Enter the staff member's full name." });
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return reply(400, { error: "Enter a valid email address." });
     if (!validRoles.includes(role || "")) return reply(400, { error: "Choose administrator, teacher or finance." });
-
     const { data: invited, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
       data: { full_name: fullName, school: "Ampontuah Best Link Academy" },
     });
-    if (inviteError || !invited.user) {
-      return reply(400, { error: inviteError?.message || "The invitation could not be sent." });
-    }
+    if (inviteError || !invited.user) return reply(400, { error: inviteError?.message || "The invitation could not be sent." });
     const { error: upsertError } = await admin.from("staff_profiles").upsert({
       user_id: invited.user.id, full_name: fullName, role, is_active: true,
     }, { onConflict: "user_id" });
@@ -81,7 +78,6 @@ Deno.serve(async (req: Request) => {
     }
     return reply(200, { message: "Invitation sent. The staff member must use the email invitation to set up access.", invited: true });
   }
-
 
   if (payload.action === "resend_invitation" || payload.action === "send_password_reset") {
     if (!validUuid(payload.staff_id)) return reply(400, { error: "Select a valid staff account." });
@@ -108,9 +104,7 @@ Deno.serve(async (req: Request) => {
     if (!validUuid(payload.staff_id)) return reply(400, { error: "Select a valid staff account." });
     const changes: Record<string, unknown> = {};
     const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : "";
-    if (payload.email !== undefined && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)) {
-      return reply(400, { error: "Enter a valid email address." });
-    }
+    if (payload.email !== undefined && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)) return reply(400, { error: "Enter a valid email address." });
     if (payload.role !== undefined) {
       if (!validRoles.includes(payload.role)) return reply(400, { error: "Invalid staff role." });
       changes.role = payload.role;
@@ -119,8 +113,7 @@ Deno.serve(async (req: Request) => {
       if (typeof payload.is_active !== "boolean") return reply(400, { error: "Invalid account status." });
       changes.is_active = payload.is_active;
     }
-    const { data: target, error: targetError } = await admin.from("staff_profiles").select("id,user_id,role")
-      .eq("id", payload.staff_id).maybeSingle();
+    const { data: target, error: targetError } = await admin.from("staff_profiles").select("id,user_id,role").eq("id", payload.staff_id).maybeSingle();
     if (targetError || !target) return reply(404, { error: "Staff account not found." });
     if (target.role === "proprietor") return reply(403, { error: "The proprietor account is protected." });
     if (payload.email !== undefined) {
