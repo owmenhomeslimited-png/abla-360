@@ -251,7 +251,7 @@ function render(){
  const queryTokens = normaliseSearch($('search').value).split(' ').filter(Boolean), cl=$('classFilter').value;
  const list=students.filter(s=>{
   if (cl && s.className !== cl) return false;
-  const searchable = normaliseSearch([s.fullName,s.admission,s.className,s.parentName,s.phone].join(' '));
+  const searchable = normaliseSearch([s.fullName,s.admission,s.className,s.parentName,s.phone,s.mother?.full_name,s.mother?.phone,s.father?.full_name,s.father?.phone].join(' '));
   return queryTokens.every(token => searchable.includes(token));
  }).sort((a,b)=>(a.fullName || '').localeCompare(b.fullName || ''));
  $('shown').textContent=list.length+' record'+(list.length===1?'':'s');
@@ -789,29 +789,6 @@ window.addEventListener('abla:students-updated', event => {
       submit.textContent = 'Link guardian to selected pupils';
     }
   });
-
-  function applyGuardianSelection() {
-    const select = $('existingGuardian');
-    if (!select) return;
-    const guardianId = select.value || '';
-    form.dataset.guardianId = guardianId;
-    const guardian = cloudGuardians.find(g => String(g.id) === String(guardianId));
-    const selectionStatus = $('guardianSelectionStatus');
-    if (selectionStatus) selectionStatus.textContent = guardian ? 'Selected guardian: ' + guardian.full_name + (guardian.phone ? ' · ' + guardian.phone : '') : 'No existing guardian selected. A new guardian can be entered below, or leave blank.';
-    const values = guardian ? {
-      parentName: guardian.full_name || '', relationship: guardian.relationship || '',
-      phone: guardian.phone || '', phone2: guardian.alternative_phone || '', address: guardian.address || ''
-    } : null;
-    ['parentName','relationship','phone','phone2','address'].forEach(key => {
-      const field = $(key);
-      field.disabled = Boolean(guardian);
-      field.title = guardian ? 'Existing guardian selected. Details are protected here; update the guardian record through an authorised process.' : '';
-      if (values) field.value = values[key];
-      else field.value = '';
-    });
-  }
-
-  $('existingGuardian')?.addEventListener('change', applyGuardianSelection);
 
   function updateQrPanelVisibility() {
     const profile = window.ablaStaffProfile;
