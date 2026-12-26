@@ -1,0 +1,64 @@
+# ABLA 360 — missing migration reconstruction assessment
+
+Date: 2026-12-26  
+Project: Supabase `ffpxqqwtxfffmvmacweo`  
+Recovery branch: `recovery/live-schema-baseline-2026-12-26`
+
+## Executive result
+
+The 21 missing migration versions have been reconciled against the live catalogue evidence. The live database contains the end-state objects associated with the feature groups, including the Live Desk registers, curriculum and timetable registers, combined-class sessions, lesson planning, and the staff attendance dashboard summary function.
+
+**The original 21 SQL files have not been recovered.** The catalogue snapshot records current definitions, not the historical SQL statements or the exact intermediate states at each migration boundary. Therefore, recreating 21 files and presenting them as originals would be misleading and could create an unsafe rebuild.
+
+The defensible recovery route is:
+1. preserve the encrypted schema-and-data export;
+2. obtain a private, reviewable declarative schema source from that export;
+3. build a separately labelled current-state baseline on an isolated Supabase/Postgres test environment;
+4. reconcile the baseline against the 15 migration files already in source control;
+5. validate data restoration, RLS, grants, triggers, functions and Edge Function dependencies;
+6. retain the 21 original migration-history identifiers as historical evidence, not as guessed SQL.
+
+## Per-version evidence map
+
+| Missing version | Feature represented | Current-state evidence found | Reconstruction assessment |
+|---|---|---|---|
+| `20261218072337_add_staff_attendance_dashboard_summary_v1` | Staff attendance dashboard summary | `abla_private.staff_report_card_attendance_summary_v1` and `public.staff_attendance_dashboard_summary_v1` are present in the function catalogue. | Function definition can be recovered from the catalogue; exact original grants, caller contract and intermediate implementation still require review. |
+| `20261218130822_create_live_desk_message_registers` | Live Desk message registers | `public.live_desk_system_messages`, `public.live_desk_management_messages`, their indexes, policies and updated-at/audit triggers are present. | Current table/object definitions are evidenced; original table creation sequence and any seed rows are not preserved by catalogue metadata. |
+| `20261218130832_tighten_live_desk_message_grants` | Live Desk grants | Live Desk RLS policies and the captured table-grant inventory are available. | Exact historical grant delta cannot be inferred solely from final grants. |
+| `20261218130849_audit_live_desk_message_changes` | Live Desk audit trail | `public.audit_live_desk_message_change()` and audit/update triggers on both Live Desk tables are present. | Current trigger/function definitions are evidenced; original migration text and prior trigger state are not. |
+| `20261218142158_create_academic_foundation_registers` | Academic foundation | `academic_terms`, `academic_classes`, `academic_assessment_configs`, and academic audit/update triggers are present. | Current objects are evidenced; the precise object subset introduced in this migration is not recoverable from end-state alone. |
+| `20261218142242_allow_level_specific_subject_catalogue_entries` | Level-specific subject catalogue | `curriculum_frameworks`, `curriculum_subjects`, and `class_subjects` are present with associated constraints and indexes. | Final constraints/columns can be reviewed; the historical constraint alteration and data conversion sequence cannot be proven. |
+| `20261218142254_seed_ghana_curriculum_subject_catalogue` | Ghana curriculum seed data | Curriculum framework and subject tables exist. | Seed rows and their exact ordering/content must be extracted from the encrypted data export or a verified source. Do not invent seed values. |
+| `20261218142308_classify_kindergarten_pe_as_timetable_activity` | Kindergarten PE timetable classification | Curriculum/subject catalogue and timetable registers are present. | Requires verified subject-row values and the exact classification rule; catalogue metadata alone is insufficient. |
+| `20261218142333_create_teacher_allocation_and_timetable_registers` | Teacher allocation and timetable registers | `academic_class_teacher_assignments`, `academic_subject_teacher_assignments`, `school_timetable_periods`, `class_timetables`, and `class_timetable_entries` are present. | Current definitions are captured; historical creation order and initial seed/configuration are not. |
+| `20261218142345_secure_timetable_read_scope_and_validate_assignments` | Timetable read scope and assignment validation | `can_view_class_timetable`, `can_view_class_timetable_entry`, timetable RLS policies and validation functions are present. | Current policy/function definitions are evidenced; exact earlier policy states are not. |
+| `20261218150248_make_timetable_periods_day_configurable_and_prevent_overlaps` | Day-configurable timetable periods and overlap prevention | `validate_school_timetable_period()`, overlap trigger and period indexes/constraints are present. | Current validation is evidenced; original alteration sequence is not. |
+| `20261218155615_link_timetable_lessons_to_class_teachers` | Link lessons to class teachers | Timetable entries, teacher assignment registers and timetable access functions are present. | Current relationships are evidenced; exact migration delta needs source comparison. |
+| `20261218165603_allow_multiple_custom_timed_lessons_per_block` | Multiple custom lesson times per timetable block | Timetable entry validation functions and time fields are present. | Current time validation can be reviewed; earlier single-slot schema and conversion steps are unknown. |
+| `20261218170304_add_combined_class_timetable_sessions` | Combined-class timetable sessions | `combined_class_timetable_sessions` and `combined_class_timetable_classes` are present with supporting functions. | Current object definitions are captured; original session creation SQL and initial data are not. |
+| `20261218170359_prevent_overlapping_combined_class_sessions` | Prevent overlapping combined sessions | Combined-class validation functions and membership-overlap trigger are present. | Current safeguards are evidenced; historical implementation order is not. |
+| `20261218170426_enforce_combined_timetable_conflicts` | Enforce combined timetable conflicts | `validate_combined_session_against_class_timetable`, `validate_combined_session_before_publish`, and entry conflict triggers are present. | Current conflict checks are evidenced; exact prior-to-final change cannot be reconstructed without migration source. |
+| `20261218194500_create_academic_lesson_planning_foundation` | Lesson-planning foundation | `lesson_plans`, `lesson_plan_reviews`, indexes, policies and validation/workflow functions are present. | Current definitions are captured; initial schema and any seed/configuration history are not. |
+| `20261218194517_secure_lesson_plan_submission_and_review` | Secure lesson-plan submission/review | Lesson-plan RLS policies, `validate_lesson_plan_scope()`, and `enforce_lesson_plan_workflow()` are present. | Current security rules are evidenced; original grant/policy delta is not. |
+| `20261218194536_add_atomic_lesson_plan_review_action` | Atomic lesson-plan review action | `public.review_lesson_plan()` is present in the function catalogue. | Current function definition is recoverable; original transaction/error contract and grants require source-level review. |
+| `20261218194720_allow_teachers_to_read_academic_terms` | Teacher access to academic terms | `academic_terms_authenticated_read` policy is present. | Final policy is evidenced; previous policy/grant state is not. |
+| `20261218194735_validate_lesson_plan_term_and_timetable_dates` | Validate lesson-plan term and timetable dates | `validate_lesson_plan_scope()`, lesson-plan indexes and timetable/term registers are present. | Current validation is evidenced; exact original constraint/trigger evolution is not. |
+
+## Validation warnings
+
+- A current catalogue cannot reveal every historical `ALTER TABLE`, replaced function body, grant revocation, policy replacement, or temporary intermediate state.
+- The Ghana curriculum seed migration is data-bearing. Do not reconstruct it from subject names inferred from memory or curriculum expectations.
+- Current-state DDL must be reconciled with existing migrations before it can be used as a clean-install baseline; blindly replaying a full schema dump after earlier migrations can create duplicate objects or incompatible definitions.
+- The successful encrypted dump warned of circular foreign-key constraints involving `chart_of_accounts` and `journal_entries`. A restore rehearsal must explicitly handle these dependencies.
+- The backup does not include Supabase-managed Auth or Storage contents.
+- No restore or migration test has yet been run against an isolated database.
+
+## Security and provenance
+
+- The repository is currently public. The recovery branch contains detailed schema, RLS, grants, function definitions and Edge Function source. These are not pupil row data or credentials, but they disclose internal application architecture. Review repository visibility and the contents of PR #109 before making the recovery evidence more widely available.
+- Never place database passwords, backup passphrases, service-role keys, guardian/student data, or decrypted data dumps in Git.
+- The encrypted backup remains the protected source for the full data export. Its passphrase must remain separate.
+
+## Decision
+
+Do not fabricate the 21 historical SQL files. The next safe deliverable is a separately labelled, current-state rebuild baseline derived from a reviewed declarative export, tested in isolation. Keep PR #109 as a draft until the baseline and restore rehearsal pass.
