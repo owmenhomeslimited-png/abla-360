@@ -44,6 +44,21 @@ The defensible recovery route is:
 | `20261218194720_allow_teachers_to_read_academic_terms` | Teacher access to academic terms | `academic_terms_authenticated_read` policy is present. | Final policy is evidenced; previous policy/grant state is not. |
 | `20261218194735_validate_lesson_plan_term_and_timetable_dates` | Validate lesson-plan term and timetable dates | `validate_lesson_plan_scope()`, lesson-plan indexes and timetable/term registers are present. | Current validation is evidenced; exact original constraint/trigger evolution is not. |
 
+## Filename/version mismatches
+
+In addition to the 21 live versions with no exact matching SQL filename, the repository inventory contains these similarly named files whose timestamps or names do not exactly match the live migration history:
+
+| Repository file | Live history entry | Treatment |
+|---|---|---|
+| `20261217000100_student_qr_withdrawal_revocation.sql` | `20261217121208_student_qr_withdrawal_revocation` | Possible counterpart only. Compare SQL contents and live objects before deciding whether this is a renamed/rebased migration. |
+| `20261224090000_remove_anon_access_to_public_tables_and_sequences.sql` | `20261224084414_remove_anon_access_to_public_tables_and_sequences` | Possible counterpart only. Do not change timestamps or mark either version repaired without verifying SQL equivalence. |
+| `20261226000100_add_two_parent_registration.sql` | `20261226153204_add_two_parent_registration` | Possible counterpart only. Compare exact DDL and historical state before reconciliation. |
+| `20261224000200_restrict_internal_accounting_helper.sql` | `20261224081357_restrict_internal_accounting_helper_execution` | Related name, but the live version may contain a distinct execution-scope change. Verify exact SQL before treating as equivalent. |
+
+The repository also contains `20261224000100_harden_public_security_definer_execution.sql`, which does not have an exact same-name live migration entry in the inventory reviewed. Keep it under separate review rather than deleting or renaming it.
+
+These are candidate relationships, not proven equivalences. A filename similarity is not sufficient to rewrite migration history.
+
 ## Validation warnings
 
 - A current catalogue cannot reveal every historical `ALTER TABLE`, replaced function body, grant revocation, policy replacement, or temporary intermediate state.
