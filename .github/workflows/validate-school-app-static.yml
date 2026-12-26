@@ -10,6 +10,7 @@ on:
       - '**/*.js'
       - '**/*.webmanifest'
       - 'assets/**'
+      - 'scripts/**/*.mjs'
       - '.github/workflows/validate-school-app-static.yml'
   workflow_dispatch:
 
@@ -123,6 +124,9 @@ jobs:
               raise SystemExit(1)
           print('Local references are valid across repository HTML pages.')
           PY
+
+      - name: Verify committed database catalogue export
+        run: node scripts/verify-catalogue-export.mjs
 
       - name: Verify test-batch invoice safeguards
         shell: bash
