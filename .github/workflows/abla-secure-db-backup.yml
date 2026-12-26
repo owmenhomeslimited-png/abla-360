@@ -1,0 +1,71 @@
+name: Secure ABLA 360 database backup
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_backup:
+        description: Type BACKUP to create an encrypted one-time backup
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  backup:
+    if: ${{ inputs.confirm_backup == 'BACKUP' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      ABLA_DB_URL: ${{ secrets.ABLA_DB_URL }}
+      ABLA_BACKUP_PASSPHRASE: ${{ secrets.ABLA_BACKUP_PASSPHRASE }}
+    steps:
+      - name: Validate required secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$ABLA_DB_URL" || { echo "Missing ABLA_DB_URL repository secret"; exit 1; }
+          test -n "$ABLA_BACKUP_PASSPHRASE" || { echo "Missing ABLA_BACKUP_PASSPHRASE repository secret"; exit 1; }
+          echo "::add-mask::$ABLA_DB_URL"
+          echo "::add-mask::$ABLA_BACKUP_PASSPHRASE"
+          if [[ "$ABLA_DB_URL" != postgres://* && "$ABLA_DB_URL" != postgresql://* ]]; then
+            echo "ABLA_DB_URL must be a PostgreSQL connection URI"; exit 1
+          fi
+          if [[ "${#ABLA_BACKUP_PASSPHRASE}" -lt 24 ]]; then
+            echo "Use a randomly generated backup passphrase of at least 24 characters"; exit 1
+          fi
+
+      - name: Install Supabase CLI and create encrypted dumps
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p /tmp/abla-backup/plain /tmp/abla-backup/encrypted
+          npx --yes supabase@latest db schema declarative generate --experimental --remote="$ABLA_DB_URL" --output-dir=/tmp/abla-backup/plain/declarative --overwrite --strict-coverage
+          tar -czf /tmp/abla-backup/plain/declarative-schema.tar.gz -C /tmp/abla-backup/plain declarative
+          rm -rf /tmp/abla-backup/plain/declarative
+          npx --yes supabase@latest db dump --remote="$ABLA_DB_URL" -f /tmp/abla-backup/plain/roles.sql --role-only
+          npx --yes supabase@latest db dump --remote="$ABLA_DB_URL" -f /tmp/abla-backup/plain/schema.sql
+          npx --yes supabase@latest db dump --remote="$ABLA_DB_URL" -f /tmp/abla-backup/plain/data.sql --use-copy --data-only
+          for file in /tmp/abla-backup/plain/*.sql /tmp/abla-backup/plain/*.tar.gz; do
+            name="$(basename "$file")"
+            openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 \
+              -pass env:ABLA_BACKUP_PASSPHRASE \
+              -in "$file" -out "/tmp/abla-backup/encrypted/$name.enc"
+          done
+          (
+            cd /tmp/abla-backup/encrypted
+            sha256sum *.enc > SHA256SUMS.txt
+          )
+          rm -rf /tmp/abla-backup/plain
+          echo "Encrypted backup files created. Plaintext dump files removed from the runner workspace."
+          ls -lh /tmp/abla-backup/encrypted
+
+      - name: Upload encrypted backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: abla-360-encrypted-database-backup
+          path: /tmp/abla-backup/encrypted/*
+          if-no-files-found: error
+          retention-days: 7
