@@ -5,6 +5,7 @@ on:
     paths:
       - 'supabase/migrations/20261227000300_school_sales_inventory_foundation.sql'
       - 'tests/school-sales-inventory-foundation.sql'
+      - 'tests/school-sales-inventory-functional.sql'
       - '.github/workflows/school-sales-inventory-isolated-rehearsal.yml'
   workflow_dispatch:
 
@@ -65,6 +66,13 @@ jobs:
         run: |
           psql -h localhost -U postgres -d abla_sales_test -v ON_ERROR_STOP=1 \
             -f tests/school-sales-inventory-foundation.sql
+
+      - name: Run transactional sale and stock functional test
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d abla_sales_test -v ON_ERROR_STOP=1 \
+            -f tests/school-sales-inventory-functional.sql
 
       - name: Confirm isolated rehearsal left transaction tables empty
         env:
