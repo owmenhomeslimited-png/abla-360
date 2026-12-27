@@ -74,7 +74,7 @@ footer{color:#8995a2;font-size:10px;padding:12px 2px;display:flex;justify-conten
     <article class="health-card"><small>Cash available</small><strong id="healthCash">Not yet verified</strong><p id="healthCashDetail">Requires confirmed opening cash, bank and MoMo balances plus posted movements.</p></article>
     <article class="health-card"><small>Bookkeeping</small><strong id="healthBookkeeping">Checking…</strong><p id="healthBookkeepingDetail">Posted journals and daily records.</p></article>
     <article class="health-card"><small>Bank &amp; MoMo control</small><strong id="healthReconcile">Checking…</strong><p id="healthReconcileDetail">Statement imports and unmatched entries.</p></article>
-    <article class="health-card"><small>Fee records</small><strong id="healthFees">Needs verification</strong><p id="healthFeesDetail">Confirm genuine opening fee balances before relying on receivables.</p></article>
+    <article class="health-card"><small>Outstanding fees</small><strong id="healthFees">Checking…</strong><p id="healthFeesDetail">Verified active-pupil fee charges and net allocations; test/demo/sample records excluded.</p></article>
     <article class="health-card"><small>School shop sales · not yet posted</small><strong id="healthShopSales">Checking…</strong><p id="healthShopSalesDetail">Separate shop sales will be shown here and must not be mistaken for General Ledger income or reconciled cash.</p></article>
    </div>
    <div class="health-footer" id="healthActions">Management actions will appear here after the live check.</div>
@@ -147,6 +147,12 @@ footer{color:#8995a2;font-size:10px;padding:12px 2px;display:flex;justify-conten
    ]);
    const trial=trialRows[0]||{};
    const hasActivity=trial.has_posted_activity===true&&Number(trial.posted_journal_count||0)>0;
+   let feeSummary=null;
+   try{
+    const feeResult=await db.from('school_fee_health_summary').select('*').maybeSingle();
+    if(feeResult.error)throw feeResult.error;
+    feeSummary=feeResult.data;
+   }catch(feeError){feeSummary=null;}
    const shopToday=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Accra'}).format(new Date());
    const shopMonthStart=shopToday.slice(0,7)+'-01';
    let shopRows=null;
@@ -179,8 +185,20 @@ footer{color:#8995a2;font-size:10px;padding:12px 2px;display:flex;justify-conten
    $('healthBookkeepingDetail').textContent=hasActivity?'Posted ledger activity is available. Continue recording each genuine receipt and expense daily.':'The ledger currently has no posted journals. Begin daily records only after confirming real opening balances.';
    $('healthReconcile').textContent=String(statements.length)+' statements · '+unmatched.length+' unmatched';
    $('healthReconcileDetail').textContent=statements.length?'Review imported statement summaries and clear unmatched items.':'No bank or MoMo statement imports are available yet.';
-   $('healthFees').textContent='Verify opening balances';
-   $('healthFeesDetail').textContent='Fee balances must be checked against genuine pupil invoices and payments; exclude test/demo/sample records.';
+   if(!feeSummary){
+    $('healthFees').textContent='Not activated';
+    $('healthFeesDetail').textContent='The verified fee summary is not installed. Do not rely on the existing unfiltered totals because they include test/demo/sample records.';
+   }else{
+    const genuineChargeCount=Number(feeSummary.genuine_charge_count||0);
+    const outstandingFees=Number(feeSummary.total_outstanding_fees||0);
+    if(genuineChargeCount===0){
+     $('healthFees').textContent='No genuine charges yet';
+     $('healthFeesDetail').textContent='No non-test fee charges are recorded for active pupils. Confirm fee setup and opening balances before relying on this figure.';
+    }else{
+     $('healthFees').textContent='GHS '+outstandingFees.toFixed(2);
+     $('healthFeesDetail').textContent=Number(feeSummary.students_with_outstanding||0)+' pupils with outstanding balances out of '+Number(feeSummary.students_with_charges||0)+' billed pupils. Genuine charges GHS '+Number(feeSummary.total_charges||0).toFixed(2)+'; net allocations GHS '+Number(feeSummary.total_allocated||0).toFixed(2)+'. Test/demo/sample rows excluded.';
+    }
+   }
    if(shopRows===null){
     $('healthShopSales').textContent='Not activated';
     $('healthShopSalesDetail').textContent='The sales module is published, but its database migration is not installed. Shop sales are not included in the ledger or cash position.';
