@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { corsHeaders, isAllowedOrigin } from "../_shared/cors.ts";
+import { canUseLessonPlanner } from "../_shared/staff-access.ts";
 
 
 const fields = [
@@ -46,7 +47,7 @@ Deno.serve(async (req: Request) => {
     if (!profileResponse.ok) return respond(req,403, { error: "Could not verify your ABLA staff access." });
     const profiles = await profileResponse.json();
     const profile = profiles?.[0];
-    if (!profile?.is_active || !["proprietor", "administrator", "teacher"].includes(profile.role)) {
+    if (!canUseLessonPlanner(profile?.role, profile?.is_active)) {
       return respond(req,403, { error: "An active ABLA teacher or leadership profile is required." });
     }
 
