@@ -102,3 +102,51 @@ The direct catalogue query counts 76 authenticated-executable SECURITY DEFINER f
 - No bulk permission change, grant revocation or database modification was made.
 - Keep the full function-by-function review open until the largest accounting/notification bodies and legacy attendance call paths receive dedicated review and role-matrix tests.
 - Do not remove authenticated EXECUTE from existing RPCs in bulk. Several are intentional application entry points.
+
+## Targeted transaction and queue review — 2026-12-27
+
+A second read-only pass inspected the complete live definitions of the six largest accounting/notification entry points, together with the relevant live unique indexes. This is a targeted control review, not a line-by-line certification of every branch or all 76 functions.
+
+### Payment-receipt accounting event processor
+
+- Caller must have a non-null authenticated user and proprietor/administrator/finance role.
+- Batch limit is constrained to 1–100.
+- Only due, pending/failed payment_received events for unallocated payments are selected, ordered deterministically and claimed with row locking and SKIP LOCKED; the row is marked processing, attempt count increments, and actor/lock metadata is recorded.
+- The processor checks for an existing journal by payment source identity. An already-posted journal causes the queue event to be marked processed rather than posted again; a non-posted existing journal is held for manual reconciliation.
+- A unique partial index on journal source identity reinforces one journal per source payment. A unique queue source index reinforces one event per source/type.
+- Per-event exceptions are captured; the event is marked failed, lock metadata cleared and retry delayed five minutes. This is a visible retry/reconciliation path, not silent success.
+
+### Fee-charge batch creation
+
+- Signed-in actor plus proprietor/administrator/finance role are required.
+- Positive amount, required batch/description/year/term fields, active academic term, target type and pupil selection are validated.
+- Test/demo/sample batch references or descriptions are rejected before live pupil charges are inserted.
+- The batch header and pupil charges are created in one function transaction; the unique batch-reference index prevents duplicate batch references. Only active pupils matching the selected target are inserted.
+- No production charge was created as part of this review.
+
+### Posted-journal reversal
+
+- Only proprietor/administrator may reverse; a reason of at least five characters is mandatory.
+- The original journal row is locked FOR UPDATE, must exist and be posted, and must have at least two lines.
+- The selected accounting period/year are locked for share and must both be open; the reversal date must be inside the selected period.
+- A reversal is created as a draft with inverse lines and passed through the existing secure post_journal_entry function.
+- The live partial unique index journal_entries_one_reversal enforces at most one reversal per original journal, supplementing the row lock and explicit existence check.
+- No reversal was executed.
+
+### Announcement notification preview and queue
+
+- Both functions require proprietor/administrator, accept only non-empty WhatsApp/SMS channel lists, and require a published announcement with a supported parent audience.
+- Audience resolution is limited to active guardian accounts for all-parent announcements or explicitly selected guardian recipients.
+- Queue eligibility is derived from the relevant channel opt-in preference and the presence of a usable phone number. Ineligible records are retained as skipped with a reason; this function queues records and does not itself send a message.
+- A unique index on (announcement, guardian, channel) prevents duplicate delivery rows. Conflict refresh is restricted to existing queued/skipped rows, preserving later delivery states rather than resetting submitted, delivered, failed or cancelled work.
+- Preview/queue counts are read from the stored delivery records. No message was queued or sent during this review.
+
+### Staff-recorded guardian consent
+
+- Proprietor/administrator role is required; guardian must exist; channel must be WhatsApp/SMS; consent must be an explicit boolean; evidence note is mandatory and limited to 1–1,000 characters.
+- The preference is updated for the selected channel and an append-only consent event records guardian, channel, granted/withdrawn action, staff-recorded method, actor and evidence note.
+- No consent was changed or fabricated during this review.
+
+### Remaining boundary
+
+The targeted review found no confirmed bypass in these six entry points. It does not substitute for concurrency/integration tests using controlled disposable data, a complete review of all branches in every SECURITY DEFINER function, or a role-matrix review of every legacy RPC/client. No production data, schema, function, grant, migration history, financial transaction or notification state was changed.
