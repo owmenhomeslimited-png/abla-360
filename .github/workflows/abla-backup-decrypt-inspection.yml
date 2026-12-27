@@ -54,7 +54,19 @@ jobs:
             test -s "$output"
           done
 
-          tar -tzf "$work/plain/declarative-schema.tar.gz" >/dev/null
+          tar -tzf "$work/plain/declarative-schema.tar.gz" > "$work/declarative-members.txt"
+          test -s "$work/declarative-members.txt" || {
+            echo "Declarative schema archive is empty."
+            exit 1
+          }
+          member_count="$(wc -l < "$work/declarative-members.txt" | tr -d ' ')"
+          {
+            echo "## Declarative schema archive inventory"
+            echo "- Archive integrity: **PASS**"
+            echo "- Archive member count: $member_count"
+            echo "- Member paths below are filenames only; no SQL bodies or data rows are printed."
+            cat "$work/declarative-members.txt"
+          } >> "$GITHUB_STEP_SUMMARY"
           printf 'Backup artifact integrity: PASS\n'
           printf 'Encrypted payload decryption: PASS (4 of 4)\n'
           printf 'Declarative schema archive integrity: PASS\n'
