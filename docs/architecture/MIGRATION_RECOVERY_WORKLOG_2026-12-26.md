@@ -144,22 +144,16 @@ The repository is currently public. The recovery branch and draft PR expose deta
 - No automated restore workflow has been executed or declared successful. The encrypted artifact remains the only verified backup deliverable until a restore rehearsal passes.
 
 
-## Isolated encrypted-backup inspection workflow added — 2026-12-27
+## Isolated Supabase restore rehearsal workflow merged — 2026-12-27
 
-- Added `.github/workflows/abla-backup-decrypt-inspection.yml` on the recovery branch. It is manual-only and guarded to the named recovery branch plus the exact `INSPECT-ONLY` confirmation input.
-- The workflow downloads only the previously verified encrypted artifact (run `52008178689`, artifact `17936663236`) and uses only the separate `ABLA_BACKUP_PASSPHRASE` secret. It does not use `ABLA_DB_URL`, connect to Supabase, execute SQL, alter migration history, or upload decrypted files.
-- On a GitHub-hosted ephemeral runner it verifies the encrypted-file checksums, decrypts the four payloads into a restrictive temporary directory, validates the declarative archive, reports only pass/fail and file sizes, and deletes plaintext during cleanup.
-- This is an inspection gate, not a restore test. A successful run will prove the retained artifact can be decrypted with the configured secret; it will not prove that schema/data restore succeeds.
-- The workflow has been committed to the recovery branch but has not been run. Manual dispatch is not exposed by the available GitHub connection, so an authorised repository user must trigger it in GitHub Actions. Do not paste the passphrase into chat.
-
-
-## Workflow-dispatch prerequisite and review PR — 2026-12-27
-
-- GitHub requires a `workflow_dispatch` workflow file to exist on the repository's default branch before it can be manually triggered. The recovery-branch copy alone is not triggerable.
-- Created a separate one-file draft PR #110 from `ops/backup-inspection-workflow` to `main`: https://github.com/owmenhomeslimited-png/abla-360/pull/110.
-- PR #110 contains only the guarded inspection workflow. It is deliberately separate from the larger recovery PR #109 and remains unmerged pending review. Do not claim the workflow has run.
-- If PR #110 is reviewed and merged, the authorised user can dispatch the workflow from the Actions tab, select the recovery branch, and enter `INSPECT-ONLY`. No passphrase should be entered into chat.
-
+- PR #110 was reviewed and merged into the default branch `main`: https://github.com/owmenhomeslimited-png/abla-360/pull/110
+- Merge commit: `0f7331359040ae1b74d96a51d1ac0b5fe23a4a75`.
+- Workflow: `.github/workflows/abla-backup-decrypt-inspection.yml`, displayed in GitHub Actions as **ABLA 360 isolated restore rehearsal**.
+- The workflow is manual-only and will run only from `main` with the exact input `RESTORE-ISOLATED`. It uses only `ABLA_BACKUP_PASSPHRASE`; it never receives `ABLA_DB_URL`, a production DB password, a service-role key, or a production Supabase URL.
+- It downloads the verified artifact (run `52008178689`, artifact `17936663236`), checks hashes, decrypts in a restrictive temporary directory, starts a disposable local Supabase stack with pinned CLI `3.8.0`, restores roles/schema/data, and checks foreign-key orphan references.
+- It emits aggregate counts only, does not upload plaintext, and removes temporary files and local containers during cleanup. The workflow uses a pinned `actions/download-artifact` commit.
+- The SQL dump includes Auth user rows and Storage metadata; the workflow checks these against the local managed schemas. Binary Storage object contents remain a separate backup gap.
+- **The workflow has not yet been run.** An authorised repository user must open Actions → **ABLA 360 isolated restore rehearsal** → Run workflow, select `main`, and enter `RESTORE-ISOLATED`. The backup passphrase remains in GitHub Secrets and must never be pasted into chat.
 
 ## Read-only foreign-key dependency audit — 2026-12-27
 
@@ -171,7 +165,7 @@ A fresh catalogue query was run against production using SELECT-only metadata re
 - None of the 200 foreign keys is declared DEFERRABLE. A restore plan must therefore not rely on deferred constraint checking to solve insertion-order dependencies.
 - The finance dependency query confirms self-references in `chart_of_accounts` (parent-account hierarchy) and `journal_entries` (reversal-of-journal relation), alongside `journal_lines` linking journal entries to chart accounts. The exact data-only dump warnings still require validation against decrypted dump content in the isolated rehearsal; do not assume a simple single-pass import will succeed.
 
-The restore test remains blocked on controlled access to decrypt the existing encrypted artifact and a disposable Supabase-compatible environment. No production SQL writes, migration repairs, resets, or restores were performed.
+The restore test is now prepared as a guarded manual workflow on `main`, but still awaits an authorised dispatch. No production SQL writes, migration repairs, resets, or restores were performed.
 
 
 ## Restore-scope and live security-advisor review — 2026-12-27
