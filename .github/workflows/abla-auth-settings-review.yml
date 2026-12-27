@@ -1,0 +1,54 @@
+name: ABLA 360 read-only Auth settings review
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/abla-auth-settings-review.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  read-auth-settings:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read Supabase Auth configuration without exposing secrets
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          PROJECT_REF: ffpxqqwtxfffmvmacweo
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${SUPABASE_ACCESS_TOKEN}" ]; then
+            echo "::error::SUPABASE_ACCESS_TOKEN repository secret is unavailable."
+            exit 1
+          fi
+          status="$(curl --silent --show-error --output "$RUNNER_TEMP/auth-config.json" --write-out '%{http_code}' \
+            --header "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
+            "https://api.supabase.com/v1/projects/${PROJECT_REF}/config/auth")"
+          if [ "$status" != "200" ]; then
+            echo "::error::Supabase Auth settings could not be read (HTTP ${status}); response body was withheld."
+            exit 1
+          fi
+          jq '{
+            security_password_hibp_enabled,
+            password_min_length,
+            password_requirements,
+            rate_limit_email_sent,
+            rate_limit_otp,
+            rate_limit_token_refresh,
+            rate_limit_verify,
+            rate_limit_anonymous_users,
+            smtp_max_frequency
+          }' "$RUNNER_TEMP/auth-config.json" > "$RUNNER_TEMP/safe-auth-settings.json"
+          {
+            echo "## ABLA 360 Auth settings (read-only)"
+            echo
+            jq -r 'to_entries[] | "- **\(.key):** \(.value // "not returned")"' "$RUNNER_TEMP/safe-auth-settings.json"
+            echo
+            echo "Only selected password and rate-limit settings are reported. The full Auth configuration and any secrets are not printed."
+          } >> "$GITHUB_STEP_SUMMARY"
+          rm -f "$RUNNER_TEMP/auth-config.json" "$RUNNER_TEMP/safe-auth-settings.json"
