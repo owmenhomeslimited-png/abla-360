@@ -200,3 +200,5 @@ The project issue/advisor checks completed for security, performance and health.
 The all-severity report also identified informational performance findings including unindexed foreign keys (95) and unused indexes (30). These are review candidates, not automatic deletion or DDL tasks. No advisor findings were auto-remediated.
 
 No production writes, policy changes, password-setting changes, grants, migrations, resets, or data changes were performed during this review.
+
+- A separate critical-severity advisor query completed for security, performance and health with **0 critical findings**; all three advisor categories reported complete. Warning-level items above remain open for careful review.
