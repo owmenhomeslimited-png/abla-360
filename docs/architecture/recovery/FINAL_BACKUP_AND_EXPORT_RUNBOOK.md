@@ -176,3 +176,16 @@ The guarded current-state baseline rehearsal has now completed successfully.
 The generated baseline migration was tested but not committed or applied to production. This result validates a clean-install current-state schema baseline in the tested local environment; it does not recover the missing historical migration SQL or prove production forward-migration compatibility. The 21 missing historical versions and four unverified filename/version mismatch candidates remain unresolved. Keep production migration history intact and do not run `db push`, `db reset` or `migration repair` against production.
 
 The workflow emitted a Node.js 20 deprecation warning for the pinned `actions/download-artifact` action being forced to Node.js 24 by GitHub. The run itself succeeded; track the action/runtime compatibility update separately rather than changing a passing recovery workflow without testing.
+
+
+## Final recovery disposition and forward-migration boundary — 2026-12-27
+
+The successful isolated SQL restore and declarative clean-install baseline rehearsals recorded above complete the recovery-evidence phase. Earlier sections that say either rehearsal is pending are historical notes and are superseded by the verified results above.
+
+The clean-install baseline is a separately labelled current-state schema reference. It is not the missing historical migration sequence and is not a production deployment package.
+
+For future schema work, preserve the 36 existing production migration-history records. Create only new forward-only migrations with new versions; test each against both a disposable restored copy and a clean-install environment based on the tested baseline. Review SQL, RLS, grants, triggers, functions and relevant application behaviour. Take and verify a fresh encrypted backup before any authorised production release. If a faithful staging/restore target or adequate test evidence is unavailable, do not apply the migration to production.
+
+The 21 missing historical SQL files, four unverified filename/version candidates and Ghana curriculum seed provenance remain unresolved. Do not fabricate historical SQL, rename or repair migration history, or run `supabase db push`, `supabase db reset` or `supabase migration repair` against production as part of this recovery.
+
+**Phase status: recovery backup, isolated restore and current-state clean-install baseline evidence complete. Historical migration recovery and production forward-migration execution remain deferred pending verified source and controlled release evidence.**
