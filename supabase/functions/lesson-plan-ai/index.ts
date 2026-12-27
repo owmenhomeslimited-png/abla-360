@@ -9,15 +9,18 @@ const fields = [
   "differentiation_inclusion", "assessment_evaluation", "conclusion_homework",
 ];
 
-function respond(req,status: number, body: unknown) {
+function respond(req: Request, status: number, body: unknown) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...cors, "Content-Type": "application/json" },
+    headers: { ...corsHeaders(req), "Content-Type": "application/json" },
   });
 }
 
 Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (!isAllowedOrigin(req)) return new Response(JSON.stringify({ error: "Origin not allowed." }), {
+    status: 403, headers: { "Content-Type": "application/json", "Vary": "Origin" },
+  });
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(req) });
   if (req.method !== "POST") return respond(req,405, { error: "Method not allowed." });
 
   const auth = req.headers.get("Authorization") || "";
