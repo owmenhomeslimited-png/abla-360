@@ -1,0 +1,79 @@
+name: ABLA 360 encrypted Storage file backup
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_storage_backup:
+        description: Type BACKUP-STORAGE to create an encrypted Storage backup
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  storage-backup:
+    if: ${{ github.ref == 'refs/heads/main' && inputs.confirm_storage_backup == 'BACKUP-STORAGE' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      ABLA_BACKUP_PASSPHRASE: ${{ secrets.ABLA_BACKUP_PASSPHRASE }}
+      PROJECT_REF: ffpxqqwtxfffmvmacweo
+      BUCKET_NAME: student-photos
+    steps:
+      - name: Validate required secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$SUPABASE_ACCESS_TOKEN" || { echo "Missing SUPABASE_ACCESS_TOKEN repository secret"; exit 1; }
+          test -n "$ABLA_BACKUP_PASSPHRASE" || { echo "Missing ABLA_BACKUP_PASSPHRASE repository secret"; exit 1; }
+          test "${#ABLA_BACKUP_PASSPHRASE}" -ge 24 || { echo "Backup passphrase must be at least 24 characters"; exit 1; }
+          echo "::add-mask::$SUPABASE_ACCESS_TOKEN"
+          echo "::add-mask::$ABLA_BACKUP_PASSPHRASE"
+
+      - name: Download private Storage objects and encrypt archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          work=/tmp/abla-storage-backup
+          mkdir -p "$work/plain" "$work/encrypted"
+          trap 'rm -rf "$work"' EXIT
+
+          npx --yes supabase@3.8.0 storage ls --recursive --remote="$PROJECT_REF" --experimental "ss:///$BUCKET_NAME" > "$work/storage-list.txt"
+          npx --yes supabase@3.8.0 storage cp --recursive --remote="$PROJECT_REF" --experimental "ss:///$BUCKET_NAME" "$work/plain/$BUCKET_NAME" > "$work/copy-log.txt" 2>&1
+
+          file_count="$(find "$work/plain/$BUCKET_NAME" -type f | wc -l | tr -d ' ')"
+          test "$file_count" -gt 0 || { echo "No Storage objects were downloaded; refusing to publish an empty backup."; exit 1; }
+          total_bytes="$(find "$work/plain/$BUCKET_NAME" -type f -printf '%s\n' | awk '{s+=$1} END {printf "%.0f",s}')"
+          tar -czf "$work/plain/storage-objects.tar.gz" -C "$work/plain" "$BUCKET_NAME"
+          openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 \
+            -pass env:ABLA_BACKUP_PASSPHRASE \
+            -in "$work/plain/storage-objects.tar.gz" \
+            -out "$work/encrypted/storage-objects.tar.gz.enc"
+          (
+            cd "$work/encrypted"
+            sha256sum storage-objects.tar.gz.enc > SHA256SUMS.txt
+          )
+          echo "Encrypted Storage backup created. Object count: $file_count; downloaded bytes: $total_bytes."
+          echo "Object paths and file contents are not printed or uploaded in plaintext."
+          rm -rf "$work/plain"
+
+          # Verify the encrypted payload can be decrypted and its archive is readable.
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
+            -pass env:ABLA_BACKUP_PASSPHRASE \
+            -in "$work/encrypted/storage-objects.tar.gz.enc" \
+            -out "$work/verification.tar.gz"
+          tar -tzf "$work/verification.tar.gz" >/dev/null
+          rm -f "$work/verification.tar.gz"
+          echo "Encrypted archive verification: PASS"
+
+      - name: Upload encrypted Storage artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: abla-360-encrypted-storage-backup
+          path: /tmp/abla-storage-backup/encrypted/*
+          if-no-files-found: error
+          retention-days: 7
