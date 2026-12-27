@@ -206,7 +206,7 @@ end $$;
 revoke all on function public.school_receive_stock(uuid,numeric,numeric,text,text,text) from public,anon;
 revoke all on function public.school_complete_sale(jsonb,text,uuid,text,text) from public,anon;
 grant execute on function public.school_receive_stock(uuid,numeric,numeric,text,text,text) to authenticated;
-grant execute on function public.school_complete_sale(jsonb,text,text,text) to authenticated;
+grant execute on function public.school_complete_sale(jsonb,text,uuid,text,text) to authenticated;
 
 comment on table public.school_sales is 'Operational school shop sales. Separate from tuition fee payments; accounting posting is handled by a dedicated reviewed integration.';
 comment on table public.school_stock_movements is 'Append-only stock movement ledger; all movements are created through controlled RPCs.';
