@@ -128,3 +128,17 @@ The repository is currently public. The recovery branch and draft PR expose deta
 - These PR patches contain application HTML/service-worker changes, but no `supabase/migrations/*.sql` files. Therefore, the original feature PRs do not provide the missing migration SQL as merged patch content.
 - This narrows the likely source gap: the features were merged into the app without their corresponding migration source being preserved in those PRs. Live production schema and Supabase's 36-entry migration history remain evidence of deployed state, but neither recovers the exact SQL text.
 - No PR was merged, no migration was run, and no production data or schema was changed.
+
+
+## Fresh live-history verification and expanded branch review — 2026-12-27
+
+- Re-read the Supabase project status using the connected Supabase account: project `ffpxqqwtxfffmvmacweo` remains `ACTIVE_HEALTHY`, PostgreSQL 17.12, region `eu-west-1`.
+- Re-read the live migration register. It still contains exactly 36 applied entries. The 21 missing December 18 migration files remain recorded as applied in the live register; no migration-history repair was attempted.
+- Re-enumerated GitHub branches: 111 branches are currently exposed across the two API pages. Inspected migration-directory trees on the second page (including `main`, the recovery branch, and available security/release branches). These branch tips contain the already-known QR, assessment/report-card and security migration files, but not the missing December 18 feature SQL set. This supplements, but does not replace, the earlier broad branch/path-history review recorded in the reconciliation document.
+- Reconfirmed that the live database is healthy and migration register is unchanged. No SQL was applied, no migration repair was run, no branch was merged, and no production records were changed.
+
+## Restore-validation design decision
+
+- Do not use a public pull-request workflow to decrypt the backup. The backup passphrase must only be available to trusted, reviewed workflow code on the protected default branch or to a private controlled runner.
+- A restore rehearsal must run against a disposable local PostgreSQL/Supabase-compatible instance, never the production project. The rehearsal must test role handling, schema restore, data restore, the circular foreign-key warnings for `chart_of_accounts` and `journal_entries`, and post-restore integrity checks. Supabase-managed Auth and Storage are outside the current dump scope.
+- No automated restore workflow has been executed or declared successful. The encrypted artifact remains the only verified backup deliverable until a restore rehearsal passes.
