@@ -77,3 +77,39 @@ These are candidate relationships, not proven equivalences. A filename similarit
 ## Decision
 
 Do not fabricate the 21 historical SQL files. The next safe deliverable is a separately labelled, current-state rebuild baseline derived from a reviewed declarative export, tested in isolation. Keep PR #109 as a draft until the baseline and restore rehearsal pass.
+
+
+## Final recovery disposition — 2026-12-27
+
+This section supersedes the earlier "Decision" and validation statements above where they describe restore or baseline rehearsals as pending.
+
+### Verified outcomes
+
+- Encrypted database backup: downloaded, checksum-verified and retained as a protected recovery artifact.
+- Encrypted Storage file backup: downloaded, checksum-verified and decrypted in a controlled verification; the private `student-photos` bucket's two files were included.
+- Isolated SQL restore rehearsal: PASS on a disposable local Supabase stack, including foreign-key orphan checks.
+- Declarative archive inspection: PASS.
+- Declarative current-state clean-install baseline rehearsal: PASS on a disposable local Supabase stack; generated baseline applied successfully and key object counts matched the independent SQL restore rehearsal.
+- No production database connection, schema write, data write or migration-history change was made by these rehearsals.
+
+### What remains unresolved
+
+- The original SQL for 21 historical migration versions has not been recovered.
+- Four filename/version relationships remain candidates only; none is accepted as equivalent without exact SQL and live-object verification.
+- The Ghana curriculum seed migration remains data-bearing and must be reconciled against verified backup rows or another trusted source.
+- The current-state baseline is not a reconstruction of historical migration order and has not been applied to production.
+- Production forward-migration compatibility is not certified by a clean-install test.
+
+### Approved-safe operating route for future schema changes
+
+1. Preserve all 36 existing production migration-history records and the historical identifiers. Do not fabricate, rename, delete or repair missing versions.
+2. Treat the generated declarative baseline as a clean-install reference for a new isolated environment only. Do not apply it to the existing production project.
+3. For each future change, author a new, forward-only migration with a new timestamp/version. Do not rewrite old migrations.
+4. Test that migration against a disposable database restored from the latest protected backup, and separately against a clean-install environment built from the tested baseline. Compare schema, RLS, grants, triggers, functions and application behaviour relevant to the change.
+5. Review the exact SQL and its rollback/recovery implications. Take and verify a fresh encrypted backup before any production application.
+6. Apply to production only through an explicitly authorised, controlled release after the test evidence and target project have been checked. If a faithful staging/restore target is unavailable, stop before production and keep the change pending.
+7. Recover the curriculum seed data separately from verified source rows; never infer or invent seed records.
+
+### Closure decision
+
+The backup, isolated restore and current-state clean-install baseline evidence phase is complete. Historical migration reconstruction and production forward-migration execution remain deliberately deferred because their source equivalence and production safety are not yet proven. This is a documented safety boundary, not a failed restore and not permission to run `db push`, `db reset` or `migration repair` on production.
