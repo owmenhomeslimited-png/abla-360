@@ -1,0 +1,87 @@
+name: ABLA 360 recovery archive inventory
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_inspection:
+        description: 'Type INSPECT-ONLY to verify the encrypted backup (no database restore)'
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  inspect-encrypted-backup:
+    if: github.ref == 'refs/heads/recovery/live-schema-baseline-2026-12-26' && inputs.confirm_inspection == 'INSPECT-ONLY'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download the verified encrypted backup artifact
+        uses: actions/download-artifact@v4
+        with:
+          repository: owmenhomeslimited-png/abla-360
+          run-id: 52008178689
+          artifact-ids: 17936663236
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: encrypted-backup
+
+      - name: Decrypt and inspect privately on the ephemeral runner
+        shell: bash
+        env:
+          ABLA_BACKUP_PASSPHRASE: ${{ secrets.ABLA_BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "${ABLA_BACKUP_PASSPHRASE:-}" || { echo "Backup passphrase secret is missing."; exit 1; }
+          work="$(mktemp -d)"
+          cleanup() {
+            rm -rf "$work" encrypted-backup
+            unset ABLA_BACKUP_PASSPHRASE
+          }
+          trap cleanup EXIT
+
+          cd encrypted-backup
+          sha256sum -c SHA256SUMS.txt
+          mkdir -p "$work/plain"
+          for encrypted in roles.sql.enc schema.sql.enc data.sql.enc declarative-schema.tar.gz.enc; do
+            test -s "$encrypted"
+            output="$work/plain/${encrypted%.enc}"
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
+              -in "$encrypted" -out "$output" \
+              -pass env:ABLA_BACKUP_PASSPHRASE
+            test -s "$output"
+          done
+
+          tar -tzf "$work/plain/declarative-schema.tar.gz" > "$work/declarative-members.txt"
+          test -s "$work/declarative-members.txt" || {
+            echo "Declarative schema archive is empty."
+            exit 1
+          }
+          member_count="$(wc -l < "$work/declarative-members.txt" | tr -d ' ')"
+          {
+            echo "## Declarative schema archive inventory"
+            echo "- Archive integrity: **PASS**"
+            echo "- Archive member count: $member_count"
+            echo "- Member paths below are filenames only; no SQL bodies or data rows are printed."
+            cat "$work/declarative-members.txt"
+          } >> "$GITHUB_STEP_SUMMARY"
+          printf 'Backup artifact integrity: PASS\n'
+          printf 'Encrypted payload decryption: PASS (4 of 4)\n'
+          printf 'Declarative schema archive integrity: PASS\n'
+          printf 'Schema dump bytes: %s\n' "$(wc -c < "$work/plain/schema.sql")"
+          printf 'Data dump bytes: %s\n' "$(wc -c < "$work/plain/data.sql")"
+          printf 'Role dump bytes: %s\n' "$(wc -c < "$work/plain/roles.sql")"
+          printf 'Declarative archive bytes: %s\n' "$(wc -c < "$work/plain/declarative-schema.tar.gz")"
+          printf '\nNo SQL was executed. No database connection was made. No plaintext was uploaded or retained.\n' >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "## ABLA 360 backup inspection"
+            echo "- Artifact checksum verification: **PASS**"
+            echo "- Encrypted payload decryption: **PASS (4/4)**"
+            echo "- Declarative archive integrity: **PASS**"
+            echo "- Schema/data/roles SQL: decrypted for private inspection only"
+            echo "- Database restore: **NOT RUN**"
+            echo "- Production database connection: **NONE**"
+            echo "- Plaintext artifact upload: **NONE**"
+          } >> "$GITHUB_STEP_SUMMARY"
