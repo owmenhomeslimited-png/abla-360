@@ -26,7 +26,7 @@ button,.button{border:0;border-radius:9px;padding:10px 14px;font-weight:750;curs
 footer{color:#8995a2;font-size:10px;padding:12px 2px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 @media(max-width:760px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:14px}}
 @media(max-width:460px){.cards{grid-template-columns:1fr}.date-row input{width:100%}header{padding:14px 16px}}
-.abla-password-field{display:flex;position:relative;align-items:center;width:100%}.abla-password-field>input{width:100%;padding-right:50px!important}.abla-password-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:38px;height:36px;padding:7px;display:grid;place-items:center;background:transparent;color:#526477;border:0;border-radius:7px;cursor:pointer;z-index:1}.abla-password-toggle:hover,.abla-password-toggle:focus-visible{background:#eef3f7;outline:2px solid #d6b66f}.abla-password-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}</style>
+.health-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-top:14px}.health-card{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:13px}.health-card small{display:block;color:var(--muted);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.6px}.health-card strong{display:block;color:var(--navy);font-size:15px;margin:6px 0}.health-card p{margin:0;color:var(--muted);font-size:11px;line-height:1.45}.health-card.attention{border-color:#efdfb7;background:#fffaf0}.health-card.attention strong{color:#8a6420}.health-card.ready{border-color:#b8dfce;background:#f2fbf6}.health-card.ready strong{color:#16734c}.health-footer{margin-top:12px;padding:12px 14px;border-radius:11px;background:#f1f5f9;color:#405166;font-size:11px;line-height:1.5}@media(max-width:760px){.health-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:460px){.health-grid{grid-template-columns:1fr}}.abla-password-field{display:flex;position:relative;align-items:center;width:100%}.abla-password-field>input{width:100%;padding-right:50px!important}.abla-password-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:38px;height:36px;padding:7px;display:grid;place-items:center;background:transparent;color:#526477;border:0;border-radius:7px;cursor:pointer;z-index:1}.abla-password-toggle:hover,.abla-password-toggle:focus-visible{background:#eef3f7;outline:2px solid #d6b66f}.abla-password-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}</style>
 </head>
 <body>
 <header><div class="brand"><strong>ABLA 360</strong><small>AMPONTUAH BEST LINK ACADEMY · FINANCE CONTROL CENTRE</small></div><div class="head-right" id="sessionLabel">Secure financial workspace</div></header>
@@ -63,6 +63,19 @@ footer{color:#8995a2;font-size:10px;padding:12px 2px;display:flex;justify-conten
    <article class="stat"><small>Cashbook</small><strong id="overview-cash">—</strong><span>Cash and bank movements</span></article>
    <article class="stat"><small>Bank / MoMo Statements</small><strong id="overview-statements">—</strong><span>Imported statement summaries</span></article>
    <article class="stat"><small>Unmatched Cashbook</small><strong id="overview-unmatched">—</strong><span>Items awaiting reconciliation</span></article>
+  </div>
+  <div class="panel" id="financialHealthPanel">
+   <div class="section-title"><h2>Financial Health &amp; Management Status</h2><small id="healthUpdated">Live read-only check</small></div>
+   <p class="muted" style="font-size:11px;margin:0">A management explanation of the records currently available. The system will not label the school profitable or financially healthy without genuine, posted figures.</p>
+   <div class="health-grid">
+    <article class="health-card attention"><small>Overall position</small><strong id="healthOverall">Checking records…</strong><p id="healthOverallDetail">Checking whether verified accounting activity exists.</p></article>
+    <article class="health-card"><small>Income vs expenses</small><strong id="healthPerformance">Not yet assessed</strong><p id="healthPerformanceDetail">Requires genuine posted income and expense journals.</p></article>
+    <article class="health-card"><small>Cash available</small><strong id="healthCash">Not yet verified</strong><p id="healthCashDetail">Requires confirmed opening cash, bank and MoMo balances plus posted movements.</p></article>
+    <article class="health-card"><small>Bookkeeping</small><strong id="healthBookkeeping">Checking…</strong><p id="healthBookkeepingDetail">Posted journals and daily records.</p></article>
+    <article class="health-card"><small>Bank &amp; MoMo control</small><strong id="healthReconcile">Checking…</strong><p id="healthReconcileDetail">Statement imports and unmatched entries.</p></article>
+    <article class="health-card"><small>Fee records</small><strong id="healthFees">Needs verification</strong><p id="healthFeesDetail">Confirm genuine opening fee balances before relying on receivables.</p></article>
+   </div>
+   <div class="health-footer" id="healthActions">Management actions will appear here after the live check.</div>
   </div>
   <div class="notice"><strong>Reporting note:</strong> Zero activity is a valid result when no genuine accounting journals or bank statements have been posted or imported. No sample balances are displayed.</div>
  </section>
@@ -118,19 +131,47 @@ footer{color:#8995a2;font-size:10px;padding:12px 2px;display:flex;justify-conten
  }
  async function loadOverview(){
   status('Loading connected finance reports…');
-  const jobs=[
-   ['general_ledger_account_activity','overview-ledger'],
-   ['income_statement_summary','overview-income'],
-   ['balance_sheet_account_summary','overview-balance'],
-   ['cashbook_running_balances','overview-cash'],
-   ['bank_reconciliation_statement_summary','overview-statements'],
-   ['bank_reconciliation_unmatched_cashbook','overview-unmatched']
-  ];
   try{
-   const results=await Promise.all(jobs.map(j=>readView(j[0],500)));
-   jobs.forEach((j,i)=>$(j[1]).textContent=String(results[i].length));
-   status('Reports connected. Counts show returned records; no financial totals are fabricated.','success');
-  }catch(err){status('Some report data could not be loaded: '+err.message,'error');}
+   const [ledger,income,balance,cash,statements,unmatched,trialRows]=await Promise.all([
+    readView('general_ledger_account_activity',500),
+    readView('income_statement_summary',500),
+    readView('balance_sheet_account_summary',500),
+    readView('cashbook_running_balances',500),
+    readView('bank_reconciliation_statement_summary',500),
+    readView('bank_reconciliation_unmatched_cashbook',500),
+    readView('general_ledger_trial_balance_summary',5)
+   ]);
+   const trial=trialRows[0]||{};
+   const hasActivity=trial.has_posted_activity===true&&Number(trial.posted_journal_count||0)>0;
+   $('overview-ledger').textContent=String(trial.posted_journal_count||0)+' posted journals';
+   $('overview-income').textContent=hasActivity?String(income.length)+' account summaries':'Not yet reportable';
+   $('overview-balance').textContent=hasActivity?String(balance.length)+' account balances':'Not yet reportable';
+   $('overview-cash').textContent=hasActivity?String(cash.length)+' movements':'Not yet verified';
+   $('overview-statements').textContent=String(statements.length)+' imported';
+   $('overview-unmatched').textContent=String(unmatched.length)+' unmatched';
+   $('healthUpdated').textContent='Checked '+new Date().toLocaleString();
+   $('healthOverall').textContent=hasActivity?'Records available — review required':'Setup required';
+   $('healthOverallDetail').textContent=hasActivity?'Posted accounting activity exists. Review the statements, cashbook and reconciliation before drawing conclusions.':'No genuine posted accounting activity is available yet, so the school’s financial health cannot responsibly be rated.';
+   $('healthPerformance').textContent=hasActivity?'Report available':'Not yet assessable';
+   $('healthPerformanceDetail').textContent=hasActivity?'Open the Income Statement to review income, expenditure and the resulting surplus or deficit.':'No genuine posted income and expense activity is available for a reliable surplus/deficit calculation.';
+   $('healthCash').textContent=hasActivity?'See Cashbook':'Not yet verified';
+   $('healthCashDetail').textContent=hasActivity?'Use the Cashbook and Balance Sheet together; reconcile balances against actual cash, bank and MoMo statements.':'Opening cash, bank and MoMo balances have not been verified through posted accounting records.';
+   $('healthBookkeeping').textContent=String(trial.posted_journal_count||0)+' posted journals';
+   $('healthBookkeepingDetail').textContent=hasActivity?'Posted ledger activity is available. Continue recording each genuine receipt and expense daily.':'The ledger currently has no posted journals. Begin daily records only after confirming real opening balances.';
+   $('healthReconcile').textContent=String(statements.length)+' statements · '+unmatched.length+' unmatched';
+   $('healthReconcileDetail').textContent=statements.length?'Review imported statement summaries and clear unmatched items.':'No bank or MoMo statement imports are available yet.';
+   $('healthFees').textContent='Verify opening balances';
+   $('healthFeesDetail').textContent='Fee balances must be checked against genuine pupil invoices and payments; exclude test/demo/sample records.';
+   $('healthActions').textContent=hasActivity
+    ?'Next: review the Income Statement, confirm cashbook balances against actual statements, clear unmatched entries and verify outstanding fees.'
+    :'Before Term 2: (1) confirm actual cash, bank and MoMo opening balances; (2) verify genuine outstanding fees pupil by pupil; (3) record all genuine daily receipts and expenses; (4) import statements and reconcile. Existing test/demo/sample records must not be treated as school money.';
+   status('Financial health check completed from live read-only accounting views. No balances or profits have been invented.','success');
+  }catch(err){
+   $('healthOverall').textContent='Unable to verify';
+   $('healthOverallDetail').textContent='One or more financial reports could not be read. Do not rely on a health rating until access is restored.';
+   $('healthActions').textContent='Refresh the reports or ask the system administrator to investigate the failed view.';
+   status('Some report data could not be loaded: '+err.message,'error');
+  }
  }
  async function loadTab(tab){
   if(tab==='overview'){await loadOverview();return;}
