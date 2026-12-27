@@ -1,2 +1,8 @@
 [functions.attendance-qr]
 verify_jwt = true
+
+[functions.staff-management]
+verify_jwt = true
+
+[functions.lesson-plan-ai]
+verify_jwt = true
