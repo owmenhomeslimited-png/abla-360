@@ -25,6 +25,7 @@ create table if not exists public.school_sales (
  sold_at timestamptz not null default now(),
  customer_name text,
  payment_method text not null check (payment_method in ('cash','mobile_money','bank')),
+ deposit_account_id uuid not null references public.chart_of_accounts(id),
  payment_reference text,
  total_amount numeric(12,2) not null check (total_amount > 0),
  status text not null default 'completed' check (status in ('completed','voided')),
@@ -147,18 +148,25 @@ begin
 end $$;
 
 create or replace function public.school_complete_sale(
- p_items jsonb,p_payment_method text,p_customer_name text default null,p_payment_reference text default null
+ p_items jsonb,p_payment_method text,p_deposit_account_id uuid,p_customer_name text default null,p_payment_reference text default null
 ) returns jsonb
 language plpgsql security definer
 set search_path=''
 as $$
 declare v_user uuid:=auth.uid(); v_sale_id uuid; v_sale_number text; v_total numeric(12,2):=0;
- v_item jsonb; v_product public.school_products%rowtype; v_qty numeric(12,3); v_price numeric(12,2); v_cost numeric(12,2); v_stock numeric(12,3);
+ v_item jsonb; v_product public.school_products%rowtype; v_deposit public.chart_of_accounts%rowtype; v_qty numeric(12,3); v_price numeric(12,2); v_cost numeric(12,2); v_stock numeric(12,3);
 begin
  if not public.has_staff_role(array['proprietor','administrator','finance']) then
   raise exception 'Active finance or leadership access required';
  end if;
  if p_payment_method not in ('cash','mobile_money','bank') then raise exception 'Unsupported payment method'; end if;
+ select * into v_deposit from public.chart_of_accounts where id=p_deposit_account_id and account_type='asset' and is_active=true and is_posting_account=true;
+ if not found then raise exception 'Choose an active posting cash, bank or Mobile Money account'; end if;
+ if (p_payment_method='cash' and v_deposit.account_code<>'1110')
+  or (p_payment_method='mobile_money' and v_deposit.account_code not in ('1131','1132'))
+  or (p_payment_method='bank' and v_deposit.account_code not in ('1121','1122')) then
+  raise exception 'The selected receiving account does not match the payment method';
+ end if;
  if jsonb_typeof(p_items)<>'array' or jsonb_array_length(p_items)=0 or jsonb_array_length(p_items)>50 then
   raise exception 'A sale must contain between 1 and 50 product lines';
  end if;
@@ -177,8 +185,8 @@ begin
   v_total:=v_total+round(v_qty*v_product.selling_price,2);
  end loop;
  if v_total<=0 then raise exception 'Sale total must be greater than zero'; end if;
- insert into public.school_sales(customer_name,payment_method,payment_reference,total_amount,recorded_by)
- values(nullif(btrim(p_customer_name),''),p_payment_method,nullif(btrim(p_payment_reference),''),v_total,v_user)
+ insert into public.school_sales(customer_name,payment_method,deposit_account_id,payment_reference,total_amount,recorded_by)
+ values(nullif(btrim(p_customer_name),''),p_payment_method,p_deposit_account_id,nullif(btrim(p_payment_reference),''),v_total,v_user)
  returning id,sale_number into v_sale_id,v_sale_number;
  for v_item in select value from jsonb_array_elements(p_items) order by (value->>'product_id') loop
   select * into v_product from public.school_products where id=(v_item->>'product_id')::uuid and is_active=true;
@@ -196,7 +204,7 @@ begin
 end $$;
 
 revoke all on function public.school_receive_stock(uuid,numeric,numeric,text,text,text) from public,anon;
-revoke all on function public.school_complete_sale(jsonb,text,text,text) from public,anon;
+revoke all on function public.school_complete_sale(jsonb,text,uuid,text,text) from public,anon;
 grant execute on function public.school_receive_stock(uuid,numeric,numeric,text,text,text) to authenticated;
 grant execute on function public.school_complete_sale(jsonb,text,text,text) to authenticated;
 
