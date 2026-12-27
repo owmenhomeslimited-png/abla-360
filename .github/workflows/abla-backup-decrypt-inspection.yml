@@ -1,10 +1,10 @@
-name: ABLA 360 backup decrypt inspection
+name: ABLA 360 isolated restore rehearsal
 
 on:
   workflow_dispatch:
     inputs:
-      confirm_inspection:
-        description: 'Type INSPECT-ONLY to verify the encrypted backup (no database restore)'
+      confirm_restore:
+        description: 'Type RESTORE-ISOLATED to restore the encrypted backup into a disposable local Supabase stack'
         required: true
         type: string
 
@@ -13,10 +13,11 @@ permissions:
   contents: read
 
 jobs:
-  inspect-encrypted-backup:
-    if: github.ref == 'refs/heads/recovery/live-schema-baseline-2026-12-26' && inputs.confirm_inspection == 'INSPECT-ONLY'
+  isolated-restore:
+    # Run only from the reviewed default branch, never from a pull request or recovery feature branch.
+    if: github.ref == 'refs/heads/main' && inputs.confirm_restore == 'RESTORE-ISOLATED'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 45
     steps:
       - name: Download the verified encrypted backup artifact
         uses: actions/download-artifact@v4
@@ -27,49 +28,198 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: encrypted-backup
 
-      - name: Decrypt and inspect privately on the ephemeral runner
+      - name: Decrypt and restore into an ephemeral local Supabase stack
         shell: bash
         env:
           ABLA_BACKUP_PASSPHRASE: ${{ secrets.ABLA_BACKUP_PASSPHRASE }}
+          SUPABASE_TELEMETRY_DISABLED: "1"
         run: |
           set -euo pipefail
           umask 077
-          test -n "${ABLA_BACKUP_PASSPHRASE:-}" || { echo "Backup passphrase secret is missing."; exit 1; }
-          work="$(mktemp -d)"
+          work="$(mktemp -d "$RUNNER_TEMP/abla-restore.XXXXXX")"
+          stack_started=0
+
           cleanup() {
-            rm -rf "$work" encrypted-backup
+            if [[ "$stack_started" -eq 1 ]]; then
+              (cd "$work/project" && npx --yes supabase@3.8.0 stop --no-backup >/dev/null 2>&1) || true
+            fi
+            rm -rf "$work" "$GITHUB_WORKSPACE/encrypted-backup"
             unset ABLA_BACKUP_PASSPHRASE
           }
           trap cleanup EXIT
 
-          cd encrypted-backup
-          sha256sum -c SHA256SUMS.txt
-          mkdir -p "$work/plain"
+          test -n "${ABLA_BACKUP_PASSPHRASE:-}" || {
+            echo "Backup passphrase secret is missing."
+            exit 1
+          }
+
+          mkdir -p "$work/plain" "$work/project"
+          cd "$GITHUB_WORKSPACE/encrypted-backup"
+          sha256sum -c SHA256SUMS.txt >/dev/null
+
           for encrypted in roles.sql.enc schema.sql.enc data.sql.enc declarative-schema.tar.gz.enc; do
             test -s "$encrypted"
             output="$work/plain/${encrypted%.enc}"
-            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
+            openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 \
               -in "$encrypted" -out "$output" \
               -pass env:ABLA_BACKUP_PASSPHRASE
             test -s "$output"
           done
 
           tar -tzf "$work/plain/declarative-schema.tar.gz" >/dev/null
-          printf 'Backup artifact integrity: PASS\n'
-          printf 'Encrypted payload decryption: PASS (4 of 4)\n'
-          printf 'Declarative schema archive integrity: PASS\n'
-          printf 'Schema dump bytes: %s\n' "$(wc -c < "$work/plain/schema.sql")"
-          printf 'Data dump bytes: %s\n' "$(wc -c < "$work/plain/data.sql")"
-          printf 'Role dump bytes: %s\n' "$(wc -c < "$work/plain/roles.sql")"
-          printf 'Declarative archive bytes: %s\n' "$(wc -c < "$work/plain/declarative-schema.tar.gz")"
-          printf '\nNo SQL was executed. No database connection was made. No plaintext was uploaded or retained.\n' >> "$GITHUB_STEP_SUMMARY"
+          echo "Encrypted artifact checksums and all four decryptions: PASS"
+
+          # Inspect only COPY block counts; never print SQL rows or personal data.
+          python3 - "$work/plain/data.sql" <<'PY'
+          import re, sys
+          counts = {"auth.users": None, "storage.buckets": None, "storage.objects": None}
+          current = None
+          pattern = re.compile(r'^COPY\s+"?([A-Za-z_][A-Za-z0-9_$]*)"?\."?([A-Za-z_][A-Za-z0-9_$]*)"?\s+\(')
+          with open(sys.argv[1], encoding="utf-8", errors="replace") as source:
+              for line in source:
+                  match = pattern.match(line)
+                  if match:
+                      key = f"{match.group(1)}.{match.group(2)}"
+                      current = key if key in counts else None
+                      if current is not None and counts[current] is None:
+                          counts[current] = 0
+                      continue
+                  if current is not None:
+                      if line.rstrip("\r\n") == r"\.":
+                          current = None
+                      else:
+                          counts[current] += 1
+          if counts["auth.users"] is None or counts["auth.users"] < 1:
+              raise SystemExit("The SQL data dump does not contain Auth user rows; restore rehearsal stopped.")
+          for table, count in counts.items():
+              print(f"{table} rows in SQL dump: {count if count is not None else 'no COPY block'}")
+          PY
+
+          # Build a fresh, disposable Supabase stack. No production URL or DB password is present.
+          cd "$work/project"
+          npx --yes supabase@3.8.0 init >/dev/null
+          npx --yes supabase@3.8.0 start >/dev/null
+          stack_started=1
+
+          sudo apt-get update -qq
+          sudo apt-get install -y postgresql-client >/dev/null
+
+          db_url="$(npx --yes supabase@3.8.0 status -o env | sed -nE 's/^DB_URL="?([^"]*)"?$/\1/p' | head -n 1)"
+          test -n "$db_url" || {
+            echo "Could not obtain the local Supabase database URL."
+            exit 1
+          }
+
+          # Match the platform restore guide: reset default privileges before replaying source grants.
+          cat > "$work/privileges.sql" <<'SQL'
+          alter default privileges for role postgres in schema public
+            revoke all on tables from anon, authenticated, service_role;
+          alter default privileges for role postgres in schema public
+            revoke all on sequences from anon, authenticated, service_role;
+          alter default privileges for role postgres in schema public
+            revoke all on functions from anon, authenticated, service_role;
+          SQL
+
+          if ! psql "$db_url" --single-transaction --set ON_ERROR_STOP=1 \
+            --file "$work/privileges.sql" \
+            --file "$work/plain/roles.sql" \
+            --file "$work/plain/schema.sql" \
+            --command 'SET session_replication_role = replica' \
+            --file "$work/plain/data.sql" \
+            >/dev/null 2>"$work/restore.err"; then
+            echo "Database restore failed. SQL diagnostics are withheld to protect production-derived data."
+            exit 1
+          fi
+          echo "Roles, schema and SQL data restore: PASS"
+
+          # Check every foreign key for orphaned references after the trigger-disabled COPY phase.
+          if ! psql "$db_url" --set ON_ERROR_STOP=1 >/dev/null 2>"$work/fk-check.err" <<'SQL'
+          DO $fk_check$
+          DECLARE
+            fk record;
+            join_sql text;
+            simple_nulls text;
+            full_nulls text;
+            null_skip text;
+            first_ref_col text;
+            orphan_count bigint;
+          BEGIN
+            FOR fk IN
+              SELECT sn.nspname AS src_schema, st.relname AS src_table,
+                     c.conname, c.conkey, c.confkey, c.confmatchtype,
+                     rn.nspname AS ref_schema, rt.relname AS ref_table
+              FROM pg_constraint c
+              JOIN pg_class st ON st.oid = c.conrelid
+              JOIN pg_namespace sn ON sn.oid = st.relnamespace
+              JOIN pg_class rt ON rt.oid = c.confrelid
+              JOIN pg_namespace rn ON rn.oid = rt.relnamespace
+              WHERE c.contype = 'f'
+                AND sn.nspname NOT IN ('pg_catalog', 'information_schema')
+            LOOP
+              SELECT
+                string_agg(format('s.%I = t.%I', sa.attname, ta.attname), ' AND ' ORDER BY k.ord),
+                string_agg(format('s.%I IS NULL', sa.attname), ' OR ' ORDER BY k.ord),
+                string_agg(format('s.%I IS NULL', sa.attname), ' AND ' ORDER BY k.ord),
+                (array_agg(ta.attname ORDER BY k.ord))[1]
+              INTO join_sql, simple_nulls, full_nulls, first_ref_col
+              FROM unnest(fk.conkey, fk.confkey) WITH ORDINALITY AS k(src_attnum, ref_attnum, ord)
+              JOIN pg_attribute sa ON sa.attrelid = (fk.src_schema || '.' || fk.src_table)::regclass
+                                   AND sa.attnum = k.src_attnum
+              JOIN pg_attribute ta ON ta.attrelid = (fk.ref_schema || '.' || fk.ref_table)::regclass
+                                   AND ta.attnum = k.ref_attnum;
+
+              IF fk.confmatchtype = 'f' THEN
+                null_skip := format('NOT (%s)', full_nulls);
+              ELSE
+                null_skip := format('NOT (%s)', simple_nulls);
+              END IF;
+
+              EXECUTE format(
+                'SELECT count(*) FROM %I.%I s LEFT JOIN %I.%I t ON %s WHERE %s AND t.%I IS NULL',
+                fk.src_schema, fk.src_table, fk.ref_schema, fk.ref_table,
+                join_sql, null_skip, first_ref_col
+              ) INTO orphan_count;
+
+              IF orphan_count > 0 THEN
+                RAISE EXCEPTION 'Foreign-key integrity failure on %.% constraint %: % orphan rows',
+                  fk.src_schema, fk.src_table, fk.conname, orphan_count;
+              END IF;
+            END LOOP;
+          END;
+          $fk_check$;
+          SQL
+          then
+            echo "Foreign-key integrity validation failed. Detailed SQL diagnostics are withheld."
+            exit 1
+          fi
+          echo "Foreign-key orphan check across the restored database: PASS"
+
+          # Emit counts only. No names, emails, student data, file paths or SQL rows are logged.
+          psql "$db_url" -Atq > "$work/metrics.txt" <<'SQL'
+          SELECT 'auth_users=' || count(*) FROM auth.users;
+          SELECT 'storage_buckets=' || count(*) FROM storage.buckets;
+          SELECT 'storage_object_metadata=' || count(*) FROM storage.objects;
+          SELECT 'application_tables=' || count(*) FROM information_schema.tables
+            WHERE table_schema IN ('public', 'abla_private') AND table_type = 'BASE TABLE';
+          SELECT 'application_policies=' || count(*) FROM pg_policies
+            WHERE schemaname IN ('public', 'abla_private');
+          SELECT 'application_triggers=' || count(*) FROM pg_trigger t
+            JOIN pg_class c ON c.oid = t.tgrelid
+            JOIN pg_namespace n ON n.oid = c.relnamespace
+            WHERE NOT t.tgisinternal AND n.nspname IN ('public', 'abla_private');
+          SQL
+          cat "$work/metrics.txt"
+
           {
-            echo "## ABLA 360 backup inspection"
-            echo "- Artifact checksum verification: **PASS**"
-            echo "- Encrypted payload decryption: **PASS (4/4)**"
-            echo "- Declarative archive integrity: **PASS**"
-            echo "- Schema/data/roles SQL: decrypted for private inspection only"
-            echo "- Database restore: **NOT RUN**"
+            echo "## ABLA 360 isolated restore rehearsal"
+            echo "- Encrypted artifact checksum verification: **PASS**"
+            echo "- Decryption of four payloads: **PASS**"
+            echo "- Local Supabase stack startup: **PASS**"
+            echo "- Roles, schema and SQL data restore: **PASS**"
+            echo "- Foreign-key orphan validation: **PASS**"
+            echo "- Auth user and Storage metadata counts: recorded above"
+            echo "- Storage binary object contents: **NOT INCLUDED IN SQL BACKUP**"
             echo "- Production database connection: **NONE**"
             echo "- Plaintext artifact upload: **NONE**"
+            echo "- Plaintext and local stack: removed by runner cleanup"
           } >> "$GITHUB_STEP_SUMMARY"
