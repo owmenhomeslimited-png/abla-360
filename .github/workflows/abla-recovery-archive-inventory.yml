@@ -14,10 +14,20 @@ permissions:
 
 jobs:
   inspect-encrypted-backup:
-    if: github.ref == 'refs/heads/recovery/live-schema-baseline-2026-12-26' && inputs.confirm_inspection == 'INSPECT-ONLY'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Validate branch and inspection-only confirmation
+        shell: bash
+        env:
+          GITHUB_REF: ${{ github.ref }}
+          CONFIRM_INSPECTION: ${{ inputs.confirm_inspection }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/recovery/live-schema-baseline-2026-12-26" || { echo "Wrong branch; no inspection performed."; exit 1; }
+          test "$CONFIRM_INSPECTION" = "INSPECT-ONLY" || { echo "Confirmation missing or incorrect; no inspection performed."; exit 1; }
+          echo "Safety checks passed; continuing with private archive inspection only."
+
       - name: Download the verified encrypted backup artifact
         uses: actions/download-artifact@v4
         with:
