@@ -1,0 +1,179 @@
+name: ABLA 360 declarative baseline isolated rehearsal
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_rehearsal:
+        description: 'Type BASELINE-ISOLATED to test the declarative schema in a disposable local Supabase stack'
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  baseline-rehearsal:
+    if: github.ref == 'refs/heads/recovery/live-schema-baseline-2026-12-26' && inputs.confirm_rehearsal == 'BASELINE-ISOLATED'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SUPABASE_TELEMETRY_DISABLED: "1"
+
+    steps:
+      - name: Download the verified encrypted database backup
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          repository: owmenhomeslimited-png/abla-360
+          run-id: 52008178689
+          artifact-ids: 17936663236
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: encrypted-backup
+
+      - name: Generate and test a clean-install baseline in isolation
+        shell: bash
+        env:
+          ABLA_BACKUP_PASSPHRASE: ${{ secrets.ABLA_BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          umask 077
+          work="$(mktemp -d "$RUNNER_TEMP/abla-declarative-baseline.XXXXXX")"
+          stack_started=0
+
+          cleanup() {
+            if [[ "$stack_started" -eq 1 ]]; then
+              (cd "$work/project" && npx --yes supabase@3.8.0 stop --no-backup >/dev/null 2>&1) || true
+            fi
+            rm -rf "$work" "$GITHUB_WORKSPACE/encrypted-backup"
+            unset ABLA_BACKUP_PASSPHRASE
+          }
+          trap cleanup EXIT
+
+          test -n "${ABLA_BACKUP_PASSPHRASE:-}" || {
+            echo "Backup passphrase secret is missing."
+            exit 1
+          }
+
+          backup_dir="$GITHUB_WORKSPACE/encrypted-backup/abla-360-encrypted-database-backup"
+          test -s "$backup_dir/SHA256SUMS.txt" || {
+            echo "Verified encrypted backup folder was not found."
+            exit 1
+          }
+
+          cd "$backup_dir"
+          sha256sum -c SHA256SUMS.txt >/dev/null
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 \
+            -in declarative-schema.tar.gz.enc \
+            -out "$work/declarative-schema.tar.gz" \
+            -pass env:ABLA_BACKUP_PASSPHRASE
+          test -s "$work/declarative-schema.tar.gz"
+
+          # Reject unsafe archive paths before extracting any files.
+          if ! tar -tzf "$work/declarative-schema.tar.gz" | awk '
+            /^\// { bad=1 }
+            /(^|\/)\.\.(\/|$)/ { bad=1 }
+            !/^declarative\// { bad=1 }
+            END { exit bad }
+          '; then
+            echo "Declarative archive contains an unexpected or unsafe path."
+            exit 1
+          fi
+
+          tar -xzf "$work/declarative-schema.tar.gz" -C "$work"
+          test -d "$work/declarative"
+          archive_members="$(tar -tzf "$work/declarative-schema.tar.gz" | wc -l | tr -d ' ')"
+          schema_files="$(find "$work/declarative" -type f | wc -l | tr -d ' ')"
+          test "$schema_files" -gt 0
+
+          # Build a new project with no historical migrations and no production connection.
+          mkdir -p "$work/project"
+          cd "$work/project"
+          npx --yes supabase@3.8.0 init >/dev/null 2>&1
+          mkdir -p supabase/schemas
+          cp -a "$work/declarative/." supabase/schemas/
+
+          # This generates a disposable baseline migration from the declarative snapshot.
+          # It does not connect to the production database or write migration history remotely.
+          if ! npx --yes supabase@3.8.0 db schema declarative sync \
+            --experimental \
+            --file abla_live_current_state_baseline \
+            --no-apply \
+            --fail-on-destructive \
+            >"$work/schema-sync.log" 2>&1; then
+            echo "Declarative baseline generation failed; private SQL diagnostics were withheld."
+            exit 1
+          fi
+
+          migration_count="$(find supabase/migrations -maxdepth 1 -type f -name '*.sql' | wc -l | tr -d ' ')"
+          test "$migration_count" -eq 1 || {
+            echo "Expected exactly one generated baseline migration; found $migration_count."
+            exit 1
+          }
+          migration_file="$(find supabase/migrations -maxdepth 1 -type f -name '*.sql' -print -quit)"
+          migration_bytes="$(wc -c < "$migration_file" | tr -d ' ')"
+          test "$migration_bytes" -gt 0
+
+          # Start only the disposable local stack and apply the generated baseline there.
+          if ! npx --yes supabase@3.8.0 start >"$work/local-start.log" 2>&1; then
+            echo "Disposable local Supabase stack failed to start."
+            exit 1
+          fi
+          stack_started=1
+
+          if ! npx --yes supabase@3.8.0 migration up >"$work/migration-up.log" 2>&1; then
+            echo "Generated baseline failed to apply to the disposable local database."
+            exit 1
+          fi
+
+          sudo apt-get update -qq
+          sudo apt-get install -y postgresql-client >/dev/null
+          db_url="$(npx --yes supabase@3.8.0 status -o env | sed -nE 's/^DB_URL="?([^"]*)"?$/\1/p' | head -n 1)"
+          test -n "$db_url" || {
+            echo "Could not obtain the disposable local database URL."
+            exit 1
+          }
+
+          psql "$db_url" -Atq > "$work/metrics.txt" <<'SQL'
+          SELECT 'application_tables=' || count(*) FROM information_schema.tables
+            WHERE table_schema IN ('public', 'abla_private') AND table_type = 'BASE TABLE';
+          SELECT 'application_policies=' || count(*) FROM pg_policies
+            WHERE schemaname IN ('public', 'abla_private');
+          SELECT 'application_triggers=' || count(*) FROM pg_trigger t
+            JOIN pg_class c ON c.oid = t.tgrelid
+            JOIN pg_namespace n ON n.oid = c.relnamespace
+            WHERE NOT t.tgisinternal AND n.nspname IN ('public', 'abla_private');
+          SELECT 'application_functions=' || count(*) FROM pg_proc p
+            JOIN pg_namespace n ON n.oid = p.pronamespace
+            WHERE n.nspname IN ('public', 'abla_private') AND p.prokind = 'f';
+          SELECT 'application_views=' || count(*) FROM pg_class c
+            JOIN pg_namespace n ON n.oid = c.relnamespace
+            WHERE n.nspname IN ('public', 'abla_private') AND c.relkind IN ('v', 'm');
+          SQL
+
+          # Compare the key application counts with the separately rehearsed SQL restore.
+          grep -Fxq 'application_tables=70' "$work/metrics.txt"
+          grep -Fxq 'application_policies=118' "$work/metrics.txt"
+          grep -Fxq 'application_triggers=101' "$work/metrics.txt"
+
+          {
+            echo "## ABLA 360 declarative baseline isolated rehearsal"
+            echo "- Encrypted backup checksum verification: **PASS**"
+            echo "- Declarative archive decryption and safe extraction: **PASS**"
+            echo "- Archive members: $archive_members"
+            echo "- Declarative schema files: $schema_files"
+            echo "- Baseline generation with destructive-change guard: **PASS**"
+            echo "- Generated migration files: $migration_count"
+            echo "- Generated baseline migration bytes: $migration_bytes"
+            echo "- Disposable local Supabase stack startup: **PASS**"
+            echo "- Clean-install migration application: **PASS**"
+            echo "- Application table, policy and trigger counts match the SQL restore rehearsal: **PASS**"
+            echo "- Local application object counts:"
+            sed 's/^/- /' "$work/metrics.txt"
+            echo "- Production database connection: **NONE**"
+            echo "- Production migration history changes: **NONE**"
+            echo "- Plaintext artifact upload: **NONE**"
+            echo "- Temporary plaintext and local stack: removed by runner cleanup"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          echo "Declarative clean-install baseline rehearsal: PASS"
+          cat "$work/metrics.txt"
