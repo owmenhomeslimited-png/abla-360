@@ -15,6 +15,7 @@ permissions:
 
 jobs:
   smoke-test:
+    name: Production CORS and unauthenticated-boundary smoke test
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
