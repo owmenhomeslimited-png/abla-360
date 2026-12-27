@@ -90,7 +90,7 @@ create policy school_stock_movements_leadership_read on public.school_stock_move
 revoke all on public.school_products,public.school_sales,public.school_sale_items,public.school_stock_movements from anon;
 revoke insert,update,delete on public.school_sales,public.school_sale_items,public.school_stock_movements from authenticated;
 grant select,insert,update on public.school_products to authenticated;
-grant select on public.school_sales,public.school_sale_items,public.school_stock_movements,public.school_inventory_summary,public.school_sales_daily_summary to authenticated;
+grant select on public.school_sales,public.school_sale_items,public.school_stock_movements to authenticated;
 revoke delete on public.school_products from authenticated;
 grant usage,select on sequence public.school_sale_number_seq to authenticated;
 
@@ -113,6 +113,8 @@ from public.school_sales s
 left join public.school_sale_items i on i.sale_id=s.id
 where s.status='completed'
 group by (s.sold_at at time zone 'Africa/Accra')::date;
+
+grant select on public.school_sales,public.school_sale_items,public.school_stock_movements,public.school_inventory_summary,public.school_sales_daily_summary to authenticated;
 
 create or replace function public.school_receive_stock(
  p_product_id uuid,p_quantity numeric,p_unit_cost numeric,p_supplier text default null,
