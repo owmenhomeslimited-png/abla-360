@@ -82,7 +82,7 @@ No direct caller-scope bypass was identified in these additional inspected funct
 - `staff_report_card_attendance_summary_v1`: proprietor/administrator-only; validates active pupil and term before returning the attendance aggregate.
 - Attendance station operator assignment/revocation/listing: proprietor/administrator-only; requires active stations/staff, uses a unique active assignment, and records revocation reason.
 - Gate departure list and gate check-out paths require active staff plus an active station assignment; legacy non-gate check-out is active proprietor/administrator/teacher-only and does not enforce station assignment.
-- `staff_class_assignment_create_v1`: caller is proprietor/administrator-only and assignee must have an active staff profile. It does not itself restrict the assignee's role to teacher/leadership; confirm whether finance staff should ever be assignable to a teaching class. No change made.
+- `staff_class_assignment_create_v1`: the initial live review found an active-profile-only assignee check. This was subsequently hardened under the owner-approved policy: only active teachers, proprietors or administrators may be assigned; only active proprietors/administrators may manage assignments. See the implementation and isolated rehearsal disposition below.
 
 
 
@@ -168,10 +168,27 @@ A source scan covered all 33 HTML files in the current main-branch repository.
 
 ### Class assignment assignee role boundary
 
-The live `staff_class_assignment_create_v1` function restricts the caller to proprietor/administrator and requires the assignee to have an active staff profile, but it does not constrain the assignee's staff role. The live active staff-role inventory currently contains proprietor and teacher profiles only; current/scheduled class assignments are held by those two roles. There are no active finance or administrator staff profiles in the current inventory.
+**Superseded initial finding:** the first read-only review identified that the live function checked only for an active staff profile and did not constrain the assignee role.
 
-**Disposition:** no production change made. The role policy for future assignees (teacher-only versus teacher plus proprietor/administrator) should be made explicit before tightening the function. This is a defence-in-depth follow-up, not a currently observed assignment to a finance account.
+**Final disposition:** the owner approved the policy and PR #114 implemented it. Active proprietor/administrator users manage assignments; eligible assignees must be active staff with role teacher, proprietor or administrator. Finance and other non-teaching roles are excluded by default. The isolated rehearsal passed, the forward-only production migration was applied and verified, and all seven existing assignments were preserved. No assignment rows were changed during verification.
 
 ### Current client inventory conclusion
 
 The current source tree has no legacy non-gate manual attendance RPC callers. This materially reduces the likelihood of an active first-party client depending on those legacy entry points, but does not establish that every deployed/cached client has been retired.
+
+
+## Post-review implementation and deployment updates — 2026-12-27
+
+### Class-assignment role policy
+
+PR #114 was merged after isolated rehearsal. The forward-only migration `20261227000100_restrict_class_assignments_to_teaching_roles.sql` was applied and recorded in production. Live verification confirmed the manager gate (active proprietor/administrator) and assignee allowlist (active teacher/proprietor/administrator). Existing seven assignments remained intact. The earlier open policy question in this report is superseded by the implemented owner-approved decision.
+
+### Staff audit boundary rehearsal
+
+PR #115 added source checks for all four staff audit events (`staff_invited`, `staff_invitation_resent`, `staff_password_reset_requested`, `staff_access_updated`), audit-write failure handling, actor/target identity capture and the proprietor management gate. Its disposable Supabase restore and SQL boundary checks passed. The checks confirmed RLS enabled, leadership-only reads, service-role inserts, no anonymous privileges and no authenticated write privileges. PR #115 was squash-merged as `949c8b891597ade7ef2c650b56cafece562d4eeb`; the subsequent GitHub Pages deployment passed.
+
+This rehearsal did not trigger a real staff invitation, resend, password-reset email or access change. Those external side effects remain untested and must be verified through a controlled authorised staff action when suitable.
+
+### Remaining review boundary
+
+The implementation updates above do not close the legacy attendance compatibility question or the deeper transaction/concurrency review of accounting and notification functions. No production staff event, financial transaction, notification queue item, or legacy RPC grant change was created as part of these updates.
