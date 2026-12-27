@@ -306,11 +306,12 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.13),transpare
   dashboardRefreshing=true;
   try{
    const {data,error}=await db.auth.getSession();
-  if(error||!data?.session){set('dashboardContext','Please sign in through an ABLA 360 staff module to view authorised school information.');set('overviewPupils','Sign in required');set('overviewTeaching','Sign in required');set('overviewEvents','Sign in required');$('attentionList').textContent='Sign in to view authorised pending items.';$('scheduleList').textContent='Sign in to view the school schedule.';return;}
+  if(error||!data?.session){$('financeMetric').hidden=true;set('overviewOutstanding','Sign in required');set('dashboardContext','Please sign in through an ABLA 360 staff module to view authorised school information.');set('overviewPupils','Sign in required');set('overviewTeaching','Sign in required');set('overviewEvents','Sign in required');$('attentionList').textContent='Sign in to view authorised pending items.';$('scheduleList').textContent='Sign in to view the school schedule.';return;}
   try{
    const {data:profile,error:profileError}=await db.from('staff_profiles').select('full_name,role,is_active').eq('user_id',data.session.user.id).maybeSingle();
-   if(profileError||!profile||!profile.is_active){set('dashboardContext','Your staff access could not be verified. Please contact the school administrator.');return;}
+   if(profileError||!profile||!profile.is_active){$('financeMetric').hidden=true;set('overviewOutstanding','Unavailable');set('dashboardContext','Your staff access could not be verified. Please contact the school administrator.');return;}
    const role=String(profile.role||'staff').toLowerCase();
+   $('financeMetric').hidden=!['proprietor','administrator','finance'].includes(role);
    $('roleLabel').textContent=role.toUpperCase()+' WORKSPACE';
    set('dashboardContext','Signed in as '+(profile.full_name||'authorised staff')+' · '+role+' access');
    const [pupils,approved,pending,events,attendanceSummary]=await Promise.all([
