@@ -1,0 +1,136 @@
+name: ABLA 360 opening balance register isolated rehearsal
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/migrations/20261227000500_opening_balance_register_foundation.sql'
+      - 'tests/opening-balance-register.sql'
+      - '.github/workflows/opening-balance-register-isolated-rehearsal.yml'
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  isolated-policy-rehearsal:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SUPABASE_TELEMETRY_DISABLED: "1"
+    steps:
+      - name: Check out proposed change
+        uses: actions/checkout@v4
+
+      - name: Download verified encrypted database backup
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          repository: owmenhomeslimited-png/abla-360
+          run-id: 52008178689
+          artifact-ids: 17936663236
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: encrypted-backup
+
+      - name: Restore backup and test policy migration in disposable Supabase
+        shell: bash
+        env:
+          ABLA_BACKUP_PASSPHRASE: ${{ secrets.ABLA_BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          umask 077
+          work="$(mktemp -d "$RUNNER_TEMP/abla-opening-balance.XXXXXX")"
+          stack_started=0
+          cleanup() {
+            if [[ "$stack_started" -eq 1 ]]; then
+              (cd "$work/project" && npx --yes supabase@3.8.0 stop --no-backup >/dev/null 2>&1) || true
+            fi
+            rm -rf "$work" "$GITHUB_WORKSPACE/encrypted-backup"
+            unset ABLA_BACKUP_PASSPHRASE
+          }
+          trap cleanup EXIT
+
+          test -n "${ABLA_BACKUP_PASSPHRASE:-}" || { echo "Backup passphrase secret is missing."; exit 1; }
+          backup_dir="$GITHUB_WORKSPACE/encrypted-backup/abla-360-encrypted-database-backup"
+          test -s "$backup_dir/SHA256SUMS.txt"
+          cd "$backup_dir"
+          sha256sum -c SHA256SUMS.txt >/dev/null
+          mkdir -p "$work/plain" "$work/project"
+          for encrypted in roles.sql.enc schema.sql.enc data.sql.enc; do
+            test -s "$encrypted"
+            openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 \
+              -in "$encrypted" -out "$work/plain/${encrypted%.enc}" \
+              -pass env:ABLA_BACKUP_PASSPHRASE
+          done
+
+          cd "$work/project"
+          npx --yes supabase@3.8.0 init >/dev/null
+          npx --yes supabase@3.8.0 start >/dev/null
+          stack_started=1
+          sudo apt-get update -qq
+          sudo apt-get install -y postgresql-client >/dev/null
+          db_url="$(npx --yes supabase@3.8.0 status -o env | sed -nE 's/^DB_URL="?([^"]*)"?$/\1/p' | head -n 1)"
+          test -n "$db_url"
+
+          cat > "$work/privileges.sql" <<'SQL'
+          alter default privileges for role postgres in schema public
+            revoke all on tables from anon, authenticated, service_role;
+          alter default privileges for role postgres in schema public
+            revoke all on sequences from anon, authenticated, service_role;
+          alter default privileges for role postgres in schema public
+            revoke all on functions from anon, authenticated, service_role;
+          SQL
+
+          if ! psql "$db_url" --single-transaction --set ON_ERROR_STOP=1 \
+            --file "$work/privileges.sql" \
+            --file "$work/plain/roles.sql" \
+            --file "$work/plain/schema.sql" \
+            --command 'SET session_replication_role = replica' \
+            --file "$work/plain/data.sql" >/dev/null 2>"$work/restore.err"; then
+            echo "Disposable database restore failed; private SQL diagnostics withheld."
+            exit 1
+          fi
+          echo "Verified encrypted backup restore into disposable local Supabase: PASS"
+
+          if ! psql "$db_url" --set ON_ERROR_STOP=1 \
+            --file "$GITHUB_WORKSPACE/supabase/migrations/20261227000500_opening_balance_register_foundation.sql" \
+            >/dev/null 2>"$work/migration.err"; then
+            echo "Accounting-opening balance register migration failed in disposable database; diagnostics withheld."
+            exit 1
+          fi
+
+          if ! psql "$db_url" --set ON_ERROR_STOP=1 \
+            --file "$GITHUB_WORKSPACE/tests/opening-balance-register.sql" \
+            >/dev/null 2>"$work/test.err"; then
+            echo "Accounting-opening balance register regression test failed; diagnostics withheld."
+            exit 1
+          fi
+
+          psql "$db_url" -Atq > "$work/checks.txt" <<'SQL'
+          SELECT 'function_count=' || count(*)
+          FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+          WHERE n.nspname='public' AND p.proname='submit_opening_balance_batch_v1';
+          SELECT 'security_definer=' || p.prosecdef
+          FROM pg_proc p
+          WHERE p.oid='public.submit_opening_balance_batch_v1(uuid)'::regprocedure;
+          SELECT 'fixed_search_path=' || (p.proconfig @> ARRAY['search_path=""'])
+          FROM pg_proc p
+          WHERE p.oid='public.submit_opening_balance_batch_v1(uuid)'::regprocedure;
+          SQL
+          grep -Fxq 'function_count=1' "$work/checks.txt"
+          grep -Fxq 'security_definer=true' "$work/checks.txt"
+          grep -Fxq 'fixed_search_path=true' "$work/checks.txt"
+
+          {
+            echo "## Accounting opening balance register isolated rehearsal"
+            echo "- Encrypted backup checksum and decryption: **PASS**"
+            echo "- Disposable local Supabase restore: **PASS**"
+            echo "- Forward-only migration application: **PASS**"
+            echo "- Opening balance register structure and functional regression guard: **PASS**"
+            echo "- SECURITY DEFINER and fixed empty search_path retained: **PASS**"
+            echo "- Production database connection or changes: **NONE**"
+            echo "- School records/assignments changed: **NONE**"
+            echo "- Temporary plaintext and local stack: cleaned by runner"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Accounting opening balance register isolated rehearsal: PASS"
+          cat "$work/checks.txt"
