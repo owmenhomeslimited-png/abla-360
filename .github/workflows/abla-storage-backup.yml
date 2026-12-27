@@ -40,7 +40,6 @@ jobs:
           umask 077
           work=/tmp/abla-storage-backup
           mkdir -p "$work/plain" "$work/encrypted"
-          trap 'rm -rf "$work"' EXIT
 
           npx --yes supabase@3.8.0 storage ls --recursive --remote="$PROJECT_REF" --experimental "ss:///$BUCKET_NAME" > "$work/storage-list.txt"
           npx --yes supabase@3.8.0 storage cp --recursive --remote="$PROJECT_REF" --experimental "ss:///$BUCKET_NAME" "$work/plain/$BUCKET_NAME" > "$work/copy-log.txt" 2>&1
