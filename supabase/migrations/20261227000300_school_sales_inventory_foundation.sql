@@ -92,7 +92,7 @@ revoke insert,update,delete on public.school_sales,public.school_sale_items,publ
 grant select,insert,update on public.school_products to authenticated;
 grant select on public.school_sales,public.school_sale_items,public.school_stock_movements to authenticated;
 revoke delete on public.school_products from authenticated;
-grant usage,select on sequence public.school_sale_number_seq to authenticated;
+
 
 create or replace view public.school_inventory_summary with (security_invoker=true) as
 select p.id,p.sku,p.product_name,p.category,p.selling_price,p.reorder_level,p.is_active,
