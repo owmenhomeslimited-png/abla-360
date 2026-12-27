@@ -45,6 +45,17 @@ main{max-width:1180px;margin:25px auto;padding:0 16px 50px}.eyebrow{font-size:10
 <div class="field full"><label for="expenseDescription">Description *</label><textarea id="expenseDescription" maxlength="500" required></textarea></div>
 </div><div class="row"><button class="gold" id="saveExpense" type="submit">Save expense</button></div></form><div id="expenseStatus" class="status" role="status"></div></section>
 </div>
+<div class="panel" id="dailyBookkeepingSummary">
+<div class="toolbar"><div><h2 style="font-size:16px;color:var(--navy);margin:0">Daily Bookkeeping Summary</h2><small class="muted">Today’s posted cash, bank and Mobile Money movements</small></div><span class="muted" id="dailyBookkeepingDate"></span></div>
+<div class="grid">
+<div class="field"><label>Posted money received</label><strong id="dailyPostedReceipts">Checking…</strong></div>
+<div class="field"><label>Posted money paid</label><strong id="dailyPostedPayments">Checking…</strong></div>
+<div class="field"><label>Net movement</label><strong id="dailyNetMovement">Checking…</strong></div>
+<div class="field"><label>Posted entries</label><strong id="dailyPostedEntries">Checking…</strong></div>
+</div>
+<p class="muted" style="font-size:11px;margin:10px 0 0">This summary counts posted cashbook journal movements for today. A receipt or expense saved but not yet posted by accounting processing is not included. No opening balance is assumed.</p>
+<div id="dailyBookkeepingStatus" class="status" role="status" aria-live="polite">Loading today’s posted movements…</div>
+</div>
 <div class="panel"><div class="toolbar"><div><h2 style="font-size:16px;color:var(--navy);margin:0">Recent recorded transactions</h2><small class="muted">Latest records visible to authorised finance staff</small></div></div><div id="recentPayments"></div><div id="recentExpenses" style="margin-top:15px"></div></div>
 </section>
 </main>
@@ -66,10 +77,22 @@ if(error)throw error;if(!p||p.is_active!==true||!allowed.includes(p.role)){await
 currentUser=session.user;$('authPanel').classList.add('hidden');$('appPanel').classList.remove('hidden');$('welcome').textContent='Signed in as '+p.full_name+' · '+p.role;$('sessionLabel').textContent=p.role+' access';await loadAccounts();await refreshRecords();}
 async function loadAccounts(){const {data,error}=await db.from('chart_of_accounts').select('id,account_code,account_name,account_type,is_active,is_posting_account').eq('is_active',true).eq('is_posting_account',true).order('account_code');if(error)throw error;assets=data.filter(a=>a.account_type==='asset'&&['1110','1121','1122','1131','1132','1140'].includes(a.account_code));expenseAccounts=data.filter(a=>a.account_type==='expense');$('expenseAccount').innerHTML='<option value="">Choose expense account</option>'+expenseAccounts.map(a=>'<option value="'+a.id+'">'+a.account_code+' · '+a.account_name+'</option>').join('');setMethodOptions($('paymentMethod').value,'depositAccount');setMethodOptions($('expenseMethod').value,'paidFrom');}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-async function refreshRecords(){const [p,e]=await Promise.all([db.from('payments').select('receipt_number,payer_name,amount,payment_method,received_at,payment_purpose').order('received_at',{ascending:false}).limit(12),db.from('school_expenses').select('expense_date,category,description,payee,amount,payment_method,created_at').order('expense_date',{ascending:false}).limit(12)]);
-if(p.error)throw p.error;if(e.error)throw e.error;
+async function refreshRecords(){const today=localDate();const [p,e,day]=await Promise.all([
+db.from('payments').select('receipt_number,payer_name,amount,payment_method,received_at,payment_purpose').order('received_at',{ascending:false}).limit(12),
+db.from('school_expenses').select('expense_date,category,description,payee,amount,payment_method,created_at').order('expense_date',{ascending:false}).limit(12),
+db.from('cashbook_running_balances').select('cash_received,cash_paid,net_movement').eq('journal_date',today)
+]);
+if(p.error)throw p.error;if(e.error)throw e.error;if(day.error)throw day.error;
 const genuinePayments=(p.data||[]).filter(row=>!String(row.receipt_number||'').startsWith('ABLA-TEST-'));$('recentPayments').innerHTML='<h3 style="font-size:13px;color:var(--navy)">Recent genuine payments</h3>'+table(genuinePayments,[['Receipt','receipt_number'],['Payer','payer_name'],['Amount','amount',true],['Method','payment_method'],['Received','received_at']]);
-$('recentExpenses').innerHTML='<h3 style="font-size:13px;color:var(--navy)">Recent expenses</h3>'+table(e.data,[['Date','expense_date'],['Category','category'],['Description','description'],['Payee','payee'],['Amount','amount',true],['Method','payment_method']]);}
+$('recentExpenses').innerHTML='<h3 style="font-size:13px;color:var(--navy)">Recent expenses</h3>'+table(e.data,[['Date','expense_date'],['Category','category'],['Description','description'],['Payee','payee'],['Amount','amount',true],['Method','payment_method']]);
+const movements=day.data||[];const received=movements.reduce((s,r)=>s+Number(r.cash_received||0),0);const paid=movements.reduce((s,r)=>s+Number(r.cash_paid||0),0);const net=movements.reduce((s,r)=>s+Number(r.net_movement||0),0);
+$('dailyBookkeepingDate').textContent=today;
+$('dailyPostedReceipts').textContent=movements.length?money(received):'No posted activity';
+$('dailyPostedPayments').textContent=movements.length?money(paid):'No posted activity';
+$('dailyNetMovement').textContent=movements.length?money(net):'Not yet available';
+$('dailyPostedEntries').textContent=String(movements.length);
+$('dailyBookkeepingStatus').textContent=movements.length?'Daily summary refreshed from '+movements.length+' posted cashbook movement(s).':'No posted cashbook movements are recorded for today. This is not the same as confirming a zero cash balance.';
+}
 function table(rows,cols){if(!rows.length)return '<div class="empty">No records to display.</div>';return '<div class="tablewrap"><table><thead><tr>'+cols.map(c=>'<th>'+c[0]+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+cols.map(c=>'<td>'+(c[2]?'<span class="money">'+money(r[c[1]])+'</span>':esc(r[c[1]]))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';}
 $('paymentMethod').addEventListener('change',e=>setMethodOptions(e.target.value,'depositAccount'));
 $('expenseMethod').addEventListener('change',e=>setMethodOptions(e.target.value,'paidFrom'));
