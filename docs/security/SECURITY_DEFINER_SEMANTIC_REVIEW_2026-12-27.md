@@ -76,6 +76,15 @@ A further read-only pass inspected these functions:
 
 No direct caller-scope bypass was identified in these additional inspected functions.
 
+- `create_abla_invoice`: proprietor/administrator/finance-only; validates non-empty unique charge IDs, locks selected charges, ensures all charges belong to the requested pupil/term, prevents duplicate invoicing, and blocks test/demo/sample charges.
+- `create_accounting_year_with_monthly_periods`: proprietor/administrator-only; validates year dates and duplicate/current-year conflicts before creating periods.
+- `activate_financial_commencement_date`: proprietor-only; locks the singleton settings row and prevents changing the active date once journal activity exists.
+- `staff_report_card_attendance_summary_v1`: proprietor/administrator-only; validates active pupil and term before returning the attendance aggregate.
+- Attendance station operator assignment/revocation/listing: proprietor/administrator-only; requires active stations/staff, uses a unique active assignment, and records revocation reason.
+- Gate departure list and gate check-out paths require active staff plus an active station assignment; legacy non-gate check-out is active proprietor/administrator/teacher-only and does not enforce station assignment.
+- `staff_class_assignment_create_v1`: caller is proprietor/administrator-only and assignee must have an active staff profile. It does not itself restrict the assignee's role to teacher/leadership; confirm whether finance staff should ever be assignable to a teaching class. No change made.
+
+
 ## Disposition
 
 - No confirmed authenticated caller-scope bypass was identified in the inspected function groups.
