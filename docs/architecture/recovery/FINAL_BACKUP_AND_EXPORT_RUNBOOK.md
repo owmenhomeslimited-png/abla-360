@@ -102,3 +102,45 @@ To run it, an authorised repository user opens GitHub Actions, selects **ABLA 36
 The job downloads the verified artifact, checks hashes, decrypts it only on an ephemeral runner, starts a disposable local Supabase stack, restores roles/schema/data, and checks foreign-key orphan references. It uses no production database URL or credentials, uploads no plaintext, and reports only aggregate counts. It cleans up temporary plaintext and the local stack on exit.
 
 **Status: workflow merged, not yet dispatched, and no restore has yet been declared successful.** A successful SQL restore will still not restore the binary contents of Storage objects, which are not included in this SQL artifact. Auth user rows and Storage metadata are included in the data dump and are checked during the rehearsal.
+
+
+## Verified recovery results — 2026-12-27 (supersedes earlier pending-status notes)
+
+### Database restore rehearsal
+
+The isolated restore rehearsal completed successfully on 2026-12-27.
+
+- Workflow run: https://github.com/owmenhomeslimited-png/abla-360/actions/runs/52114151387
+- The encrypted database artifact passed checksum verification and all four encrypted payloads decrypted on the ephemeral runner.
+- Roles, schema and SQL data restore: PASS.
+- Foreign-key orphan check across the restored database: PASS.
+- Aggregate restored counts: 4 Auth users, 1 Storage bucket, 2 Storage object metadata rows, 70 application tables, 118 application policies and 101 application triggers.
+- The local Supabase stack and plaintext working files were removed by runner cleanup.
+- No production database URL or credentials were supplied to the workflow. No production database changes were made.
+
+This is a successful isolated database restore rehearsal. It does not restore project-level Auth provider settings, SMTP/JWT/API secrets, Vault secrets, Edge Functions or other platform configuration. The SQL dump contains Storage metadata, not binary Storage object contents.
+
+### Separate encrypted Storage file backup
+
+The private `student-photos` bucket was backed up separately after the scoped read-only Supabase access token was saved in the GitHub `SUPABASE_ACCESS_TOKEN` repository secret.
+
+- Workflow run: https://github.com/owmenhomeslimited-png/abla-360/actions/runs/52126769954
+- Artifact: `abla-360-encrypted-storage-backup`
+- Artifact ID: `17984105322`
+- GitHub artifact size: approximately 302 KB.
+- GitHub digest: `sha256:def823db4feab3b95b117d6fc063eb25a87b8736d9a2f8dd961a660e544da03b`
+- Actual files downloaded: 2; total downloaded bytes: 308,657.
+- Encryption, decryption and archive readability verification: PASS.
+- Encrypted artifact was downloaded and its local ZIP digest matched GitHub's artifact digest.
+- The workflow used read-only access and did not modify production Storage objects.
+
+The database and Storage ZIP files were downloaded separately. Keep both encrypted files in a second private location, and keep the existing `ABLA_BACKUP_PASSPHRASE` separate. Never commit either ZIP or any decrypted content to this public repository. The Storage artifact has seven-day retention and is expected to expire on 2027-01-03; the database artifact is expected to expire on 2027-01-02.
+
+### Current-state migration baseline — still pending
+
+The successful restore rehearsal validates recovery of the database dump in an isolated local Supabase stack; it does not generate or validate a clean-install migration baseline.
+
+The encrypted database artifact contains `declarative-schema.tar.gz.enc`, but its contents have not yet been extracted into a reviewed migration baseline. The next controlled step is to inspect that declarative archive privately on an ephemeral runner, inventory its SQL files/dependency ordering without printing SQL bodies or uploading plaintext, then build a separately labelled baseline on a disposable clean Supabase stack. The baseline must be reconciled against all source-controlled migrations and the live 36-entry migration register.
+
+The 21 missing historical migration files remain unrecovered. Do not recreate them as if they were originals, do not rewrite the production migration register, and do not run migration repair, db push or reset against production. The Ghana curriculum seed data must be sourced from verified backup rows or another trusted source, never guessed.
+
