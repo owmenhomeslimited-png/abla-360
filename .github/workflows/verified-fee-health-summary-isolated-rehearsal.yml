@@ -58,8 +58,8 @@ jobs:
           mkdir -p "$work/plain" "$work/project"
           for encrypted in roles.sql.enc schema.sql.enc data.sql.enc; do
             test -s "$encrypted"
-            openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 \\
-              -in "$encrypted" -out "$work/plain/${encrypted%.enc}" \\
+            openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 \
+              -in "$encrypted" -out "$work/plain/${encrypted%.enc}" \
               -pass env:ABLA_BACKUP_PASSPHRASE
           done
 
@@ -69,7 +69,7 @@ jobs:
           stack_started=1
           sudo apt-get update -qq
           sudo apt-get install -y postgresql-client >/dev/null
-          db_url="$(npx --yes supabase@3.8.0 status -o env | sed -nE 's/^DB_URL="?([^"]*)"?$/\\1/p' | head -n 1)"
+          db_url="$(npx --yes supabase@3.8.0 status -o env | sed -nE 's/^DB_URL="?([^"]*)"?$/\1/p' | head -n 1)"
           test -n "$db_url"
 
           cat > "$work/privileges.sql" <<'SQL'
@@ -81,26 +81,26 @@ jobs:
             revoke all on functions from anon, authenticated, service_role;
           SQL
 
-          if ! psql "$db_url" --single-transaction --set ON_ERROR_STOP=1 \\
-            --file "$work/privileges.sql" \\
-            --file "$work/plain/roles.sql" \\
-            --file "$work/plain/schema.sql" \\
-            --command 'SET session_replication_role = replica' \\
+          if ! psql "$db_url" --single-transaction --set ON_ERROR_STOP=1 \
+            --file "$work/privileges.sql" \
+            --file "$work/plain/roles.sql" \
+            --file "$work/plain/schema.sql" \
+            --command 'SET session_replication_role = replica' \
             --file "$work/plain/data.sql" >/dev/null 2>"$work/restore.err"; then
             echo "Disposable database restore failed; private SQL diagnostics withheld."
             exit 1
           fi
           echo "Verified encrypted backup restore into disposable local Supabase: PASS"
 
-          if ! psql "$db_url" --set ON_ERROR_STOP=1 \\
-            --file "$GITHUB_WORKSPACE/supabase/migrations/20261227000600_verified_fee_health_summary.sql" \\
+          if ! psql "$db_url" --set ON_ERROR_STOP=1 \
+            --file "$GITHUB_WORKSPACE/supabase/migrations/20261227000600_verified_fee_health_summary.sql" \
             >/dev/null 2>"$work/migration.err"; then
             echo "Verified fee-health summary migration failed in disposable database; diagnostics withheld."
             exit 1
           fi
 
-          if ! psql "$db_url" --set ON_ERROR_STOP=1 \\
-            --file "$GITHUB_WORKSPACE/tests/verified-fee-health-summary.sql" \\
+          if ! psql "$db_url" --set ON_ERROR_STOP=1 \
+            --file "$GITHUB_WORKSPACE/tests/verified-fee-health-summary.sql" \
             >/dev/null 2>"$work/test.err"; then
             echo "Verified fee-health summary regression test failed; diagnostics withheld."
             exit 1
