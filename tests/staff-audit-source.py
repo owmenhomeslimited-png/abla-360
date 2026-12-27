@@ -1,6 +1,7 @@
 from pathlib import Path
 
 source = Path("supabase/functions/staff-management/index.ts").read_text()
+access = Path("supabase/functions/_shared/staff-access.ts").read_text()
 required = {
     "invitation audit": 'recordStaffAudit("staff_invited"',
     "resend audit": 'recordStaffAudit("staff_invitation_resent"',
@@ -16,6 +17,8 @@ if "if (!auditSaved)" not in source:
     raise SystemExit("FAIL: staff update branch must check audit-write result")
 if 'actor_id: authData.user.id' not in source or 'table_name: "staff_profiles"' not in source:
     raise SystemExit("FAIL: audit writer missing actor or target table identity")
-if 'if (!canManageStaff(profile?.role, profile?.is_active))' not in source:
-    raise SystemExit("FAIL: proprietor access guard missing")
-print("Staff audit source-path checks: PASS")
+if 'canManageStaff(profile?.role, profile?.is_active)' not in source:
+    raise SystemExit("FAIL: staff handler does not enforce shared staff access guard")
+if 'return isActive === true && role === "proprietor";' not in access:
+    raise SystemExit("FAIL: shared staff access guard is not proprietor-only and active-only")
+print("Staff audit source-path and proprietor-guard checks: PASS")
