@@ -1,0 +1,75 @@
+name: ABLA 360 Edge Function live smoke tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/edge-function-smoke-test.yml"
+      - "supabase/functions/staff-management/**"
+      - "supabase/functions/lesson-plan-ai/**"
+      - "supabase/functions/_shared/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Test live Edge Function CORS and authentication boundaries
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          PROJECT_REF: ffpxqqwtxfffmvmacweo
+          ALLOWED_ORIGIN: https://owmenhomeslimited-png.github.io
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$SUPABASE_ACCESS_TOKEN" || { echo "::error::Missing SUPABASE_ACCESS_TOKEN"; exit 1; }
+
+          status="$(curl --silent --show-error --output "$RUNNER_TEMP/api-keys.json" --write-out '%{http_code}' \
+            --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/$PROJECT_REF/api-keys?reveal=true")"
+          test "$status" = "200" || { echo "::error::Could not retrieve the public anon key for smoke testing (HTTP $status)."; exit 1; }
+          anon_key="$(jq -r '.[] | select(.name == "anon") | .api_key' "$RUNNER_TEMP/api-keys.json" | head -n 1)"
+          test -n "$anon_key" && test "$anon_key" != "null" || { echo "::error::Legacy anon key was not returned; no smoke requests were sent."; exit 1; }
+
+          for fn in staff-management lesson-plan-ai; do
+            url="https://$PROJECT_REF.supabase.co/functions/v1/$fn"
+
+            allowed_status="$(curl --silent --show-error --output "$RUNNER_TEMP/allowed-body" --dump-header "$RUNNER_TEMP/allowed-headers" --write-out '%{http_code}' \
+              --request OPTIONS "$url" \
+              --header "Origin: $ALLOWED_ORIGIN" \
+              --header "Access-Control-Request-Method: POST" \
+              --header "Access-Control-Request-Headers: authorization, apikey, content-type, x-client-info, x-retry-count, traceparent, tracestate, baggage")"
+            test "$allowed_status" = "204" || { echo "::error::$fn allowed-origin preflight expected 204, got $allowed_status"; exit 1; }
+            grep -Fqi "Access-Control-Allow-Origin: $ALLOWED_ORIGIN" "$RUNNER_TEMP/allowed-headers" || { echo "::error::$fn did not return the allowed origin."; exit 1; }
+            for header in authorization apikey content-type x-client-info x-retry-count traceparent tracestate baggage; do
+              grep -Fi "Access-Control-Allow-Headers:" "$RUNNER_TEMP/allowed-headers" | grep -Fqi "$header" || { echo "::error::$fn preflight omitted required header $header"; exit 1; }
+            done
+
+            denied_status="$(curl --silent --show-error --output "$RUNNER_TEMP/denied-body" --dump-header "$RUNNER_TEMP/denied-headers" --write-out '%{http_code}' \
+              --request OPTIONS "$url" \
+              --header "Origin: https://unapproved.example" \
+              --header "Access-Control-Request-Method: POST" \
+              --header "Access-Control-Request-Headers: authorization, apikey, content-type")"
+            test "$denied_status" = "403" || { echo "::error::$fn unapproved-origin preflight expected 403, got $denied_status"; exit 1; }
+            if grep -Fqi "Access-Control-Allow-Origin:" "$RUNNER_TEMP/denied-headers"; then
+              echo "::error::$fn reflected an unapproved origin."
+              exit 1
+            fi
+
+            auth_status="$(curl --silent --show-error --output "$RUNNER_TEMP/auth-body" --dump-header "$RUNNER_TEMP/auth-headers" --write-out '%{http_code}' \
+              --request POST "$url" \
+              --header "Origin: $ALLOWED_ORIGIN" \
+              --header "apikey: $anon_key" \
+              --header "Authorization: Bearer $anon_key" \
+              --header "Content-Type: application/json" \
+              --data '{}')"
+            test "$auth_status" = "401" || { echo "::error::$fn unauthenticated user check expected 401, got $auth_status"; exit 1; }
+            grep -Fqi "Access-Control-Allow-Origin: $ALLOWED_ORIGIN" "$RUNNER_TEMP/auth-headers" || { echo "::error::$fn authentication response omitted the allowed CORS origin."; exit 1; }
+
+            echo "$fn: allowed preflight 204; unapproved origin 403; no origin reflection; unauthenticated request 401."
+          done
+          rm -f "$RUNNER_TEMP/api-keys.json" "$RUNNER_TEMP/allowed-body" "$RUNNER_TEMP/allowed-headers" "$RUNNER_TEMP/denied-body" "$RUNNER_TEMP/denied-headers" "$RUNNER_TEMP/auth-body" "$RUNNER_TEMP/auth-headers"
