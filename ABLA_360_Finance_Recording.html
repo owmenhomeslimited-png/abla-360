@@ -103,8 +103,8 @@ db.from('school_expenses').select('expense_date,category,description,payee,amoun
 db.from('cashbook_running_balances').select('journal_entry_id,cash_received,cash_paid,net_movement').eq('journal_date',today)
 ]);
 if(p.error)throw p.error;if(e.error)throw e.error;if(day.error)throw day.error;
-const genuinePayments=(p.data||[]).filter(row=>!String(row.receipt_number||'').startsWith('ABLA-TEST-'));$('recentPayments').innerHTML='<h3 style="font-size:13px;color:var(--navy)">Recent genuine payments</h3>'+table(genuinePayments,[['Receipt','receipt_number'],['Payer','payer_name'],['Amount','amount',true],['Method','payment_method'],['Received','received_at']]);
-$('recentExpenses').innerHTML='<h3 style="font-size:13px;color:var(--navy)">Recent expenses</h3>'+table(e.data,[['Date','expense_date'],['Category','category'],['Description','description'],['Payee','payee'],['Amount','amount',true],['Method','payment_method']]);
+const genuinePayments=(p.data||[]).filter(row=>!String(row.receipt_number||'').startsWith('ABLA-TEST-')&&!isTestDemoSample(row,['payer_name','transaction_reference']));$('recentPayments').innerHTML='<h3 style="font-size:13px;color:var(--navy)">Recent genuine payments</h3>'+table(genuinePayments,[['Receipt','receipt_number'],['Payer','payer_name'],['Amount','amount',true],['Method','payment_method'],['Received','received_at']]);
+const genuineExpenses=(e.data||[]).filter(row=>!isTestDemoSample(row,['category','description','payee','transaction_reference','receipt_reference']));$('recentExpenses').innerHTML='<h3 style="font-size:13px;color:var(--navy)">Recent genuine expenses</h3>'+table(genuineExpenses,[['Date','expense_date'],['Category','category'],['Description','description'],['Payee','payee'],['Amount','amount',true],['Method','payment_method']]);
 const movements=day.data||[];const received=movements.reduce((s,r)=>s+Number(r.cash_received||0),0);const paid=movements.reduce((s,r)=>s+Number(r.cash_paid||0),0);const net=movements.reduce((s,r)=>s+Number(r.net_movement||0),0);
 $('dailyBookkeepingDate').textContent=today;
 $('dailyPostedReceipts').textContent=movements.length?money(received):'No posted activity';
@@ -113,6 +113,7 @@ $('dailyNetMovement').textContent=movements.length?money(net):'Not yet available
 $('dailyPostedEntries').textContent=String(new Set(movements.map(r=>r.journal_entry_id).filter(Boolean)).size);
 $('dailyBookkeepingStatus').textContent=movements.length?'Daily summary refreshed from '+movements.length+' posted cashbook movement(s).':'No posted cashbook movements are recorded for today. This is not the same as confirming a zero cash balance.';
 }
+function isTestDemoSample(row,fields){return fields.some(field=>/\\b(test|demo|sample)\\b/i.test(String(row?.[field]??'')));}
 function table(rows,cols){if(!rows.length)return '<div class="empty">No records to display.</div>';return '<div class="tablewrap"><table><thead><tr>'+cols.map(c=>'<th>'+c[0]+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+cols.map(c=>'<td>'+(c[2]?'<span class="money">'+money(r[c[1]])+'</span>':esc(r[c[1]]))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';}
 $('paymentMethod').addEventListener('change',e=>setMethodOptions(e.target.value,'depositAccount'));
 $('expenseMethod').addEventListener('change',e=>setMethodOptions(e.target.value,'paidFrom'));
