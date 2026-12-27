@@ -17,6 +17,7 @@
 <div class="field"><label for="saleProduct">Product *</label><select id="saleProduct" required><option value="">Load products</option></select></div>
 <div class="field"><label for="saleQty">Quantity *</label><input id="saleQty" type="number" min="0.001" step="0.001" value="1" required></div>
 <div class="field"><label for="salePayment">Payment method *</label><select id="salePayment" required><option value="cash">Cash</option><option value="mobile_money">Mobile Money</option><option value="bank">Bank</option></select></div>
+<div class="field"><label for="saleDepositAccount">Exact receiving account *</label><select id="saleDepositAccount" required><option value="">Choose payment method first</option></select></div>
 <div class="field"><label for="saleReference">Payment reference (optional)</label><input id="saleReference" maxlength="120"></div>
 <div class="field"><label for="saleCustomer">Customer / pupil (optional)</label><input id="saleCustomer" maxlength="160"></div>
 <div class="field"><label>Line total</label><strong id="saleLineTotal" class="money">GHS 0.00</strong></div>
@@ -40,7 +41,7 @@
 <script>
 (()=>{'use strict';
 const URL='https://ffpxqqwtxfffmvmacweo.supabase.co',KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og',db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id);
-let user=null,products=[];
+let user=null,products=[],depositAccounts=[];
 const roles=['proprietor','administrator','finance'];
 const money=n=>'GHS '+Number(n||0).toFixed(2);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -50,31 +51,33 @@ async function verify(session){if(!session){$('authPanel').classList.remove('hid
 const {data:p,error}=await db.from('staff_profiles').select('full_name,role,is_active').eq('user_id',session.user.id).maybeSingle();
 if(error)throw error;if(!p||p.is_active!==true||!roles.includes(p.role)){await db.auth.signOut();$('authPanel').classList.remove('hidden');$('app').classList.add('hidden');msg('authStatus','Active proprietor, administrator or finance access is required.','error');return;}
 user=session.user;$('authPanel').classList.add('hidden');$('app').classList.remove('hidden');$('sessionLabel').textContent=p.role+' access';$('welcome').textContent=p.full_name+' · '+p.role;await refresh();}
-async function refresh(){const [pr,summary,sales,daily]=await Promise.all([
+async function refresh(){const [pr,summary,sales,daily,accountResult]=await Promise.all([
 db.from('school_products').select('id,sku,product_name,category,selling_price,reorder_level,is_active').order('product_name'),
 db.from('school_inventory_summary').select('*').order('product_name'),
 db.from('school_sales').select('id,sale_number,sold_at,total_amount,payment_method,status').order('sold_at',{ascending:false}).limit(30),
-db.from('school_sales_daily_summary').select('sales_count,sales_revenue').eq('sale_date',localDate()).maybeSingle()
+db.from('school_sales_daily_summary').select('sales_count,sales_revenue').eq('sale_date',localDate()).maybeSingle(),
+db.from('chart_of_accounts').select('id,account_code,account_name,account_type,is_active,is_posting_account').eq('is_active',true).eq('is_posting_account',true).eq('account_type','asset').order('account_code')
 ]);
-for(const x of [pr,summary,sales,daily])if(x.error)throw x.error;
-products=(pr.data||[]).filter(p=>p.is_active);const inv=summary.data||[];
+for(const x of [pr,summary,sales,daily,accountResult])if(x.error)throw x.error;
+products=(pr.data||[]).filter(p=>p.is_active);depositAccounts=(accountResult.data||[]).filter(a=>['1110','1121','1122','1131','1132'].includes(a.account_code));const inv=summary.data||[];
 $('productCount').textContent=products.length;$('stockUnits').textContent=inv.reduce((s,r)=>s+Number(r.quantity_on_hand||0),0).toFixed(3);
 $('lowStock').textContent=inv.filter(r=>r.is_active&&Number(r.quantity_on_hand)<=Number(r.reorder_level)).length;
 $('todaySales').textContent=money(daily.data?.sales_revenue||0);
 const options='<option value="">Choose product</option>'+products.map(p=>'<option value="'+p.id+'">'+esc(p.product_name)+' · '+esc(p.sku)+' · '+money(p.selling_price)+'</option>').join('');
-$('saleProduct').innerHTML=options;$('stockProduct').innerHTML=options;
+$('saleProduct').innerHTML=options;$('stockProduct').innerHTML=options;setDepositAccounts();
 $('reportDate').textContent='As at '+localDate();
 $('inventoryTable').innerHTML=table(inv,[['SKU','sku'],['Product','product_name'],['Category','category'],['Price','selling_price',true],['On hand','quantity_on_hand'],['Reorder at','reorder_level'],['Stock cost recorded','recorded_stock_cost',true]]);
 $('salesTable').innerHTML=table(sales.data||[],[['Sale no.','sale_number'],['Date','sold_at'],['Amount','total_amount',true],['Method','payment_method'],['Status','status']]);
 updateLineTotal();
 }
 function table(rows,cols){if(!rows.length)return '<div class="empty">No records yet. Only actual products, stock receipts and sales will appear here.</div>';return '<div class="tablewrap"><table><thead><tr>'+cols.map(c=>'<th>'+c[0]+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+cols.map(c=>'<td>'+(c[2]?'<span class="money">'+money(r[c[1]])+'</span>':esc(r[c[1]]))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';}
+function setDepositAccounts(){const method=$('salePayment').value;const codes=method==='cash'?['1110']:method==='mobile_money'?['1131','1132']:['1121','1122'];const list=depositAccounts.filter(a=>codes.includes(a.account_code));$('saleDepositAccount').innerHTML='<option value="">Choose exact receiving account</option>'+list.map(a=>'<option value="'+a.id+'">'+esc(a.account_code)+' · '+esc(a.account_name)+'</option>').join('');}
 function updateLineTotal(){const p=products.find(x=>x.id===$('saleProduct').value),q=Number($('saleQty').value||0);$('saleLineTotal').textContent=money(p&&q>0?p.selling_price*q:0);}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('active',x.id==='pane-'+b.dataset.tab));}));
-$('saleProduct').addEventListener('change',updateLineTotal);$('saleQty').addEventListener('input',updateLineTotal);
+$('saleProduct').addEventListener('change',updateLineTotal);$('saleQty').addEventListener('input',updateLineTotal);$('salePayment').addEventListener('change',setDepositAccounts);
 $('productForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('saveProduct');b.disabled=true;try{const payload={sku:$('sku').value.trim(),product_name:$('productName').value.trim(),category:$('productCategory').value,selling_price:Number($('sellingPrice').value),reorder_level:Number($('reorderLevel').value),created_by:user.id};const {error}=await db.from('school_products').insert(payload);if(error)throw error;$('productForm').reset();msg('productStatus','Product saved. Receive actual stock before recording sales.','success');await refresh();}catch(x){msg('productStatus','Product not saved: '+x.message,'error');}finally{b.disabled=false;}});
 $('stockForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('saveStock');b.disabled=true;try{const {data,error}=await db.rpc('school_receive_stock',{p_product_id:$('stockProduct').value,p_quantity:Number($('stockQty').value),p_unit_cost:Number($('stockCost').value),p_supplier:$('stockSupplier').value.trim()||null,p_reference:$('stockRef').value.trim()||null,p_notes:$('stockNotes').value.trim()||null});if(error)throw error;$('stockForm').reset();msg('stockStatus','Stock receipt recorded. Reference: '+data,'success');await refresh();}catch(x){msg('stockStatus','Stock receipt failed: '+x.message,'error');}finally{b.disabled=false;}});
-$('saleForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('saveSale');b.disabled=true;try{const product=products.find(x=>x.id===$('saleProduct').value),quantity=Number($('saleQty').value);if(!product||!(quantity>0))throw new Error('Choose a product and enter a positive quantity.');const {data,error}=await db.rpc('school_complete_sale',{p_items:[{product_id:product.id,quantity}],p_payment_method:$('salePayment').value,p_customer_name:$('saleCustomer').value.trim()||null,p_payment_reference:$('saleReference').value.trim()||null});if(error)throw error;$('saleForm').reset();$('saleQty').value='1';msg('saleStatus','Sale '+data.sale_number+' completed · '+money(data.total_amount)+'. Stock was reduced in the same database transaction.','success');await refresh();}catch(x){msg('saleStatus','Sale not completed: '+x.message,'error');}finally{b.disabled=false;}});
+$('saleForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('saveSale');b.disabled=true;try{const product=products.find(x=>x.id===$('saleProduct').value),quantity=Number($('saleQty').value);if(!product||!(quantity>0))throw new Error('Choose a product and enter a positive quantity.');const {data,error}=await db.rpc('school_complete_sale',{p_items:[{product_id:product.id,quantity}],p_payment_method:$('salePayment').value,p_deposit_account_id:$('saleDepositAccount').value,p_customer_name:$('saleCustomer').value.trim()||null,p_payment_reference:$('saleReference').value.trim()||null});if(error)throw error;$('saleForm').reset();$('saleQty').value='1';msg('saleStatus','Sale '+data.sale_number+' completed · '+money(data.total_amount)+'. Stock was reduced in the same database transaction.','success');await refresh();}catch(x){msg('saleStatus','Sale not completed: '+x.message,'error');}finally{b.disabled=false;}});
 $('refreshBtn').addEventListener('click',()=>refresh().catch(e=>alert('Refresh failed: '+e.message)));
 $('signOutBtn').addEventListener('click',async()=>{await db.auth.signOut();user=null;$('app').classList.add('hidden');$('authPanel').classList.remove('hidden');$('sessionLabel').textContent='Signed out';});
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('loginBtn');b.disabled=true;try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await verify(data.session);}catch(x){msg('authStatus','Sign-in failed: '+x.message,'error');}finally{b.disabled=false;}});
