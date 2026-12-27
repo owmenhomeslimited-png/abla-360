@@ -124,8 +124,10 @@ footer{color:#8995a2;font-size:10px;padding:12px 2px;display:flex;justify-conten
   el.innerHTML='<div class="table-wrap"><table><thead><tr>'+keys.map(k=>'<th>'+escapeHtml(k.replace(/_/g,' '))+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+keys.map(k=>'<td>'+escapeHtml(fmt(row[k]))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
  }
  function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
- async function readView(name,limit=250){
-  const {data,error}=await db.from(name).select('*').limit(limit);
+ async function readView(name,limit=250,orderColumn=null){
+  let query=db.from(name).select('*');
+  if(orderColumn)query=query.order(orderColumn,{ascending:false});
+  const {data,error}=await query.limit(limit);
   if(error)throw new Error(name+': '+error.message);
   return data||[];
  }
@@ -136,7 +138,7 @@ footer{color:#8995a2;font-size:10px;padding:12px 2px;display:flex;justify-conten
     readView('general_ledger_account_activity',500),
     readView('income_statement_summary',500),
     readView('balance_sheet_account_summary',500),
-    readView('cashbook_running_balances',500),
+    readView('cashbook_running_balances',500,'posted_at'),
     readView('bank_reconciliation_statement_summary',500),
     readView('bank_reconciliation_unmatched_cashbook',500),
     readView('general_ledger_trial_balance_summary',5)
