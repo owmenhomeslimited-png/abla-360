@@ -73,7 +73,7 @@ jobs:
           stack_started=1
           sudo apt-get update -qq
           sudo apt-get install -y postgresql-client >/dev/null
-          db_url="$(npx --yes supabase@3.8.0 status -o env | sed -nE 's/^DB_URL="?([^"]*)"?$/\\1/p' | head -n 1)"
+          db_url="$(npx --yes supabase@3.8.0 status -o env | sed -nE 's/^DB_URL="?([^"]*)"?$/\1/p' | head -n 1)"
           test -n "$db_url"
 
           cat > "$work/privileges.sql" <<'SQL'
