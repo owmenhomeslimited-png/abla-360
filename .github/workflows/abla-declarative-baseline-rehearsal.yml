@@ -27,13 +27,13 @@ jobs:
           repository: owmenhomeslimited-png/abla-360
           run-id: 52008178689
           artifact-ids: 17936663236
-          github-token: \${{ secrets.GITHUB_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
           path: encrypted-backup
 
       - name: Generate and test a clean-install baseline in isolation
         shell: bash
         env:
-          ABLA_BACKUP_PASSPHRASE: \${{ secrets.ABLA_BACKUP_PASSPHRASE }}
+          ABLA_BACKUP_PASSPHRASE: ${{ secrets.ABLA_BACKUP_PASSPHRASE }}
         run: |
           set -euo pipefail
           umask 077
@@ -49,7 +49,7 @@ jobs:
           }
           trap cleanup EXIT
 
-          test -n "\${ABLA_BACKUP_PASSPHRASE:-}" || {
+          test -n "${ABLA_BACKUP_PASSPHRASE:-}" || {
             echo "Backup passphrase secret is missing."
             exit 1
           }
