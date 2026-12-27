@@ -150,3 +150,28 @@ A second read-only pass inspected the complete live definitions of the six large
 ### Remaining boundary
 
 The targeted review found no confirmed bypass in these six entry points. It does not substitute for concurrency/integration tests using controlled disposable data, a complete review of all branches in every SECURITY DEFINER function, or a role-matrix review of every legacy RPC/client. No production data, schema, function, grant, migration history, financial transaction or notification state was changed.
+
+
+## Legacy attendance client inventory and class-assignment role boundary — 2026-12-27
+
+### Repository-wide current HTML client inventory
+
+A source scan covered all 33 HTML files in the current main-branch repository.
+
+- No current HTML file calls the legacy non-gate RPC signatures `staff_attendance_check_in_manual(p_student_id, p_calendar_day_id, p_reason)` or `staff_attendance_check_out_manual(...)`.
+- `ABLA_360_Gate_Attendance.html` calls the station-bound gate RPCs for manual/QR arrival and departure, plus the station departure list.
+- `ABLA_360_Classroom_Attendance.html` calls the class-assignment-bound roster and confirmation RPCs.
+- The remaining attendance-related pages call only their settings, aggregate dashboard, discrepancy or report-card RPCs as appropriate.
+- The scan is limited to current repository HTML sources. It cannot prove that no older cached PWA, bookmarked legacy page, third-party integration or external client still calls the old RPCs.
+
+**Disposition:** keep the legacy RPC grants unchanged for now. Revoking authenticated EXECUTE based only on current repository source could break an older cached/offline client. Before any retirement, establish cache expiry/update coverage and run a controlled compatibility check. No grants were revoked.
+
+### Class assignment assignee role boundary
+
+The live `staff_class_assignment_create_v1` function restricts the caller to proprietor/administrator and requires the assignee to have an active staff profile, but it does not constrain the assignee's staff role. The live active staff-role inventory currently contains proprietor and teacher profiles only; current/scheduled class assignments are held by those two roles. There are no active finance or administrator staff profiles in the current inventory.
+
+**Disposition:** no production change made. The role policy for future assignees (teacher-only versus teacher plus proprietor/administrator) should be made explicit before tightening the function. This is a defence-in-depth follow-up, not a currently observed assignment to a finance account.
+
+### Current client inventory conclusion
+
+The current source tree has no legacy non-gate manual attendance RPC callers. This materially reduces the likelihood of an active first-party client depending on those legacy entry points, but does not establish that every deployed/cached client has been retired.
