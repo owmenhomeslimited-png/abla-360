@@ -44,7 +44,7 @@ Inspected the main attendance, gate, QR, station and class-assignment function p
 - Attendance settings and station registration are leadership-only and validate times, grace periods and station names.
 - Class assignment creation/revocation/list operations are leadership-restricted and validate effective dates, overlap and revocation reason.
 
-**Follow-up finding:** older non-gate manual attendance RPCs allow active proprietor/administrator/teacher roles but do not check station-operator assignment. The newer gate-specific RPCs do. This may be intentional for general manual attendance, but the UI call paths should be confirmed before retiring or restricting the legacy RPCs. No grant was revoked.
+**Follow-up finding:** older non-gate manual attendance RPCs allow active proprietor/administrator/teacher roles but do not check station-operator assignment. The newer gate-specific RPCs do. The live `ABLA_360_Gate_Attendance.html` page calls the station-bound `staff_attendance_check_in_manual_gate_v1`, `staff_attendance_check_in_qr`, `staff_attendance_check_out_manual_gate_v1` and `staff_attendance_check_out_qr` RPCs; `ABLA_360_Classroom_Attendance.html` calls the class-assignment-bound roster/confirmation RPCs. The reviewed current pages do not call the older non-gate manual RPCs. Keep them for compatibility until all possible clients are searched, then consider retiring their EXECUTE grants in a separately tested change. No grant was revoked.
 
 ### Finance and accounting entry controls
 
