@@ -120,3 +120,11 @@ The repository is currently public. The recovery branch and draft PR expose deta
 - [ ] Establish and document the forward migration workflow.
 
 **This branch is a recovery work area. It must not be merged into `main` until the schema export, reconstruction review and isolated rebuild validation are complete.**
+
+
+## Historical feature-PR patch inspection — 2026-12-27
+
+- Inspected the merged GitHub pull-request file lists for the original feature work: PRs #10 and #11 (Live Desk), #13–#16 and #18–#19 (curriculum/timetable), and #20 (lesson planning).
+- These PR patches contain application HTML/service-worker changes, but no `supabase/migrations/*.sql` files. Therefore, the original feature PRs do not provide the missing migration SQL as merged patch content.
+- This narrows the likely source gap: the features were merged into the app without their corresponding migration source being preserved in those PRs. Live production schema and Supabase's 36-entry migration history remain evidence of deployed state, but neither recovers the exact SQL text.
+- No PR was merged, no migration was run, and no production data or schema was changed.
