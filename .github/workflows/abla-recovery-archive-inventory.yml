@@ -50,12 +50,14 @@ jobs:
           test -n "${ABLA_BACKUP_PASSPHRASE:-}" || { echo "Backup passphrase secret is missing."; exit 1; }
           work="$(mktemp -d)"
           cleanup() {
-            rm -rf "$work" encrypted-backup
+            rm -rf "$work" "$GITHUB_WORKSPACE/encrypted-backup"
             unset ABLA_BACKUP_PASSPHRASE
           }
           trap cleanup EXIT
 
-          cd encrypted-backup
+          backup_dir="$GITHUB_WORKSPACE/encrypted-backup/abla-360-encrypted-database-backup"
+          test -d "$backup_dir" || { echo "Downloaded artifact folder was not found."; exit 1; }
+          cd "$backup_dir"
           sha256sum -c SHA256SUMS.txt
           mkdir -p "$work/plain"
           for encrypted in roles.sql.enc schema.sql.enc data.sql.enc declarative-schema.tar.gz.enc; do
