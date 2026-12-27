@@ -172,3 +172,31 @@ A fresh catalogue query was run against production using SELECT-only metadata re
 - The finance dependency query confirms self-references in `chart_of_accounts` (parent-account hierarchy) and `journal_entries` (reversal-of-journal relation), alongside `journal_lines` linking journal entries to chart accounts. The exact data-only dump warnings still require validation against decrypted dump content in the isolated rehearsal; do not assume a simple single-pass import will succeed.
 
 The restore test remains blocked on controlled access to decrypt the existing encrypted artifact and a disposable Supabase-compatible environment. No production SQL writes, migration repairs, resets, or restores were performed.
+
+
+## Restore-scope and live security-advisor review — 2026-12-27
+
+### Supabase Auth dependency check (SELECT-only)
+
+- The live project has 4 Auth users.
+- There are 67 foreign-key columns referencing `auth.users`; 28 of those columns are NOT NULL and 39 are nullable.
+- The standard Supabase CLI database dump explicitly excludes managed `auth`, `storage`, and extension schemas. Therefore the encrypted SQL artifact is **not a complete identity-and-storage backup**. A schema/data restore into a new local Supabase stack will not automatically recreate the four Auth identities, sessions, identities, or Storage objects. The restore rehearsal must label these as out-of-scope unless a separately authorised and secured Auth/Storage export is obtained. Do not create dummy users and claim a full recovery; any test-only identity mapping must be explicit and isolated.
+- Several application tables have NOT NULL references to `auth.users` (including staff, guardian, finance and audit-related records). The 4 Auth identities must be recreated or mapped consistently before those rows can be restored with foreign-key integrity. This is a hard blocker for declaring a complete point-in-time recovery from the current artifact alone.
+
+### Current Supabase CLI restore guidance
+
+- Reviewed the current Supabase changelog and CLI v3 documentation. CLI v3 is local by default for database commands; hosted targets require explicit `--remote`. Keep restore rehearsals on a local Supabase stack and never point a restore command at the production URL.
+- Supabase documentation confirms `db dump` excludes managed Auth/Storage and extension schemas by design, and warns that default privileges on a new target can be broader than the source. Restore rehearsal must therefore explicitly handle target default privileges before applying the schema, and verify grants/RLS after restore.
+- Supabase local stack requires a container runtime. GitHub-hosted runners can be considered for ephemeral validation, but the workflow must be pinned/reviewed, use only the backup decryption secret, and never receive `ABLA_DB_URL`.
+
+### Supabase project advisor snapshot (read-only)
+
+The project issue/advisor checks completed for security, performance and health. Warning-level findings returned:
+
+- Leaked password protection disabled: 1 finding.
+- Authenticated users can execute SECURITY DEFINER functions: 75 findings. These may be intentionally role-guarded, so each function must be reviewed for internal authorization checks before any grant is changed.
+- Multiple permissive RLS policies: 21 findings. These can be intentional OR-combined access rules; do not consolidate them without checking policy semantics.
+
+The all-severity report also identified informational performance findings including unindexed foreign keys (95) and unused indexes (30). These are review candidates, not automatic deletion or DDL tasks. No advisor findings were auto-remediated.
+
+No production writes, policy changes, password-setting changes, grants, migrations, resets, or data changes were performed during this review.
