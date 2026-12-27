@@ -1,3 +1,4 @@
+// Browser access is restricted to the ABLA GitHub Pages production origin.
 export const ABLA_ALLOWED_ORIGINS = new Set([
   "https://owmenhomeslimited-png.github.io",
 ]);
