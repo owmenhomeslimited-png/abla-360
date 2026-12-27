@@ -151,3 +151,11 @@ The repository is currently public. The recovery branch and draft PR expose deta
 - On a GitHub-hosted ephemeral runner it verifies the encrypted-file checksums, decrypts the four payloads into a restrictive temporary directory, validates the declarative archive, reports only pass/fail and file sizes, and deletes plaintext during cleanup.
 - This is an inspection gate, not a restore test. A successful run will prove the retained artifact can be decrypted with the configured secret; it will not prove that schema/data restore succeeds.
 - The workflow has been committed to the recovery branch but has not been run. Manual dispatch is not exposed by the available GitHub connection, so an authorised repository user must trigger it in GitHub Actions. Do not paste the passphrase into chat.
+
+
+## Workflow-dispatch prerequisite and review PR — 2026-12-27
+
+- GitHub requires a `workflow_dispatch` workflow file to exist on the repository's default branch before it can be manually triggered. The recovery-branch copy alone is not triggerable.
+- Created a separate one-file draft PR #110 from `ops/backup-inspection-workflow` to `main`: https://github.com/owmenhomeslimited-png/abla-360/pull/110.
+- PR #110 contains only the guarded inspection workflow. It is deliberately separate from the larger recovery PR #109 and remains unmerged pending review. Do not claim the workflow has run.
+- If PR #110 is reviewed and merged, the authorised user can dispatch the workflow from the Actions tab, select the recovery branch, and enter `INSPECT-ONLY`. No passphrase should be entered into chat.
