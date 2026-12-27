@@ -87,3 +87,18 @@ This inventory is a planning aid, not proof that the encrypted dump has been dec
 ### Supabase dump scope correction — 2026-12-27
 
 The current Supabase guide distinguishes managed schema definitions from their data: the schema dump excludes the managed `auth` and `storage` schemas, while the data dump includes rows from `auth.users` and Storage tables/metadata. The SQL backup does not include the binary contents of Storage objects. The restore rehearsal must verify Auth user rows against the local Supabase Auth schema and separately record that Storage file bodies are not restored. See https://supabase.com/docs/guides/self-hosting/restore-from-platform.
+
+
+## Guarded isolated restore workflow — 2026-12-27
+
+PR #110 added and merged the manual workflow to `main`:
+https://github.com/owmenhomeslimited-png/abla-360/pull/110
+
+Workflow: **ABLA 360 isolated restore rehearsal**  
+File: `.github/workflows/abla-backup-decrypt-inspection.yml`
+
+To run it, an authorised repository user opens GitHub Actions, selects **ABLA 360 isolated restore rehearsal**, chooses **Run workflow** on branch `main`, and enters the exact confirmation `RESTORE-ISOLATED`. The workflow uses the existing `ABLA_BACKUP_PASSPHRASE` repository secret; never paste the passphrase into chat or workflow inputs.
+
+The job downloads the verified artifact, checks hashes, decrypts it only on an ephemeral runner, starts a disposable local Supabase stack, restores roles/schema/data, and checks foreign-key orphan references. It uses no production database URL or credentials, uploads no plaintext, and reports only aggregate counts. It cleans up temporary plaintext and the local stack on exit.
+
+**Status: workflow merged, not yet dispatched, and no restore has yet been declared successful.** A successful SQL restore will still not restore the binary contents of Storage objects, which are not included in this SQL artifact. Auth user rows and Storage metadata are included in the data dump and are checked during the rehearsal.
