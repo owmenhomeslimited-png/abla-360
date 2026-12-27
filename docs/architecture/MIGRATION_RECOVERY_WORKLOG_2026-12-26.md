@@ -142,3 +142,12 @@ The repository is currently public. The recovery branch and draft PR expose deta
 - Do not use a public pull-request workflow to decrypt the backup. The backup passphrase must only be available to trusted, reviewed workflow code on the protected default branch or to a private controlled runner.
 - A restore rehearsal must run against a disposable local PostgreSQL/Supabase-compatible instance, never the production project. The rehearsal must test role handling, schema restore, data restore, the circular foreign-key warnings for `chart_of_accounts` and `journal_entries`, and post-restore integrity checks. Supabase-managed Auth and Storage are outside the current dump scope.
 - No automated restore workflow has been executed or declared successful. The encrypted artifact remains the only verified backup deliverable until a restore rehearsal passes.
+
+
+## Isolated encrypted-backup inspection workflow added — 2026-12-27
+
+- Added `.github/workflows/abla-backup-decrypt-inspection.yml` on the recovery branch. It is manual-only and guarded to the named recovery branch plus the exact `INSPECT-ONLY` confirmation input.
+- The workflow downloads only the previously verified encrypted artifact (run `52008178689`, artifact `17936663236`) and uses only the separate `ABLA_BACKUP_PASSPHRASE` secret. It does not use `ABLA_DB_URL`, connect to Supabase, execute SQL, alter migration history, or upload decrypted files.
+- On a GitHub-hosted ephemeral runner it verifies the encrypted-file checksums, decrypts the four payloads into a restrictive temporary directory, validates the declarative archive, reports only pass/fail and file sizes, and deletes plaintext during cleanup.
+- This is an inspection gate, not a restore test. A successful run will prove the retained artifact can be decrypted with the configured secret; it will not prove that schema/data restore succeeds.
+- The workflow has been committed to the recovery branch but has not been run. Manual dispatch is not exposed by the available GitHub connection, so an authorised repository user must trigger it in GitHub Actions. Do not paste the passphrase into chat.
