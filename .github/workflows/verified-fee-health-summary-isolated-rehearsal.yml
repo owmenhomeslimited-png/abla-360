@@ -29,13 +29,13 @@ jobs:
           repository: owmenhomeslimited-png/abla-360
           run-id: 52008178689
           artifact-ids: 17936663236
-          github-token: \${{ secrets.GITHUB_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
           path: encrypted-backup
 
       - name: Restore backup and test verified fee-health view in disposable Supabase
         shell: bash
         env:
-          ABLA_BACKUP_PASSPHRASE: \${{ secrets.ABLA_BACKUP_PASSPHRASE }}
+          ABLA_BACKUP_PASSPHRASE: ${{ secrets.ABLA_BACKUP_PASSPHRASE }}
         run: |
           set -euo pipefail
           umask 077
@@ -50,7 +50,7 @@ jobs:
           }
           trap cleanup EXIT
 
-          test -n "\${ABLA_BACKUP_PASSPHRASE:-}" || { echo "Backup passphrase secret is missing."; exit 1; }
+          test -n "${ABLA_BACKUP_PASSPHRASE:-}" || { echo "Backup passphrase secret is missing."; exit 1; }
           backup_dir="$GITHUB_WORKSPACE/encrypted-backup/abla-360-encrypted-database-backup"
           test -s "$backup_dir/SHA256SUMS.txt"
           cd "$backup_dir"
@@ -59,7 +59,7 @@ jobs:
           for encrypted in roles.sql.enc schema.sql.enc data.sql.enc; do
             test -s "$encrypted"
             openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 \\
-              -in "$encrypted" -out "$work/plain/\${encrypted%.enc}" \\
+              -in "$encrypted" -out "$work/plain/${encrypted%.enc}" \\
               -pass env:ABLA_BACKUP_PASSPHRASE
           done
 
