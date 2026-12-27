@@ -44,7 +44,7 @@ jobs:
             rate_limit_anonymous_users,
             smtp_max_frequency
           }' "$RUNNER_TEMP/auth-config.json" > "$RUNNER_TEMP/safe-auth-settings.json"
-          echo "Selected Auth settings: $(jq -c . \"$RUNNER_TEMP/safe-auth-settings.json\")"
+          echo "Selected Auth settings: $(jq -c . "$RUNNER_TEMP/safe-auth-settings.json")"
           {
             echo "## ABLA 360 Auth settings (read-only)"
             echo
