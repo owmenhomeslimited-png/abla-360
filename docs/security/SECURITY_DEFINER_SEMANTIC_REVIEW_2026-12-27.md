@@ -85,6 +85,17 @@ No direct caller-scope bypass was identified in these additional inspected funct
 - `staff_class_assignment_create_v1`: caller is proprietor/administrator-only and assignee must have an active staff profile. It does not itself restrict the assignee's role to teacher/leadership; confirm whether finance staff should ever be assignable to a teaching class. No change made.
 
 
+
+## Current Supabase Advisor disposition
+
+The live advisor was re-read after deployment on 2026-12-27:
+
+- Security: 20 RLS-enabled tables without policies (INFO); 75 authenticated-executable SECURITY DEFINER functions in the exposed public schema (WARN); leaked-password protection disabled (WARN).
+- Performance: 95 unindexed foreign keys (INFO); 30 unused indexes (INFO); 21 tables with multiple permissive policies (WARN).
+- Health: no findings.
+
+The direct catalogue query counts 76 authenticated-executable SECURITY DEFINER functions across `public` and `abla_private`; the extra function is in the non-exposed private schema, which explains the advisor's 75 public-schema count. The 20 no-policy tables were checked separately: no direct `anon` or `authenticated` table grants were found. Do not add blanket policies or revoke RPC grants simply to clear the advisor. Performance findings require workload-specific review; do not drop indexes or rewrite policies without query plans and tests.
+
 ## Disposition
 
 - No confirmed authenticated caller-scope bypass was identified in the inspected function groups.
