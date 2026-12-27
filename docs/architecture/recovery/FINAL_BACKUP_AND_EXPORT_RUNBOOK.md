@@ -156,3 +156,23 @@ This workflow decrypts only the declarative archive on an ephemeral runner, vali
 
 The declarative export is a current-state snapshot, not recovered historical migration source. The 21 missing historical migration files remain unrecovered. Do not recreate them as if they were originals, rewrite the production migration register, or run migration repair, db push or reset against production. The Ghana curriculum seed data must be sourced from verified backup rows or another trusted source, never guessed.
 
+## Declarative baseline isolated rehearsal — PASS (2026-12-27)
+
+The guarded current-state baseline rehearsal has now completed successfully.
+
+- Workflow: **ABLA 360 declarative baseline isolated rehearsal**
+- Run: [#2](https://github.com/owmenhomeslimited-png/abla-360/actions/workflows/abla-declarative-baseline-rehearsal.yml) on `recovery/live-schema-baseline-2026-12-26`
+- Commit: `904499c8608cd9f198b2e868f30149179b752a56`
+- Duration: 2m 31s
+- Encrypted backup checksum verification: PASS.
+- Declarative archive decryption and safe extraction: PASS; 250 archive members and 237 schema files.
+- Baseline generation with destructive-change guard: PASS; exactly one generated migration (1,842,006 bytes).
+- Disposable local Supabase stack startup and clean-install migration application: PASS.
+- Aggregate application counts: 70 tables, 118 policies, 101 triggers, 132 functions and 25 views.
+- The table, policy and trigger counts match the independent isolated SQL restore rehearsal.
+- Production database connection: NONE. Production migration history changes: NONE. Plaintext artifact upload: NONE.
+- Temporary plaintext and the disposable local stack were removed by runner cleanup.
+
+The generated baseline migration was tested but not committed or applied to production. This result validates a clean-install current-state schema baseline in the tested local environment; it does not recover the missing historical migration SQL or prove production forward-migration compatibility. The 21 missing historical versions and four unverified filename/version mismatch candidates remain unresolved. Keep production migration history intact and do not run `db push`, `db reset` or `migration repair` against production.
+
+The workflow emitted a Node.js 20 deprecation warning for the pinned `actions/download-artifact` action being forced to Node.js 24 by GitHub. The run itself succeeded; track the action/runtime compatibility update separately rather than changing a passing recovery workflow without testing.
