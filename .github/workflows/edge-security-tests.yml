@@ -2,6 +2,7 @@ name: ABLA 360 Edge security unit tests
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "supabase/functions/**"
       - "tests/edge-security/**"
@@ -26,5 +27,7 @@ jobs:
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
+      - name: Type-check hardened Edge Function sources
+        run: deno check supabase/functions/staff-management/index.ts supabase/functions/lesson-plan-ai/index.ts
       - name: Run Edge security unit tests
         run: deno test tests/edge-security/cors_test.ts
