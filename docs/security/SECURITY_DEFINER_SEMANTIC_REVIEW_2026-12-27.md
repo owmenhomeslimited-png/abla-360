@@ -58,6 +58,24 @@ Inspected the caller guards and key validation paths for fee charging, accountin
 
 The largest accounting and notification function bodies still need deeper transaction-by-transaction review for ledger invariants, replay/idempotency, queue recovery and exception paths. This report does not certify every line of all 76 functions.
 
+
+### Additional financial, registration and timetable functions
+
+A further read-only pass inspected these functions:
+
+- `activate_financial_commencement_date`: proprietor-only; validates a date and prevents changing an activated commencement date once journal entries exist.
+- `set_current_academic_term`: proprietor/administrator-only; requires an existing active term and updates the current-term flag.
+- `record_fee_charge_adjustment`: proprietor/administrator-only; requires non-zero amount and a reason of at least five characters, locks the target charge and records the authoriser.
+- `payment_reversal_total`: proprietor/administrator/finance-only; verifies the payment exists before returning its reversal total.
+- `link_parent_account`: proprietor/administrator-only; requires a verified Auth email or phone before linking a user to a guardian.
+- `staff_save_student_registration` and `staff_save_student_registration_two_parents`: proprietor/administrator-only; validate student/guardian payloads and maintain explicit guardian relationships.
+- QR credential issue, replacement, retrieval and revocation functions: proprietor/administrator-only; validate hash/encrypted payload lengths, active pupil status, and record revocation events.
+- Timetable access helpers: require active staff and a matching class/subject assignment, or proprietor/administrator leadership for combined-class views.
+- `staff_attendance_dashboard_summary_v1`: active authorised staff only; returns school-wide aggregate counts without pupil names.
+- `staff_attendance_discrepancy_report_v1`: proprietor/administrator-only; validates the reporting date range.
+
+No direct caller-scope bypass was identified in these additional inspected functions.
+
 ## Disposition
 
 - No confirmed authenticated caller-scope bypass was identified in the inspected function groups.
