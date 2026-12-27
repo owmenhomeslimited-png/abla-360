@@ -100,7 +100,7 @@ function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 async function refreshRecords(){const today=localDate();const [p,e,day]=await Promise.all([
 db.from('payments').select('receipt_number,payer_name,amount,payment_method,received_at,payment_purpose').order('received_at',{ascending:false}).limit(12),
 db.from('school_expenses').select('expense_date,category,description,payee,amount,payment_method,created_at').order('expense_date',{ascending:false}).limit(12),
-db.from('cashbook_running_balances').select('cash_received,cash_paid,net_movement').eq('journal_date',today)
+db.from('cashbook_running_balances').select('journal_entry_id,cash_received,cash_paid,net_movement').eq('journal_date',today)
 ]);
 if(p.error)throw p.error;if(e.error)throw e.error;if(day.error)throw day.error;
 const genuinePayments=(p.data||[]).filter(row=>!String(row.receipt_number||'').startsWith('ABLA-TEST-'));$('recentPayments').innerHTML='<h3 style="font-size:13px;color:var(--navy)">Recent genuine payments</h3>'+table(genuinePayments,[['Receipt','receipt_number'],['Payer','payer_name'],['Amount','amount',true],['Method','payment_method'],['Received','received_at']]);
