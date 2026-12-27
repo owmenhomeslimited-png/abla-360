@@ -5,6 +5,10 @@ Deno.test("allows the ABLA production Pages origin", () => {
   const req = new Request("https://example.test", { headers: { Origin: "https://owmenhomeslimited-png.github.io" } });
   assert(isAllowedOrigin(req));
   assertEquals(new Headers(corsHeaders(req)).get("Access-Control-Allow-Origin"), "https://owmenhomeslimited-png.github.io");
+  const allowedHeaders = new Headers(corsHeaders(req)).get("Access-Control-Allow-Headers") || "";
+  for (const header of ["authorization", "x-client-info", "apikey", "content-type", "x-retry-count", "traceparent", "tracestate", "baggage"]) {
+    assert(allowedHeaders.includes(header));
+  }
 });
 
 Deno.test("rejects an unrelated browser origin without reflecting it", () => {
