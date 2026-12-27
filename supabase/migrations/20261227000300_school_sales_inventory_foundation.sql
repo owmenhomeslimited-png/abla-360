@@ -90,7 +90,8 @@ create policy school_stock_movements_leadership_read on public.school_stock_move
 revoke all on public.school_products,public.school_sales,public.school_sale_items,public.school_stock_movements from anon;
 revoke insert,update,delete on public.school_sales,public.school_sale_items,public.school_stock_movements from authenticated;
 grant select,insert,update on public.school_products to authenticated;
-grant select on public.school_sales,public.school_sale_items,public.school_stock_movements to authenticated;
+grant select on public.school_sales,public.school_sale_items,public.school_stock_movements,public.school_inventory_summary,public.school_sales_daily_summary to authenticated;
+revoke delete on public.school_products from authenticated;
 grant usage,select on sequence public.school_sale_number_seq to authenticated;
 
 create or replace view public.school_inventory_summary with (security_invoker=true) as
@@ -152,6 +153,9 @@ begin
  if p_payment_method not in ('cash','mobile_money','bank') then raise exception 'Unsupported payment method'; end if;
  if jsonb_typeof(p_items)<>'array' or jsonb_array_length(p_items)=0 or jsonb_array_length(p_items)>50 then
   raise exception 'A sale must contain between 1 and 50 product lines';
+ end if;
+ if (select count(*) from jsonb_array_elements(p_items))<>(select count(distinct value->>'product_id') from jsonb_array_elements(p_items)) then
+  raise exception 'Each product may appear only once on a sale; combine its quantity into one line';
  end if;
  -- Lock product rows in deterministic order before validating stock.
  for v_item in select value from jsonb_array_elements(p_items) order by (value->>'product_id') loop
