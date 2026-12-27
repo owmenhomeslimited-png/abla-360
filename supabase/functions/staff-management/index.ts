@@ -78,9 +78,12 @@ Deno.serve(async (req: Request) => {
     const { data: createdProfile, error: upsertError } = await admin.from("staff_profiles").upsert({
       user_id: invited.user.id, full_name: fullName, role, is_active: true,
     }, { onConflict: "user_id" }).select("id").single();
-    if (upsertError) {
+    if (upsertError || !createdProfile) {
       await admin.auth.admin.deleteUser(invited.user.id);
       return reply(req,500, { error: "The staff profile could not be created. The invited account was cancelled." });
+    }
+    if (!await recordStaffAudit("staff_invited", createdProfile.id, { role, invitation_sent: true })) {
+      return reply(req,500, { error: "The invitation was sent, but its audit record could not be saved. Contact the proprietor before making further changes." });
     }
     return reply(req,200, { message: "Invitation sent. The staff member must use the email invitation to set up access.", invited: true });
   }
@@ -99,10 +102,16 @@ Deno.serve(async (req: Request) => {
       if (authResult.user.email_confirmed_at) return reply(req,400, { error: "This email is already confirmed. Use Send password reset instead." });
       const { error } = await admin.auth.resend({ type: "signup", email, options: { emailRedirectTo: redirectTo } });
       if (error) return reply(req,400, { error: error.message || "The invitation could not be resent." });
+      if (!await recordStaffAudit("staff_invitation_resent", target.id, { invitation_resent: true })) {
+        return reply(req,500, { error: "The invitation email was sent, but its audit record could not be saved. Contact the proprietor." });
+      }
       return reply(req,200, { message: "A fresh account invitation has been sent to the staff member's registered email address." });
     }
     const { error } = await admin.auth.resetPasswordForEmail(email, { redirectTo });
     if (error) return reply(req,400, { error: error.message || "The password reset email could not be sent." });
+    if (!await recordStaffAudit("staff_password_reset_requested", target.id, { password_reset_email_sent: true })) {
+      return reply(req,500, { error: "The password reset email was sent, but its audit record could not be saved. Contact the proprietor." });
+    }
     return reply(req,200, { message: "A secure password reset link has been sent to the staff member's registered email address." });
   }
 
@@ -119,9 +128,10 @@ Deno.serve(async (req: Request) => {
       if (typeof payload.is_active !== "boolean") return reply(req,400, { error: "Invalid account status." });
       changes.is_active = payload.is_active;
     }
-    const { data: target, error: targetError } = await admin.from("staff_profiles").select("id,user_id,role").eq("id", payload.staff_id).maybeSingle();
+    const { data: target, error: targetError } = await admin.from("staff_profiles").select("id,user_id,role,is_active").eq("id", payload.staff_id).maybeSingle();
     if (targetError || !target) return reply(req,404, { error: "Staff account not found." });
     if (target.role === "proprietor") return reply(req,403, { error: "The proprietor account is protected." });
+    let emailChanged = false;
     let emailChanged = false;
     if (payload.email !== undefined) {
       const { data: currentAuth, error: currentAuthError } = await admin.auth.admin.getUserById(target.user_id);
@@ -129,11 +139,24 @@ Deno.serve(async (req: Request) => {
       if ((currentAuth.user.email || "").toLowerCase() !== email) {
         const { error: emailError } = await admin.auth.admin.updateUserById(target.user_id, { email });
         if (emailError) return reply(req,400, { error: emailError.message || "The authentication email could not be updated." });
+        emailChanged = true;
       }
     }
     if (Object.keys(changes).length) {
       const { error } = await admin.from("staff_profiles").update(changes).eq("id", payload.staff_id);
       if (error) return reply(req,500, { error: "Staff access could not be updated." });
+    }
+    const changedFields = [...Object.keys(changes), ...(emailChanged ? ["email"] : [])];
+    if (changedFields.length) {
+      const auditSaved = await recordStaffAudit("staff_access_updated", target.id, {
+        changed_fields: changedFields,
+        role_before: target.role,
+        role_after: changes.role ?? target.role,
+        is_active_before: target.is_active,
+        is_active_after: changes.is_active ?? target.is_active,
+        email_changed: emailChanged,
+      });
+      if (!auditSaved) return reply(req,500, { error: "Staff access was updated, but its audit record could not be saved. Contact the proprietor." });
     }
     return reply(req,200, { message: payload.email !== undefined ? "Authentication email updated. The existing staff profile and role were preserved." : "Staff access updated." });
   }
