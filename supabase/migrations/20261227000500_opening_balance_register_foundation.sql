@@ -110,7 +110,7 @@ begin
   raise exception 'An open accounting year covering the opening-balance date must exist first';
  end if;
 
- v_reference := 'OB-' || to_char(p_as_of_date,'YYYYMMDD') || '-' ||
+ v_reference := 'OB-' || pg_catalog.to_char(p_as_of_date,'YYYYMMDD') || '-' ||
                 upper(substr(replace(gen_random_uuid()::text,'-',''),1,8));
 
  insert into public.accounting_opening_balance_batches(
@@ -151,7 +151,7 @@ begin
  if p_batch_id is null or p_account_id is null
     or p_description is null or length(btrim(p_description)) not between 3 and 300
     or p_evidence_reference is null or length(btrim(p_evidence_reference)) not between 2 and 160
-    or p_source_type not in ('cash_count','bank_statement','mobile_money_statement','parent_fee_ledger',
+    or p_source_type is null or p_source_type not in ('cash_count','bank_statement','mobile_money_statement','parent_fee_ledger',
       'supplier_statement','inventory_count','asset_register','loan_statement','other')
     or p_debit is null or p_credit is null or p_debit < 0 or p_credit < 0
     or not ((p_debit > 0 and p_credit = 0) or (p_credit > 0 and p_debit = 0)) then
