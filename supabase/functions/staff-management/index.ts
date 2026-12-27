@@ -132,7 +132,6 @@ Deno.serve(async (req: Request) => {
     if (targetError || !target) return reply(req,404, { error: "Staff account not found." });
     if (target.role === "proprietor") return reply(req,403, { error: "The proprietor account is protected." });
     let emailChanged = false;
-    let emailChanged = false;
     if (payload.email !== undefined) {
       const { data: currentAuth, error: currentAuthError } = await admin.auth.admin.getUserById(target.user_id);
       if (currentAuthError || !currentAuth?.user) return reply(req,404, { error: "The linked authentication account could not be found." });
