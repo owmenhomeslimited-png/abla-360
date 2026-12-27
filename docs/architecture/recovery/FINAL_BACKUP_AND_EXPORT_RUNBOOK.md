@@ -69,3 +69,16 @@ Keep all 36 existing production migration-history records intact until a fully r
 ## Repository confidentiality
 
 The GitHub repository is currently public. The recovery branch and draft PR expose detailed schema, RLS policies, grants, database function definitions and Edge Function source. They do not include pupil row data or credentials, but they disclose internal application architecture. Do not commit decrypted dumps, student/guardian records, database passwords, service-role keys or backup passphrases. Review repository visibility and the recovery PR contents before further publication.
+
+
+## Fresh platform inventory for restore planning — 2026-12-27
+
+A fresh read-only inspection of the live project confirmed the following restore-relevant facts:
+
+- PostgreSQL is 17.12 and the project remains `ACTIVE_HEALTHY`.
+- The inspected application schemas contain 70 tables: 61 in `public` and 9 in `abla_private`.
+- Five extensions are currently installed: `pg_stat_statements` 1.11, `supabase_vault` 0.3.2, `pgcrypto` 1.3, `plpgsql` 1.0 and `uuid-ossp` 1.1.
+- Application foreign keys reference Supabase-managed `auth.users`. A plain PostgreSQL test database without the Supabase Auth schema cannot provide a faithful application restore. Prefer a disposable Supabase local stack or explicitly label any Auth stubs as a limited SQL rehearsal, not a full restore.
+- The live migration register still reports 36 entries. This inspection was read-only; no production DDL or data was changed.
+
+This inventory is a planning aid, not proof that the encrypted dump has been decrypted or restored. The installed-extension list is not the same as every extension available on the Supabase platform; the isolated environment must create only the extensions actually required by the dump and supported by its runtime.
