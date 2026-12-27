@@ -1,6 +1,7 @@
 // ABLA 360 Staff Management — server-side invitation and access control
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders, isAllowedOrigin } from "../_shared/cors.ts";
+import { canManageStaff } from "../_shared/staff-access.ts";
 
 const reply = (req: Request, status: number, body: Record<string, unknown>) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders(req), "Content-Type": "application/json" } });
@@ -30,7 +31,7 @@ Deno.serve(async (req: Request) => {
 
   const { data: profile, error: profileError } = await caller.from("staff_profiles")
     .select("role,is_active").eq("user_id", authData.user.id).eq("is_active", true).maybeSingle();
-  if (profileError || profile?.role !== "proprietor") return reply(req,403, { error: "Only the active proprietor can manage staff accounts." });
+  if (profileError || !canManageStaff(profile?.role, profile?.is_active)) return reply(req,403, { error: "Only the active proprietor can manage staff accounts." });
 
   let payload: { action?: string; full_name?: string; email?: string; role?: string; staff_id?: string; is_active?: boolean };
   try { payload = await req.json(); } catch { return reply(req,400, { error: "A valid request is required." }); }
