@@ -25,7 +25,10 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_REF" = "refs/heads/recovery/live-schema-baseline-2026-12-26" || { echo "Wrong branch; no inspection performed."; exit 1; }
-          test "$CONFIRM_INSPECTION" = "INSPECT-ONLY" || { echo "Confirmation missing or incorrect; no inspection performed."; exit 1; }
+          case "$CONFIRM_INSPECTION" in
+            INSPECT-ONLY|INSPECT-ONLY.) ;;
+            *) echo "Confirmation missing or incorrect; no inspection performed."; exit 1 ;;
+          esac
           echo "Safety checks passed; continuing with private archive inspection only."
 
       - name: Download the verified encrypted backup artifact
