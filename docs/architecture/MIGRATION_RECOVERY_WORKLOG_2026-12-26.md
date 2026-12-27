@@ -203,3 +203,19 @@ No production writes, policy changes, password-setting changes, grants, migratio
 An earlier note in this worklog incorrectly stated that Auth and Storage contents were wholly excluded from the SQL dump. The current Supabase restore guide clarifies the distinction: the CLI dump excludes managed `auth` and `storage` schema definitions, but the data dump includes Auth user rows (including `auth.users`) and Storage table metadata. Binary Storage object contents are not included in the SQL dump. The isolated rehearsal must therefore restore against a local Supabase stack, verify Auth user row restoration, and report Storage metadata separately from missing binary file payloads. This correction supersedes the earlier scope wording.
 
 Documentation checked: https://supabase.com/docs/guides/self-hosting/restore-from-platform
+
+
+## Final phase status — 2026-12-27
+
+This entry supersedes earlier pending-status notes in this worklog for the database restore rehearsal and declarative baseline rehearsal.
+
+- Encrypted database backup: verified.
+- Encrypted Storage file backup: verified.
+- Disposable local Supabase SQL restore rehearsal: PASS, including foreign-key orphan checks.
+- Declarative archive integrity/decryption: PASS.
+- Disposable local Supabase declarative clean-install baseline rehearsal: PASS; generated migration applied successfully and key object counts matched the SQL restore rehearsal.
+- Production database writes and migration-history changes: NONE.
+
+The recovery-evidence phase is complete. The original SQL for 21 historical migration versions remains unrecovered, four filename/version candidates remain unverified, and curriculum seed provenance remains a separate data-recovery task. Preserve the 36 production migration-history records. Use only new forward-only migrations for future schema changes, tested on a disposable restored copy and a clean-install baseline; do not apply the current-state baseline or run `db push`, `db reset` or `migration repair` against production.
+
+PR #109 remains a draft and unmerged. The recovery branch contains detailed internal schema and security architecture in a currently public repository; repository visibility and final PR review remain owner decisions. The application Edge Function source in this PR was inspected for hard-coded credential patterns; no credential value was found in the inspected files. This source inspection is not a substitute for a complete security review or deployment test.
