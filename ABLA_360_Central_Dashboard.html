@@ -203,7 +203,7 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.13),transpare
   <div class="connection-state"><span class="connection-dot" id="connection-dot"></span><span id="connection-label">Checking server connection…</span></div>
   <span class="connection-detail" id="connection-last">Last successful connection: Not recorded on this device</span>
  </section>
- <div class="section-head"><div><h2>School at a glance</h2><p id="dashboardContext">Secure, live summaries from authorised school records.</p></div><span class="subtle-link">COMMAND CENTRE</span></div>
+ <div class="section-head"><div><h2>School at a glance</h2><p id="dashboardContext">Secure, live summaries from authorised school records.</p></div><a class="subtle-link" href="#command-centre-operations" aria-label="Open Command Centre operations">OPEN COMMAND CENTRE ↓</a></div>
  <section class="metrics" aria-label="School performance indicators">
   <article class="metric"><div class="metric-top"><span class="metric-label">Active pupils</span><span class="metric-icon">♙</span></div><div class="metric-value" id="overviewPupils">Sign in required</div><div class="metric-note" id="overviewPupilsNote">Authorised school register</div></article>
   <article class="metric"><div class="metric-top"><span class="metric-label">Teaching confirmations</span><span class="metric-icon">✓</span></div><div class="metric-value" id="overviewTeaching">Sign in required</div><div class="metric-note" id="overviewTeachingNote">Approved and awaiting review</div></article>
@@ -212,7 +212,7 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.13),transpare
  </section>
 
  <div class="section-head"><div><h2>Today's operations</h2><p>A practical view of what is happening and what needs attention.</p></div></div>
- <section class="command-grid">
+ <section class="command-grid" id="command-centre-operations" tabindex="-1">
   <div class="panel"><div class="panel-title"><h3>Operations overview</h3><span id="roleLabel">STAFF WORKSPACE</span></div>
    <div class="operation-list">
     <a class="operation-row" href="./ABLA_360_Gate_Attendance.html"><span class="operation-symbol">◷</span><span><strong>Pupil attendance</strong><small id="attendanceStatus">Sign in to view today's verified attendance summary.</small></span><span class="operation-arrow">›</span></a>
@@ -300,12 +300,18 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.13),transpare
  const schedule=(event)=>{const root=$('scheduleList');const item=document.createElement('div');item.className='schedule-item';const date=new Date(event.starts_at);const dateBox=document.createElement('span');dateBox.className='schedule-date';const day=document.createElement('b');day.textContent=new Intl.DateTimeFormat('en-GB',{day:'2-digit'}).format(date);const month=document.createElement('small');month.textContent=new Intl.DateTimeFormat('en-GB',{month:'short'}).format(date);dateBox.append(day,month);const copy=document.createElement('span');copy.className='schedule-copy';const title=document.createElement('strong');title.textContent=event.title||'School event';const meta=document.createElement('small');meta.textContent=(event.all_day?'All day':timeLabel(event.starts_at))+(event.venue?' · '+event.venue:'');copy.append(title,meta);item.append(dateBox,copy);root.append(item);};
  const db=window.supabase?.createClient('https://ffpxqqwtxfffmvmacweo.supabase.co','sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og');
  if(!db){set('dashboardContext','Secure data connection unavailable');return;}
- db.auth.getSession().then(async({data,error})=>{
-  if(error||!data?.session){set('dashboardContext','Please sign in through an ABLA 360 staff module to view authorised school information.');set('overviewPupils','Sign in required');set('overviewTeaching','Sign in required');set('overviewEvents','Sign in required');$('attentionList').textContent='Sign in to view authorised pending items.';$('scheduleList').textContent='Sign in to view the school schedule.';return;}
+ let dashboardRefreshing=false;
+ async function refreshDashboard(){
+  if(dashboardRefreshing||document.visibilityState==='hidden')return;
+  dashboardRefreshing=true;
+  try{
+   const {data,error}=await db.auth.getSession();
+  if(error||!data?.session){$('financeMetric').hidden=true;set('overviewOutstanding','Sign in required');set('dashboardContext','Please sign in through an ABLA 360 staff module to view authorised school information.');set('overviewPupils','Sign in required');set('overviewTeaching','Sign in required');set('overviewEvents','Sign in required');$('attentionList').textContent='Sign in to view authorised pending items.';$('scheduleList').textContent='Sign in to view the school schedule.';return;}
   try{
    const {data:profile,error:profileError}=await db.from('staff_profiles').select('full_name,role,is_active').eq('user_id',data.session.user.id).maybeSingle();
-   if(profileError||!profile||!profile.is_active){set('dashboardContext','Your staff access could not be verified. Please contact the school administrator.');return;}
+   if(profileError||!profile||!profile.is_active){$('financeMetric').hidden=true;set('overviewOutstanding','Unavailable');set('dashboardContext','Your staff access could not be verified. Please contact the school administrator.');return;}
    const role=String(profile.role||'staff').toLowerCase();
+   $('financeMetric').hidden=!['proprietor','administrator','finance'].includes(role);
    $('roleLabel').textContent=role.toUpperCase()+' WORKSPACE';
    set('dashboardContext','Signed in as '+(profile.full_name||'authorised staff')+' · '+role+' access');
    const [pupils,approved,pending,events,attendanceSummary]=await Promise.all([
@@ -366,7 +372,12 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.13),transpare
     }catch(e){$('termSummary').textContent='Academic term details are unavailable for this account.';}
    }else{$('termSummary').textContent='Current academic term details are restricted to leadership and finance roles.';}
   }catch(e){set('dashboardContext','Some dashboard information could not be loaded. Please refresh or contact the administrator.');}
- });
+  }finally{dashboardRefreshing=false;}
+ }
+ refreshDashboard();
+ window.setInterval(refreshDashboard,60000);
+ window.addEventListener('focus',refreshDashboard);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshDashboard();});
 })();;
 </script>
 <script>
