@@ -68,7 +68,7 @@ The following 21 migration versions are recorded in Supabase but have no exact m
 - Encrypted artifact: `abla-360-encrypted-database-backup` (artifact ID `17936663236`, 2,550,775 bytes; expiry 2027-01-02 21:45:37 UTC).
 - Contents: `roles.sql.enc`, `schema.sql.enc`, `data.sql.enc`, `declarative-schema.tar.gz.enc`, and `SHA256SUMS.txt`. Plaintext dump files were removed from the GitHub runner workspace after encryption.
 - The backup is encrypted with the repository secret `ABLA_BACKUP_PASSPHRASE`; retain that passphrase separately and securely. The artifact must be downloaded before expiry and stored in a second secure location.
-- Scope limitation: Supabase-managed Auth and Storage content are not included by these database dump commands. This is a database backup, not a complete Supabase project backup.
+- Scope limitation (clarified 2026-12-27): the standard CLI SQL dumps exclude the managed Auth and Storage schema definitions, but the data-only dump includes rows from `auth.users` and Storage tables/metadata. The SQL artifact does **not** contain the binary contents of Storage objects. A local Supabase stack must provide the managed schemas/services; Storage file payloads and other platform configuration require separate recovery arrangements.
 - Restore caution: `pg_dump` reported circular foreign-key constraints in `chart_of_accounts` and `journal_entries` for the data-only dump. A restore rehearsal must account for these constraints; no restore has been attempted.
 - The successful backup workflow only read/exported production data; it did not run migrations or alter school records.
 
@@ -79,7 +79,7 @@ The following 21 migration versions are recorded in Supabase but have no exact m
 - Encrypted files: `roles.sql.enc`, `schema.sql.enc`, `data.sql.enc`, `declarative-schema.tar.gz.enc`, plus `SHA256SUMS.txt`.
 - Downloaded ZIP SHA-256: `1e14bd38e2c48c5052a2078bb52fdac1ac70fcdb11d54258e2dddaf4f38dac37`, matching the digest reported by GitHub Actions. Each encrypted payload hash also matches the included manifest.
 - Data dump warnings: circular foreign-key constraints on `chart_of_accounts` and `journal_entries`; restore testing must explicitly handle these.
-- Scope limitation: Supabase-managed Auth and Storage contents are excluded.
+- Scope limitation: managed Auth/Storage schema definitions are excluded; `data.sql` includes Auth user rows and Storage metadata, but not binary Storage object contents.
 - Plaintext dump files were removed from the GitHub runner after encryption. No production database writes occurred.
 
 ## Repository visibility caution
@@ -140,7 +140,7 @@ The repository is currently public. The recovery branch and draft PR expose deta
 ## Restore-validation design decision
 
 - Do not use a public pull-request workflow to decrypt the backup. The backup passphrase must only be available to trusted, reviewed workflow code on the protected default branch or to a private controlled runner.
-- A restore rehearsal must run against a disposable local PostgreSQL/Supabase-compatible instance, never the production project. The rehearsal must test role handling, schema restore, data restore, the circular foreign-key warnings for `chart_of_accounts` and `journal_entries`, and post-restore integrity checks. Supabase-managed Auth and Storage are outside the current dump scope.
+- A restore rehearsal must run against a disposable local PostgreSQL/Supabase-compatible instance, never the production project. The rehearsal must test role handling, schema restore, data restore, the circular foreign-key warnings for `chart_of_accounts` and `journal_entries`, and post-restore integrity checks. Managed Auth/Storage schema definitions and Storage binary object contents are outside the SQL artifact; Auth user rows and Storage metadata are included in the data dump.
 - No automated restore workflow has been executed or declared successful. The encrypted artifact remains the only verified backup deliverable until a restore rehearsal passes.
 
 
@@ -180,13 +180,13 @@ The restore test remains blocked on controlled access to decrypt the existing en
 
 - The live project has 4 Auth users.
 - There are 67 foreign-key columns referencing `auth.users`; 28 of those columns are NOT NULL and 39 are nullable.
-- The standard Supabase CLI database dump explicitly excludes managed `auth`, `storage`, and extension schemas. Therefore the encrypted SQL artifact is **not a complete identity-and-storage backup**. A schema/data restore into a new local Supabase stack will not automatically recreate the four Auth identities, sessions, identities, or Storage objects. The restore rehearsal must label these as out-of-scope unless a separately authorised and secured Auth/Storage export is obtained. Do not create dummy users and claim a full recovery; any test-only identity mapping must be explicit and isolated.
-- Several application tables have NOT NULL references to `auth.users` (including staff, guardian, finance and audit-related records). The 4 Auth identities must be recreated or mapped consistently before those rows can be restored with foreign-key integrity. This is a hard blocker for declaring a complete point-in-time recovery from the current artifact alone.
+- Supabase CLI database dumps exclude managed Auth/Storage schema definitions, but the `--data-only` dump includes rows from `auth.users` and Storage tables/metadata. The local Supabase stack supplies the managed schemas/services, so the restore rehearsal should test whether the four Auth user rows and related data restore successfully. The SQL artifact does **not** include binary Storage object contents, so Storage files still need a separate backup/export. This remains a database restore rehearsal, not a complete Supabase project recovery.
+- Several application tables have NOT NULL references to `auth.users` (including staff, guardian, finance and audit-related records). The restore test must verify that the four Auth user rows are restored before declaring the application data relationship checks successful.
 
 ### Current Supabase CLI restore guidance
 
 - Reviewed the current Supabase changelog and CLI v3 documentation. CLI v3 is local by default for database commands; hosted targets require explicit `--remote`. Keep restore rehearsals on a local Supabase stack and never point a restore command at the production URL.
-- Supabase documentation confirms `db dump` excludes managed Auth/Storage and extension schemas by design, and warns that default privileges on a new target can be broader than the source. Restore rehearsal must therefore explicitly handle target default privileges before applying the schema, and verify grants/RLS after restore.
+- Supabase documentation confirms `db dump` excludes managed Auth/Storage schema definitions while the data dump includes Auth and Storage table data; binary Storage object payloads and platform settings need separate handling. The guide also warns that default privileges on a new target can be broader than the source. Restore rehearsal must therefore explicitly handle target default privileges before applying the schema, and verify grants/RLS after restore.
 - Supabase local stack requires a container runtime. GitHub-hosted runners can be considered for ephemeral validation, but the workflow must be pinned/reviewed, use only the backup decryption secret, and never receive `ABLA_DB_URL`.
 
 ### Supabase project advisor snapshot (read-only)
@@ -202,3 +202,10 @@ The all-severity report also identified informational performance findings inclu
 No production writes, policy changes, password-setting changes, grants, migrations, resets, or data changes were performed during this review.
 
 - A separate critical-severity advisor query completed for security, performance and health with **0 critical findings**; all three advisor categories reported complete. Warning-level items above remain open for careful review.
+
+
+### Correction to backup scope — 2026-12-27
+
+An earlier note in this worklog incorrectly stated that Auth and Storage contents were wholly excluded from the SQL dump. The current Supabase restore guide clarifies the distinction: the CLI dump excludes managed `auth` and `storage` schema definitions, but the data dump includes Auth user rows (including `auth.users`) and Storage table metadata. Binary Storage object contents are not included in the SQL dump. The isolated rehearsal must therefore restore against a local Supabase stack, verify Auth user row restoration, and report Storage metadata separately from missing binary file payloads. This correction supersedes the earlier scope wording.
+
+Documentation checked: https://supabase.com/docs/guides/self-hosting/restore-from-platform
