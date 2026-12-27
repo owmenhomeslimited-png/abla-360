@@ -32,7 +32,7 @@ BEGIN
  OR has_table_privilege('authenticated','public.school_stock_movements','DELETE') THEN
   RAISE EXCEPTION 'Sales and stock ledger must not allow direct authenticated writes';
  END IF;
- SELECT pg_get_functiondef('public.school_complete_sale(jsonb,text,text,text)'::regprocedure) INTO v_def;
+ SELECT pg_get_functiondef('public.school_complete_sale(jsonb,text,uuid,text,text)'::regprocedure) INTO v_def;
  IF v_def IS NULL OR position('Insufficient stock' in v_def)=0
  OR position('Each product may appear only once' in v_def)=0
  OR position('has_staff_role' in v_def)=0 THEN
