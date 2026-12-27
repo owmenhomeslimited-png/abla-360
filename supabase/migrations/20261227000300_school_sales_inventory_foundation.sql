@@ -105,14 +105,20 @@ left join public.school_stock_movements m on m.product_id=p.id
 group by p.id;
 
 create or replace view public.school_sales_daily_summary with (security_invoker=true) as
-select (s.sold_at at time zone 'Africa/Accra')::date as sale_date,
- count(distinct s.id)::bigint as sales_count,
- coalesce(sum(s.total_amount),0)::numeric(14,2) as sales_revenue,
- coalesce(sum(i.quantity*i.unit_cost),0)::numeric(14,2) as recorded_cost_of_goods
-from public.school_sales s
-left join public.school_sale_items i on i.sale_id=s.id
-where s.status='completed'
-group by (s.sold_at at time zone 'Africa/Accra')::date;
+with daily_sales as (
+ select (sold_at at time zone 'Africa/Accra')::date as sale_date,
+  count(*)::bigint as sales_count, sum(total_amount)::numeric(14,2) as sales_revenue
+ from public.school_sales where status='completed'
+ group by (sold_at at time zone 'Africa/Accra')::date
+), daily_costs as (
+ select (s.sold_at at time zone 'Africa/Accra')::date as sale_date,
+  sum(i.quantity*i.unit_cost)::numeric(14,2) as recorded_cost_of_goods
+ from public.school_sales s join public.school_sale_items i on i.sale_id=s.id
+ where s.status='completed'
+ group by (s.sold_at at time zone 'Africa/Accra')::date
+)
+select s.sale_date,s.sales_count,s.sales_revenue,coalesce(c.recorded_cost_of_goods,0)::numeric(14,2) as recorded_cost_of_goods
+from daily_sales s left join daily_costs c using(sale_date);
 
 grant select on public.school_sales,public.school_sale_items,public.school_stock_movements,public.school_inventory_summary,public.school_sales_daily_summary to authenticated;
 
