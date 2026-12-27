@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Download the verified encrypted backup artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           repository: owmenhomeslimited-png/abla-360
           run-id: 52008178689
@@ -163,9 +163,9 @@ jobs:
                 (array_agg(ta.attname ORDER BY k.ord))[1]
               INTO join_sql, simple_nulls, full_nulls, first_ref_col
               FROM unnest(fk.conkey, fk.confkey) WITH ORDINALITY AS k(src_attnum, ref_attnum, ord)
-              JOIN pg_attribute sa ON sa.attrelid = (fk.src_schema || '.' || fk.src_table)::regclass
+              JOIN pg_attribute sa ON sa.attrelid = format('%I.%I', fk.src_schema, fk.src_table)::regclass
                                    AND sa.attnum = k.src_attnum
-              JOIN pg_attribute ta ON ta.attrelid = (fk.ref_schema || '.' || fk.ref_table)::regclass
+              JOIN pg_attribute ta ON ta.attrelid = format('%I.%I', fk.ref_schema, fk.ref_table)::regclass
                                    AND ta.attnum = k.ref_attnum;
 
               IF fk.confmatchtype = 'f' THEN
