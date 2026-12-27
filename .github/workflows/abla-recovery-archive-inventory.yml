@@ -32,7 +32,7 @@ jobs:
           echo "Safety checks passed; continuing with private archive inspection only."
 
       - name: Download the verified encrypted backup artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           repository: owmenhomeslimited-png/abla-360
           run-id: 52008178689
