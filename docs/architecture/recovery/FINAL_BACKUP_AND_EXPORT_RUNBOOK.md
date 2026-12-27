@@ -81,7 +81,7 @@ A fresh read-only inspection of the live project confirmed the following restore
 - Application foreign keys reference Supabase-managed `auth.users`. A plain PostgreSQL test database without the Supabase Auth schema cannot provide a faithful application restore. Prefer a disposable Supabase local stack or explicitly label any Auth stubs as a limited SQL rehearsal, not a full restore.
 - The live migration register still reports 36 entries. This inspection was read-only; no production DDL or data was changed.
 
-This inventory is a planning aid, not proof that the encrypted dump has been decrypted or restored. The installed-extension list is not the same as every extension available on the Supabase platform; the isolated environment must create only the extensions actually required by the dump and supported by its runtime.
+At the time this inventory was first recorded, it was a planning aid rather than proof of a successful restore. That limitation is superseded by the verified isolated restore results below. The installed-extension list is not the same as every extension available on the Supabase platform; an isolated environment must create only the extensions actually required by the dump and supported by its runtime.
 
 
 ### Supabase dump scope correction — 2026-12-27
@@ -101,7 +101,7 @@ To run it, an authorised repository user opens GitHub Actions, selects **ABLA 36
 
 The job downloads the verified artifact, checks hashes, decrypts it only on an ephemeral runner, starts a disposable local Supabase stack, restores roles/schema/data, and checks foreign-key orphan references. It uses no production database URL or credentials, uploads no plaintext, and reports only aggregate counts. It cleans up temporary plaintext and the local stack on exit.
 
-**Status: workflow merged, not yet dispatched, and no restore has yet been declared successful.** A successful SQL restore will still not restore the binary contents of Storage objects, which are not included in this SQL artifact. Auth user rows and Storage metadata are included in the data dump and are checked during the rehearsal.
+**Historical status note:** when this section was first written, the workflow had not yet been dispatched. The successful run and its verified results are recorded in the section below. A SQL restore still does not restore the binary contents of Storage objects, which are covered by the separate encrypted Storage backup.
 
 
 ## Verified recovery results — 2026-12-27 (supersedes earlier pending-status notes)
@@ -136,11 +136,23 @@ The private `student-photos` bucket was backed up separately after the scoped re
 
 The database and Storage ZIP files were downloaded separately. Keep both encrypted files in a second private location, and keep the existing `ABLA_BACKUP_PASSPHRASE` separate. Never commit either ZIP or any decrypted content to this public repository. The Storage artifact has seven-day retention and is expected to expire on 2027-01-03; the database artifact is expected to expire on 2027-01-02.
 
-### Current-state migration baseline — still pending
+### Current-state migration baseline — archive verified; clean-install rehearsal pending
 
-The successful restore rehearsal validates recovery of the database dump in an isolated local Supabase stack; it does not generate or validate a clean-install migration baseline.
+The declarative archive inspection completed successfully.
 
-The encrypted database artifact contains `declarative-schema.tar.gz.enc`, but its contents have not yet been extracted into a reviewed migration baseline. The next controlled step is to inspect that declarative archive privately on an ephemeral runner, inventory its SQL files/dependency ordering without printing SQL bodies or uploading plaintext, then build a separately labelled baseline on a disposable clean Supabase stack. The baseline must be reconciled against all source-controlled migrations and the live 36-entry migration register.
+- Workflow run: https://github.com/owmenhomeslimited-png/abla-360/actions/runs/52132382077
+- All four encrypted backup payloads passed checksum verification and decryption on an ephemeral runner.
+- Declarative archive integrity: PASS; 250 archive members were inventoried by filename only.
+- No SQL was executed, no production database connection was made, and no plaintext artifact was uploaded or retained.
 
-The 21 missing historical migration files remain unrecovered. Do not recreate them as if they were originals, do not rewrite the production migration register, and do not run migration repair, db push or reset against production. The Ghana curriculum seed data must be sourced from verified backup rows or another trusted source, never guessed.
+A second guarded workflow has been added on the recovery branch:
+
+- File: `.github/workflows/abla-declarative-baseline-rehearsal.yml`
+- Branch: `recovery/live-schema-baseline-2026-12-26`
+- Commit: `7a2bceb8fbd953398d6db18dd5e39d476a150ebc`
+- Manual confirmation: `BASELINE-ISOLATED`
+
+This workflow decrypts only the declarative archive on an ephemeral runner, validates archive paths, generates a separately labelled clean-install migration with pg-delta and a destructive-change guard, then applies it only to a disposable local Supabase stack. It checks that the rebuilt application table, policy and trigger counts match the successful SQL restore rehearsal (70 / 118 / 101). It does not use the production database URL, alter production migration history, upload plaintext or commit the generated migration. **Status: workflow created and statically checked; isolated run still pending.**
+
+The declarative export is a current-state snapshot, not recovered historical migration source. The 21 missing historical migration files remain unrecovered. Do not recreate them as if they were originals, rewrite the production migration register, or run migration repair, db push or reset against production. The Ghana curriculum seed data must be sourced from verified backup rows or another trusted source, never guessed.
 
