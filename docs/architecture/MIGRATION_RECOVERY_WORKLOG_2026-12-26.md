@@ -159,3 +159,16 @@ The repository is currently public. The recovery branch and draft PR expose deta
 - Created a separate one-file draft PR #110 from `ops/backup-inspection-workflow` to `main`: https://github.com/owmenhomeslimited-png/abla-360/pull/110.
 - PR #110 contains only the guarded inspection workflow. It is deliberately separate from the larger recovery PR #109 and remains unmerged pending review. Do not claim the workflow has run.
 - If PR #110 is reviewed and merged, the authorised user can dispatch the workflow from the Actions tab, select the recovery branch, and enter `INSPECT-ONLY`. No passphrase should be entered into chat.
+
+
+## Read-only foreign-key dependency audit — 2026-12-27
+
+A fresh catalogue query was run against production using SELECT-only metadata reads. It did not inspect or export pupil/guardian row contents and made no changes.
+
+- PostgreSQL currently reports 200 foreign-key constraints in total.
+- 67 foreign keys reference Supabase-managed `auth.users`; a faithful application restore therefore depends on the Supabase Auth schema/runtime and compatible user identities, not just plain PostgreSQL tables.
+- 90 foreign keys connect tables within the `public` schema.
+- None of the 200 foreign keys is declared DEFERRABLE. A restore plan must therefore not rely on deferred constraint checking to solve insertion-order dependencies.
+- The finance dependency query confirms self-references in `chart_of_accounts` (parent-account hierarchy) and `journal_entries` (reversal-of-journal relation), alongside `journal_lines` linking journal entries to chart accounts. The exact data-only dump warnings still require validation against decrypted dump content in the isolated rehearsal; do not assume a simple single-pass import will succeed.
+
+The restore test remains blocked on controlled access to decrypt the existing encrypted artifact and a disposable Supabase-compatible environment. No production SQL writes, migration repairs, resets, or restores were performed.
