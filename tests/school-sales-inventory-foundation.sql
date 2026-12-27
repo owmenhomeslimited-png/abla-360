@@ -45,7 +45,7 @@ BEGIN
  END IF;
  SELECT count(*) INTO v_count FROM pg_policies
  WHERE schemaname='public' AND tablename IN ('school_products','school_sales','school_sale_items','school_stock_movements')
- AND 'authenticated'=ANY(roles);
+ AND 'authenticated'::name=ANY(roles);
  IF v_count<5 THEN RAISE EXCEPTION 'Expected leadership-scoped authenticated RLS policies are missing'; END IF;
 END;
 $test$;
