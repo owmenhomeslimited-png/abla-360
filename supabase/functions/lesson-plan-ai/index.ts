@@ -31,7 +31,6 @@ Deno.serve(async (req: Request) => {
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const openaiKey = Deno.env.get("OPENAI_API_KEY");
   if (!supabaseUrl || !anonKey) return respond(req,500, { error: "AI service authentication is not configured." });
-  if (!openaiKey) return respond(req,503, { error: "The AI provider key has not yet been configured securely. The manual lesson-planning tools remain available." });
 
   try {
     const userResponse = await fetch(`${supabaseUrl}/auth/v1/user`, {
@@ -50,6 +49,7 @@ Deno.serve(async (req: Request) => {
     if (!canUseLessonPlanner(profile?.role, profile?.is_active)) {
       return respond(req,403, { error: "An active ABLA teacher or leadership profile is required." });
     }
+    if (!openaiKey) return respond(req,503, { error: "The AI provider key has not yet been configured securely. The manual lesson-planning tools remain available." });
 
     const body = await req.json();
     const mode = body?.mode;
