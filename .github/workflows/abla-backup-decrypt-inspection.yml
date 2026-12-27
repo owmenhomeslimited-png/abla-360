@@ -54,7 +54,12 @@ jobs:
           }
 
           mkdir -p "$work/plain" "$work/project"
-          cd "$GITHUB_WORKSPACE/encrypted-backup"
+          backup_dir="$GITHUB_WORKSPACE/encrypted-backup/abla-360-encrypted-database-backup"
+          test -s "$backup_dir/SHA256SUMS.txt" || {
+            echo "Expected encrypted backup files were not found in the downloaded artifact directory."
+            exit 1
+          }
+          cd "$backup_dir"
           sha256sum -c SHA256SUMS.txt >/dev/null
 
           for encrypted in roles.sql.enc schema.sql.enc data.sql.enc declarative-schema.tar.gz.enc; do
