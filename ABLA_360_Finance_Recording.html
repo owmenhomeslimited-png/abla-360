@@ -113,7 +113,7 @@ $('dailyNetMovement').textContent=movements.length?money(net):'Not yet available
 $('dailyPostedEntries').textContent=String(new Set(movements.map(r=>r.journal_entry_id).filter(Boolean)).size);
 $('dailyBookkeepingStatus').textContent=movements.length?'Daily summary refreshed from '+movements.length+' posted cashbook movement(s).':'No posted cashbook movements are recorded for today. This is not the same as confirming a zero cash balance.';
 }
-function isTestDemoSample(row,fields){return fields.some(field=>/\\b(test|demo|sample)\\b/i.test(String(row?.[field]??'')));}
+function isTestDemoSample(row,fields){return fields.some(field=>/\b(test|demo|sample)\b/i.test(String(row?.[field]??'')));}
 function table(rows,cols){if(!rows.length)return '<div class="empty">No records to display.</div>';return '<div class="tablewrap"><table><thead><tr>'+cols.map(c=>'<th>'+c[0]+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+cols.map(c=>'<td>'+(c[2]?'<span class="money">'+money(r[c[1]])+'</span>':esc(r[c[1]]))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';}
 $('paymentMethod').addEventListener('change',e=>setMethodOptions(e.target.value,'depositAccount'));
 $('expenseMethod').addEventListener('change',e=>setMethodOptions(e.target.value,'paidFrom'));
