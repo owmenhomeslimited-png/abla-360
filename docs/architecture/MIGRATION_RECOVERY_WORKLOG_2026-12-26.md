@@ -219,3 +219,17 @@ This entry supersedes earlier pending-status notes in this worklog for the datab
 The recovery-evidence phase is complete. The original SQL for 21 historical migration versions remains unrecovered, four filename/version candidates remain unverified, and curriculum seed provenance remains a separate data-recovery task. Preserve the 36 production migration-history records. Use only new forward-only migrations for future schema changes, tested on a disposable restored copy and a clean-install baseline; do not apply the current-state baseline or run `db push`, `db reset` or `migration repair` against production.
 
 PR #109 remains a draft and unmerged. The recovery branch contains detailed internal schema and security architecture in a currently public repository; repository visibility and final PR review remain owner decisions. The application Edge Function source in this PR was inspected for hard-coded credential patterns; no credential value was found in the inspected files. This source inspection is not a substitute for a complete security review or deployment test.
+
+
+## Focused Edge Function and recovery workflow review — 2026-12-27
+
+- Static review completed for the `staff-management` and `lesson-plan-ai` Edge Functions.
+- Verified in source: Bearer-token validation; active staff-profile checks; proprietor-only staff administration; restricted assignable roles; protected proprietor account; lesson-planning role allowlist; input field allowlist and bounds; server-side provider/service secrets.
+- No hard-coded credential value was identified in the reviewed Edge Function or recovery workflow files.
+- Added explicit `verify_jwt = true` source configuration for both functions. This applies to subsequent deployments; no function was deployed and no live configuration change is claimed.
+- Pinned `actions/download-artifact` by full commit SHA in the archive-inventory and backup-decrypt-inspection workflows.
+- Added focused review record at `docs/security/EDGE_FUNCTION_AND_RECOVERY_WORKFLOW_REVIEW_2026-12-27.md`.
+
+Follow-up hardening remains: restrict wildcard CORS to required ABLA origins, add durable school-level audit events for staff administration, review per-proprietor throttling, and run deployed endpoint/role-matrix tests before wider rollout. This was a static source review, not a penetration test or security certification.
+
+PR #109 remains draft and unmerged. Repository visibility remains an owner decision because the public repository exposes internal schema and application architecture. No production deployment, database change or live function update was performed.
