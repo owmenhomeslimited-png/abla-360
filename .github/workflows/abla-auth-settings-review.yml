@@ -45,6 +45,19 @@ jobs:
             smtp_max_frequency
           }' "$RUNNER_TEMP/auth-config.json" > "$RUNNER_TEMP/safe-auth-settings.json"
           echo "Selected Auth settings: $(jq -c . "$RUNNER_TEMP/safe-auth-settings.json")"
+          secrets_status="$(curl --silent --show-error --output "$RUNNER_TEMP/function-secrets.json" --write-out '%{http_code}' \
+            --header "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
+            "https://api.supabase.com/v1/projects/${PROJECT_REF}/secrets")"
+          if [ "$secrets_status" = "200" ]; then
+            jq '[.[].name]' "$RUNNER_TEMP/function-secrets.json" > "$RUNNER_TEMP/function-secret-names.json"
+            echo "Function secret presence: $(jq -c '{
+              OPENAI_API_KEY: (index("OPENAI_API_KEY") != null),
+              SUPABASE_SECRET_KEYS: (index("SUPABASE_SECRET_KEYS") != null),
+              SUPABASE_SERVICE_ROLE_KEY: (index("SUPABASE_SERVICE_ROLE_KEY") != null)
+            }' "$RUNNER_TEMP/function-secret-names.json")"
+          else
+            echo "Function secret names could not be read (HTTP ${secrets_status}); values were not requested or printed."
+          fi
           {
             echo "## ABLA 360 Auth settings (read-only)"
             echo
@@ -52,4 +65,4 @@ jobs:
             echo
             echo "Only selected password and rate-limit settings are reported. The full Auth configuration and any secrets are not printed."
           } >> "$GITHUB_STEP_SUMMARY"
-          rm -f "$RUNNER_TEMP/auth-config.json" "$RUNNER_TEMP/safe-auth-settings.json"
+          rm -f "$RUNNER_TEMP/auth-config.json" "$RUNNER_TEMP/safe-auth-settings.json" "$RUNNER_TEMP/function-secrets.json" "$RUNNER_TEMP/function-secret-names.json"
