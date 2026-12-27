@@ -25,7 +25,9 @@ begin
   raise exception 'Fee-health summary test-data or reversal exclusions are missing';
  end if;
  if not (select relrowsecurity from pg_class where oid='public.fee_charges'::regclass)
+    or not (select relrowsecurity from pg_class where oid='public.fee_charge_adjustments'::regclass)
     or not (select relrowsecurity from pg_class where oid='public.payment_allocations'::regclass)
+    or not (select relrowsecurity from pg_class where oid='public.payment_allocation_reversals'::regclass)
     or not (select relrowsecurity from pg_class where oid='public.payments'::regclass)
     or not (select relrowsecurity from pg_class where oid='public.students'::regclass) then
   raise exception 'A fee-health source table has RLS disabled';
