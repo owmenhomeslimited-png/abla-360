@@ -20,6 +20,9 @@ create table if not exists public.school_funds (
   ),
   constraint school_funds_percentage_range check (
     allocation_method <> 'percentage' or allocation_value between 0 and 100
+  ),
+  constraint school_funds_percentage_basis_required check (
+    allocation_method <> 'percentage' or nullif(trim(allocation_basis), '') is not null
   )
 );
 
