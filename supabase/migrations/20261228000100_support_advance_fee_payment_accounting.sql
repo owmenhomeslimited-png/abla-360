@@ -592,3 +592,27 @@ RETURN jsonb_build_object(
 );
 END;
 $function$;
+
+-- Parent fee receipts must identify the guardian so allocation can be checked
+-- against that guardian's linked pupil(s). Legacy unclassified demo rows remain untouched.
+DO $constraint$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_catalog.pg_constraint
+        WHERE conname = 'payments_parent_fee_guardian_required'
+          AND conrelid = 'public.payments'::regclass
+    ) THEN
+        ALTER TABLE public.payments
+        ADD CONSTRAINT payments_parent_fee_guardian_required
+        CHECK (
+            payment_purpose IS NULL
+            OR payment_purpose NOT IN ('unallocated','advance_school_fees')
+            OR guardian_id IS NOT NULL
+        ) NOT VALID;
+    END IF;
+END;
+$constraint$;
+
+ALTER TABLE public.payments
+VALIDATE CONSTRAINT payments_parent_fee_guardian_required;
