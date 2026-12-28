@@ -1,6 +1,6 @@
-\\set ON_ERROR_STOP on
-\\echo 'ABLA 360 TENANT FOUNDATION PREFLIGHT — BASELINE ONLY'
-\\echo 'This is a structural baseline audit, not a two-school isolation test.'
+\set ON_ERROR_STOP on
+\echo 'ABLA 360 TENANT FOUNDATION PREFLIGHT — BASELINE ONLY'
+\echo 'This is a structural baseline audit, not a two-school isolation test.'
 
 DO $$
 DECLARE
