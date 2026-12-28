@@ -238,6 +238,54 @@ These routines have appropriate single-school role and input checks for their cu
 
 **Caller mapping limitation:** the repository's GitHub code-search connector did not return indexed matches for the exact routine names during this pass. Therefore, this document does not claim to have verified every browser/module caller or Edge Function caller. A repository-wide checkout/text search and Edge Function call-site inventory remain required before any function is changed.
 
+
+## 7C. Finance/accounting routine definition review — first domain pass
+
+A read-only live source scan on 2026-12-28 identified authenticated-executable SECURITY DEFINER routines referencing fee charges, invoices, payments, payment allocations, journals, accounting queues, expenses or tuition recognition. The scan is lexical and overlapping; it is not a complete list of every finance routine or an execution test. The inspected definitions below all use the current global staff-role model and contain no explicit tenant/school marker.
+
+### Transaction and source-record routines
+
+- `create_fee_charge_batch(...)`: requires signed-in staff and a global proprietor/administrator/finance role; validates active academic year/term and requested target selection. Future implementation must constrain the target pupils, class, academic term and created batch/charges to one authorised school, and ensure selected pupil IDs cannot cross school boundaries.
+- `create_abla_invoice(...)`: requires a global proprietor/administrator/finance role, validates pupil and fee-charge selection and locks selected charges. The routine must verify the pupil, every charge, term, invoice and generated invoice items all belong to the same school; school-specific invoice numbering must be enforced by a database constraint.
+- `record_fee_charge_adjustment(...)`: authorises global proprietor/administrator and locks a charge before recording an adjustment. It must validate the charge's school against the actor's active membership and preserve the charge/adjustment same-school relationship.
+- `process_payment_correction(...)`: authorises global proprietor/administrator, locks the payment and checks the selected allocation belongs to that payment before inserting allocation/payment reversal records. It must additionally verify payment, allocation, fee charge, pupil, guardian, reversal and accounting queue attribution all resolve to one school. Preserve the existing reversal and audit history; do not rewrite or delete financial records.
+- `payment_reversal_total(uuid)`: authorises global proprietor/administrator/finance and aggregates reversals by payment ID. The payment and all reversal rows must be constrained to the caller's school.
+- `post_journal_entry(uuid)`: authorises through `has_staff_role()` (the body does not call `auth.uid()` directly), locks a draft journal and posts it. The helper must be verified to derive the active identity, and the journal, lines, accounting year/period and accounts must all be same-school. A global journal UUID must never be sufficient authority.
+- `reverse_posted_journal(...)`: uses a global leadership role check and validates the original posted journal and reversal period. Original journal, reversal journal, lines, period, year and chart-of-account rows must be constrained to the same school; retain one-reversal and balanced-ledger invariants.
+
+### Queue workers and batch operations — highest priority
+
+The following authenticated-executable worker routines select pending/failed records from the shared `accounting_event_queue` and process source records by IDs. The inspected source uses global staff-role checks and no school membership predicate:
+
+- `process_accounting_fee_charges(limit)`
+- `process_accounting_fee_adjustments(limit)`
+- `process_accounting_payment_allocations(limit)`
+- `process_accounting_allocation_reversals(limit)`
+- `process_accounting_payment_receipts(limit)`
+- `process_accounting_payment_reversals(limit)`
+- `process_accounting_school_expenses(limit)`
+- `recover_stale_accounting_events(limit)`
+- `process_tuition_income_recognition_batch(limit)`, which selects recognition snapshots and invokes the snapshot processor
+- `process_tuition_income_recognition_snapshot(snapshot_id)`
+
+**Tenant risk:** once records from multiple schools share these tables, a staff member authorised in one school could invoke a batch routine that selects or processes queue items/snapshots belonging to other schools unless the worker derives and filters a validated school context. Queue rows need immutable school attribution, source-record school consistency checks at processing time, and school-scoped locking/retry/recovery. A batch routine must never process the entire global queue merely because the caller has a finance role in one school. The same rule applies to tuition recognition snapshots and their ledger/journal outputs.
+
+### Global singleton assumptions
+
+- `activate_financial_commencement_date(date,text)` locks and updates the singleton `financial_system_settings` row and checks whether any journal exists before allowing a date change. A single global financial commencement date/settings row cannot represent independent schools. Convert it to school-scoped settings with one active row per school and validate all related journals against that school; do not change the live singleton as part of this review.
+- Other finance routines use global accounting years, periods and chart-of-account lookups. These reference records must become school-owned or explicitly platform-managed by a documented ownership rule; do not assume global accounts/periods are safe for each school's ledger.
+
+### Finance release constraints
+
+1. Derive school scope from a validated staff membership, not from a supplied pupil/payment/journal UUID or client parameter.
+2. Carry immutable `school_id` through fee batch → charge → invoice item/invoice → payment/allocation/reversal → queue event → journal/ledger chains.
+3. Enforce same-school composite foreign keys for every parent/child financial relationship after backfill validation.
+4. Partition worker selection, retries, stale-event recovery, idempotency keys and uniqueness by school while retaining concurrency locks and replay safety.
+5. Preserve the existing test/demo safeguards, reversal history, accounting period controls, balanced-journal rules and audit records.
+6. Review all underlying triggers, queue-enqueue functions, journal-posting helpers and views before approving any tenant migration.
+
+No finance routine was invoked, changed, revoked or deployed. This is a source-definition risk review only; no financial rows or balances were read.
+
 ## 8. Explicit non-claims
 
 This manifest does not implement tenant isolation, approve a final schema, prove that all 110 routines are safe, or authorise a production migration. The current result remains:
