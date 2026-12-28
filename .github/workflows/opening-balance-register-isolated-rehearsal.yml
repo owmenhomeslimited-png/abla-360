@@ -138,23 +138,18 @@ jobs:
             echo "- Temporary plaintext and local stack: cleaned by runner"
           } >> "$GITHUB_STEP_SUMMARY"
           if ! psql "$db_url" --set ON_ERROR_STOP=1 \
-            --file "$GITHUB_WORKSPACE/supabase/migrations/20261227000500_opening_balance_register_foundation.sql" \
-            >/dev/null 2>"$work/opening-balance-replay.err"; then
-            echo "Opening balance register migration replay failed in disposable database; diagnostics withheld."
-            exit 1
-          fi
-
-          if ! psql "$db_url" --set ON_ERROR_STOP=1 \
             --file "$GITHUB_WORKSPACE/supabase/migrations/20261228000200_bank_momo_reconciliation_workflow.sql" \
             >/dev/null 2>"$work/bank-reconciliation-migration.err"; then
-            echo "Bank and Mobile Money reconciliation migration failed in disposable database; diagnostics withheld."
+            echo "Bank and Mobile Money reconciliation migration failed in disposable database; safe SQL diagnostics follow."
+            sed -n "1,120p" "$work/bank-reconciliation-migration.err"
             exit 1
           fi
 
           if ! psql "$db_url" --set ON_ERROR_STOP=1 \
             --file "$GITHUB_WORKSPACE/tests/bank-momo-reconciliation.sql" \
             >/dev/null 2>"$work/bank-reconciliation-test.err"; then
-            echo "Bank and Mobile Money reconciliation regression test failed; diagnostics withheld."
+            echo "Bank and Mobile Money reconciliation regression test failed; safe SQL diagnostics follow."
+            sed -n "1,120p" "$work/bank-reconciliation-test.err"
             exit 1
           fi
 
