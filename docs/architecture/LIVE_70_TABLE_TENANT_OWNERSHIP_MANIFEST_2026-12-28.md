@@ -151,7 +151,18 @@ Before a tenant migration is designed for production:
 - Confirm all tenant-scoped unique keys and same-school composite foreign keys on a disposable database.
 - Execute the two-school test plan in `TWO_SCHOOL_ISOLATION_TEST_PLAN.md` with real authenticated identities and negative tests.
 
-## 6. Explicit non-claims
+
+## 7. Live routine catalogue snapshot (read-only)
+
+A separate catalogue query on 2026-12-28 counted functions in `public` and `abla_private`:
+- 132 functions total;
+- 110 marked `SECURITY DEFINER`;
+- 76 SECURITY DEFINER functions executable by `authenticated`;
+- 0 SECURITY DEFINER functions executable by `anon`.
+
+This is a fresh catalogue count and differs from the earlier 109-routine first-pass review summary. Treat the live count above as the current snapshot; reconcile overloads, newly added routines and any historical review list before relying on prior totals. This count is not a line-by-line security review. Every exposed SECURITY DEFINER function still requires caller, identity, membership, school-scope, search-path and side-effect review. In particular, a table-level RLS pass cannot establish safety of a privileged routine.
+
+## 8. Explicit non-claims
 
 This manifest does not implement tenant isolation, approve a final schema, prove that all 109 routines are safe, or authorise a production migration. The current result remains:
 
