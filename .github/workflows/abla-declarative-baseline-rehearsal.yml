@@ -21,6 +21,9 @@ jobs:
       SUPABASE_TELEMETRY_DISABLED: "1"
 
     steps:
+      - name: Check out the tenant foundation preflight test
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+
       - name: Download the verified encrypted database backup
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
@@ -155,6 +158,10 @@ jobs:
           grep -Fxq 'application_policies=118' "$work/metrics.txt"
           grep -Fxq 'application_triggers=101' "$work/metrics.txt"
 
+          # Record the current single-school boundary from the disposable baseline.
+          psql "$db_url" -v ON_ERROR_STOP=1 -f "$GITHUB_WORKSPACE/tests/tenant-foundation-preflight.sql" \\
+            > "$work/tenant-preflight.txt"
+
           {
             echo "## ABLA 360 declarative baseline isolated rehearsal"
             echo "- Encrypted backup checksum verification: **PASS**"
@@ -167,6 +174,8 @@ jobs:
             echo "- Disposable local Supabase stack startup: **PASS**"
             echo "- Clean-install migration application: **PASS**"
             echo "- Application table, policy and trigger counts match the SQL restore rehearsal: **PASS**"
+            echo "- Tenant foundation preflight (structural baseline audit): **PASS**"
+            sed 's/^/- /' "$work/tenant-preflight.txt"
             echo "- Local application object counts:"
             sed 's/^/- /' "$work/metrics.txt"
             echo "- Production database connection: **NONE**"
@@ -177,3 +186,4 @@ jobs:
 
           echo "Declarative clean-install baseline rehearsal: PASS"
           cat "$work/metrics.txt"
+          cat "$work/tenant-preflight.txt"
