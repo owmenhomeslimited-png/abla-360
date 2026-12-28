@@ -286,6 +286,65 @@ The following authenticated-executable worker routines select pending/failed rec
 
 No finance routine was invoked, changed, revoked or deployed. This is a source-definition risk review only; no financial rows or balances were read.
 
+
+## 7D. Attendance, QR and timetable routine review — first domain pass
+
+The live SECURITY DEFINER definitions and the deployed-source repository version of `supabase/functions/attendance-qr/index.ts` were inspected read-only on 2026-12-28. No attendance operation, QR action or credential retrieval was invoked.
+
+### Attendance writes and roster reads
+
+- `staff_attendance_check_in_manual(...)` and `staff_attendance_check_in_manual_gate_v1(...)` authenticate the caller and check an active global staff profile/role. They resolve the pupil by ID and the school calendar day by ID/date, then use the singleton `abla_private.attendance_settings` row and write attendance plus event history. The gate variant also checks an active station and operator assignment. None proves that pupil, calendar day, station, operator and settings belong to the same school.
+- `staff_attendance_check_in_qr(...)` resolves a pupil by the credential hash, checks active enrolment, validates a station operator and today's instructional calendar day, then writes attendance. The credential-to-pupil link is checked, but the function does not establish a common school for pupil, credential, station, operator, calendar day or attendance record.
+- `staff_class_attendance_roster_v1()` checks that the caller has an active staff profile and an effective class assignment, then joins operational class names to active pupils and attendance rows. The roster is class-name based, not school-membership based; identical class labels in different schools must never merge rosters.
+- `staff_report_card_attendance_summary_v1(student_id, academic_term_id)` verifies global proprietor/administrator role, active pupil and term existence, then counts instructional calendar days and the pupil's attendance. It does not prove the pupil, term, calendar days and attendance records have the same school.
+- Classroom attendance confirmation also uses active staff/class assignment and pupil/class-name matching. The future check must validate the assignment, pupil, attendance record and calendar day against the same school.
+
+### QR credential lifecycle and station administration
+
+The following database routines use global leadership authorisation and pupil IDs, without school-membership validation:
+
+- `staff_get_student_qr_credential_ciphertext(student_id)`
+- `staff_store_student_qr_credential(student_id, token_hash, encrypted_token, nonce)`
+- `staff_replace_student_qr_credential_encrypted(...)`
+- `staff_revoke_student_qr_credential(student_id, reason)`
+- `staff_register_attendance_station(station_name, assigned_staff_user_id)`
+- `staff_update_attendance_settings(start_time, grace_minutes, end_time)`
+
+The credential routines correctly constrain operations to the selected pupil and active credential state, but the caller's authority is currently global. In the target model, each credential, pupil, station, station operator, event and staff membership must be owned by the same school. QR token hashes/ciphertext must remain private; do not broaden direct table access when adding tenant support. Attendance settings and station configuration must become school-scoped rather than singleton/global.
+
+### Attendance QR Edge Function source review
+
+The repository's current `attendance-qr/index.ts` has several positive security controls:
+
+- validates the caller JWT using `auth.getUser()` and forwards that JWT to Supabase;
+- does not use a service-role key;
+- requires active proprietor/administrator role before QR credential actions;
+- uses SHA-256 token hashes and AES-256-GCM ciphertext with a server-side encryption secret;
+- validates UUIDs, action names, payload reasons and active pupil status;
+- limits bulk issuance/reprint to 250 active pupils and returns generic error messages for sensitive failures.
+
+**Tenant gap:** the Edge Function fetches the caller's single global `staff_profiles` row and performs student lookups/bulk queries without an active-school membership context. Its RPC calls inherit the global role checks described above. When multi-school support is introduced, every single-pupil and bulk operation must derive the school from a validated membership; bulk queries must be explicitly filtered by that school, and every credential RPC must independently enforce it. The function must not accept a client-supplied school ID as authority. Continue forwarding the user JWT and do not introduce service-role access as a shortcut.
+
+### Timetable permission helpers
+
+- `can_view_class_timetable(timetable_id)` checks published status and whether the current global staff profile has an active class-teacher or subject-teacher assignment.
+- `can_view_class_timetable_entry(entry_id)` checks published timetable status and active teacher assignment.
+- `can_view_combined_class_session(session_id)` permits global proprietor/administrator or assigned staff/primary class teacher.
+
+These are useful assignment checks but currently compare class, timetable and staff IDs without school ownership. The future permission decision must additionally validate that timetable, class, assignment, staff membership, combined-session class links and all entries belong to one active school. A matching class label or a globally unique staff profile must not grant cross-school access.
+
+### Required isolation tests for this domain
+
+1. Staff A cannot manually check in a School B pupil or use a School B calendar day, station, settings or operator assignment.
+2. A School A QR token cannot be used at a School B gate; a School B credential cannot be read, reprinted, replaced or revoked by School A leadership.
+3. Bulk issue/reprint returns only pupils and credentials belonging to the caller's selected school.
+4. Teacher A's roster and classroom confirmation contain only School A pupils and attendance records, including when School B uses identical class names.
+5. A report-card attendance request cannot combine a School A pupil with a School B term/calendar or attendance history.
+6. Timetable and combined-session permission helpers deny all cross-school timetable, class, staff-assignment and entry combinations.
+7. Attendance events, credential lifecycle events and audit records retain the same school attribution as their parent record.
+
+No code or database changes were made. The review covers the routines listed above and the repository Edge Function source; it is not yet a full review of every attendance/academic RPC, trigger, frontend caller or storage path.
+
 ## 8. Explicit non-claims
 
 This manifest does not implement tenant isolation, approve a final schema, prove that all 110 routines are safe, or authorise a production migration. The current result remains:
