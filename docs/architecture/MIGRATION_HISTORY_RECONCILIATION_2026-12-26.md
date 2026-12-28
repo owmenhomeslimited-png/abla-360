@@ -102,3 +102,50 @@ The first, third, fourth and fifth have candidate live counterparts described ab
 - Do not change existing production data or family links during migration-history recovery.
 
 **Status:** The family-link security correction is live and repository-synchronised. Historical migration recovery remains incomplete because the original December 18 SQL is not present in the currently accessible GitHub sources.
+
+
+## Live reconciliation refresh — 28 December 2026
+
+A fresh read-only comparison was performed against the live Supabase migration register and the current `main` branch migration directory on 28 December 2026. No migration or schema changes were made.
+
+| Measure | Current count |
+|---|---:|
+| Live applied migration entries | 37 |
+| SQL migration files on `main` | 21 |
+| Exact version-and-name matches | 11 |
+| Live entries without an exact repository file | 26 |
+| Same-name timestamp/version candidates (unverified) | 4 |
+| Live entries without an exact-name repository candidate | 22 |
+| Repository-only migration files | 10 |
+
+The 22 live entries without an exact-name repository candidate are the 21 December 18 historical migrations listed above, plus:
+
+- `20261224081357_restrict_internal_accounting_helper_execution`
+
+The repository contains a differently named candidate, `20261224000200_restrict_internal_accounting_helper.sql`. Its relationship remains unproven; do not rename it or mark it as the original migration.
+
+The four same-name candidates with version mismatches are:
+
+| Live applied version | Repository candidate |
+|---|---|
+| `20261217121208_student_qr_withdrawal_revocation` | `20261217000100_student_qr_withdrawal_revocation.sql` |
+| `20261224084414_remove_anon_access_to_public_tables_and_sequences` | `20261224090000_remove_anon_access_to_public_tables_and_sequences.sql` |
+| `20261226153204_add_two_parent_registration` | `20261226000100_add_two_parent_registration.sql` |
+| `20261227204111_restrict_class_assignments_to_teaching_roles` | `20261227000100_restrict_class_assignments_to_teaching_roles.sql` |
+
+Matching names are not proof of byte-for-byte or semantic equivalence. Preserve the live migration register unchanged until each candidate is verified against authoritative source and the deployed database state.
+
+The ten repository-only migration files at this refresh are:
+
+- `20261217000100_student_qr_withdrawal_revocation.sql`
+- `20261224000100_harden_public_security_definer_execution.sql`
+- `20261224000200_restrict_internal_accounting_helper.sql`
+- `20261224090000_remove_anon_access_to_public_tables_and_sequences.sql`
+- `20261226000100_add_two_parent_registration.sql`
+- `20261227000100_restrict_class_assignments_to_teaching_roles.sql`
+- `20261227000300_school_sales_inventory_foundation.sql`
+- `20261227000400_controlled_accounting_year_transition.sql`
+- `20261227000500_opening_balance_register_foundation.sql`
+- `20261227000600_verified_fee_health_summary.sql`
+
+**Disposition:** 37 live history entries are preserved. No historical SQL was fabricated, no migration was renamed, no migration repair was run, and no production schema or data was changed. Continue source recovery and isolated clean-install validation only.
