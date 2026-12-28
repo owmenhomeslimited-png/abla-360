@@ -185,3 +185,37 @@ The routine catalogue contains `validate_bank_reconciliation_match()` as a SECUR
 This follow-on is based on live routine definitions, execute-privilege metadata, table columns and constraints. It did not invoke any routine, read finance transaction rows, inspect bank statement file contents, or change production. It is not a complete line-by-line review of every reconciliation view, trigger body, accounting worker, application caller or scheduled task. The earlier explicit limitation remains: caller-by-caller and dependency-by-dependency review is still required.
 
 **Updated release decision:** continue single-school operation. The accounting and reconciliation domain is not tenant-ready; do not onboard a second school until same-school constraints, membership-aware routines and the disposable two-school finance suite pass.
+
+
+## 9. Finance reporting-view and caller-discovery follow-on
+
+### 9.1 Reporting views inspected
+
+Read-only catalogue inspection covered:
+- `bank_reconciliation_statement_activity`
+- `bank_reconciliation_statement_summary`
+- `bank_reconciliation_unmatched_cashbook`
+- `fee_charge_outstanding_details`
+- `school_fee_financial_summary`
+- `school_termly_fee_reports`
+- `tuition_income_recognition_schedule`
+
+All seven inspected views currently declare `security_invoker=true`; authenticated SELECT is granted and anon SELECT is not. This is a useful privilege boundary to preserve. It is not tenant isolation: the view definitions aggregate or join the current single-school finance tables without a school predicate or school ownership key.
+
+Specific cross-school risks:
+- `school_fee_financial_summary` totals charges, payments, allocations and outstanding balances across all currently eligible records; it would become a cross-tenant aggregate if shared tables were populated for multiple schools.
+- `school_termly_fee_reports` groups only by academic year, term and charge category, so identically labelled terms across schools would be combined.
+- `fee_charge_outstanding_details` joins fee charges to pupils and sums adjustments, allocations and reversals by charge ID; the underlying links need same-school constraints.
+- `tuition_income_recognition_schedule` maps charges to academic terms by year/term text, then joins approved instructional days by term ID. Identical term labels are not an ownership proof; the charge, pupil, term, calendar, approved day, confirmation and adjustment must share a school.
+- Reconciliation activity/summary/unmatched-cashbook views join imports, transactions, matches, chart accounts and journal lines by single IDs/account codes. Once account codes and bank accounts are school-local, all joins and report filters must preserve school identity.
+- The views should continue to execute with invoker privileges after migration; do not solve tenant isolation by switching them to definer views or granting broad access.
+
+### 9.2 Application caller search
+
+A scoped GitHub code-search attempt was made against the repository default branch for `bank_reconciliation_matches`, `process_tuition_income_recognition_batch`, `record_fee_charge_adjustment`, `post_journal_entry` and `bank_statement_imports`. The connector returned no matching files for those exact identifiers. This is an index/search limitation, not evidence that callers do not exist. The caller review remains open and must be completed from the repository tree and relevant finance page sources before any migration cutover.
+
+### 9.3 Updated scope and release decision
+
+The seven views are now covered at definition/privilege level, but this is not a full audit of every finance view or every view dependency. Trigger bodies and application callers remain outstanding. No view was invoked with finance records, no business data was read, and no schema or grants were changed.
+
+**Release decision remains unchanged:** the finance domain is single-school only. Retain `security_invoker=true`, add school-aware constraints and predicates in the migration design, and require two-school reporting tests that prove no totals, statement rows, unmatched cashbook lines, tuition schedules or outstanding balances leak across schools.
