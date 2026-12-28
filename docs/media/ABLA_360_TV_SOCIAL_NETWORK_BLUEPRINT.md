@@ -32,6 +32,22 @@ Commercial rules:
 - Enquiries are opt-in contact requests and must not be mixed into student admissions records until the school deliberately reviews and imports them.
 - No sale of pupil/parent data, no targeting based on pupil records, and no commercial adverts inside fee, results, attendance or welfare screens.
 
+
+## Founding-school protection and fair competition
+Ampontuah Best Link Academy (ABLA), the school that originated the ABLA 360 platform, is the designated founding school. The product and commercial terms must recognise this founding contribution without making misleading promises or unfairly suppressing other schools.
+
+Founding-school safeguards to be defined in the commercial terms before school subscriptions launch:
+- Maintain an accurate, verified ABLA public school profile and channel, with a clearly disclosed founding-school designation.
+- Include a baseline founding-school presence and agreed founding benefits without requiring ABLA to purchase its own standard subscriber package. Any enhanced paid campaign remains optional and separately accounted for.
+- Do not allow paid placements to permanently displace ABLA's founding profile or make it undiscoverable. Sponsored placements must be labelled, limited, and rotated under published rules.
+- Use relevance-based discovery (location, school level, programme and visitor intent), not pay-to-win rankings. Do not guarantee ABLA or any school a fixed number of views, enquiries or admissions.
+- Keep other schools' campaigns out of ABLA's private parent portal, pupil records, results, attendance, fee/payment, welfare and internal management screens. Public TV placements remain on designated public discovery surfaces.
+- Apply the same verification, content quality, child-safety and moderation standards to ABLA and every other school.
+- Give each school control only over its own profile, channel, enquiries and analytics. Never expose one school's private operational data to another.
+- Publish a clear founding-school benefit schedule and commercial placement policy before accepting money from competing schools; changes to founding benefits require documented governance and notice.
+
+These are product and policy requirements for design and commercial review, not a claim that legal exclusivity or perpetual contractual rights already exist. Final benefits and duration must be written into the commercial subscription terms and approved before launch.
+
 ## Product modules
 - Public discovery: home feed, category feeds, search, trending, channel pages, public video playback.
 - Creator Studio: registration, profile/channel setup, upload queue, drafts, content status, analytics.
