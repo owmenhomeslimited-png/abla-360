@@ -11,6 +11,27 @@ Build a community-first social video and media network inspired by familiar soci
 5. Privacy by default: never expose pupil, parent, guardian, staff, academic or fee records through public content.
 6. Cost-aware delivery: media size, transcoding, bandwidth, retention and storage budgets must be understood before enabling uploads.
 
+## School Connect & Growth (core commercial-school benefit)
+ABLA 360 TV is also a public discovery and outreach channel for schools using the commercial ABLA 360 school-management platform. A subscribing school receives a verified public school presence as part of its defined subscription entitlement, subject to school verification, profile completion and publishing rules. This creates an additional benefit beyond internal administration software.
+
+School capabilities:
+- Verified public school profile: approved name, location, contact channels, levels, programmes, facilities and school description.
+- School-owned public channel for approved photos, videos, events, educational content and achievements.
+- Public school discovery with filters such as location, school level and programmes.
+- Parent enquiry/contact action routed to school-approved contact details; no pupil or guardian database is exposed.
+- Admission announcements and open-day/event notices, clearly identified as school information.
+- School analytics: profile visits, content views, shares and enquiry counts, with privacy-respecting aggregated reporting.
+- Optional enhanced promotion/featured placements for schools, clearly labelled as sponsored and subject to campaign approval.
+- Entitlements are linked to the school's commercial ABLA subscription and verified tenant identity. A school must never gain access to another school's records, audience enquiries or analytics.
+
+Commercial rules:
+- Define exactly which profile, channel, publishing and analytics benefits are included in each school subscription tier before launch.
+- Core verified profile and baseline discovery should be a meaningful subscriber benefit; paid boosts must be optional, transparent and labelled.
+- Do not promise enrolment increases, guaranteed leads, reach or ranking. Report actual verified impressions, views and enquiries.
+- School profile ownership and admin access belong to authorised school tenant administrators; staff permissions are delegated by the school.
+- Enquiries are opt-in contact requests and must not be mixed into student admissions records until the school deliberately reviews and imports them.
+- No sale of pupil/parent data, no targeting based on pupil records, and no commercial adverts inside fee, results, attendance or welfare screens.
+
 ## Product modules
 - Public discovery: home feed, category feeds, search, trending, channel pages, public video playback.
 - Creator Studio: registration, profile/channel setup, upload queue, drafts, content status, analytics.
