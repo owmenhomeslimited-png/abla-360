@@ -9,6 +9,16 @@ BEGIN
      OR to_regprocedure('public.process_accounting_school_expenses(integer)') IS NULL THEN
     RAISE EXCEPTION 'Required finance accounting processors are missing';
   END IF;
+  IF position(
+       'has_staff_role(ARRAY['
+       IN pg_get_functiondef('public.process_accounting_school_expenses(integer)'::regprocedure)
+     ) = 0
+     OR position(
+       'has_staff_role(''proprietor'''
+       IN pg_get_functiondef('public.process_accounting_school_expenses(integer)'::regprocedure)
+     ) > 0 THEN
+    RAISE EXCEPTION 'School expense processor must pass an explicit text[] to has_staff_role';
+  END IF;
   IF has_function_privilege('anon','public.process_accounting_payment_receipts(integer)','EXECUTE')
      OR has_function_privilege('anon','public.process_accounting_school_expenses(integer)','EXECUTE') THEN
     RAISE EXCEPTION 'Anonymous users must not execute finance accounting processors';
