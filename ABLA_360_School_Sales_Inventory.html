@@ -45,7 +45,7 @@ const roles=['proprietor','administrator','finance'];
 const money=n=>'GHS '+Number(n||0).toFixed(2);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const msg=(id,s,k='')=>{$(id).textContent=s;$(id).className='status '+k;};
-function localDate(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function localDate(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Accra',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day;}
 async function verify(session){if(!session){$('authPanel').classList.remove('hidden');$('app').classList.add('hidden');$('sessionLabel').textContent='Signed out';return;}
 const {data:p,error}=await db.from('staff_profiles').select('full_name,role,is_active').eq('user_id',session.user.id).maybeSingle();
 if(error)throw error;if(!p||p.is_active!==true||!roles.includes(p.role)){await db.auth.signOut();$('authPanel').classList.remove('hidden');$('app').classList.add('hidden');msg('authStatus','Active proprietor, administrator or finance access is required.','error');return;}
