@@ -162,7 +162,7 @@ jobs:
           grep -Fxq 'application_triggers=101' "$work/metrics.txt"
 
           # Record the current single-school boundary from the disposable baseline.
-          psql "$db_url" -v ON_ERROR_STOP=1 -f "$GITHUB_WORKSPACE/tests/tenant-foundation-preflight.sql" \\
+          psql "$db_url" -v ON_ERROR_STOP=1 -f "$GITHUB_WORKSPACE/tests/tenant-foundation-preflight.sql" \
             > "$work/tenant-preflight.txt"
 
           {
