@@ -140,7 +140,7 @@ BEGIN
      OR coalesce((v_payment_result->>'failed')::integer,0) <> 0 THEN
     RAISE EXCEPTION 'Payment receipt did not post cleanly: %',v_payment_result;
   END IF;
-  IF coalesce((v_expense_result->>'processed')::integer,0) < 1
+  IF coalesce((v_expense_result->>'posted')::integer,0) < 1
      OR coalesce((v_expense_result->>'failed')::integer,0) <> 0 THEN
     RAISE EXCEPTION 'School expense did not post cleanly: %',v_expense_result;
   END IF;
