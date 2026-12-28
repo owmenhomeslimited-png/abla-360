@@ -1,0 +1,61 @@
+# ABLA 360 TV — Social Network Product Blueprint
+
+## Product ambition
+Build a community-first social video and media network inspired by familiar social platforms, but differentiated for Ghanaian creators, education, local communities and small businesses. Public discovery and viewing remain open without registration. An account is required to publish or interact.
+
+## Product principles
+1. Public-first discovery: anonymous visitors can browse and watch approved public content.
+2. Creator ownership: people and organisations can build channels and manage their own content.
+3. Trust before reach: identity, moderation, consent and reporting precede public uploads and comments.
+4. Separate commercial activity: sponsored content is labelled; advertiser billing and school finance records are separate from creator engagement.
+5. Privacy by default: never expose pupil, parent, guardian, staff, academic or fee records through public content.
+6. Cost-aware delivery: media size, transcoding, bandwidth, retention and storage budgets must be understood before enabling uploads.
+
+## Product modules
+- Public discovery: home feed, category feeds, search, trending, channel pages, public video playback.
+- Creator Studio: registration, profile/channel setup, upload queue, drafts, content status, analytics.
+- Social graph: follow/unfollow, likes, comments, saves, share links, block and mute.
+- Trust & Safety: reports, moderation queue, appeals, content strikes, age/consent checks, audit trail.
+- Business suite: verified business channels, clearly labelled sponsored posts, campaign scheduling, payment status and reporting.
+- Administration: roles, review decisions, user support, abuse response, content takedown and audit logs.
+
+## Access model
+- Anonymous visitor: read published public profiles and content only.
+- Registered member: profile, follow, like, save, comment and report, subject to rate limits and privacy settings.
+- Creator: submit/edit own drafts and view own channel analytics; cannot self-approve public content.
+- Moderator: review content/reports and take documented moderation actions; no finance permissions by default.
+- Advertiser/business: manage own business profile and submit sponsored campaigns; no direct publishing of paid campaigns before approval and payment verification.
+- Platform administrator: manage configuration and roles with audited, least-privilege access.
+
+## Core data model (proposed, not deployed)
+- tv_profiles: auth user identity, public handle, display name, avatar, biography, visibility and status.
+- tv_channels: owner, channel type, title, category, verification and publication state.
+- tv_media_assets: private storage object key, media type, byte size, duration, checksum, scan/transcode state and retention metadata.
+- tv_posts: channel, caption, visibility, moderation state, publication timestamp and media reference.
+- tv_follows, tv_likes, tv_saves: unique actor/target relations.
+- tv_comments: post, author, body, moderation state, parent comment and timestamps.
+- tv_reports, tv_moderation_actions: report reason, evidence pointer, reviewer, decision, rationale and audit metadata.
+- tv_advertiser_accounts, tv_campaigns: business identity, creative, schedule, placement, price, payment verification and approval state.
+
+## Security and moderation requirements
+- Supabase Auth identity only; never trust user-editable profile metadata for authorisation.
+- RLS enabled on every exposed table. Ownership checks must bind rows to auth.uid(); moderation/admin access uses trusted role records, not client claims.
+- Public reads are limited to explicitly published and approved content. Drafts, pending, rejected and private assets remain inaccessible to anonymous users.
+- Uploads go to private/quarantine storage first. Enforce allowed MIME types, file size, duration, quotas, malware/content scanning, and signed playback URLs where appropriate.
+- Creator uploads never publish automatically. Moderation decisions are append-only/audited.
+- Comments and engagement need rate limits, spam controls, block/report flows and abuse handling.
+- Child-safety controls: no open direct messaging in initial release; no public pupil profiles; documented guardian/school consent for identifiable minors; rapid takedown process.
+- Advertisements are clearly labelled and reviewed; exclude sensitive pupil, academic, fee and payment screens.
+- No fake/sample engagement metrics or seeded public posts.
+
+## Delivery stages
+1. UX foundation: public discovery and Creator Studio information (static, no data collection).
+2. Identity and profiles: auth, verified handles, channel applications, role model and account recovery.
+3. Secure media pipeline: private quarantine storage, limits, validation, review queue and approved playback.
+4. Social graph: follows, likes, saves, comments, sharing, blocking and reporting.
+5. Discovery quality: search, categories, trending and transparent recommendation signals.
+6. Business and monetisation: verified business channels, sponsored campaigns, payment reconciliation and revenue reporting.
+7. Reliability: monitoring, backups, abuse response, data export/deletion, cost controls and incident runbooks.
+
+## Explicit launch gates
+Do not enable user uploads, public comments, paid campaigns or public creator registration until the corresponding auth/RLS/storage/moderation/privacy/cost controls have passed isolated tests and a reviewed release. Do not apply production schema migrations or activate paid storage/services as part of the static UX stage.
