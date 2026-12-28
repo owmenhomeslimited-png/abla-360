@@ -96,6 +96,9 @@ footer{color:#8995a2;font-size:10px;padding:12px 2px;display:flex;justify-conten
  const KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
  const db=window.supabase.createClient(URL,KEY);
  const $=id=>document.getElementById(id);
+ const ghanaToday=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Accra',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ const asOfDateInput=$('asOfDate');
+ if(asOfDateInput)asOfDateInput.value=ghanaToday;
  const authPanel=$('authPanel'),appPanel=$('appPanel');
  let currentTab='overview',profile=null;
  const reportMap={
