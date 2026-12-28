@@ -123,3 +123,65 @@ This is a focused review of the named routines, grants and table structures, not
 No function was invoked. No payment, invoice, pupil, guardian or journal row contents were read. No production schema or data was changed.
 
 **Current release decision:** retain single-school operation. Do not enable a second school until the finance migration and negative two-school suite pass in a disposable environment.
+
+
+## 8. Follow-on review: adjustments, reconciliation, periods, journals and tuition recognition
+
+**Follow-on review date:** 2026-12-28. This extends the focused first pass; it does not claim a complete finance-domain audit.
+
+### 8.1 Fee-charge adjustments
+
+- `record_fee_charge_adjustment(p_charge_id, p_amount, p_reason)` is SECURITY DEFINER with empty `search_path`; authenticated execution is allowed, anon execution is denied.
+- It requires an authenticated caller and global proprietor/administrator role, rejects zero adjustments and short reasons, and locks the target fee charge before inserting the adjustment with `authorised_by = auth.uid()`.
+- The adjustment table has a foreign key to `fee_charges`, non-zero amount and minimum reason length checks.
+- Tenant gap: the RPC authorises globally and does not validate an active school membership or a same-school charge. The adjustment has no school key of its own; its school must be derived from and constrained to the charge. Preserve the row lock and immutable/audited adjustment history.
+
+### 8.2 Bank statement import and reconciliation
+
+The live bank structures inspected are `bank_statement_imports`, `bank_statement_transactions` and `bank_reconciliation_matches`, with related reconciliation summary/activity/unmatched-cashbook views. The table structures have no `school_id` or tenant key.
+
+Positive controls observed in constraints:
+- a statement import references a chart-of-accounts account and has unique `(account_id, statement_reference)`;
+- statement transaction lines are unique per import and enforce positive line numbers, non-empty descriptions and exactly one positive debit/credit side;
+- a reconciliation match references one statement transaction and one journal line, with unique constraints on each side to prevent duplicate matching;
+- currency is currently constrained to GHS.
+
+Tenant gaps and required migration:
+- the statement import account must be owned by the same school as the import; the transaction must belong to that school's import; the match must connect a statement transaction and journal line from the same school and the same account.
+- The current foreign keys use single IDs, not composite school-aware keys. Add composite same-school references before activating more than one school.
+- Account-scoped statement-reference uniqueness must remain, but account ownership and school-scoped account codes must be explicit.
+- Preserve one-to-one match uniqueness and reconciliation balance checks. Include imported statement source-file hashes, unmatched cashbook lines, match history and reconciliation status in the synthetic two-school tests.
+
+The routine catalogue contains `validate_bank_reconciliation_match()` as a SECURITY DEFINER trigger function with an empty search path; it is not an authenticated RPC (anon and authenticated execute privileges are false). The function body must be included in the final trigger-by-trigger migration review. This follow-on did not invoke reconciliation routines or inspect imported statement contents.
+
+### 8.3 Accounting years and periods
+
+- `create_accounting_year_with_monthly_periods(...)` is SECURITY DEFINER with empty `search_path`, authenticated-only (not anon), and requires an authenticated global proprietor/administrator role.
+- It validates dates and year labels, checks for an existing current year/period, creates the year and monthly periods, and marks the covering year/period current based on the database date.
+- The checks for existing current years/periods are global, not school-scoped. Current uniqueness and overlap controls must become per-school.
+- Live constraints include unique year code and period code, non-overlapping date ranges, valid date spans, valid status and current-only-when-open checks. Periods reference years and academic terms by single IDs. These must be extended to same-school composite relationships while preserving date and overlap invariants.
+- The year/period records contain creator/closer/locker Auth user IDs but no school ownership. Closing/locking authority and current-period selection therefore need membership-aware, school-specific capability checks.
+
+### 8.4 Journal posting, validation and reversal
+
+- `post_journal_entry(uuid)` is SECURITY DEFINER with empty `search_path`, authenticated-executable and anon-denied. It requires a global proprietor/administrator/finance role, locks the journal header and permits posting only from draft state; the existing validation trigger is relied on for journal correctness.
+- `reverse_posted_journal(...)` is SECURITY DEFINER with empty `search_path`, authenticated-executable and anon-denied. The reversal path validates the original journal and target period and must retain the original posted journal rather than mutate history.
+- Trigger routines `validate_journal_entry()`, `validate_journal_line()` and `validate_journal_reversal_target()` are SECURITY DEFINER with empty `search_path`, and are not exposed as authenticated RPCs.
+- Journal headers currently reference accounting year, period and reversal target by single IDs. Journal lines reference a header and chart account by single IDs. Existing constraints enforce unique journal numbers, unique line numbers per journal, valid draft/posted metadata, complete source metadata and valid reversal metadata.
+- Tenant gap: no header, line, period, year or account has a school key. A journal from one school could not be proven by these single-ID constraints to use a same-school period/year/accounts or reversal target. Add composite same-school constraints and enforce the same school inside every posting/reversal/validation routine. Journal number uniqueness must become school-scoped.
+- Preserve draft-only posting, row locks, balanced-entry validation, immutable posted records, reversal lineage and audit events.
+
+### 8.5 Tuition-recognition pipeline
+
+- `create_tuition_recognition_snapshots()` is a SECURITY DEFINER trigger routine with empty `search_path`; it runs on approved teaching-confirmation transitions and requires the reviewer to match `auth.uid()` with a global proprietor/administrator role. It joins calendar days, terms, tuition charges, outstanding details and fee adjustments.
+- `process_tuition_income_recognition_snapshot(uuid)` and `process_tuition_income_recognition_batch(integer)` are SECURITY DEFINER with empty `search_path`; authenticated execution is allowed, anon is denied. Both require an authenticated global proprietor/administrator/finance role. The single-snapshot routine locks the snapshot, returns safely for an already processed snapshot, detects an incomplete journal-without-ledger condition, and selects exactly one open accounting period/year covering the recognition date. The batch has a bounded limit and processes snapshots in a loop.
+- `validate_tuition_income_recognition_ledger()` is a SECURITY DEFINER trigger routine with empty `search_path`; it rejects update/delete, checks staff role and creator identity, and verifies the ledger amount against its source snapshot.
+- Positive constraints include unique charge/day and charge/confirmation snapshot keys, unique charge/day ledger key, unique journal linkage, positive amounts, and foreign keys to charges, terms, calendar days, confirmations, adjustments and journal entries.
+- Tenant gap: all those links are currently single-ID references and the reviewed records have no school key. The snapshot creator/reviewer role is global. The source charge, adjustment, term, calendar day, confirmation, accounting period/year, generated journal and ledger must all resolve to one school. Current uniqueness keys must be extended with school identity where business keys are school-local.
+- Preserve snapshot immutability, source-basis traceability, duplicate prevention, row locks, exactly-once/idempotent processing, incomplete-operation detection and the existing pending-open-period outcome.
+
+### 8.6 Scope and confidence
+
+This follow-on is based on live routine definitions, execute-privilege metadata, table columns and constraints. It did not invoke any routine, read finance transaction rows, inspect bank statement file contents, or change production. It is not a complete line-by-line review of every reconciliation view, trigger body, accounting worker, application caller or scheduled task. The earlier explicit limitation remains: caller-by-caller and dependency-by-dependency review is still required.
+
+**Updated release decision:** continue single-school operation. The accounting and reconciliation domain is not tenant-ready; do not onboard a second school until same-school constraints, membership-aware routines and the disposable two-school finance suite pass.
