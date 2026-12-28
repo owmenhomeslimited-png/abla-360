@@ -46,6 +46,8 @@ DECLARE
     v_charge_unallocated uuid;
     v_payment_advance uuid;
     v_payment_unallocated uuid;
+    v_allocation_advance uuid;
+    v_allocation_unallocated uuid;
     v_expense uuid;
     v_result jsonb;
     v_count integer;
@@ -94,8 +96,9 @@ BEGIN
     ) RETURNING id INTO v_charge_unallocated;
 
     v_result := public.process_accounting_fee_charges(50);
-    IF COALESCE((v_result->>'failed')::integer,0) <> 0 THEN
-        RAISE EXCEPTION 'Fee charge worker failed during isolated rehearsal: %',v_result;
+    IF COALESCE((v_result->>'failed')::integer,0) <> 0
+       OR COALESCE((v_result->>'posted')::integer,0) < 2 THEN
+        RAISE EXCEPTION 'Fee charge worker did not post both rehearsal charges: %',v_result;
     END IF;
 
     INSERT INTO public.payments (
@@ -145,10 +148,10 @@ BEGIN
     ) THEN RAISE EXCEPTION 'Unallocated parent receipt did not credit liability account 2402.'; END IF;
 
     INSERT INTO public.payment_allocations(payment_id,charge_id,amount)
-    VALUES (v_payment_advance,v_charge_advance,1.00);
+    VALUES (v_payment_advance,v_charge_advance,1.00) RETURNING id INTO v_allocation_advance;
 
     INSERT INTO public.payment_allocations(payment_id,charge_id,amount)
-    VALUES (v_payment_unallocated,v_charge_unallocated,2.00);
+    VALUES (v_payment_unallocated,v_charge_unallocated,2.00) RETURNING id INTO v_allocation_unallocated;
 
     v_result := public.process_accounting_payment_allocations(50);
     IF COALESCE((v_result->>'failed')::integer,0) <> 0
@@ -203,7 +206,7 @@ BEGIN
         SELECT 1
         FROM public.journal_entries je
         JOIN public.journal_lines jl ON jl.journal_entry_id=je.id
-        WHERE je.source_record_id IN (v_payment_advance,v_payment_unallocated,v_charge_advance,v_charge_unallocated,v_expense)
+        WHERE je.source_record_id IN (v_payment_advance,v_payment_unallocated,v_charge_advance,v_charge_unallocated,v_allocation_advance,v_allocation_unallocated,v_expense)
         GROUP BY je.id
         HAVING sum(jl.debit) <> sum(jl.credit)
     ) THEN RAISE EXCEPTION 'An isolated finance journal is not balanced.'; END IF;
