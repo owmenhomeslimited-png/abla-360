@@ -1,4 +1,7 @@
 name: ABLA 360 verified fee health summary isolated rehearsal
+concurrency:
+  group: abla-360-finance-isolated-database
+  cancel-in-progress: false
 
 on:
   pull_request:
