@@ -1,6 +1,9 @@
 name: ABLA 360 declarative baseline isolated rehearsal
 
 on:
+  push:
+    branches:
+      - recovery/live-schema-baseline-2026-12-26
   workflow_dispatch:
     inputs:
       confirm_rehearsal:
