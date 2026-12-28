@@ -219,3 +219,50 @@ A scoped GitHub code-search attempt was made against the repository default bran
 The seven views are now covered at definition/privilege level, but this is not a full audit of every finance view or every view dependency. Trigger bodies and application callers remain outstanding. No view was invoked with finance records, no business data was read, and no schema or grants were changed.
 
 **Release decision remains unchanged:** the finance domain is single-school only. Retain `security_invoker=true`, add school-aware constraints and predicates in the migration design, and require two-school reporting tests that prove no totals, statement rows, unmatched cashbook lines, tuition schedules or outstanding balances leak across schools.
+
+
+## 10. Finance trigger-body review: reconciliation, allocation, immutability and audit
+
+### 10.1 Bank reconciliation match validation
+
+The live `validate_bank_reconciliation_match()` trigger body confirms strong existing controls:
+- authenticated user and global proprietor/administrator/finance role required;
+- `matched_by` must equal `auth.uid()`;
+- statement transaction and journal line are locked;
+- journal must be posted;
+- statement account must equal journal-line account;
+- only approved bank/Mobile Money account codes are accepted;
+- statement debit/credit must match the opposite cashbook debit/credit.
+
+Tenant gap: these checks compare account IDs but do not establish that the statement import, account, journal header, journal line and matching staff membership belong to one school. Preserve all existing checks and add same-school validation at every linked hop. The global account-code allowlist must be validated against a school-owned account classification, not trusted as ownership.
+
+### 10.2 Payment allocation and reversal validation
+
+- `validate_payment_allocation()` locks both payment and fee charge, preserves guardian-to-pupil link validation, and checks allocation capacity against payment/charge totals and reversals.
+- `validate_allocation_reversal()` locks the original allocation and prevents cumulative reversals exceeding the original allocation.
+- `validate_payment_reversal()` locks the payment and checks existing reversals, allocations and allocation reversals before permitting a payment reversal.
+- These are valuable concurrency and accounting-integrity controls. The reviewed allocation validator verifies that the payment guardian is linked to the pupil, but it does not establish that the guardian, pupil, charge and payment all belong to the same school. Add school-scoped relationship constraints and same-school checks while preserving both row locks and amount arithmetic.
+- Allocation/reversal triggers are a high-priority test target for simultaneous cross-school attempts and race conditions; a simple UI test is insufficient.
+
+### 10.3 Immutable financial records
+
+- `prevent_financial_record_changes()` rejects update/delete for protected financial records.
+- `prevent_fee_charge_deletion()` rejects fee-charge deletion and directs authorised corrections through the adjustment process.
+- `prevent_accounting_source_exclusion_changes()` rejects edits/deletes to accounting-source exclusion records.
+- `prevent_tuition_recognition_snapshot_changes()` rejects all snapshot updates/deletes.
+- `prevent_journal_entry_deletion()` protects journal-entry deletion.
+- These trigger functions are intentionally restrictive and do not independently authorise an authenticated user. Preserve them through migration; corrections should continue through audited, purpose-built workflows.
+
+### 10.4 Financial audit and event queue
+
+- `record_financial_audit()` is SECURITY DEFINER with empty `search_path`; it records actor ID, action, table name, record UUID and old/new row JSON in `audit_logs`.
+- `capture_accounting_event()` is SECURITY DEFINER with empty `search_path`; it maps source tables to event types, skips configured excluded sources, stores a JSON snapshot in `accounting_event_queue`, and uses a unique source/event conflict key to avoid duplicate queue events.
+- Positive controls: audit snapshots, immutable source records, exclusion safeguards and queue idempotency.
+- Tenant gap: the audit log row is generic and has no explicit school key in the reviewed model; the queue has no school key. The source JSON snapshot may contain a future `school_id`, but downstream consumers must not rely on untrusted payload data as the sole authority. Populate school ownership from the trusted source row, persist it as a constrained queue column, and scope workers and journal creation by that school. Audit records should carry a validated school/organisation context while retaining platform-level events separately.
+- Do not weaken queue uniqueness, audit capture or source immutability to achieve tenant scoping.
+
+### 10.5 Remaining trigger audit boundaries
+
+The review identified 44 finance-related trigger attachments across accounting periods/years, source exclusions, bank reconciliation, fee charges/adjustments, journal entries/lines, payment allocations/reversals/payments and tuition recognition. Shared functions are reused across multiple tables. This pass inspected key validation/protection/audit/event functions, but did not exhaustively inspect every function body in the 44 attachments, all expense triggers, every constraint/index, or every application caller. Treat this as a focused risk review, not final sign-off.
+
+**Release decision:** keep current single-school operation. Any future migration must preserve these positive controls and add school-aware invariants in the database, then pass cross-school concurrency, allocation, reversal, reconciliation, audit and queue tests.
