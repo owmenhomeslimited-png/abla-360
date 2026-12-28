@@ -92,7 +92,7 @@ function amount(v){
 }
 function aliasIndex(names){const normalized=csvHeaders.map(h=>h.toLowerCase().replace(/[^a-z0-9]/g,''));for(const name of names){const idx=normalized.indexOf(name.replace(/[^a-z0-9]/g,''));if(idx>=0)return String(idx);}return '';}
 const mapping=[
- ['transaction_date','Transaction date *',['transactiondate','date','transdate','valuedate']],
+ ['transaction_date','Transaction date *',['transactiondate','date','transdate']],
  ['description','Description *',['description','details','narration','particulars','transactiondetails']],
  ['statement_debit','Debit *',['debit','withdrawal','withdrawals','moneyout','paidout']],
  ['statement_credit','Credit *',['credit','deposit','deposits','moneyin','paidin']],
@@ -130,9 +130,9 @@ async function loadAccounts(){
 }
 async function loadStatements(){
  const {data,error}=await db.from('bank_reconciliation_statement_summary').select('*').order('imported_at',{ascending:false});
- if(error)throw error;statements=data||[];$('statementCount').textContent=statements.length+' statement(s)';
+ if(error)throw error;const previous=$('selectedStatement').value;statements=data||[];$('statementCount').textContent=statements.length+' statement(s)';
  $('statementSummary').innerHTML=statements.length?'<div class="tablewrap"><table><thead><tr><th>Account</th><th>Reference</th><th>Period</th><th>Opening</th><th>Closing</th><th>Matched / Total</th><th>Status</th></tr></thead><tbody>'+statements.map(s=>'<tr><td>'+esc(s.account_code+' · '+s.account_name)+'</td><td>'+esc(s.statement_reference)+'</td><td>'+esc(s.statement_start_date)+' to '+esc(s.statement_end_date)+'</td><td>'+money(s.opening_balance)+'</td><td>'+money(s.closing_balance)+'</td><td>'+esc(s.matched_transaction_count)+' / '+esc(s.transaction_count)+'</td><td>'+esc(s.reconciliation_status)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">No bank or Mobile Money statements have been imported yet.</div>';
- $('selectedStatement').innerHTML='<option value="">Choose an imported statement</option>'+statements.map(s=>'<option value="'+s.statement_import_id+'">'+esc(s.account_code+' · '+s.statement_reference+' · '+s.statement_start_date+' to '+s.statement_end_date)+'</option>').join('');
+ $('selectedStatement').innerHTML='<option value="">Choose an imported statement</option>'+statements.map(s=>'<option value="'+s.statement_import_id+'">'+esc(s.account_code+' · '+s.statement_reference+' · '+s.statement_start_date+' to '+s.statement_end_date)+'</option>').join('');if(statements.some(s=>s.statement_import_id===previous))$('selectedStatement').value=previous;
 }
 async function loadMatchCandidates(){
  const id=$('selectedStatement').value;activeStatement=statements.find(s=>s.statement_import_id===id)||null;
@@ -143,17 +143,25 @@ async function loadMatchCandidates(){
  const [tx,matched,cb]=await Promise.all([
   db.from('bank_statement_transactions').select('id,line_number,transaction_date,value_date,description,transaction_reference,statement_debit,statement_credit,running_balance').eq('statement_import_id',id).order('line_number'),
   db.from('bank_reconciliation_matches').select('statement_transaction_id,journal_line_id'),
-  db.from('bank_reconciliation_unmatched_cashbook').select('journal_line_id,journal_number,journal_date,journal_description,line_description,cash_received,cash_paid,net_movement,account_code,account_name').eq('account_id',activeStatement.account_id).order('journal_date')
+  db.from('bank_reconciliation_unmatched_cashbook').select('journal_line_id,journal_number,journal_date,journal_description,line_description,cash_received,cash_paid,net_movement,account_code,account_name').eq('account_id',activeStatement.account_id).gte('journal_date',activeStatement.statement_start_date).lte('journal_date',activeStatement.statement_end_date).order('journal_date')
  ]);
  if(tx.error)throw tx.error;if(matched.error)throw matched.error;if(cb.error)throw cb.error;
  const used=new Set((matched.data||[]).map(x=>x.statement_transaction_id));
  unmatchedStatementRows=(tx.data||[]).filter(x=>!used.has(x.id));
  unmatchedCashbookRows=cb.data||[];
  $('statementTransaction').innerHTML+='<option value="">Select an unmatched transaction</option>'+unmatchedStatementRows.map(x=>'<option value="'+x.id+'">#'+x.line_number+' · '+x.transaction_date+' · '+esc(x.description)+' · '+money(x.statement_credit||x.statement_debit)+'</option>').join('');
- $('cashbookLine').innerHTML+='<option value="">Select a posted cashbook line</option>'+unmatchedCashbookRows.map(x=>'<option value="'+x.journal_line_id+'">'+x.journal_date+' · '+esc(x.journal_number)+' · '+esc(x.line_description)+' · '+money(Math.abs(Number(x.net_movement)))+'</option>').join('');
+ $('cashbookLine').innerHTML+=unmatchedCashbookRows.map(x=>'<option value="'+x.journal_line_id+'">'+x.journal_date+' · '+esc(x.journal_number)+' · '+esc(x.line_description)+' · '+money(Math.abs(Number(x.net_movement)))+'</option>').join('');
  $('unmatchedPreview').innerHTML='<div class="statgrid" style="margin-top:14px"><div class="stat"><small>Unmatched statement lines</small><strong>'+unmatchedStatementRows.length+'</strong></div><div class="stat"><small>Unmatched cashbook lines</small><strong>'+unmatchedCashbookRows.length+'</strong></div><div class="stat"><small>Statement account</small><strong>'+esc(activeStatement.account_code)+'</strong></div><div class="stat"><small>Statement difference</small><strong>'+money(activeStatement.statement_balance_check_difference)+'</strong></div></div>';
 }
-function updateMatchButton(){$('matchButton').disabled=!($('statementTransaction').value&&$('cashbookLine').value);}
+function updateMatchButton(){
+ const tx=unmatchedStatementRows.find(x=>x.id===$('statementTransaction').value);
+ const cb=unmatchedCashbookRows.find(x=>x.journal_line_id===$('cashbookLine').value);
+ const selected=!!(tx&&cb);
+ const amountsMatch=selected&&Number(tx.statement_debit)===Number(cb.cash_paid)&&Number(tx.statement_credit)===Number(cb.cash_received);
+ $('matchButton').disabled=!amountsMatch;
+ if(selected&&!amountsMatch)say('matchStatus','Selected amounts do not match. Statement debit must equal cashbook paid; statement credit must equal cashbook received.','error');
+ else if(selected)say('matchStatus','Amounts match. The database will recheck account and posting status when you save.','success');
+}
 async function verify(session){
  if(!session){currentUser=null;$('authPanel').classList.remove('hidden');$('appPanel').classList.add('hidden');$('sessionLabel').textContent='Signed out';return;}
  const {data:p,error}=await db.from('staff_profiles').select('full_name,role,is_active').eq('user_id',session.user.id).maybeSingle();
