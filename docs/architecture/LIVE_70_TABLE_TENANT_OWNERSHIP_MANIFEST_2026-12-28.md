@@ -504,6 +504,38 @@ No Storage policy, staff role, bucket setting or production record was changed. 
 - Before tenant release, the caller must hold a school-specific staff-management capability; list and mutation targets must be scoped to that school membership; invitation and role grants must create a school membership rather than a globally authoritative role. Platform-wide proprietor access, if retained, must be separately represented and audited.
 - The function's current server-side authentication and secret handling are positive controls; this review does not recommend removing them or replacing them with browser-side administration.
 
+
+## 7I. Parent Portal and staff communication application callers
+
+The production Parent Portal page `ABLA_360_Parent_Portal.html` was statically inspected on 2026-12-28 alongside the live RPC definitions. No parent account was signed in and no messages or family records were retrieved.
+
+### Parent Portal caller behaviour
+
+- The page loads family children, financial summary, invoices, receipts, announcements and private message threads through dedicated RPCs. It does not apply a school selector or school ID to these calls; the database routines are the effective access boundary.
+- Announcement display, mark-as-read, thread listing, thread opening and message sending use `parent_portal_my_announcements`, `parent_portal_mark_announcement_read`, `parent_portal_my_message_threads`, `parent_portal_my_messages` and `parent_portal_send_message`.
+- Parent thread listing joins the thread to an active guardian account belonging to `auth.uid()`; opening a thread independently verifies that the thread's guardian matches the caller's active guardian account. Sending a reply additionally requires that the thread is open. These are positive family-level object-ownership checks and should be retained.
+- The browser checks that a thread ID is in the already-loaded thread list before opening it. This is a usability check only; the RPC repeats the authoritative guardian ownership check, which is the correct security pattern.
+- The parent announcement RPC and mark-read RPC scope selected-parent announcements to the guardian, but `all_parents` announcements are global because the announcement record has no school ownership.
+- The portal's communication calls contain no active-school context. A school selector added to the page would not repair this without school-specific RPC validation and database relationships.
+
+### Staff-side communication RPC exposure
+
+- `staff_portal_message_inbox` returns threads joined to guardian names/phone numbers after checking the global proprietor/administrator role; it does not scope the inbox to a school membership.
+- `staff_portal_my_messages` checks global leadership and that a thread exists, then returns its messages. It does not verify that the thread belongs to the caller's school.
+- `staff_portal_send_message` similarly checks global leadership and an open thread, but does not verify school ownership. `staff_portal_start_parent_thread` checks guardian existence globally.
+- `staff_portal_announcement_history`, `staff_portal_announcement_readership` and the announcement preview/queue/publish RPCs also rely on global leadership roles. Readership/history aggregates must be school-specific.
+- The current Staff Management page is an account-administration caller of the `staff-management` Edge Function; it is not itself the parent communications inbox. Its global proprietor-only authorisation and staff list/invite/update scope were documented in section 7H.
+
+### Additional acceptance tests
+
+1. A parent linked to School A cannot see School B announcements, including `all_parents` broadcasts, or mark them read by UUID.
+2. A parent linked to School A cannot enumerate/open/send to a School B thread, even with a known thread UUID; same guardian account in multiple schools must see only the active school's conversations.
+3. School A leadership cannot list, read, reply to or create threads for School B guardians; test both guessed UUIDs and broad inbox queries.
+4. Staff announcement history, readership counts and recipient phone/name data include only guardians currently related to pupils in that same school.
+5. The parent portal's children, financial, invoice and receipt RPCs must apply the same active-school context as announcements and messages; the frontend must not combine multiple schools into a single family view unless an explicit cross-school family view is designed and authorised.
+
+No application or database code was changed. The findings remain a static review, not a live penetration test or proof that all parent RPCs have been reviewed.
+
 ## 8. Explicit non-claims
 
 This manifest does not implement tenant isolation, approve a final schema, prove that all 110 routines are safe, or authorise a production migration. The current result remains:
