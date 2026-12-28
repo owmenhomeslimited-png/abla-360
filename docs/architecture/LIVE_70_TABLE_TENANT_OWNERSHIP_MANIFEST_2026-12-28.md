@@ -197,7 +197,46 @@ This is a lexical triage, not proof of runtime behaviour: it can miss dynamic SQ
 - `staff_report_card_attendance_summary_v1` checks an active proprietor/administrator profile and an active pupil, then reads the term calendar and attendance records; it does not currently validate that the caller's school membership owns the pupil and term.
 - `create_abla_invoice` checks a global staff role and verifies selected fee charges match the supplied pupil/year/term, but the current routine has no school ownership check. Future implementation must validate pupil, charges, invoice and finance actor against one school.
 
-No function was modified, revoked or deployed. No live records were read or changed. The full 76-function caller/body/call-site review remains open; do not treat this triage as a security approval.
+No function was modified, revoked or deployed. No live records were read or changed. The full 76-function caller/body/call-site review remains open; the parent/guardian definitions above are a first domain pass, not a security approval.
+
+
+## 7B. Parent/guardian routine definition review — first domain pass
+
+The following parent-facing SECURITY DEFINER definitions were read directly from the live PostgreSQL catalogue on 2026-12-28. The review is limited to function source; no calls were executed and no guardian, pupil, message or payment rows were read.
+
+| Routine | Current access logic observed | Required tenant control |
+|---|---|---|
+| `parent_portal_my_children()` | Resolves active `guardian_accounts` for `auth.uid()`, joins `student_guardians` to `students`; returns pupil identity, class, status and date of birth. | Validate the active school-specific guardian account and same-school guardian/pupil relationship. |
+| `parent_portal_family_financial_summary()` | Uses the same guardian-to-pupil join and reads `student_financial_balances` by pupil ID. | Verify school equality across guardian, pupil and every balance/charge/payment source; review the view definition and security mode. |
+| `parent_portal_my_invoices()` | Reads `invoice_financial_details` for pupils linked to the active guardian account. | Invoice, invoice items, pupil, term and all charge/payment allocations must resolve to the same school; review the underlying view and its joins. |
+| `parent_portal_my_receipts()` | Selects payments linked to the active guardian account; allocation details join payment allocations → fee charges → pupils and require a guardian link; refund history is aggregated by payment. | Enforce same-school ownership for payment, guardian, allocation, charge, pupil and reversal rows; ensure one payment cannot aggregate cross-school allocations. |
+| `parent_portal_my_announcements()` | Returns published announcements where audience is `all_parents` or a recipient row exists for the guardian. | The `all_parents` branch must be scoped to the guardian's active school; recipient, announcement and read rows must share that school. |
+| `parent_portal_mark_announcement_read(uuid)` | Checks published/audience-or-recipient access, then inserts a guardian read receipt. | Check announcement and recipient school against the active guardian membership before both read and write. |
+| `parent_portal_my_message_threads()` | Selects threads by guardian ID and account user ID; reads latest message and unread count by thread. | Thread, message, read receipt, guardian and school-specific staff membership must share one school. |
+| `parent_portal_my_messages(uuid)` | Checks the requested thread belongs to the active guardian, writes read receipts, and returns all messages in the thread. Staff display name is resolved by global `staff_profiles.user_id`. | Validate thread school and every message/read row; resolve sender display identity within that school rather than a global staff profile. |
+| `parent_portal_send_message(uuid,text)` | Checks active guardian and open thread ownership, then inserts a message and updates the thread. | Revalidate school membership and thread ownership on the write path; preserve school attribution in message and notification side effects. |
+| `parent_portal_my_notification_preferences()` | Reads preferences through the active guardian account. | Preferences must be keyed by school-specific guardian profile or otherwise have explicit school scope. |
+| `parent_portal_set_notification_consent(text,bool)` | Requires exactly one active guardian account for the Auth user, then upserts guardian preferences and records consent. | This single-account assumption conflicts with the target model where one Auth identity may have separate guardian profiles in multiple schools. Consent must be school/account-specific and unambiguous; never apply one school's consent to another. |
+
+### Family linking and pupil registration routines
+
+The following staff routines were also inspected:
+
+- `link_parent_account(p_guardian_id,p_user_id)`: requires a signed-in proprietor/administrator and a verified target Auth account, then inserts a guardian-account link. It does not derive a school membership or prove that the selected guardian profile belongs to the caller's school.
+- `staff_link_guardian_to_student(...)`: checks a global proprietor/administrator role, locks an active pupil, accepts an existing guardian ID or creates a guardian, and writes the pupil-guardian link. The selected pupil and guardian are not compared against a school membership.
+- `staff_save_student_registration(...)` and `staff_save_student_registration_two_parents(...)`: use global proprietor/administrator authorisation and insert/update pupils and guardian relationships by supplied IDs. Updates and selected existing guardian lookups do not include school ownership predicates.
+
+These routines have appropriate single-school role and input checks for their current operating model, but those checks are insufficient for a multi-school product. Future implementation must derive the active school from a validated server-side membership, verify every supplied UUID belongs to that school, and enforce same-school composite foreign keys. Do not trust a client-provided school ID as proof of authority.
+
+### Parent-domain review conclusions
+
+1. The parent portal relies on a global Auth-user → guardian-account → guardian-profile → pupil-link chain. The future model must support one Auth identity with separate school-specific guardian profiles without merging access or consent.
+2. The `all_parents` announcement audience is currently global because the current schema has one school. It must become school-local, not platform-wide.
+3. Parent financial views and receipt aggregation are security-critical dependencies. Reviewing the wrapper routines is not enough; the underlying views and every source/child relationship must be included in the same-school proof.
+4. Message-thread ownership is checked against guardian ID, which is useful within the current single-school model, but does not establish school scope. Staff sender-name lookup is also currently global by Auth user ID.
+5. Parent portal functions reviewed above are not all parent-related routines in the catalogue. Notification delivery workers, announcement fan-out, guardian account lifecycle, storage/document access and indirect helper calls remain to be reviewed.
+
+**Caller mapping limitation:** the repository's GitHub code-search connector did not return indexed matches for the exact routine names during this pass. Therefore, this document does not claim to have verified every browser/module caller or Edge Function caller. A repository-wide checkout/text search and Edge Function call-site inventory remain required before any function is changed.
 
 ## 8. Explicit non-claims
 
