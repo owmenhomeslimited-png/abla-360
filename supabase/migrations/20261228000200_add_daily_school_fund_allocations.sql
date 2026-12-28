@@ -88,8 +88,7 @@ for select to authenticated using (public.has_staff_role(array['proprietor','adm
 create policy school_fund_rules_manage on public.school_fund_allocation_rules
 for all to authenticated
 using (public.has_staff_role(array['proprietor','administrator']))
-with check (public.has_staff_role(array['proprietor','administrator'])
-  and created_by = auth.uid() or public.has_staff_role(array['proprietor','administrator']));
+with check (public.has_staff_role(array['proprietor','administrator']));
 
 create policy school_fund_daily_batches_read on public.school_fund_daily_batches
 for select to authenticated using (public.has_staff_role(array['proprietor','administrator','finance']));
