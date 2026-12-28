@@ -65,3 +65,20 @@ A read-only check of the active Supabase project confirmed:
 - No production SQL, Edge Function deployment, Auth setting or application data was changed during these checks.
 
 These findings supplement the static review. They are a current read-only snapshot, not a security certification.
+
+
+## Edge Function CORS release verification — 28 December 2026
+
+The Attendance QR CORS hardening was merged in PR #158 and deployed to the live project after both GitHub Actions checks passed.
+
+- Source PR: https://github.com/owmenhomeslimited-png/abla-360/pull/158
+- Live project: `ffpxqqwtxfffmvmacweo` — `ACTIVE_HEALTHY`
+- `attendance-qr`: ACTIVE version 10, `verify_jwt = true`; deployed source imports the shared ABLA origin allowlist and no longer contains wildcard `Access-Control-Allow-Origin: *`.
+- `staff-management`: ACTIVE version 7, `verify_jwt = true`; deployed source uses the shared ABLA origin allowlist.
+- `lesson-plan-ai`: ACTIVE version 4, `verify_jwt = true`; deployed source uses the shared ABLA origin allowlist.
+- Shared browser origin allowlist: `https://owmenhomeslimited-png.github.io`.
+- Non-browser requests without an Origin header remain subject to the functions' normal Bearer-token and role checks.
+
+The QR source change was type-checked by the QR release validation workflow, and the existing CORS unit tests passed. The live function inventory and deployed source were read back after deployment to confirm active versions, JWT verification and the absence of wildcard CORS in all three functions.
+
+**Remaining verification:** run an authenticated browser-origin smoke test from the deployed ABLA web app and an explicit rejected-origin test. This connector session can verify deployed source/configuration but did not execute those browser HTTP tests. No database schema, migration history, pupil records, QR credentials or Storage objects were changed by this release.
