@@ -125,6 +125,13 @@ ANi is one global platform connecting Social, Video, Live and AI Studio. It serv
 4. Implement private identity and organisation membership behind disabled feature flags.
 5. Complete security review and restore rehearsal before any invited-user pilot.
 
+## Security and data-contract companion documents
+
+- [ANi Data, Privacy and Authorisation Contract](ANI_DATA_PRIVACY_AND_AUTHORIZATION_CONTRACT.md) — logical data domains, identity/tenancy model, role boundaries, access rules, child safeguards and threat model.
+- [ANi Authorisation and Privacy Test Plan](ANI_AUTHORIZATION_PRIVACY_TEST_PLAN.md) — synthetic fixtures, tenant-isolation negative tests, positive permission tests and CI expectations.
+
+These companion documents are specifications only. They do not represent deployed controls or passed tests.
+
 ## Definition of “ready”
 
 A feature is not ready because its screen exists. It is ready only when its permissions, failure paths, moderation/operations, privacy, cost controls, accessibility, tests and rollback/disable mechanism have all been demonstrated.
