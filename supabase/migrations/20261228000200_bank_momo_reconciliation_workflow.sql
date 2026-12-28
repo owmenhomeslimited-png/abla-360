@@ -69,6 +69,15 @@ BEGIN
         RAISE EXCEPTION 'Choose an active approved bank or Mobile Money account.';
     END IF;
 
+    IF EXISTS (
+        SELECT 1
+        FROM public.bank_statement_imports bi
+        WHERE bi.account_id = p_account_id
+          AND bi.source_file_hash = lower(p_source_file_hash)
+    ) THEN
+        RAISE EXCEPTION 'This statement file has already been imported for this account.';
+    END IF;
+
     v_count := jsonb_array_length(p_transactions);
     IF v_count < 1 OR v_count > 5000 THEN
         RAISE EXCEPTION 'A statement must contain between 1 and 5000 transactions.';
