@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+<title id="title">ABLA 360 eye symbol</title><desc id="desc">The original abstract eye mark with a vibrant blue, cyan, purple, pink and orange gradient iris.</desc>
+<defs><linearGradient id="outer" x1="8" y1="18" x2="112" y2="108" gradientUnits="userSpaceOnUse"><stop stop-color="#18C8F4"/><stop offset=".42" stop-color="#6657F5"/><stop offset=".72" stop-color="#B34DEB"/><stop offset="1" stop-color="#FF8A45"/></linearGradient><linearGradient id="iris" x1="43" y1="41" x2="87" y2="89" gradientUnits="userSpaceOnUse"><stop stop-color="#24D3F2"/><stop offset=".55" stop-color="#7255F5"/><stop offset="1" stop-color="#FF6F91"/></linearGradient></defs>
+<path d="M8 64C21 39 41 26 64 26s43 13 56 38C107 89 87 102 64 102S21 89 8 64Z" fill="none" stroke="url(#outer)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="64" cy="64" r="23" fill="url(#iris)"/><circle cx="64" cy="64" r="10" fill="#101A38"/><circle cx="72" cy="55" r="5" fill="#fff" opacity=".95"/>
+</svg>
