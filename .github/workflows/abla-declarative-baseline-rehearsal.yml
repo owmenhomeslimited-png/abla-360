@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   baseline-rehearsal:
-    if: github.ref == 'refs/heads/recovery/live-schema-baseline-2026-12-26' && inputs.confirm_rehearsal == 'BASELINE-ISOLATED'
+    if: github.ref == 'refs/heads/recovery/live-schema-baseline-2026-12-26' && (github.event_name == 'push' || inputs.confirm_rehearsal == 'BASELINE-ISOLATED')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
