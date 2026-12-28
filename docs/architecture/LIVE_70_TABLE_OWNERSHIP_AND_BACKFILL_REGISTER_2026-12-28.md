@@ -105,16 +105,9 @@ The proposed owner labels below are target ownership classifications, not claims
 | `public.live_desk_system_messages` | Explicit platform or school scope | Distinguish product-wide system notices from school-specific notices. |
 | `public.school_calendar_events` | School-owned event | Parent visibility and approval remain within school. |
 
-### F. Sales and inventory
+### F. Sales and inventory — catalogue result
 
-| Schema.table | Target ownership | Backfill / design requirement |
-|---|---|---|
-| `public.school_sales` | School-owned sale | Sale, payer, items, stock and cash/accounting entries must share school. |
-| `public.school_sale_items` | School-owned sale line | Same-school sale and product/stock reference. |
-| `public.inventory_items` | School-owned stock item | SKU/code uniqueness per school; preserve quantities and costing. |
-| `public.inventory_movements` | School-owned stock movement | Same-school item, source sale/purchase/adjustment and actor. |
-
-**Note:** The live column inventory enumerated the full 70-table set. The exact names and columns for sales/inventory are included above as the operational domain classification to be cross-checked against the live catalogue before any implementation; if the live names differ, the final migration manifest must use the exact catalogue names rather than these descriptive placeholders.
+No base table with a sales or inventory name appears in the live `public` or `abla_private` base-table catalogue returned for this review. The school sales/inventory feature was reviewed previously as an application area, but this 70-table inventory does not establish corresponding base tables in these two schemas. Before tenant conversion, trace its current persistence layer and determine whether it uses differently named tables, views, external services or a separate schema. Do not invent or add table ownership rows until that is verified.
 
 ### G. Private attendance and QR records
 
