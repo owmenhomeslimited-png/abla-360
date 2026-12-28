@@ -245,8 +245,7 @@ RETURN jsonb_build_object(
 'failed', v_failed
 );
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.process_accounting_payment_allocations(p_limit integer DEFAULT 50)
 RETURNS jsonb
@@ -592,5 +591,4 @@ RETURN jsonb_build_object(
 'failed', v_failed
 );
 END;
-$function$
-
+$function$;
