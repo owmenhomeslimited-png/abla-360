@@ -95,11 +95,32 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 9px
    <div class="panelhead"><div><div class="eyebrow">School billing</div><h3>Invoices & Statements</h3></div><button class="secondary" type="button" id="invoiceRefresh">Refresh invoices</button></div>
    <p style="font-size:13px;color:#728092">Create one invoice for one student using existing fee charges. A charge can belong to only one invoice. Invoice creation does not record a payment.</p>
    <div id="invoiceMessage" role="status" style="font-size:13px;margin:8px 0;color:#425466">Sign in with an authorised staff account to load invoices.</div>
+   <div class="panel" id="feeChargeBatchPanel" style="padding:12px;margin:12px 0">
+    <div class="panelhead"><div><div class="eyebrow">Fee administration</div><h3>Generate pupil fee charges</h3></div><span class="pill">Authorised staff</span></div>
+    <p style="font-size:12px;color:#728092">Create a controlled batch of charges for active pupils. Charges are created immediately and become part of pupil balances; review the target, term and total carefully before confirming.</p>
+    <div class="notice">Only configured active school terms are available. The currently active term may already have ended; check the dates before creating charges. Term 2 must be configured in the Academic Calendar before Term 2 charges can be generated.</div>
+    <form id="feeChargeBatchForm">
+     <div class="grid2">
+      <div class="field"><label for="feeBatchReference">Unique batch reference *</label><input id="feeBatchReference" required maxlength="100" placeholder="e.g. FEE-2026-27-FIRST-TUITION-01"></div>
+      <div class="field"><label for="feeBatchTerm">Active academic term *</label><select id="feeBatchTerm" required><option value="">Loading active terms…</option></select></div>
+      <div class="field"><label for="feeTargetType">Charge target *</label><select id="feeTargetType" required><option value="all_active">All active pupils</option><option value="class">One class</option><option value="individual">One pupil</option><option value="selected">Selected pupils</option></select></div>
+      <div class="field" id="feeTargetClassWrap" hidden><label for="feeTargetClass">Class *</label><select id="feeTargetClass"><option value="">Choose class</option></select></div>
+      <div class="field" id="feeTargetStudentsWrap" hidden><label for="feeTargetStudents">Active pupils *</label><select id="feeTargetStudents" multiple size="6" style="min-height:120px"><option value="">Loading pupils…</option></select><small>Use Ctrl/Shift on desktop or tap selections on supported mobile browsers.</small></div>
+      <div class="field"><label for="feeBatchCategory">Charge category *</label><select id="feeBatchCategory" required><option value="tuition">Tuition</option><option value="development">Development levy</option><option value="canteen">Canteen</option><option value="uniform">Uniform</option><option value="admission">Admission</option><option value="extra_class">Extra classes</option><option value="other">Other</option></select></div>
+      <div class="field"><label for="feeBatchAmount">Amount per pupil (GHS) *</label><input id="feeBatchAmount" type="number" min="0.01" step="0.01" required></div>
+      <div class="field"><label for="feeBatchDueDate">Due date (optional)</label><input id="feeBatchDueDate" type="date"></div>
+      <div class="field full"><label for="feeBatchDescription">Charge description *</label><input id="feeBatchDescription" required maxlength="200" placeholder="e.g. First Term tuition"></div>
+     </div>
+     <div id="feeBatchPreview" class="notice" style="margin-top:10px">Choose a target and active term to preview the number of pupils and total charge.</div>
+     <div class="formactions"><button class="gold" id="createFeeBatchButton" type="submit">Create fee charge batch</button></div>
+    </form>
+    <div id="feeBatchMessage" role="status" style="font-size:12px;margin-top:8px;color:#425466">No fee charges have been created from this form yet.</div>
+   </div>
    <form id="invoiceCreateForm">
     <div class="grid2">
      <div class="field"><label for="invoiceStudent">Student *</label><select id="invoiceStudent" required><option value="">Loading students…</option></select></div>
      <div class="field"><label for="invoiceYear">Academic year *</label><input id="invoiceYear" required placeholder="e.g. 2026/2027" value="2026/2027"></div>
-     <div class="field"><label for="invoiceTerm">Term *</label><select id="invoiceTerm" required><option>Term 1</option><option>Term 2</option><option>Term 3</option></select></div>
+     <div class="field"><label for="invoiceTerm">Term *</label><select id="invoiceTerm" required><option value="">Loading configured terms…</option></select></div>
      <div class="field"><label for="invoiceIssueDate">Issue date *</label><input id="invoiceIssueDate" type="date" required></div>
      <div class="field"><label for="invoiceDueDate">Due date (optional)</label><input id="invoiceDueDate" type="date"></div>
     </div>
