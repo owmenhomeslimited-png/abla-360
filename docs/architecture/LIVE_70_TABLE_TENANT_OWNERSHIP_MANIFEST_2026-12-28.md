@@ -345,6 +345,58 @@ These are useful assignment checks but currently compare class, timetable and st
 
 No code or database changes were made. The review covers the routines listed above and the repository Edge Function source; it is not yet a full review of every attendance/academic RPC, trigger, frontend caller or storage path.
 
+
+## 7E. Lesson planning, assessment, results and report-card review — first domain pass
+
+A read-only catalogue and source-definition review was performed on 2026-12-28. The academic tables below have no `school_id` or `tenant_id` column in the live schema inventory. No pupil marks, comments, report-card rows or lesson-plan content were read, and no routine was invoked.
+
+### Academic ownership gaps confirmed by live columns
+
+- `academic_classes`: class code/name, education stage and active status, but no school owner. Class names/codes cannot safely identify a tenant.
+- `academic_terms`: academic year, term name/dates/current status, but no school owner. A global current-term flag cannot represent independent school calendars.
+- `academic_assessment_configs`: term and education-stage configuration, but no school owner. SBA/exam weights and assessment rules must be school-scoped or explicitly versioned platform defaults with school overrides.
+- `class_subjects`, `academic_class_teacher_assignments`, `academic_subject_teacher_assignments`: assignments are keyed by class, subject, staff and academic year, with no school membership validation.
+- `academic_subject_results`: pupil, term, class-subject and mark/status/approval fields, but no school owner. Result, pupil, term, class-subject, teacher and approver must all resolve to one school.
+- `academic_report_card_details`: pupil, class, term and attendance/comment/promotion fields, but no school owner. It must not combine attendance from another school or allow a report-card update across school boundaries.
+- `lesson_plans` and `lesson_plan_reviews`: author/reviewer, class/subject, term, timetable/combined-session references and workflow history, but no school owner. Both plan and review must inherit and validate the same school.
+- `class_timetables`, `class_timetable_entries`, `school_timetable_periods`, `combined_class_timetable_sessions` and `combined_class_timetable_classes`: schedule and assignment references have no school owner; timetable conflict checks currently compare shared academic term/class/year/staff/room values globally.
+- `curriculum_subjects`: framework-linked curriculum reference data. Do not automatically classify every curriculum record as global: preserve framework provenance and distinguish centrally published references from school-authored subjects and adaptations.
+
+### Routine and trigger findings
+
+- `set_current_academic_term(term_id)` is a SECURITY DEFINER routine that authenticates a global proprietor/administrator, locks the selected term and clears the current flag on every other current term. In a multi-school system this would let one school's term change affect another school's current term. Current-term uniqueness and mutation must be scoped per school.
+- `review_lesson_plan(plan_id, decision, feedback)` checks global leadership role, obtains the caller's active global staff profile, updates a submitted plan and inserts a review. It does not establish that reviewer, plan author, plan, class, term and review share a school.
+- `enforce_lesson_plan_workflow()` checks the author for submission and global leadership for approval/return. The workflow state transitions are useful controls, but the trigger does not enforce school membership or same-school reviewer/author ownership.
+- `validate_lesson_plan_scope()` verifies term/year/date and class-subject/timetable-entry or combined-session consistency. It does not establish same-school ownership across those referenced records.
+- `create_combined_class_timetable_session(...)` is SECURITY INVOKER and checks global leadership, term, timetable period, staff, classes and conflict conditions before inserting a session and class links. It does not validate that all selected classes, staff, period and term belong to one school.
+- `set_combined_class_timetable_session_status(session_id,status)` is SECURITY INVOKER and uses global leadership before changing a session's status; it needs school-specific membership and a same-school session check.
+- `validate_class_timetable_entry()`, `validate_combined_class_timetable_membership()`, `validate_combined_session_against_class_timetable()` and `validate_school_timetable_period()` enforce useful local consistency/conflict rules but have no tenant boundary. In particular, room/teacher/time conflict checks must only compare records inside the same school, while never permitting cross-school references.
+- `staff_report_card_attendance_summary_v1(student_id,term_id)` validates a global active leadership profile, pupil and term separately, then aggregates calendar days and attendance by pupil/term IDs. It does not prove common school ownership. Its public wrapper delegates to the private implementation; the private function is the security boundary to update and test.
+- The reviewed timetable view helpers `can_view_class_timetable`, `can_view_class_timetable_entry` and `can_view_combined_class_session` rely on global staff profiles and assignment IDs. The existing assignment checks must be supplemented with active school membership and same-school ownership of all linked rows.
+
+### Report-card and assessment integrity requirements
+
+1. Keep the school's assessment configuration immutable/versioned for each term or assessment period; do not let one school's SBA/exam weights change another school's results.
+2. Validate each result's pupil, term, class-subject, class and teacher assignment against one school on every insert, update, approval and publication.
+3. Calculate subject positions and report-card aggregates only within the same school, academic term, class and applicable assessment cohort; do not mix pupils with matching class labels from other schools.
+4. Report-card attendance must use only the same school's instructional calendar and attendance records. Missing/partial attendance registers must remain distinguishable from zero attendance.
+5. Preserve the existing approval/publication workflow and audit trail, but require school-specific authority for mark entry, review, approval, publication, correction and reopening.
+6. Timetable and lesson-plan references must be same-school composite relationships; conflict checks must be tenant-scoped for class, teacher, room and time.
+7. Central curriculum reference data must be read-only/versioned for schools where applicable; local curriculum adaptations and school-authored subjects must remain owned by the originating school.
+
+### Required two-school tests for this domain
+
+- School A cannot read, enter, alter, approve or publish School B subject results or report-card details, even if the caller knows a valid UUID.
+- A School A term/current-term change cannot alter School B's active term; both schools may have independent dates and current terms.
+- Assessment configuration and SBA/exam weighting for one school cannot affect the other school's calculations.
+- Subject position, class averages, report-card totals and attendance summaries never include another school's pupils or records when class names match.
+- A lesson plan cannot reference another school's term, class, subject, timetable entry, combined session, author or reviewer.
+- Timetable conflict checks do not create false conflicts between schools sharing teacher display names/room labels, and do not permit cross-school assignment references.
+- School-specific roles govern lesson-plan review and result approval; global proprietor status alone is not treated as an implicit grant to every tenant without an explicit platform-support capability and audit.
+- School-owned curriculum changes do not mutate another school's curriculum; centrally managed references are versioned and provenance-tracked.
+
+No production changes were made. This is a first-pass review of the identified catalogue objects and definitions, not a complete review of every result-writing route, view, trigger, frontend caller or reporting query.
+
 ## 8. Explicit non-claims
 
 This manifest does not implement tenant isolation, approve a final schema, prove that all 110 routines are safe, or authorise a production migration. The current result remains:
