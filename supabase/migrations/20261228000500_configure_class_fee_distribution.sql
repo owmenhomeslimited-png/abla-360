@@ -32,7 +32,7 @@ begin
      or p_development_percentage < 0 or p_teachers_percentage < 0
      or p_development_percentage > 100 or p_teachers_percentage > 100
      or round(p_development_percentage,2) + round(p_teachers_percentage,2) <> 100 then
-    raise exception 'The Development Fund and teachers percentages must total exactly 100%.';
+    raise exception 'The Development Fund and teachers percentages must total exactly 100.';
   end if;
   insert into public.school_class_fee_distribution_settings
     (id,development_percentage,teachers_percentage,updated_at,updated_by)
