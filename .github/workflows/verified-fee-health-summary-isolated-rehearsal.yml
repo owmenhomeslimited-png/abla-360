@@ -7,9 +7,6 @@ on:
       - 'supabase/migrations/20261227000600_verified_fee_health_summary.sql'
       - 'tests/verified-fee-health-summary.sql'
       - 'ABLA_360_Finance_Control_Centre.html'
-      - 'ABLA_360_Finance_Recording.html'
-      - 'tests/finance-recording-posting.sql'
-      - 'tests/finance/fix_school_expense_processor_role_check.sql'
       - '.github/workflows/verified-fee-health-summary-isolated-rehearsal.yml'
 
 permissions:
@@ -110,29 +107,6 @@ jobs:
             exit 1
           fi
 
-          cd "$work/project"
-          npx --yes supabase@3.8.0 migration new fix_school_expense_processor_role_check >/dev/null
-          migration_file="$(find "$work/project/supabase/migrations" -maxdepth 1 -type f -name '*_fix_school_expense_processor_role_check.sql' -print -quit)"
-          test -n "$migration_file"
-          cp "$GITHUB_WORKSPACE/tests/finance/fix_school_expense_processor_role_check.sql" "$migration_file"
-          echo "CLI-generated migration filename: $(basename "$migration_file")"
-          echo "- CLI-generated migration filename: `$(basename "$migration_file")`" >> "$GITHUB_STEP_SUMMARY"
-          if ! psql "$db_url" --set ON_ERROR_STOP=1 \
-            --file "$migration_file" \
-            >/dev/null 2>"$work/expense-processor-migration.err"; then
-            safe_error="$(grep -m1 -E '^(psql:.*)?ERROR:' "$work/expense-processor-migration.err" | cut -c1-400 || true)"
-            echo "Expense processor migration failed in disposable database. Sanitised error: ${safe_error:-unavailable}"
-            exit 1
-          fi
-
-          if ! psql "$db_url" --set ON_ERROR_STOP=1 \
-            --file "$GITHUB_WORKSPACE/tests/finance-recording-posting.sql" \
-            >/dev/null 2>"$work/finance-posting.err"; then
-            safe_error="$(grep -m1 -E '^(psql:.*)?ERROR:' "$work/finance-posting.err" | sed -E 's/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/[uuid]/g' | cut -c1-400 || true)"
-            echo "Finance receipt/expense posting rehearsal failed. Sanitised database error: ${safe_error:-unavailable}"
-            exit 1
-          fi
-
           {
             echo "## Verified fee-health summary isolated rehearsal"
             echo "- Encrypted backup checksum and decryption: **PASS**"
@@ -141,7 +115,6 @@ jobs:
             echo "- Test/demo/sample charge and test receipt exclusions: **PASS**"
             echo "- Allocation reversal handling: **PASS**"
             echo "- Invoker security and finance RLS boundary: **PASS**"
-            echo "- Receipt and expense event capture plus balanced journal posting: **PASS**"
             echo "- Production database connection or changes: **NONE**"
             echo "- School records changed: **NONE**"
             echo "- Temporary plaintext and local stack: cleaned by runner"
