@@ -49,3 +49,22 @@ The encrypted file archive must be decrypted with the same backup passphrase and
 - The GitHub repository is public; only encrypted files may be uploaded as workflow artifacts.
 - The Storage API backup does not replace the database metadata backup. Both are required for a complete Storage recovery.
 - The project’s bucket is private. Keep it private; do not change its visibility to simplify backup.
+
+
+## Verified encrypted Storage backup — 27 December 2026
+
+The manual Storage backup workflow completed successfully:
+
+- Workflow run: [52126769954](https://github.com/owmenhomeslimited-png/abla-360/actions/runs/52126769954)
+- Job: `storage-backup` — all steps succeeded.
+- Encrypted artifact: `abla-360-encrypted-storage-backup`
+- Artifact ID: `17984105322`
+- Artifact size: 308,783 bytes
+- SHA-256 digest reported by GitHub: `def823db4feab3b95b117d6fc063eb25a87b8736d9a2f8dd961a660e544da03b`
+- Created: 27 December 2026 15:15:47 UTC
+- Expires: 3 January 2027 15:15:46 UTC
+- Source inventory: private `student-photos` bucket; 2 objects; 308,657 bytes.
+
+The workflow verified that the encrypted payload could be decrypted and its tar archive was readable before upload. The backup did not modify Storage. The artifact is still encrypted and has a seven-day retention window; retain a separate secure copy before expiry.
+
+**Outstanding:** perform an isolated Storage restore rehearsal into a disposable local Supabase stack, verify the restored object count and byte totals, and compare file checksums. A successful encrypted backup is not yet proof of a successful restore. Never use the production bucket as a restore target.
