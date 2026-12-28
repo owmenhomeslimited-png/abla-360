@@ -85,10 +85,23 @@ alter table public.school_fund_daily_allocations enable row level security;
 
 create policy school_fund_rules_read on public.school_fund_allocation_rules
 for select to authenticated using (public.has_staff_role(array['proprietor','administrator','finance']));
-create policy school_fund_rules_manage on public.school_fund_allocation_rules
-for all to authenticated
+create policy school_fund_rules_insert on public.school_fund_allocation_rules
+for insert to authenticated
+with check (
+  public.has_staff_role(array['proprietor','administrator'])
+  and created_by = auth.uid()
+  and updated_by = auth.uid()
+);
+create policy school_fund_rules_update on public.school_fund_allocation_rules
+for update to authenticated
 using (public.has_staff_role(array['proprietor','administrator']))
-with check (public.has_staff_role(array['proprietor','administrator']));
+with check (
+  public.has_staff_role(array['proprietor','administrator'])
+  and updated_by = auth.uid()
+);
+create policy school_fund_rules_delete on public.school_fund_allocation_rules
+for delete to authenticated
+using (public.has_staff_role(array['proprietor','administrator']));
 
 create policy school_fund_daily_batches_read on public.school_fund_daily_batches
 for select to authenticated using (public.has_staff_role(array['proprietor','administrator','finance']));
@@ -116,8 +129,6 @@ declare
   v_rule record;
   v_fund_id uuid;
   v_source_amount numeric(14,2);
-  v_fixed_total numeric(14,2);
-  v_percentage_total numeric(14,2);
   v_allocated_total numeric(14,2);
   v_amount numeric(14,2);
 begin
