@@ -1,0 +1,146 @@
+name: ABLA 360 finance accounting isolated rehearsal
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ABLA_360_Finance_Recording.html'
+      - 'tests/finance-recording-posting.sql'
+      - 'tests/finance/fix_school_expense_processor_role_check.sql'
+      - '.github/workflows/finance-accounting-isolated-rehearsal.yml'
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  isolated-policy-rehearsal:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SUPABASE_TELEMETRY_DISABLED: "1"
+    steps:
+      - name: Check out proposed change
+        uses: actions/checkout@v4
+
+      - name: Download verified encrypted database backup
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          repository: owmenhomeslimited-png/abla-360
+          run-id: 52008178689
+          artifact-ids: 17936663236
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: encrypted-backup
+
+      - name: Restore backup and test verified fee-health view in disposable Supabase
+        shell: bash
+        env:
+          ABLA_BACKUP_PASSPHRASE: ${{ secrets.ABLA_BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          umask 077
+          work="$(mktemp -d "$RUNNER_TEMP/abla-finance-rehearsal.XXXXXX")"
+          stack_started=0
+          cleanup() {
+            if [[ "$stack_started" -eq 1 ]]; then
+              (cd "$work/project" && npx --yes supabase@3.8.0 stop --no-backup >/dev/null 2>&1) || true
+            fi
+            rm -rf "$work" "$GITHUB_WORKSPACE/encrypted-backup"
+            unset ABLA_BACKUP_PASSPHRASE
+          }
+          trap cleanup EXIT
+
+          test -n "${ABLA_BACKUP_PASSPHRASE:-}" || { echo "Backup passphrase secret is missing."; exit 1; }
+          backup_dir="$GITHUB_WORKSPACE/encrypted-backup/abla-360-encrypted-database-backup"
+          test -s "$backup_dir/SHA256SUMS.txt"
+          cd "$backup_dir"
+          sha256sum -c SHA256SUMS.txt >/dev/null
+          mkdir -p "$work/plain" "$work/project"
+          for encrypted in roles.sql.enc schema.sql.enc data.sql.enc; do
+            test -s "$encrypted"
+            openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 \
+              -in "$encrypted" -out "$work/plain/${encrypted%.enc}" \
+              -pass env:ABLA_BACKUP_PASSPHRASE
+          done
+
+          cd "$work/project"
+          npx --yes supabase@3.8.0 init >/dev/null
+          npx --yes supabase@3.8.0 start >/dev/null
+          stack_started=1
+          sudo apt-get update -qq
+          sudo apt-get install -y postgresql-client >/dev/null
+          db_url="$(npx --yes supabase@3.8.0 status -o env | sed -nE 's/^DB_URL="?([^"]*)"?$/\1/p' | head -n 1)"
+          test -n "$db_url"
+
+          cat > "$work/privileges.sql" <<'SQL'
+          alter default privileges for role postgres in schema public
+            revoke all on tables from anon, authenticated, service_role;
+          alter default privileges for role postgres in schema public
+            revoke all on sequences from anon, authenticated, service_role;
+          alter default privileges for role postgres in schema public
+            revoke all on functions from anon, authenticated, service_role;
+          SQL
+
+          if ! psql "$db_url" --single-transaction --set ON_ERROR_STOP=1 \
+            --file "$work/privileges.sql" \
+            --file "$work/plain/roles.sql" \
+            --file "$work/plain/schema.sql" \
+            --command 'SET session_replication_role = replica' \
+            --file "$work/plain/data.sql" >/dev/null 2>"$work/restore.err"; then
+            echo "Disposable database restore failed; private SQL diagnostics withheld."
+            exit 1
+          fi
+          echo "Verified encrypted backup restore into disposable local Supabase: PASS"
+
+          if ! psql "$db_url" --set ON_ERROR_STOP=1 \
+            --file "$GITHUB_WORKSPACE/supabase/migrations/20261227000600_verified_fee_health_summary.sql" \
+            >/dev/null 2>"$work/migration.err"; then
+            echo "Verified fee-health summary migration failed in disposable database; diagnostics withheld."
+            exit 1
+          fi
+
+          if ! psql "$db_url" --set ON_ERROR_STOP=1 \
+            --file "$GITHUB_WORKSPACE/tests/verified-fee-health-summary.sql" \
+            >/dev/null 2>"$work/test.err"; then
+            echo "Verified fee-health summary regression test failed; diagnostics withheld."
+            exit 1
+          fi
+
+          cd "$work/project"
+          npx --yes supabase@3.8.0 migration new fix_school_expense_processor_role_check >/dev/null
+          migration_file="$(find "$work/project/supabase/migrations" -maxdepth 1 -type f -name '*_fix_school_expense_processor_role_check.sql' -print -quit)"
+          test -n "$migration_file"
+          cp "$GITHUB_WORKSPACE/tests/finance/fix_school_expense_processor_role_check.sql" "$migration_file"
+          echo "CLI-generated migration filename: $(basename "$migration_file")"
+          echo "- CLI-generated migration filename: `$(basename "$migration_file")`" >> "$GITHUB_STEP_SUMMARY"
+          if ! psql "$db_url" --set ON_ERROR_STOP=1 \
+            --file "$migration_file" \
+            >/dev/null 2>"$work/expense-processor-migration.err"; then
+            safe_error="$(grep -m1 -E '^(psql:.*)?ERROR:' "$work/expense-processor-migration.err" | cut -c1-400 || true)"
+            echo "Expense processor migration failed in disposable database. Sanitised error: ${safe_error:-unavailable}"
+            exit 1
+          fi
+
+          if ! psql "$db_url" --set ON_ERROR_STOP=1 \
+            --file "$GITHUB_WORKSPACE/tests/finance-recording-posting.sql" \
+            >/dev/null 2>"$work/finance-posting.err"; then
+            safe_error="$(grep -m1 -E '^(psql:.*)?ERROR:' "$work/finance-posting.err" | sed -E 's/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/[uuid]/g' | cut -c1-400 || true)"
+            echo "Finance receipt/expense posting rehearsal failed. Sanitised database error: ${safe_error:-unavailable}"
+            exit 1
+          fi
+
+          {
+            echo "## Verified fee-health summary isolated rehearsal"
+            echo "- Encrypted backup checksum and decryption: **PASS**"
+            echo "- Disposable local Supabase restore: **PASS**"
+            echo "- Forward-only read-only summary view migration: **PASS**"
+            echo "- Test/demo/sample charge and test receipt exclusions: **PASS**"
+            echo "- Allocation reversal handling: **PASS**"
+            echo "- Invoker security and finance RLS boundary: **PASS**"
+            echo "- Receipt and expense event capture plus balanced journal posting: **PASS**"
+            echo "- Production database connection or changes: **NONE**"
+            echo "- School records changed: **NONE**"
+            echo "- Temporary plaintext and local stack: cleaned by runner"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Verified fee-health summary isolated rehearsal: PASS"
