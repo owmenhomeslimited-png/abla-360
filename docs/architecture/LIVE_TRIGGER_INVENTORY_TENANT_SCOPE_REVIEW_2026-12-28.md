@@ -10,7 +10,7 @@
 Current catalogue:
 - **101 non-internal triggers**: 99 in `public`, 2 in `abla_private`.
 - **41 tables** with non-internal triggers: 40 public tables and 1 private table.
-- The triggers call **45 distinct trigger functions**.
+- The triggers call **44 distinct trigger functions** (43 public and 1 private), as reconciled in section 7.
 - All 101 triggers are enabled in the live catalogue.
 - Trigger functions use empty `search_path` settings where inspected; the two private attendance-event immutability triggers are SECURITY INVOKER, while many validation/audit functions are SECURITY DEFINER.
 
@@ -119,7 +119,7 @@ For every trigger function:
 
 ## 6. Remaining evidence before executable migration
 
-The live trigger list and trigger-to-function map are complete for the two inspected schemas. This pass reads selected trigger function bodies and cross-references prior reviews; it is **not yet a signed-off line-by-line review of every body among the 45 distinct functions**. Remaining functions and the six-trigger historical discrepancy must be reconciled before the migration is considered ready.
+The live trigger list and trigger-to-function map are complete for the two inspected schemas. This pass reads selected trigger function bodies and cross-references prior reviews; it is **not yet a signed-off line-by-line semantic review of every body among the 44 distinct functions**. Remaining semantic regression tests and the six-trigger historical discrepancy must be reconciled before the migration is considered ready.
 
 The next audit should finish all remaining function bodies, enumerate function grants and callers, and cross-check trigger dependencies against the exact authoritative migration source files. No production migration should begin before that evidence is complete.
 
