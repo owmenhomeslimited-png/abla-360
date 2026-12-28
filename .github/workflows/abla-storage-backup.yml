@@ -25,8 +25,6 @@ jobs:
       ABLA_BACKUP_PASSPHRASE: ${{ secrets.ABLA_BACKUP_PASSPHRASE }}
       PROJECT_REF: ffpxqqwtxfffmvmacweo
       BUCKET_NAME: student-photos
-      EXPECTED_OBJECT_COUNT: ${{ needs.storage-backup.outputs.object_count }}
-      EXPECTED_OBJECT_BYTES: ${{ needs.storage-backup.outputs.object_bytes }}
     steps:
       - name: Validate required secrets
         shell: bash
@@ -99,6 +97,8 @@ jobs:
       ABLA_BACKUP_PASSPHRASE: ${{ secrets.ABLA_BACKUP_PASSPHRASE }}
       SUPABASE_TELEMETRY_DISABLED: "1"
       BUCKET_NAME: student-photos
+      EXPECTED_OBJECT_COUNT: ${{ needs.storage-backup.outputs.object_count }}
+      EXPECTED_OBJECT_BYTES: ${{ needs.storage-backup.outputs.object_bytes }}
     steps:
       - name: Download the encrypted artifact from this workflow run
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
