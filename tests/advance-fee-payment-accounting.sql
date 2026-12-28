@@ -27,8 +27,9 @@ BEGIN
         RAISE EXCEPTION 'Allocation worker does not release advance school-fee liabilities.';
     END IF;
     IF position('school_expenses' IN expense_definition) = 0
-       OR position('post_journal_entry' IN expense_definition) = 0 THEN
-        RAISE EXCEPTION 'Expense worker is missing its source or journal-posting path.';
+       OR position('post_journal_entry' IN expense_definition) = 0
+       OR position('has_staff_role(ARRAY[' IN expense_definition) = 0 THEN
+        RAISE EXCEPTION 'Expense worker is missing its source, journal-posting path or valid staff-role guard.';
     END IF;
 END;
 $$;
