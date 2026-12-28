@@ -6,6 +6,7 @@ create table if not exists public.school_funds (
   purpose text not null check (length(trim(purpose)) between 3 and 1000),
   opening_balance numeric(14,2) check (opening_balance is null or opening_balance >= 0),
   allocation_method text check (allocation_method is null or allocation_method in ('manual','percentage','fixed_amount')),
+  allocation_basis text,
   allocation_value numeric(14,2) check (allocation_value is null or allocation_value >= 0),
   permitted_uses text,
   configuration_notes text,
