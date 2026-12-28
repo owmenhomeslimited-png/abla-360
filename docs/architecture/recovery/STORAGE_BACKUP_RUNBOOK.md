@@ -68,3 +68,29 @@ The manual Storage backup workflow completed successfully:
 The workflow verified that the encrypted payload could be decrypted and its tar archive was readable before upload. The backup did not modify Storage. The artifact is still encrypted and has a seven-day retention window; retain a separate secure copy before expiry.
 
 **Outstanding:** perform an isolated Storage restore rehearsal into a disposable local Supabase stack, verify the restored object count and byte totals, and compare file checksums. A successful encrypted backup is not yet proof of a successful restore. Never use the production bucket as a restore target.
+
+
+## Isolated Storage restore rehearsal added — 28 December 2026
+
+PR #161 added a second job, `storage-restore-rehearsal`, to the existing manual encrypted Storage backup workflow. It runs automatically after a successful backup in the same workflow run.
+
+The restore job:
+
+- downloads the encrypted artifact from that run and verifies its SHA-256 manifest;
+- decrypts it only on the ephemeral GitHub runner;
+- rejects absolute/traversal paths, symlinks and hard links during archive extraction;
+- starts a disposable local Supabase stack and creates a private test bucket;
+- uploads each object, downloads it again, compares per-object SHA-256 checksums, and checks the restored object count and total bytes against the backup job's recorded totals;
+- stops the local stack and removes temporary plaintext on exit.
+
+### Run the combined backup and restore rehearsal
+
+1. Open the repository's **Actions** tab.
+2. Select **ABLA 360 encrypted Storage file backup**.
+3. Select branch `main` and choose **Run workflow**.
+4. Enter the exact confirmation `BACKUP-STORAGE` and start the run.
+5. Confirm both `storage-backup` and `storage-restore-rehearsal` jobs succeed.
+
+The workflow still requires the existing `SUPABASE_ACCESS_TOKEN` and `ABLA_BACKUP_PASSPHRASE` GitHub repository secrets. Never paste either secret into chat or workflow inputs. The new restore job uses no production URL, access token or bucket credentials.
+
+**Status at documentation time:** workflow code merged; first end-to-end Storage restore run is still pending. Do not mark Storage restore readiness complete until both jobs pass. The previous verified artifact from run 52126769954 remains available until 3 January 2027 15:15:46 UTC.
