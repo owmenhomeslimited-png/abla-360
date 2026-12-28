@@ -146,7 +146,8 @@ jobs:
           if ! psql "$db_url" --set ON_ERROR_STOP=1 \
             --file "$GITHUB_WORKSPACE/tests/advance-fee-payment-accounting.sql" \
             >/dev/null 2>"$work/advance-test.err"; then
-            echo "Advance fee accounting regression test failed; diagnostics withheld."
+            echo "Advance fee accounting regression test failed; safe SQL diagnostics follow."
+            sed -n "1,160p" "$work/advance-test.err"
             exit 1
           fi
 
