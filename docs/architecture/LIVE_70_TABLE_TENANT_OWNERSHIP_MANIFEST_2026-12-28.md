@@ -495,6 +495,15 @@ No messaging or notification routine was invoked. This is a first-pass review of
 
 No Storage policy, staff role, bucket setting or production record was changed. This is a read-only first-pass review; the external delivery worker and all staff-management caller paths remain to be inspected.
 
+
+### Staff-management Edge Function source observations
+
+- `staff-management/index.ts` validates the bearer token with `auth.getUser()` and checks the caller's active global `staff_profiles` row through the caller's JWT before allowing staff administration. This is a positive authentication control.
+- The shared `canManageStaff` helper permits only an active global proprietor. After that check, the function uses a server-side secret key for Auth Admin and staff-profile operations; the secret is not returned to the browser.
+- Its `list` action retrieves all staff profiles and linked Auth email-confirmation status. Invite, resend, password-reset and update actions target global staff profile IDs; new profiles store a single global role and `is_active` flag. The invitation metadata includes the ABLA school name, but metadata is not an authorisation boundary.
+- Before tenant release, the caller must hold a school-specific staff-management capability; list and mutation targets must be scoped to that school membership; invitation and role grants must create a school membership rather than a globally authoritative role. Platform-wide proprietor access, if retained, must be separately represented and audited.
+- The function's current server-side authentication and secret handling are positive controls; this review does not recommend removing them or replacing them with browser-side administration.
+
 ## 8. Explicit non-claims
 
 This manifest does not implement tenant isolation, approve a final schema, prove that all 110 routines are safe, or authorise a production migration. The current result remains:
