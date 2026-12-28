@@ -2,34 +2,94 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#07111f">
-<title>ABLA 360 TV — Digital Channel</title>
+<meta name="theme-color" content="#101827">
+<meta name="description" content="ABLA 360 TV is a public video and community discovery channel. Watch approved education, community and business videos.">
+<title>ABLA 360 TV — Discover videos and channels</title>
 <style>
-:root{color-scheme:dark;--bg:#07111f;--panel:#111e31;--line:#263a55;--gold:#e2bd68;--muted:#a8b6c8;--white:#f7f9fc}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#1b3b5c 0,transparent 48%),var(--bg);color:var(--white);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px clamp(16px,4vw,48px);border-bottom:1px solid var(--line);background:#091625}
-.brand{display:flex;align-items:center;gap:11px}.mark{width:42px;height:42px;border:2px solid var(--gold);border-radius:12px;display:grid;place-items:center;color:var(--gold);font-weight:900;font-size:18px}.brand strong,.brand small{display:block}.brand strong{font-size:16px;letter-spacing:1.2px}.brand small{font-size:10px;color:var(--muted);letter-spacing:1px}
-nav{display:flex;gap:9px;flex-wrap:wrap}nav a,.button{color:var(--white);text-decoration:none;border:1px solid #40536c;border-radius:9px;padding:9px 12px;font-size:12px;font-weight:700;background:#14243a}
-main{max-width:1120px;margin:30px auto;padding:0 16px 48px}.intro{text-align:center;margin:0 auto 22px;max-width:720px}.eyebrow{color:var(--gold);font-size:10px;font-weight:850;letter-spacing:2px}.intro h1{font-size:clamp(27px,5vw,43px);margin:7px 0}.intro p{color:#bdc9d8;margin:0}
-.player{position:relative;overflow:hidden;aspect-ratio:16/9;min-height:230px;max-height:620px;border:1px solid #3a5270;border-radius:18px;background:linear-gradient(135deg,#101f35,#07101c 62%,#142c46);display:grid;place-items:center;box-shadow:0 25px 70px #0007}
-.player video{width:100%;height:100%;object-fit:contain;background:#000}.empty{max-width:580px;padding:26px;text-align:center}.screen-mark{width:70px;height:70px;border:2px solid var(--gold);border-radius:20px;margin:0 auto 17px;display:grid;place-items:center;color:var(--gold);font-size:25px;font-weight:900}.empty h2{font-size:clamp(19px,3vw,27px);margin:0 0 8px}.empty p{color:#bac7d7;margin:0}.state{display:inline-flex;align-items:center;gap:8px;margin-top:17px;border:1px solid #66552f;border-radius:30px;padding:7px 12px;color:#f0d99f;font-size:10px;font-weight:800;letter-spacing:.8px}.state i{width:7px;height:7px;border-radius:50%;background:#e2bd68}
-.below{display:grid;grid-template-columns:1.3fr .7fr;gap:14px;margin-top:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px}.card h3{font-size:14px;margin:0 0 7px}.card p{font-size:12px;color:var(--muted);margin:0}.tag{display:inline-block;color:#f2d58d;background:#3b321f;border:1px solid #69562d;border-radius:6px;padding:3px 7px;font-size:9px;font-weight:900;letter-spacing:1px;margin-bottom:9px}
-footer{text-align:center;color:#7f91a8;font-size:11px;padding:24px 12px 0}
-@media(max-width:650px){header{align-items:flex-start;flex-direction:column}.below{grid-template-columns:1fr}.player{aspect-ratio:16/10;min-height:220px;border-radius:13px}.intro{margin-bottom:17px}}
+:root{color-scheme:dark;--bg:#0d1420;--surface:#151f2e;--surface2:#1b293a;--line:#29394d;--text:#f4f7fb;--muted:#a7b5c7;--gold:#e1bd70;--blue:#8db9e8;--green:#77c8a5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+a{color:inherit;text-decoration:none}button,input{font:inherit}button{cursor:pointer}
+.topbar{height:auto;min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px clamp(16px,4vw,54px);background:#101a29;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:11px;min-width:190px}.logo{width:42px;height:42px;border:2px solid var(--gold);border-radius:13px;display:grid;place-items:center;color:var(--gold);font-weight:900;font-size:19px}.brand strong,.brand small{display:block}.brand strong{font-size:15px;letter-spacing:1.1px}.brand small{font-size:9px;letter-spacing:1.2px;color:var(--muted)}
+.topnav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.topnav a{padding:9px 12px;border:1px solid var(--line);border-radius:9px;color:#dce5ef;font-size:12px;font-weight:700}.topnav a.primary{background:var(--gold);border-color:var(--gold);color:#1a2431}
+.layout{max-width:1320px;margin:0 auto;padding:25px clamp(14px,3vw,36px) 50px;display:grid;grid-template-columns:205px minmax(0,1fr) 245px;gap:22px}
+.sidebar{position:sticky;top:92px;align-self:start}.side-title{font-size:10px;letter-spacing:1.4px;color:#8293a8;font-weight:850;margin:8px 10px 12px}.side-link{display:flex;align-items:center;gap:11px;width:100%;padding:11px 12px;border:0;border-radius:10px;background:transparent;color:#bdc9d8;text-align:left;font-size:13px;font-weight:650}.side-link.active,.side-link:hover{background:#202f42;color:#fff}.side-link .ico{width:22px;text-align:center;color:var(--gold);font-size:16px}.side-note{border-top:1px solid var(--line);margin:18px 8px 0;padding:15px 4px;color:#8293a8;font-size:11px}
+.content{min-width:0}.welcome{border:1px solid #34445a;border-radius:18px;padding:25px;background:radial-gradient(ellipse at 90% 0%,#2b4962 0,transparent 48%),linear-gradient(115deg,#17263a,#172235 65%,#1d3043);margin-bottom:18px}.eyebrow{font-size:10px;font-weight:850;letter-spacing:1.8px;color:var(--gold)}.welcome h1{font-size:clamp(27px,4vw,39px);line-height:1.12;margin:8px 0}.welcome p{max-width:650px;color:#c1ccda;margin:0}.welcome-row{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}.welcome-actions{display:flex;gap:9px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid #53647a;border-radius:9px;padding:9px 13px;background:#1c2c40;color:#fff;font-size:12px;font-weight:800}.btn.gold{background:var(--gold);border-color:var(--gold);color:#172231}
+.searchbar{display:flex;gap:8px;margin:17px 0}.searchbar input{min-width:0;flex:1;background:#121d2b;border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:#fff;outline:none}.searchbar input:focus{border-color:var(--gold)}.searchbar button{border:0;border-radius:10px;padding:0 18px;background:var(--gold);color:#172231;font-size:12px;font-weight:850}
+.filters{display:flex;gap:8px;overflow:auto;padding:2px 0 14px;scrollbar-width:thin}.filter{white-space:nowrap;border:1px solid var(--line);border-radius:22px;padding:7px 13px;background:#141f2d;color:#bac7d7;font-size:11px;font-weight:750}.filter.active{background:#e1bd70;color:#182333;border-color:#e1bd70}
+.feed-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0 13px}.feed-head h2{font-size:17px;margin:0}.feed-head span{font-size:11px;color:var(--muted)}
+.empty-feed{border:1px dashed #40516a;border-radius:16px;padding:35px 22px;text-align:center;background:linear-gradient(145deg,#141f2d,#111a27)}.play-icon{width:58px;height:58px;border:1px solid #806b3c;border-radius:18px;margin:0 auto 14px;display:grid;place-items:center;color:var(--gold);font-size:22px;background:#342d20}.empty-feed h3{font-size:20px;margin:0 0 7px}.empty-feed p{max-width:510px;margin:0 auto;color:var(--muted);font-size:13px}.empty-feed .small-note{font-size:11px;margin-top:14px;color:#8191a5}
+.right-rail{display:grid;gap:13px;align-content:start}.rail-card{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:16px}.rail-card h3{font-size:13px;margin:0 0 7px}.rail-card p{font-size:11px;color:var(--muted);margin:0}.rail-label{font-size:9px;letter-spacing:1.3px;color:var(--gold);font-weight:900;margin-bottom:8px}.rail-card .btn{margin-top:13px;width:100%}.topic-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.topic{font-size:10px;color:#c4d1df;background:#202d3e;padding:5px 8px;border-radius:7px}
+footer{border-top:1px solid var(--line);padding:20px;text-align:center;color:#7f90a5;font-size:10px}
+@media(max-width:1000px){.layout{grid-template-columns:170px minmax(0,1fr)}.right-rail{grid-column:2;grid-template-columns:repeat(2,minmax(0,1fr))}.right-rail .rail-card:last-child{grid-column:1/-1}}
+@media(max-width:680px){.topbar{align-items:flex-start;flex-direction:column;gap:10px}.topnav{width:100%}.topnav a{flex:1;text-align:center}.layout{display:block;padding-top:16px}.sidebar{position:static;display:flex;gap:5px;overflow:auto;margin-bottom:13px}.side-title,.side-note{display:none}.side-link{width:auto;white-space:nowrap;padding:9px 11px;font-size:11px}.side-link .ico{width:auto}.welcome{padding:20px 17px}.right-rail{display:grid;grid-template-columns:1fr;margin-top:15px}.right-rail .rail-card:last-child{grid-column:auto}.searchbar button{padding:0 13px}}
 </style>
 </head>
 <body>
-<header><div class="brand"><span class="mark">A</span><span><strong>ABLA 360 TV</strong><small>DIGITAL ADVERTISING & SCHOOL CHANNEL</small></span></div><nav aria-label="Main navigation"><a href="./ABLA_360_Parent_Portal.html">Parent Portal</a><a href="./ABLA_360_Central_Dashboard.html">Staff sign-in</a></nav></header>
-<main>
-<section class="intro"><div class="eyebrow">AMPONTUAH BEST LINK ACADEMY</div><h1>Watch ABLA 360 TV</h1><p>A digital channel for approved school programmes, community information and business promotions.</p></section>
-<section class="player" aria-label="ABLA 360 TV video player">
-<div class="empty"><div class="screen-mark">▶</div><h2>Your ABLA 360 TV channel is being prepared</h2><p>There are no approved videos scheduled for broadcast yet. When the channel is activated, programmes and paid advertisements will play here automatically.</p><div class="state"><i></i> CHANNEL SETUP IN PROGRESS</div></div>
-</section>
-<section class="below">
-<article class="card"><span class="tag">SCHOOL FIRST</span><h3>School notices and community programmes</h3><p>Approved school announcements and educational programmes will be clearly identified and kept separate from paid commercial content.</p></article>
-<article class="card"><span class="tag">ADVERTISER INFORMATION</span><h3>Promote your business</h3><p>Business advertising will open after advertiser approval, video review, campaign scheduling and payment controls are ready.</p></article>
-</section>
+<header class="topbar">
+ <a class="brand" href="./ABLA_360_TV.html" aria-label="ABLA 360 TV home"><span class="logo">A</span><span><strong>ABLA 360 TV</strong><small>WATCH · DISCOVER · CONNECT</small></span></a>
+ <nav class="topnav" aria-label="Account navigation"><a href="./ABLA_360_Parent_Portal.html">Parent Portal</a><a href="./ABLA_360_Central_Dashboard.html">Staff access</a><a class="primary" href="#creator">Creator access</a></nav>
+</header>
+<div class="layout">
+ <aside class="sidebar" aria-label="Video discovery navigation">
+  <div class="side-title">DISCOVER</div>
+  <button class="side-link active" type="button" data-feed="For you"><span class="ico">⌂</span>For you</button>
+  <button class="side-link" type="button" data-feed="Trending"><span class="ico">↗</span>Trending</button>
+  <button class="side-link" type="button" data-feed="Education"><span class="ico">▤</span>Education</button>
+  <button class="side-link" type="button" data-feed="Community"><span class="ico">◎</span>Community</button>
+  <button class="side-link" type="button" data-feed="Business"><span class="ico">▣</span>Business</button>
+  <button class="side-link" type="button" data-feed="Entertainment"><span class="ico">♫</span>Entertainment</button>
+  <div class="side-note">Public viewing is open. Accounts will be required for creators and community participation.</div>
+ </aside>
+ <main class="content">
+  <section class="welcome">
+   <div class="eyebrow">A PUBLIC VIDEO & COMMUNITY NETWORK</div>
+   <div class="welcome-row"><div><h1>Discover stories.<br>Find your community.</h1><p>Explore approved videos from educators, creators, local businesses and communities. Anyone can visit and watch — no parent or staff account required.</p></div><div class="welcome-actions"><a class="btn gold" href="#explore">Explore videos ↓</a><a class="btn" href="#creator">Become a creator</a></div></div>
+  </section>
+  <form class="searchbar" id="videoSearch" role="search"><input id="searchInput" type="search" placeholder="Search videos, channels, topics or businesses" aria-label="Search videos, channels, topics or businesses"><button type="submit">Search</button></form>
+  <div class="filters" aria-label="Video categories">
+   <button class="filter active" type="button" data-category="All">All</button><button class="filter" type="button" data-category="Education">Education</button><button class="filter" type="button" data-category="Community">Community</button><button class="filter" type="button" data-category="Business">Business</button><button class="filter" type="button" data-category="Inspirational">Inspirational</button><button class="filter" type="button" data-category="Entertainment">Entertainment</button><button class="filter" type="button" data-category="School">School life</button>
+  </div>
+  <section id="explore" aria-labelledby="feedTitle">
+   <div class="feed-head"><h2 id="feedTitle">Explore videos</h2><span id="feedContext">Public channel · Open to everyone</span></div>
+   <div class="empty-feed" id="emptyFeed"><div class="play-icon">▶</div><h3>Be here for the first videos</h3><p>ABLA 360 TV is preparing its first approved programmes. Once videos are reviewed and published, they will appear here for everyone to watch.</p><p class="small-note">No sample posts, fake views or unapproved adverts are displayed.</p></div>
+  </section>
+ </main>
+ <aside class="right-rail">
+  <section class="rail-card"><div class="rail-label">HOW IT WORKS</div><h3>Watch freely. Join safely.</h3><p>Visitors can browse public videos without registering. A verified account will be needed to publish videos, comment, like or follow channels when those features launch.</p></section>
+  <section class="rail-card"><div class="rail-label">FOR CREATORS & BUSINESSES</div><h3>Bring your channel to life</h3><p>Creators and businesses will be able to apply for a channel, submit videos for review and manage approved content.</p><a class="btn" href="#creator">Creator information</a></section>
+  <section class="rail-card" id="creator"><div class="rail-label">SAFE COMMUNITY</div><h3>Content is reviewed before publishing</h3><p>Uploads, comments and paid promotions are not open yet. ABLA will introduce registration, moderation, child-safety checks and advertiser approval before enabling participation.</p><div class="topic-list"><span class="topic">Education</span><span class="topic">Community</span><span class="topic">Business</span><span class="topic">Inspiration</span></div></section>
+ </aside>
+</div>
 <footer>Ampontuah Best Link Academy · ABLA 360 · WE INSPIRE, WE LEARN, WE LINK</footer>
-</main>
+<script>
+(function(){
+ const feedTitle=document.getElementById('feedTitle');
+ const feedContext=document.getElementById('feedContext');
+ const searchInput=document.getElementById('searchInput');
+ const emptyFeed=document.getElementById('emptyFeed');
+ function selectFeed(label){
+  feedTitle.textContent=label==='For you'?'Explore videos':label+' videos';
+  feedContext.textContent=label==='For you'?'Public channel · Open to everyone':'Showing the '+label.toLowerCase()+' category';
+  document.querySelectorAll('[data-feed]').forEach(b=>b.classList.toggle('active',b.dataset.feed===label));
+  document.querySelectorAll('[data-category]').forEach(b=>b.classList.toggle('active',(label==='For you'&&b.dataset.category==='All')||b.dataset.category===label));
+  emptyFeed.querySelector('h3').textContent='No published '+(label==='For you'?'':label.toLowerCase()+' ')+'videos yet';
+ }
+ document.querySelectorAll('[data-feed]').forEach(b=>b.addEventListener('click',()=>selectFeed(b.dataset.feed)));
+ document.querySelectorAll('[data-category]').forEach(b=>b.addEventListener('click',()=>{
+  const label=b.dataset.category==='All'?'For you':b.dataset.category;
+  selectFeed(label);
+ }));
+ document.getElementById('videoSearch').addEventListener('submit',e=>{
+  e.preventDefault();
+  const term=searchInput.value.trim();
+  feedTitle.textContent=term?'Search results':'Explore videos';
+  feedContext.textContent=term?'Search: '+term:'Public channel · Open to everyone';
+  emptyFeed.querySelector('h3').textContent=term?'No published videos match this search yet':'Be here for the first videos';
+  emptyFeed.querySelector('p').textContent=term?'There are no approved videos in the public channel matching this search yet. Try another topic or category.':'ABLA 360 TV is preparing its first approved programmes. Once videos are reviewed and published, they will appear here for everyone to watch.';
+  document.querySelectorAll('[data-feed],[data-category]').forEach(b=>b.classList.remove('active'));
+ });
+})();
+</script>
 </body>
 </html>
