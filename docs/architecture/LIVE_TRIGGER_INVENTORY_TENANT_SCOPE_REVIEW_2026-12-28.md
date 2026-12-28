@@ -157,3 +157,13 @@ A catalogue-wide source scan was run across all 44 trigger functions:
 This is a static source scan, not proof that every called helper or data relationship is safe. In particular, trigger bodies that delegate to global role helpers remain tenant-sensitive even if they do not themselves contain a school column. The eight locking paths must retain their lock order and transactional semantics during any refactor.
 
 **Review boundary:** the catalogue, function metadata, grants, and source-pattern scan cover all 44 trigger functions. The detailed semantic body review is strongest for the invoice, QR, attendance immutability, calendar, lesson-plan, timetable, accounting event, tuition recognition, financial audit, payment/reversal and journal-control families. Less complex timestamp and immutable-record guards were inspected directly. The long financial validators still require line-by-line regression tests in a disposable database before executable migration approval.
+
+## 10. Repository migration-source cross-check (21 SQL files on `main`)
+
+The 21 migration files currently present in `supabase/migrations` were fetched and scanned for explicit trigger DDL. Within that repository subset:
+- `20261217000100_student_qr_withdrawal_revocation.sql` defines `students_auto_revoke_qr_on_withdrawal`; the live catalogue confirms that trigger is attached to `public.students` and enabled.
+- `20261227000500_opening_balance_register_foundation.sql` defines two additional audit triggers, `opening_balance_batches_audit` and `opening_balance_lines_audit`. The live catalogue query did not find either trigger, and the corresponding opening-balance tables were also absent from the live 70-table catalogue.
+- The opening-balance migration therefore appears to be repository-defined but not deployed to the inspected live project. Its two trigger definitions must not be counted as members of the live 101-trigger inventory.
+- The QR withdrawal migration source and live attachment agree for the trigger named above.
+
+This is a cross-check of the 21 SQL files currently retained on `main`, not a complete historical DDL reconstruction. Earlier migration sources missing from the repository may define most of the live trigger inventory. The 95-versus-101 historical discrepancy remains unresolved until an authoritative prior catalogue/schema snapshot or missing migration sources are recovered. No migration was applied and no production object was changed.
