@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   baseline-rehearsal:
-    if: github.ref == 'refs/heads/feature/tenant-foundation-preflight' && (github.event_name == 'push' || inputs.confirm_rehearsal == 'BASELINE-ISOLATED')
+    if: (github.ref == 'refs/heads/feature/tenant-foundation-preflight' && github.event_name == 'push') || ((github.ref == 'refs/heads/main' || github.ref == 'refs/heads/recovery/live-schema-baseline-2026-12-26' || github.ref == 'refs/heads/feature/tenant-foundation-preflight') && inputs.confirm_rehearsal == 'BASELINE-ISOLATED')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
