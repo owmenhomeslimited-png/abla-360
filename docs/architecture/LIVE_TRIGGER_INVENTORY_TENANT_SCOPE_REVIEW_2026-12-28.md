@@ -142,3 +142,18 @@ A second read-only catalogue query reconciled the function-level security counts
 ## 8. Historical 95-versus-101 count
 
 The current catalogue is authoritative for this review date: 99 public + 2 private = 101. The earlier 95-trigger figure is not supported by a retained exact trigger-name list or timestamped catalogue export in the reviewed project documents. Therefore the six-trigger difference cannot yet be attributed to specific additions/removals. It remains **unresolved**, not evidence of six newly created triggers. The next reconciliation input must be a dated prior catalogue export, backup schema snapshot, or exact migration history containing trigger DDL. The current 101-name inventory should be retained as the new comparison baseline.
+
+
+## 9. Trigger-body static scan
+
+A catalogue-wide source scan was run across all 44 trigger functions:
+- 15 bodies explicitly reference `auth.uid()`.
+- 8 bodies call the global `has_staff_role()` helper.
+- 8 bodies contain explicit `FOR UPDATE` row-locking.
+- 0 bodies contain dynamic SQL `EXECUTE`.
+- 0 bodies reference `school_id` or `tenant_id`.
+- 29 functions are SECURITY DEFINER and 15 are SECURITY INVOKER (confirmed independently by the ACL query).
+
+This is a static source scan, not proof that every called helper or data relationship is safe. In particular, trigger bodies that delegate to global role helpers remain tenant-sensitive even if they do not themselves contain a school column. The eight locking paths must retain their lock order and transactional semantics during any refactor.
+
+**Review boundary:** the catalogue, function metadata, grants, and source-pattern scan cover all 44 trigger functions. The detailed semantic body review is strongest for the invoice, QR, attendance immutability, calendar, lesson-plan, timetable, accounting event, tuition recognition, financial audit, payment/reversal and journal-control families. Less complex timestamp and immutable-record guards were inspected directly. The long financial validators still require line-by-line regression tests in a disposable database before executable migration approval.
