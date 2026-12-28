@@ -266,3 +266,53 @@ Tenant gap: these checks compare account IDs but do not establish that the state
 The review identified 44 finance-related trigger attachments across accounting periods/years, source exclusions, bank reconciliation, fee charges/adjustments, journal entries/lines, payment allocations/reversals/payments and tuition recognition. Shared functions are reused across multiple tables. This pass inspected key validation/protection/audit/event functions, but did not exhaustively inspect every function body in the 44 attachments, all expense triggers, every constraint/index, or every application caller. Treat this as a focused risk review, not final sign-off.
 
 **Release decision:** keep current single-school operation. Any future migration must preserve these positive controls and add school-aware invariants in the database, then pass cross-school concurrency, allocation, reversal, reconciliation, audit and queue tests.
+
+
+## 11. Finance application caller and setup-path review
+
+The repository tree was enumerated from the default branch, and the following current application files were fetched and inspected. This replaces the earlier inconclusive exact-identifier code-search attempt; the repository file contents provide direct caller evidence.
+
+### 11.1 Finance Control Centre
+
+`ABLA_360_Finance_Control_Centre.html`:
+- authenticates a session, then reads `staff_profiles` by `user_id` and checks active status plus a global proprietor/administrator/finance role in browser code;
+- reads finance views including general-ledger activity, trial balance, income statement, cashbook, bank reconciliation summary/unmatched cashbook, balance sheet account summary and `school_fee_health_summary`;
+- calls `get_balance_sheet_as_at(p_as_of_date)`;
+- reads `school_sales_daily_summary` for the monthly shop snapshot.
+
+The role check is useful interface gating but is not the security boundary. Each view and RPC must enforce active school membership and school scope in the database. The Finance Control Centre currently has no school selector or server-validated active-school context. A tenant-aware dashboard must scope every report and summary consistently; otherwise totals can combine identically named or unrelated schools.
+
+### 11.2 Finance Recording
+
+`ABLA_360_Finance_Recording.html`:
+- checks the signed-in user's global staff profile and allowed role in browser code;
+- directly reads `chart_of_accounts`, `payments`, `school_expenses` and `cashbook_running_balances`;
+- directly inserts `school_expenses`, including client-supplied `recorded_by`, expense account and paid-from account IDs;
+- relies on the database accounting-event trigger after expense insertion.
+
+The client-provided `recorded_by` value must never be treated as trusted actor identity. The database must bind the actor to `auth.uid()`, validate expense and both account references against the same active school, and derive queue school ownership from the persisted source row. The direct insert path means table RLS, grants, trigger validation and constraints all need migration coverage; a UI role check alone is insufficient.
+
+### 11.3 Family Statements and Invoices
+
+`ABLA_360_Family_Statements_Integrated.html` and `ABLA_360_Invoices_Integrated_Fixed.html`:
+- read pupil/guardian relationships and financial records, including fee charges, payments, payment allocations, invoice items and financial summary views;
+- call `record_fee_charge_adjustment`, `process_payment_correction` and `create_abla_invoice`;
+- browser role checks gate staff-only controls but do not establish school ownership.
+
+These callers make the earlier finance RPC/view findings release-critical. The database must scope the pupil, guardian relationship, charge, payment, allocation, invoice and correction to one school. Parent-facing invoice/receipt/balance RPCs must derive the school relationship from the authenticated guardian account, not from a client-supplied pupil or school identifier.
+
+### 11.4 Financial Year Setup legacy path
+
+`ABLA_360_Financial_Year_Setup.html` calls `setup_fy2026_accounting_structure()`. The live routine is SECURITY DEFINER with an empty search path; authenticated EXECUTE is allowed and anon EXECUTE is denied. Its body requires an authenticated global proprietor/administrator, only permits initialisation during calendar year 2026, and checks for conflicting accounting years/current periods globally before creating FY2026 and its periods.
+
+This is a fixed-year legacy setup path, not a reusable tenant-aware accounting-year workflow. Do not invoke it as part of this review. Before multi-school rollout, retire or tightly gate the legacy caller and use a school-scoped year/period setup routine with idempotency, same-school overlap checks and an explicit active-school membership check. The newer parameterised `create_accounting_year_with_monthly_periods` also needs school-scoped uniqueness and membership validation.
+
+### 11.5 Accounting event worker/scheduler status
+
+The repository's default-branch workflow inventory contains backup, recovery, declarative rehearsal, security smoke tests and isolated accounting-year/finance rehearsals, but no clearly identified production accounting-event worker workflow. The existing worker review records no `pg_cron`/scheduler or `pgmq` queue in the inspected database snapshot. Therefore the exact production invocation path for accounting event processors remains unverified. Before tenant launch, identify whether the processors are invoked by an external scheduled service, a manual operator action or another mechanism; document its credentials, cadence, retry/alerting behaviour and school-scoped claim strategy. Do not create or enable a scheduler as part of this audit.
+
+### 11.6 Caller inventory limitations
+
+The review inspected the identified active finance pages and related parent/invoice pages from the default branch. It did not exhaustively trace every archived/duplicate receipt HTML page, every module menu link, every browser-side Data API query in the full application, or every external automation. The duplicate invoice/receipt artefacts should be classified as active, legacy or unused before a code cutover. Treat the above as confirmed caller paths, not a claim that all callers have been enumerated.
+
+**Required next implementation gate:** create a caller-to-table/RPC/view dependency matrix for the finance pages and parent portal, then map each entry to school membership checks, RLS, composite foreign keys, trigger validation and isolated two-school tests. No finance migration should be drafted until the source-migration reconciliation blocker is resolved.
