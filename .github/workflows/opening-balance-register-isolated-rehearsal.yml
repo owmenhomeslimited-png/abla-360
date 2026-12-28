@@ -10,6 +10,7 @@ on:
       - 'tests/bank-momo-reconciliation.sql'
       - 'ABLA_360_Bank_MoMo_Reconciliation.html'
       - 'ABLA_360_Finance_Control_Centre.html'
+      - 'ABLA_360_Opening_Balances.html'
       - '.github/workflows/opening-balance-register-isolated-rehearsal.yml'
 
 permissions:
