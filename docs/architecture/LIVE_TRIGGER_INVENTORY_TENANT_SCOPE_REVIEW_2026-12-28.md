@@ -167,3 +167,18 @@ The 21 migration files currently present in `supabase/migrations` were fetched a
 - The QR withdrawal migration source and live attachment agree for the trigger named above.
 
 This is a cross-check of the 21 SQL files currently retained on `main`, not a complete historical DDL reconstruction. Earlier migration sources missing from the repository may define most of the live trigger inventory. The 95-versus-101 historical discrepancy remains unresolved until an authoritative prior catalogue/schema snapshot or missing migration sources are recovered. No migration was applied and no production object was changed.
+
+## 11. Additional direct body inspection — integrity guards and helper triggers
+
+A further read-only `pg_get_functiondef` pass inspected the remaining simpler guards and selected cross-domain validators:
+
+- `prevent_abla_invoice_changes`, `prevent_financial_record_changes`, `prevent_fee_charge_deletion`, `prevent_journal_entry_deletion`, `prevent_accounting_source_exclusion_changes` and `prevent_tuition_recognition_snapshot_changes` reject the protected mutation rather than attempting an in-place repair. Preserve these immutable-record controls and their documented correction/reversal routes.
+- `abla_private.prevent_attendance_event_mutation` rejects both UPDATE and DELETE, preserving append-only attendance event history.
+- `set_updated_at` and `set_calendar_updated_at` only stamp `NEW.updated_at` and return the row. They are not authorisation controls; school membership and ownership must be enforced elsewhere.
+- `validate_chart_account_structure` trims required account labels, checks parent existence and account type, requires an active non-posting parent, prevents circular hierarchy, and prevents a parent with children from becoming a posting account. Its parent/child lookups are global today; after tenant ownership is added, both sides must be constrained to the same school.
+- `validate_timetable_entry_period_day` requires an active period configured for the selected weekday. It currently resolves the period by ID without a school comparison; the timetable entry and period must be proven to belong to the same school.
+- `validate_payment_allocation` checks payment availability after allocation reversals and the adjusted charge ceiling. Its payment, allocation and fee-charge calculations currently operate on globally keyed records; same-school source validation must be added without weakening reversal arithmetic or existing transaction controls.
+- `validate_payment_purpose` limits the payment purpose to the supported unallocated / advance-fees values. Retain this domain check; it does not establish school ownership.
+- `enforce_lesson_plan_workflow` allows an active author to submit draft/returned work and allows proprietor/administrator roles to approve or return submitted work. The author check is identity-aware, but the review role check is global; both author and reviewer must hold an active membership in the lesson plan's school.
+
+These functions reinforce the migration rule: preserve the current integrity and lifecycle behaviour, then add school ownership and school-specific authorisation as separate, testable conditions. This review did not modify or invoke any trigger function.
