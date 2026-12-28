@@ -76,7 +76,7 @@ BEGIN
         receipt_number,guardian_id,payer_name,payment_method,transaction_reference,
         amount,received_at,recorded_by,deposit_account_id,payment_purpose
     ) VALUES (
-        'ABLA-RCPT-ISOLATED-BANK-001',v_guardian,'Rehearsal Parent','bank','ISOLATED-BANK-001',
+        'ABLA-RCPT-ISOLATED-BANK-001',v_guardian,'Rehearsal Parent','bank_transfer','ISOLATED-BANK-001',
         1.00,now(),v_actor,v_bank,'unallocated'
     ) RETURNING id INTO v_payment;
 
