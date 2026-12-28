@@ -124,3 +124,21 @@ The live trigger list and trigger-to-function map are complete for the two inspe
 The next audit should finish all remaining function bodies, enumerate function grants and callers, and cross-check trigger dependencies against the exact authoritative migration source files. No production migration should begin before that evidence is complete.
 
 **Current release status: BASELINE_CONFIRMED_SINGLE_SCHOOL_NOT_TENANT_READY.**
+
+
+## 7. Follow-up live function privilege and enablement reconciliation
+
+A second read-only catalogue query reconciled the function-level security counts:
+- 101/101 non-internal triggers enabled; 0 disabled.
+- 44 distinct trigger functions, not 45: 43 public and 1 private.
+- 29 SECURITY DEFINER; 15 SECURITY INVOKER.
+- All 44 have a function-level search_path setting. Forty-three pin the path to the empty string; `public.set_updated_at()` pins it to `pg_catalog`.
+- 13 trigger functions have PUBLIC execute privilege in the ACL snapshot. None of the SECURITY DEFINER trigger functions is executable by `anon` or `authenticated`. These are trigger-returning functions; they are not ordinary RPC endpoints.
+- The private append-only attendance-event mutation guard is SECURITY INVOKER and rejects UPDATE/DELETE.
+- The QR auto-revocation function is SECURITY DEFINER with empty search_path and only owner/service-role function ACL.
+
+**Interpretation:** empty search_path is consistently configured, and no privileged trigger function is currently exposed to anon/authenticated execution. This does not solve tenant isolation: the trigger bodies still contain no school/tenant key checks. The 13 PUBLIC grants on trigger-only functions are recorded as catalogue evidence, not treated as a public RPC vulnerability. Avoid blanket ACL changes without a trigger-specific execution-path test.
+
+## 8. Historical 95-versus-101 count
+
+The current catalogue is authoritative for this review date: 99 public + 2 private = 101. The earlier 95-trigger figure is not supported by a retained exact trigger-name list or timestamped catalogue export in the reviewed project documents. Therefore the six-trigger difference cannot yet be attributed to specific additions/removals. It remains **unresolved**, not evidence of six newly created triggers. The next reconciliation input must be a dated prior catalogue export, backup schema snapshot, or exact migration history containing trigger DDL. The current 101-name inventory should be retained as the new comparison baseline.
