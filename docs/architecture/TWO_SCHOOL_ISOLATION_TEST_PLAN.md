@@ -76,6 +76,32 @@ For each school, create a pupil, guardian profile and link, class, academic term
 
 For every negative read, assert the row is not returned (not merely hidden by the UI). For every negative write, assert a permission/constraint failure and verify no row, ledger entry, audit side effect or notification was created.
 
+
+### Communications, notifications and consent
+
+- School A all-parent announcement is delivered only to guardians with active pupil relationships in School A; School B and School A2 guardians receive nothing.
+- Selected-recipient publishing rejects a mixed-school guardian list atomically. No partial announcement, recipient, delivery or queue row remains.
+- A parent cannot list, open, mark-read or reply to an announcement/thread belonging to another school, even when supplied a valid UUID.
+- School A staff cannot list, read, reply to or create a thread for a School B guardian. Broad inbox and readership/history RPCs must return School A records only.
+- Notification queue retries and provider callbacks retain immutable school/announcement/guardian attribution; duplicate callbacks are idempotent and cannot reassign a delivery to another school.
+- WhatsApp/SMS opt-in and opt-out are independently recorded for each guardian, school and channel. Changing School A consent does not mutate School B consent or historical events.
+- Shared Auth identities with guardian relationships in multiple schools see only the selected school's announcements, messages, consent preferences and family records.
+
+### Storage and pupil-photo access
+
+- Keep the `student-photos` bucket private. School A staff can access only photos whose authoritative pupil/object ownership resolves to School A.
+- School A cannot list, download, overwrite, upload against, delete or mint signed URLs for School B objects, including when the exact object path or UUID is known.
+- Test object path/metadata mismatch, pupil-school mismatch, stale or revoked membership, and attempted upsert/overwrite. Each must fail closed.
+- Storage object school attribution must be validated against the pupil record; a folder prefix or client-supplied school ID alone is not proof of ownership.
+- Verify signed URL expiry and that a URL cannot be minted after the issuing user's school membership has been revoked.
+
+### Staff administration
+
+- A proprietor or staff manager in School A can list and administer only School A memberships, invitations and role grants.
+- School A cannot update, deactivate, resend an invitation for, or reset credentials for a School B staff membership by supplying its ID.
+- A single Auth user may hold different roles in School A and School B; changes in one membership do not alter the other.
+- Platform support capabilities are separate, explicitly granted, time-bound and audited; a global-looking staff role is not an implicit cross-tenant support grant.
+
 ## 5. Database-level invariants
 
 Before executing behavioural tests, the preflight must fail unless:
