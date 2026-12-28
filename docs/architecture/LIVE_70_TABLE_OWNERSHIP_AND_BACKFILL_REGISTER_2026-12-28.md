@@ -107,7 +107,7 @@ The proposed owner labels below are target ownership classifications, not claims
 
 ### F. Sales and inventory — catalogue result
 
-No base table with a sales or inventory name appears in the live `public` or `abla_private` base-table catalogue returned for this review. The school sales/inventory feature was reviewed previously as an application area, but this 70-table inventory does not establish corresponding base tables in these two schemas. Before tenant conversion, trace its current persistence layer and determine whether it uses differently named tables, views, external services or a separate schema. Do not invent or add table ownership rows until that is verified.
+No base table with a sales or inventory name appears in the live `public` or `abla_private` base-table catalogue returned for this review. A source migration exists on `main` at `supabase/migrations/20261227000300_school_sales_inventory_foundation.sql`; it defines `school_products`, `school_sales`, `school_sale_items` and `school_stock_movements`, plus two invoker views and two SECURITY DEFINER RPCs. However, a read-only live check found neither a matching `202612270003` entry in `supabase_migrations.schema_migrations` nor any of those four base tables in the live schemas. Treat this as **repository-defined but not live-deployed** functionality, not an active production persistence layer. The migration itself uses global `has_staff_role()` checks and has no school ownership key; it must be tenant-designed before it is deployed to a multi-school environment. The UI/persistence caller path still needs verification. Do not count these four tables in the current 70-table live catalogue.
 
 ### G. Private attendance and QR records
 
