@@ -823,7 +823,7 @@ load();render();
  $('feeTargetClassWrap').hidden=type!=='class';$('feeTargetStudentsWrap').hidden=!['individual','selected'].includes(type);
  const ids=[...$('feeTargetStudents').selectedOptions].map(x=>x.value),cls=$('feeTargetClass').value;
  let count=type==='all_active'?active.length:type==='class'?active.filter(x=>x.class_name===cls).length:type==='individual'?ids.length===1?1:0:ids.length;
- const amount=Number($('feeBatchAmount').value||0),term=activeTerms[Number($('feeBatchTerm').value)];
+ const amount=Number($('feeBatchAmount').value||0),termValue=$('feeBatchTerm').value,term=termValue===''?null:activeTerms[Number(termValue)];
  const valid=!!(term&&count>0&&amount>0&&$('feeBatchReference').value.trim()&&$('feeBatchDescription').value.trim()&&(type!=='class'||cls)&&(type!=='individual'||ids.length===1)&&(type!=='selected'||ids.length>0));
  const ended=term&&term.end_date&&term.end_date<new Date().toISOString().slice(0,10);
  $('feeBatchPreview').textContent=term?'Target: '+count+' active pupil(s) · '+money(amount)+' each · Total: '+money(count*amount)+' · '+term.academic_year+' '+term.term_name+(ended?' · WARNING: this term ended on '+term.end_date+'.':''):'Choose an active school term to preview the charge batch.';
@@ -841,7 +841,7 @@ load();render();
  ['feeTargetType','feeTargetClass','feeTargetStudents','feeBatchTerm','feeBatchAmount','feeBatchReference','feeBatchDescription'].forEach(id=>$(id).addEventListener('change',updateFeeBatchPreview));
  $('feeBatchForm').addEventListener('submit',async e=>{
   e.preventDefault();if(!allowed()){ $('feeBatchMessage').textContent='Your staff role is not authorised to create fee charges.';return;}
-  const type=$('feeTargetType').value,term=activeTerms[Number($('feeBatchTerm').value)],ids=[...$('feeTargetStudents').selectedOptions].map(x=>x.value),cls=$('feeTargetClass').value,amount=Number($('feeBatchAmount').value);
+  const type=$('feeTargetType').value,termValue=$('feeBatchTerm').value,term=termValue===''?null:activeTerms[Number(termValue)],ids=[...$('feeTargetStudents').selectedOptions].map(x=>x.value),cls=$('feeTargetClass').value,amount=Number($('feeBatchAmount').value);
   const active=students.filter(x=>x.enrolment_status==='Active');const count=type==='all_active'?active.length:type==='class'?active.filter(x=>x.class_name===cls).length:type==='individual'?ids.length===1?1:0:ids.length;
   if(!term||!count||!(amount>0)){ $('feeBatchMessage').textContent='Complete the active term, target and positive per-pupil amount before continuing.';return;}
   const total=count*amount;
