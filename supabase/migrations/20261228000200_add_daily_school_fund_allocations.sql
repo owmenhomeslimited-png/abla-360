@@ -164,14 +164,16 @@ begin
         values (v_batch_id, v_fund_id, 'development_levy', 'direct', v_source_amount, 100, v_source_amount);
       end if;
     else
-      select coalesce(sum(allocation_value) filter (where allocation_method = 'fixed_amount'),0),
-             coalesce(sum(allocation_value) filter (where allocation_method = 'percentage'),0)
-      into v_fixed_total, v_percentage_total
+      select coalesce(sum(
+               case when r.allocation_method = 'fixed_amount'
+                 then r.allocation_value
+                 else round(v_source_amount * r.allocation_value / 100, 2)
+               end
+             ), 0)
+      into v_allocated_total
       from public.school_fund_allocation_rules r
       join public.school_funds f on f.id = r.fund_id
       where r.source_key = v_source.source_key and r.is_active = true and f.is_active = true;
-
-      v_allocated_total := v_fixed_total + round(v_source_amount * v_percentage_total / 100, 2);
       if v_allocated_total > v_source_amount then
         raise exception 'The configured allocations for % exceed the amount collected on %.',
           v_source.source_key, p_allocation_date;
