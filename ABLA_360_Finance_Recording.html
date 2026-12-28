@@ -87,7 +87,7 @@ const html=`<!doctype html><html><head><meta charset="utf-8"><title>Receipt ${re
 w.document.open();w.document.write(html);w.document.close();
 }
 function say(id,msg,kind){$(id).textContent=msg;$(id).className='status '+(kind||'');}
-function localDateTime(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());}
+function localDateTime(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Accra',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day+'T'+p.hour+':'+p.minute;}
 function localDate(){return localDateTime().slice(0,10);}
 function setMethodOptions(method,selectId){const s=$(selectId);const codes=method==='cash'?['1110']:method==='mobile_money'?['1131','1132']:method==='bank_transfer'?['1121','1122']:method==='cheque'?['1140','1121','1122']:method==='other'?['1110','1121','1122','1131','1132','1140']:[];const list=assets.filter(a=>codes.includes(a.account_code));s.innerHTML='<option value="">Choose exact account</option>'+list.map(a=>'<option value="'+a.id+'">'+a.account_code+' · '+a.account_name+'</option>').join('');}
 async function verify(session){if(!session){$('authPanel').classList.remove('hidden');$('appPanel').classList.add('hidden');$('sessionLabel').textContent='Signed out';return;}
