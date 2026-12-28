@@ -851,7 +851,9 @@ load();render();
   try{
    const {data,error}=await window.ablaSupabase.rpc('create_fee_charge_batch',{p_batch_reference:$('feeBatchReference').value.trim(),p_target_type:type,p_charge_category:$('feeBatchCategory').value,p_description:$('feeBatchDescription').value.trim(),p_academic_year:term.academic_year,p_term:term.term_name,p_amount:amount,p_target_student_ids:['individual','selected'].includes(type)?ids:null,p_target_class:type==='class'?cls:null,p_due_date:$('feeBatchDueDate').value||null});
    if(error)throw error;
-   $('feeBatchMessage').textContent='Fee charge batch created: '+data.batch_reference+' · '+data.pupils_charged+' pupil(s) · '+money(data.total_charged)+'. Refreshing invoices…';
+   let postingText='Fee charge batch created: '+data.batch_reference+' · '+data.pupils_charged+' pupil(s) · '+money(data.total_charged)+'.';
+   try{const {data:posting,error:postingError}=await window.ablaSupabase.rpc('process_accounting_fee_charges',{p_limit:100});if(postingError)throw postingError;postingText+=' Ledger posting: '+Number(posting.posted||0)+' posted, '+Number(posting.failed||0)+' failed.';}catch(postErr){postingText+=' Ledger posting needs retry: '+(postErr.message||String(postErr));}
+   $('feeBatchMessage').textContent=postingText+' Refreshing invoices…';
    const keepTerm=$('feeBatchTerm').value;$('feeBatchForm').reset();$('feeBatchTerm').value=keepTerm;updateFeeBatchPreview();await loadChoices();await loadInvoices();
   }catch(err){$('feeBatchMessage').textContent='Fee charge batch was not created: '+(err.message||String(err));}
   finally{b.disabled=false;updateFeeBatchPreview();}
