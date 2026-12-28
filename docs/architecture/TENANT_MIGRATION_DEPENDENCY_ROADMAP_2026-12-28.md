@@ -187,7 +187,26 @@ Run in the isolated environment first, then as read-only production checks:
 7. **External notifications:** identify and migrate every provider delivery worker, callback and scheduled job before enabling multi-school messaging.
 8. **Storage signed URLs:** locate every URL issuance/download caller and ensure school membership is checked before issuing URLs.
 
-## 7. Explicit non-claims
+
+## 8. Trigger and automated-side-effect register
+
+A live read-only trigger catalogue returned 95 distinct triggers across 41 tables: 93 public-schema triggers across 40 tables and 2 private attendance-event immutability triggers on 1 table. This matters because school attribution must be propagated through trigger side effects, not just direct application writes.
+
+Critical trigger groups to include in the migration and regression plan:
+
+- **Financial audit and immutability:** financial audit triggers on payments, allocations, reversals, expenses, accounting years/periods, bank imports/matches and chart-of-account changes; protection triggers prevent edits/deletes to posted financial records. Preserve these controls and add trusted school attribution to their audit output.
+- **Accounting event capture:** payment, payment allocation, reversal and expense inserts enqueue accounting events. The event capture and queue worker must inherit and verify the same immutable school as the source transaction.
+- **Tuition recognition:** calendar confirmation updates create tuition recognition snapshots; ledger/snapshot protection triggers preserve history. The recognition routines and all source links must be same-school before multi-school activation.
+- **Academic register auditing:** class, subject, teacher assignment, timetable, curriculum and related changes emit audit records. Add school identity from the validated source row and do not accept a client-supplied school ID as audit authority.
+- **Timetable integrity:** class timetable entries, periods, combined sessions and memberships have conflict/overlap/publication validation triggers. These validators must compare school IDs before checking time conflicts, otherwise identical classes/periods across schools may collide or cross-link.
+- **Calendar validation:** calendar day/event and confirmation validators and audit triggers must scope term, date and confirmation uniqueness to the same school.
+- **Attendance and QR:** pupil withdrawal automatically revokes QR credentials; attendance event rows are protected against update/delete. The withdrawal trigger must revoke only credentials for that pupil in that school, and immutable event history must retain school attribution.
+- **Lesson-plan workflow:** submission/review triggers and validation routines must ensure author, reviewer, class, subject, timetable, term and plan belong to one school.
+- **Generic updated-at triggers:** these are not tenant security controls; retain them but do not count them as school isolation.
+
+Before a migration batch is released, enumerate triggers attached to every table in that batch, inspect each trigger function body, and add negative cross-school tests for all cross-table lookups and side effects. The catalogue count is not a substitute for reviewing trigger function definitions.
+
+## 9. Explicit non-claims
 
 This roadmap does not prove tenant isolation, authorise a production schema change, certify every routine or edge worker, or approve a second-school launch. It is a dependency-ordered implementation plan based on the live FK catalogue and previously documented reviews.
 
