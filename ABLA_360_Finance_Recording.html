@@ -110,7 +110,7 @@ async function processAccountingQueue(){
  if(queueError)throw queueError;
  const counts=(queue||[]).reduce((a,r)=>(a[r.status]=(a[r.status]||0)+1,a),{});
  const remaining=Object.entries(counts).map(([k,v])=>k+' '+v).join(', ')||'none';
- const workerErrors=results.filter(x=>x.includes(': ERROR'));$('accountingQueueStatus').textContent='Run complete. Remaining events: '+remaining+(workerErrors.length?'. '+workerErrors.join(' | '):'. All processing routines returned successfully.');
+ const workerErrors=results.filter(x=>x.includes(': ERROR'));$('accountingQueueStatus').textContent='Run complete. Remaining events: '+remaining+(workerErrors.length?'. Worker errors: '+workerErrors.join(' | '):'. Check the worker counts and remaining-event total before closing the day.');
  $('accountingQueueStatus').title=results.join('\n');
  await refreshRecords();
  return {results,remaining};
