@@ -1,4 +1,5 @@
 -- Regression checks for receipt-purpose accounting support.
+-- Executed only against the disposable encrypted-backup rehearsal database.
 DO $$
 DECLARE
     receipt_definition text := pg_get_functiondef('public.process_accounting_payment_receipts(integer)'::regprocedure);
