@@ -4,12 +4,7 @@
 // Supabase Edge Function Secrets and is never returned to the browser.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+import { corsHeaders, isAllowedOrigin } from "../_shared/cors.ts";
 
 type Payload = {
   action?: string;
@@ -17,10 +12,10 @@ type Payload = {
   reason?: string;
 };
 
-function reply(status: number, body: Record<string, unknown>) {
+function reply(req: Request, status: number, body: Record<string, unknown>) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: { ...corsHeaders(req), "Content-Type": "application/json" },
   });
 }
 
@@ -110,18 +105,24 @@ function isUuid(value: unknown): value is string {
 }
 
 Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  if (req.method !== "POST") return reply(405, { error: "Method not allowed." });
+  if (!isAllowedOrigin(req)) {
+    return new Response(JSON.stringify({ error: "Origin not allowed." }), {
+      status: 403,
+      headers: { ...corsHeaders(req), "Content-Type": "application/json" },
+    });
+  }
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(req) });
+  if (req.method !== "POST") return reply(req, 405, { error: "Method not allowed." });
 
   const authorization = req.headers.get("Authorization");
   if (!authorization?.startsWith("Bearer ")) {
-    return reply(401, { error: "A signed-in staff session is required." });
+    return reply(req, 401, { error: "A signed-in staff session is required." });
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   if (!supabaseUrl || !anonKey) {
-    return reply(503, { error: "Server configuration is incomplete." });
+    return reply(req, 503, { error: "Server configuration is incomplete." });
   }
 
   // Forward the caller's JWT. This function never uses a service-role key.
@@ -132,7 +133,7 @@ Deno.serve(async (req: Request) => {
 
   const { data: userData, error: userError } = await supabase.auth.getUser();
   if (userError || !userData.user) {
-    return reply(401, { error: "The staff session is invalid or expired." });
+    return reply(req, 401, { error: "The staff session is invalid or expired." });
   }
 
   const { data: profile, error: profileError } = await supabase
@@ -143,14 +144,14 @@ Deno.serve(async (req: Request) => {
     .maybeSingle();
 
   if (profileError || !profile || !["proprietor", "administrator"].includes(profile.role)) {
-    return reply(403, { error: "Only active school leadership can manage QR credentials." });
+    return reply(req, 403, { error: "Only active school leadership can manage QR credentials." });
   }
 
   let payload: Payload;
   try {
     payload = await req.json();
   } catch {
-    return reply(400, { error: "A valid JSON request is required." });
+    return reply(req, 400, { error: "A valid JSON request is required." });
   }
 
   if (payload.action === "health") {
@@ -168,7 +169,7 @@ Deno.serve(async (req: Request) => {
         base64Valid = false;
       }
     }
-    return reply(200, {
+    return reply(req, 200, {
       status: "authenticated",
       role: profile.role,
       encryption_key_configured: Boolean(configuredKey),
@@ -180,22 +181,22 @@ Deno.serve(async (req: Request) => {
   }
 
   if (!["issue", "replace", "reprint", "bulk_issue", "bulk_reprint", "revoke"].includes(payload.action ?? "")) {
-    return reply(400, { error: "Unsupported QR action." });
+    return reply(req, 400, { error: "Unsupported QR action." });
   }
   const isBulkIssue = payload.action === "bulk_issue";
   const isBulkReprint = payload.action === "bulk_reprint";
   if (!isBulkIssue && !isBulkReprint && !isUuid(payload.student_id)) {
-    return reply(400, { error: "A valid student_id is required." });
+    return reply(req, 400, { error: "A valid student_id is required." });
   }
   if (payload.action === "replace" &&
       (typeof payload.reason !== "string" || payload.reason.trim().length < 1 ||
        payload.reason.trim().length > 250)) {
-    return reply(400, { error: "A replacement reason of 1 to 250 characters is required." });
+    return reply(req, 400, { error: "A replacement reason of 1 to 250 characters is required." });
   }
   if (payload.action === "revoke" &&
       (typeof payload.reason !== "string" || payload.reason.trim().length < 3 ||
        payload.reason.trim().length > 250)) {
-    return reply(400, { error: "A revocation reason of 3 to 250 characters is required." });
+    return reply(req, 400, { error: "A revocation reason of 3 to 250 characters is required." });
   }
 
   try {
@@ -207,13 +208,13 @@ Deno.serve(async (req: Request) => {
         .maybeSingle();
 
       if (targetStudentError) {
-        return reply(400, { error: "Could not verify the pupil's current enrolment status." });
+        return reply(req, 400, { error: "Could not verify the pupil's current enrolment status." });
       }
       if (!targetStudent) {
-        return reply(404, { error: "The pupil record was not found." });
+        return reply(req, 404, { error: "The pupil record was not found." });
       }
       if (targetStudent.enrolment_status !== "Active") {
-        return reply(409, { error: "QR credentials can only be issued, replaced or reprinted for active pupils." });
+        return reply(req, 409, { error: "QR credentials can only be issued, replaced or reprinted for active pupils." });
       }
     }
 
@@ -222,8 +223,8 @@ Deno.serve(async (req: Request) => {
         "staff_revoke_student_qr_credential",
         { p_student_id: payload.student_id, p_reason: payload.reason!.trim() },
       );
-      if (error) return reply(400, { error: "Could not revoke the pupil's active QR credential." });
-      return reply(200, {
+      if (error) return reply(req, 400, { error: "Could not revoke the pupil's active QR credential." });
+      return reply(req, 200, {
         action: "revoke",
         student_id: payload.student_id,
         revoked_count: Number(data ?? 0),
@@ -242,10 +243,10 @@ Deno.serve(async (req: Request) => {
         .range(0, 249);
 
       if (studentsError) {
-        return reply(400, { error: "Could not load the active pupil register for QR issuance." });
+        return reply(req, 400, { error: "Could not load the active pupil register for QR issuance." });
       }
       if ((count ?? 0) > 250) {
-        return reply(413, {
+        return reply(req, 413, {
           error: "The active pupil register exceeds the safe batch limit. Process the register in smaller batches.",
           active_pupil_count: count,
           batch_limit: 250,
@@ -323,7 +324,7 @@ Deno.serve(async (req: Request) => {
         issued++;
       }
 
-      return reply(200, {
+      return reply(req, 200, {
         partial_success: failures.length > 0,
         action: "bulk_issue",
         total_active_pupils: count ?? (students?.length ?? 0),
@@ -345,10 +346,10 @@ Deno.serve(async (req: Request) => {
         .range(0, 249);
 
       if (studentsError) {
-        return reply(400, { error: "Could not load the active pupil register for QR card printing." });
+        return reply(req, 400, { error: "Could not load the active pupil register for QR card printing." });
       }
       if ((count ?? 0) > 250) {
-        return reply(413, { error: "The active pupil register exceeds the safe print batch limit.", active_pupil_count: count });
+        return reply(req, 413, { error: "The active pupil register exceeds the safe print batch limit.", active_pupil_count: count });
       }
 
       const cards: Array<{ student_id: string; admission_number: string | null; full_name: string | null; class_name: string | null; qr_token: string }> = [];
@@ -397,7 +398,7 @@ Deno.serve(async (req: Request) => {
         }
       }
 
-      return reply(200, {
+      return reply(req, 200, {
         action: "bulk_reprint",
         total_active_pupils: count ?? (students?.length ?? 0),
         cards,
@@ -414,14 +415,14 @@ Deno.serve(async (req: Request) => {
         "staff_get_student_qr_credential_ciphertext",
         { p_student_id: payload.student_id },
       );
-      if (error) return reply(400, { error: "Could not retrieve the active QR credential." });
+      if (error) return reply(req, 400, { error: "Could not retrieve the active QR credential." });
       if (!Array.isArray(data) || data.length !== 1) {
-        return reply(404, { error: "No active QR credential was found for this pupil." });
+        return reply(req, 404, { error: "No active QR credential was found for this pupil." });
       }
 
       const row = data[0];
       if (row.encryption_key_version !== 1) {
-        return reply(409, { error: "This QR credential uses an unsupported encryption key version." });
+        return reply(req, 409, { error: "This QR credential uses an unsupported encryption key version." });
       }
       const tokenHash = fromPgBytea(row.token_hash);
       const ciphertext = fromPgBytea(row.encrypted_token);
@@ -437,9 +438,9 @@ Deno.serve(async (req: Request) => {
       const token = new TextDecoder().decode(plaintext);
       const verifiedHash = await sha256(new TextEncoder().encode(token));
       if (toHex(verifiedHash) !== toHex(tokenHash)) {
-        return reply(500, { error: "QR credential integrity verification failed." });
+        return reply(req, 500, { error: "QR credential integrity verification failed." });
       }
-      return reply(200, { student_id: row.pupil_id, qr_token: token, reprinted: true });
+      return reply(req, 200, { student_id: row.pupil_id, qr_token: token, reprinted: true });
     }
 
     if (payload.action === "issue") {
@@ -448,13 +449,13 @@ Deno.serve(async (req: Request) => {
         { p_student_id: payload.student_id },
       );
       if (existingError || !Array.isArray(existing)) {
-        return reply(400, { error: "Could not check whether this pupil already has an active QR credential." });
+        return reply(req, 400, { error: "Could not check whether this pupil already has an active QR credential." });
       }
       if (existing.length === 1) {
-        return reply(200, { action: "issue", student_id: payload.student_id, already_issued: true });
+        return reply(req, 200, { action: "issue", student_id: payload.student_id, already_issued: true });
       }
       if (existing.length > 1) {
-        return reply(409, { error: "Multiple active QR credentials exist for this pupil. Please ask the proprietor to investigate." });
+        return reply(req, 409, { error: "Multiple active QR credentials exist for this pupil. Please ask the proprietor to investigate." });
       }
     }
 
@@ -479,17 +480,17 @@ Deno.serve(async (req: Request) => {
 
     const { data, error } = await supabase.rpc(rpcName, rpcArgs);
     if (error) {
-      return reply(400, {
+      return reply(req, 400, {
         error: payload.action === "replace"
           ? "Could not replace the pupil QR credential."
           : "Could not issue the pupil QR credential.",
       });
     }
     if (!Array.isArray(data) || data.length !== 1) {
-      return reply(500, { error: "The database returned an unexpected credential result." });
+      return reply(req, 500, { error: "The database returned an unexpected credential result." });
     }
 
-    return reply(200, {
+    return reply(req, 200, {
       credential_id: data[0].credential_id,
       student_id: data[0].pupil_id,
       issued_at: data[0].issued_at,
@@ -500,8 +501,8 @@ Deno.serve(async (req: Request) => {
     const message = error instanceof Error ? error.message : "Unexpected QR processing error.";
     if (message.includes("not configured") || message.includes("must decode") ||
         message.includes("valid base64")) {
-      return reply(503, { error: "QR encryption is not configured correctly." });
+      return reply(req, 503, { error: "QR encryption is not configured correctly." });
     }
-    return reply(500, { error: "QR credential processing failed safely." });
+    return reply(req, 500, { error: "QR credential processing failed safely." });
   }
 });
