@@ -1,0 +1,21 @@
+name: ABLA 360 finance recording posting checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ABLA_360_Finance_Recording.html'
+      - 'tests/finance-recording-posting.test.mjs'
+      - '.github/workflows/finance-recording-posting.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  finance-recording-posting:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out proposed change
+        uses: actions/checkout@v4
+      - name: Verify finance recording integration
+        run: node --test tests/finance-recording-posting.test.mjs
