@@ -55,6 +55,7 @@ main{max-width:1180px;margin:25px auto;padding:0 16px 50px}.eyebrow{font-size:10
 </div>
 <p class="muted" style="font-size:11px;margin:10px 0 0">This summary counts posted cashbook journal movements for today. A receipt or expense saved but not yet posted by accounting processing is not included. No opening balance is assumed.</p>
 <div id="dailyBookkeepingStatus" class="status" role="status" aria-live="polite">Loading today’s posted movements…</div>
+<div class="row" style="margin-top:12px"><button class="gold" id="processAccountingBtn" type="button">Process pending accounting</button><span id="accountingQueueStatus" class="muted" style="font-size:11px" role="status" aria-live="polite">Accounting events wait for an authorised processing run.</span></div>
 </div>
 <div class="panel"><div class="toolbar"><div><h2 style="font-size:16px;color:var(--navy);margin:0">Recent recorded transactions</h2><small class="muted">Latest records visible to authorised finance staff</small></div></div><div id="recentPayments"></div><div id="recentExpenses" style="margin-top:15px"></div></div>
 </section>
@@ -87,6 +88,33 @@ const html=`<!doctype html><html><head><meta charset="utf-8"><title>Receipt ${re
 w.document.open();w.document.write(html);w.document.close();
 }
 function say(id,msg,kind){$(id).textContent=msg;$(id).className='status '+(kind||'');}
+async function processAccountingQueue(){
+ if(!currentUser)throw new Error('Your session has expired. Sign in again.');
+ const steps=[
+  ['recover_stale_accounting_events','Recover stale events'],
+  ['process_accounting_fee_charges','Post fee charges'],
+  ['process_accounting_payment_receipts','Post payment receipts'],
+  ['process_accounting_payment_allocations','Post payment allocations'],
+  ['process_accounting_school_expenses','Post school expenses'],
+  ['process_accounting_fee_adjustments','Post fee adjustments'],
+  ['process_accounting_payment_reversals','Post payment reversals'],
+  ['process_accounting_allocation_reversals','Post allocation reversals']
+ ];
+ const results=[];
+ for(const [rpc,label] of steps){
+  const {data,error}=await db.rpc(rpc,{p_limit:100});
+  if(error){results.push(label+': ERROR — '+error.message);continue;}
+  results.push(label+': '+JSON.stringify(data));
+ }
+ const {data:queue,error:queueError}=await db.from('accounting_event_queue').select('status').in('status',['pending','failed','processing']);
+ if(queueError)throw queueError;
+ const counts=(queue||[]).reduce((a,r)=>(a[r.status]=(a[r.status]||0)+1,a),{});
+ const remaining=Object.entries(counts).map(([k,v])=>k+' '+v).join(', ')||'none';
+ $('accountingQueueStatus').textContent='Run complete. Remaining events: '+remaining;
+ $('accountingQueueStatus').title=results.join('\n');
+ await refreshRecords();
+ return {results,remaining};
+}
 function localDateTime(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Accra',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day+'T'+p.hour+':'+p.minute;}
 function localDate(){return localDateTime().slice(0,10);}
 function setMethodOptions(method,selectId){const s=$(selectId);const codes=method==='cash'?['1110']:method==='mobile_money'?['1131','1132']:method==='bank_transfer'?['1121','1122']:method==='cheque'?['1140','1121','1122']:method==='other'?['1110','1121','1122','1131','1132','1140']:[];const list=assets.filter(a=>codes.includes(a.account_code));s.innerHTML='<option value="">Choose exact account</option>'+list.map(a=>'<option value="'+a.id+'">'+a.account_code+' · '+a.account_name+'</option>').join('');}
@@ -122,12 +150,13 @@ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{doc
 $('paymentForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('savePayment');btn.disabled=true;say('paymentStatus','Saving payment receipt…');try{if(!currentUser)throw new Error('Your session has expired. Sign in again.');const amount=Number($('paymentAmount').value);if(!(amount>0&&Number.isFinite(amount)))throw new Error('Enter an amount greater than zero.');
 const stamp=localDateTime().replace(/[-:T]/g,'')+'-'+String(new Date().getSeconds()).padStart(2,'0');const receipt='ABLA-RCPT-'+stamp+'-'+Math.random().toString(36).slice(2,8).toUpperCase();
 const payload={receipt_number:receipt,payer_name:$('payer').value.trim(),payment_method:$('paymentMethod').value,transaction_reference:$('paymentReference').value.trim()||null,amount,received_at:new Date($('receivedAt').value+':00Z').toISOString(),recorded_by:currentUser.id,deposit_account_id:$('depositAccount').value,payment_purpose:$('paymentPurpose').value};
-const {error}=await db.from('payments').insert(payload);if(error)throw error;lastSavedReceipt={...payload,receipt_number:receipt};$('printPaymentReceipt').disabled=false;$('paymentForm').reset();$('receivedAt').value=localDateTime();setMethodOptions('','depositAccount');say('paymentStatus','Receipt '+receipt+' saved. You can now print the saved receipt. Accounting event capture was triggered by the database.','success');await refreshRecords();
+const {error}=await db.from('payments').insert(payload);if(error)throw error;lastSavedReceipt={...payload,receipt_number:receipt};$('printPaymentReceipt').disabled=false;$('paymentForm').reset();$('receivedAt').value=localDateTime();setMethodOptions('','depositAccount');say('paymentStatus','Receipt '+receipt+' saved. You can now print the saved receipt.','success');await processAccountingQueue();await refreshRecords();
 }catch(err){say('paymentStatus','Payment was not saved: '+(err.message||String(err)),'error');}finally{btn.disabled=false;}});
 $('printPaymentReceipt').addEventListener('click',printSavedReceipt);
+$('processAccountingBtn').addEventListener('click',async()=>{const b=$('processAccountingBtn');b.disabled=true;$('accountingQueueStatus').textContent='Processing accounting events…';try{await processAccountingQueue();say('dailyBookkeepingStatus','Accounting processing completed. Review any remaining pending or failed events before closing the day.','success');}catch(err){$('accountingQueueStatus').textContent='Processing could not complete: '+(err.message||String(err));}finally{b.disabled=false;}});
 $('expenseForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('saveExpense');btn.disabled=true;say('expenseStatus','Saving expense…');try{if(!currentUser)throw new Error('Your session has expired. Sign in again.');const amount=Number($('expenseAmount').value);if(!(amount>0&&Number.isFinite(amount)))throw new Error('Enter an amount greater than zero.');
 const payload={expense_date:$('expenseDate').value,category:$('expenseCategory').value,description:$('expenseDescription').value.trim(),payee:$('payee').value.trim()||null,amount,payment_method:$('expenseMethod').value,transaction_reference:$('expenseReference').value.trim()||null,receipt_reference:$('receiptReference').value.trim()||null,recorded_by:currentUser.id,expense_account_id:$('expenseAccount').value,paid_from_account_id:$('paidFrom').value};
-const {error}=await db.from('school_expenses').insert(payload);if(error)throw error;$('expenseForm').reset();$('expenseDate').value=localDate();setMethodOptions('','paidFrom');say('expenseStatus','Expense saved. Accounting event capture was triggered by the database.','success');await refreshRecords();
+const {error}=await db.from('school_expenses').insert(payload);if(error)throw error;$('expenseForm').reset();$('expenseDate').value=localDate();setMethodOptions('','paidFrom');say('expenseStatus','Expense saved.','success');await processAccountingQueue();await refreshRecords();
 }catch(err){say('expenseStatus','Expense was not saved: '+(err.message||String(err)),'error');}finally{btn.disabled=false;}});
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('loginButton');b.disabled=true;say('authStatus','Signing in…');try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await verify(data.session);}catch(err){say('authStatus','Sign-in failed: '+(err.message||String(err)),'error');}finally{b.disabled=false;}});
 $('signOutBtn').addEventListener('click',async()=>{await db.auth.signOut();currentUser=null;$('appPanel').classList.add('hidden');$('authPanel').classList.remove('hidden');$('sessionLabel').textContent='Signed out';});
