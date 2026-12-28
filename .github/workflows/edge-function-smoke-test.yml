@@ -7,6 +7,7 @@ on:
       - ".github/workflows/edge-function-smoke-test.yml"
       - "supabase/functions/staff-management/**"
       - "supabase/functions/lesson-plan-ai/**"
+      - "supabase/functions/attendance-qr/**"
       - "supabase/functions/_shared/**"
   workflow_dispatch:
 
@@ -36,7 +37,7 @@ jobs:
           anon_key="$(jq -r '.[] | select(.name == "anon") | .api_key' "$RUNNER_TEMP/api-keys.json" | head -n 1)"
           test -n "$anon_key" && test "$anon_key" != "null" || { echo "::error::Legacy anon key was not returned; no smoke requests were sent."; exit 1; }
 
-          for fn in staff-management lesson-plan-ai; do
+          for fn in staff-management lesson-plan-ai attendance-qr; do
             url="https://$PROJECT_REF.supabase.co/functions/v1/$fn"
 
             allowed_status="$(curl --silent --show-error --output "$RUNNER_TEMP/allowed-body" --dump-header "$RUNNER_TEMP/allowed-headers" --write-out '%{http_code}' \
