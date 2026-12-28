@@ -201,7 +201,7 @@ $('statementTransaction').addEventListener('change',updateMatchButton);$('cashbo
 $('matchButton').addEventListener('click',async()=>{
  const b=$('matchButton');b.disabled=true;say('matchStatus','Checking and saving reconciliation match…');
  try{const {data,error}=await db.rpc('create_bank_reconciliation_match_v1',{p_statement_transaction_id:$('statementTransaction').value,p_journal_line_id:$('cashbookLine').value,p_notes:$('matchNotes').value.trim()||null});if(error)throw error;say('matchStatus','Reconciliation match saved. The matched records are now protected from duplicate matching.','success');$('matchNotes').value='';await loadStatements();await loadMatchCandidates();}
- catch(e){say('matchStatus','Match not saved: '+(e.message||String(e)),'error');}
+ catch(e){say('matchStatus','Match not saved: '+(e.message||String(e)),'error');}finally{updateMatchButton();}
 });
 $('refreshButton').addEventListener('click',async()=>{try{await loadStatements();if($('selectedStatement').value)await loadMatchCandidates();say('importStatus','Statements refreshed.','success');}catch(e){say('importStatus','Refresh failed: '+e.message,'error');}});
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('loginButton');b.disabled=true;say('authStatus','Signing in…');try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await verify(data.session);}catch(err){say('authStatus','Sign-in failed: '+err.message,'error');}finally{b.disabled=false;}});
