@@ -14,6 +14,9 @@ permissions:
 
 jobs:
   storage-backup:
+    outputs:
+      object_count: ${{ steps.backup.outputs.object_count }}
+      object_bytes: ${{ steps.backup.outputs.object_bytes }}
     if: ${{ github.ref == 'refs/heads/main' && inputs.confirm_storage_backup == 'BACKUP-STORAGE' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -22,6 +25,8 @@ jobs:
       ABLA_BACKUP_PASSPHRASE: ${{ secrets.ABLA_BACKUP_PASSPHRASE }}
       PROJECT_REF: ffpxqqwtxfffmvmacweo
       BUCKET_NAME: student-photos
+      EXPECTED_OBJECT_COUNT: ${{ needs.storage-backup.outputs.object_count }}
+      EXPECTED_OBJECT_BYTES: ${{ needs.storage-backup.outputs.object_bytes }}
     steps:
       - name: Validate required secrets
         shell: bash
@@ -34,6 +39,7 @@ jobs:
           echo "::add-mask::$ABLA_BACKUP_PASSPHRASE"
 
       - name: Download private Storage objects and encrypt archive
+        id: backup
         shell: bash
         run: |
           set -euo pipefail
@@ -56,6 +62,8 @@ jobs:
             cd "$work/encrypted"
             sha256sum storage-objects.tar.gz.enc > SHA256SUMS.txt
           )
+          echo "object_count=$file_count" >> "$GITHUB_OUTPUT"
+          echo "object_bytes=$total_bytes" >> "$GITHUB_OUTPUT"
           echo "Encrypted Storage backup created. Object count: $file_count; downloaded bytes: $total_bytes."
           echo "Object paths and file contents are not printed or uploaded in plaintext."
           rm -rf "$work/plain"
@@ -117,9 +125,9 @@ jobs:
           test -n "${ABLA_BACKUP_PASSPHRASE:-}" || { echo "Backup passphrase secret is missing."; exit 1; }
           test -s encrypted-storage/SHA256SUMS.txt
           (cd encrypted-storage && sha256sum -c SHA256SUMS.txt >/dev/null)
-          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \\
-            -pass env:ABLA_BACKUP_PASSPHRASE \\
-            -in encrypted-storage/storage-objects.tar.gz.enc \\
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
+            -pass env:ABLA_BACKUP_PASSPHRASE \
+            -in encrypted-storage/storage-objects.tar.gz.enc \
             -out "$work/storage-objects.tar.gz"
           unset ABLA_BACKUP_PASSPHRASE
           echo "Encrypted Storage artifact checksum and decryption: PASS"
@@ -171,8 +179,8 @@ jobs:
           stack_started=1
 
           status_env="$(npx --yes supabase@3.8.0 status -o env)"
-          api_url="$(printf '%s\\n' "$status_env" | sed -nE 's/^API_URL="([^"]*)"$/\\1/p' | head -n 1)"
-          service_key="$(printf '%s\\n' "$status_env" | sed -nE 's/^SERVICE_ROLE_KEY="([^"]*)"$/\\1/p' | head -n 1)"
+          api_url="$(printf '%s\n' "$status_env" | sed -nE 's/^API_URL="([^"]*)"$/\1/p' | head -n 1)"
+          service_key="$(printf '%s\n' "$status_env" | sed -nE 's/^SERVICE_ROLE_KEY="([^"]*)"$/\1/p' | head -n 1)"
           test -n "$api_url" && test -n "$service_key" || { echo "Local Storage service credentials were not available."; exit 1; }
           export LOCAL_STORAGE_API_URL="$api_url"
           export LOCAL_STORAGE_SERVICE_KEY="$service_key"
@@ -217,8 +225,10 @@ jobs:
                   raise RuntimeError("A restored object checksum did not match its source.")
               total += len(data)
               verified += 1
-          if verified != len(files) or verified == 0:
-              raise RuntimeError("Restored object count validation failed.")
+          expected_count = int(os.environ["EXPECTED_OBJECT_COUNT"])
+          expected_bytes = int(os.environ["EXPECTED_OBJECT_BYTES"])
+          if verified != len(files) or verified != expected_count or total != expected_bytes:
+              raise RuntimeError("Restored object count or byte-total validation failed.")
           print(f"Isolated Storage restore: PASS; private bucket={bucket}; objects={verified}; bytes={total}; SHA-256 matches={verified}")
           PY
 
