@@ -9,6 +9,7 @@ on:
       - 'supabase/migrations/20261228000100_support_advance_fee_payment_accounting.sql'
       - 'tests/advance-fee-payment-accounting.sql'
       - 'ABLA_360_Finance_Recording.html'
+      - 'ABLA_360_Invoices_Integrated_Fixed.html'
       - '.github/workflows/opening-balance-register-isolated-rehearsal.yml'
 
 permissions:
