@@ -274,9 +274,9 @@ DROP POLICY IF EXISTS bank_statement_imports_finance_insert ON public.bank_state
 DROP POLICY IF EXISTS bank_statement_transactions_finance_insert ON public.bank_statement_transactions;
 DROP POLICY IF EXISTS bank_reconciliation_matches_finance_insert ON public.bank_reconciliation_matches;
 
-REVOKE INSERT, UPDATE, DELETE ON public.bank_statement_imports FROM authenticated;
-REVOKE INSERT, UPDATE, DELETE ON public.bank_statement_transactions FROM authenticated;
-REVOKE INSERT, UPDATE, DELETE ON public.bank_reconciliation_matches FROM authenticated;
+REVOKE INSERT, UPDATE, DELETE ON public.bank_statement_imports FROM PUBLIC, anon, authenticated;
+REVOKE INSERT, UPDATE, DELETE ON public.bank_statement_transactions FROM PUBLIC, anon, authenticated;
+REVOKE INSERT, UPDATE, DELETE ON public.bank_reconciliation_matches FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON public.bank_statement_imports, public.bank_statement_transactions, public.bank_reconciliation_matches TO authenticated;
 
 REVOKE ALL ON FUNCTION public.import_bank_statement_v1(uuid,text,date,date,numeric,numeric,text,text,jsonb) FROM PUBLIC, anon;
