@@ -144,7 +144,7 @@ The full foreign-key inventory must be rechecked at migration time. This summary
 
 Before a tenant migration is designed for production:
 - Generate a complete FK list with source/target columns for all 70 tables.
-- Inventory all 109 SECURITY DEFINER routines and identify each exposed caller and school-ownership path; the existing routine review is a first-pass review, not final line-by-line approval.
+- Inventory all 110 SECURITY DEFINER routines and identify each exposed caller and school-ownership path; the existing routine review is a first-pass review, not final line-by-line approval.
 - Inventory all views, triggers, scheduled workers, Edge Functions, storage policies and application direct table/RPC calls.
 - Reconcile each table to exactly one ownership class: platform-global reference, organisation-owned, school-owned, or explicitly hybrid.
 - Record the backfill rule and row counts for every school-owned table; retain current ABLA UUIDs and history.
@@ -162,8 +162,45 @@ A separate catalogue query on 2026-12-28 counted functions in `public` and `abla
 
 This is a fresh catalogue count and differs from the earlier 109-routine first-pass review summary. Treat the live count above as the current snapshot; reconcile overloads, newly added routines and any historical review list before relying on prior totals. This count is not a line-by-line security review. Every exposed SECURITY DEFINER function still requires caller, identity, membership, school-scope, search-path and side-effect review. In particular, a table-level RLS pass cannot establish safety of a privileged routine.
 
+
+## 7A. First-pass SECURITY DEFINER scope triage (read-only)
+
+A follow-up live catalogue query on 2026-12-28 reconciled the earlier count by schema and executable role:
+- `public`: 108 SECURITY DEFINER functions, 75 executable by `authenticated`;
+- `abla_private`: 2 SECURITY DEFINER functions, 1 executable by `authenticated`;
+- total: 110 SECURITY DEFINER functions, 76 executable by `authenticated`, 0 executable by `anon`;
+- all 110 have an explicit empty `search_path` setting in `pg_proc.proconfig`.
+
+A source-text triage of the 76 authenticated-executable routines found overlapping domain references (counts are not additive):
+- 40 reference pupil/guardian identity or relationship objects;
+- 21 reference finance/accounting objects;
+- 28 reference attendance/QR/calendar objects;
+- 13 reference academic/timetable objects;
+- 17 reference announcements/parent communications/notification objects;
+- 0 contain an explicit `school_id`, `tenant_id`, school-membership or tenant-helper marker in their function source.
+
+This is a lexical triage, not proof of runtime behaviour: it can miss dynamic SQL, indirect calls, views and helper-function behaviour, and can count a function in more than one domain. The absence of a tenant marker is expected in the current single-school schema and is not by itself evidence of an exploitable cross-school path today. It does mean these routines cannot be considered tenant-ready without explicit same-school checks after the control plane is introduced.
+
+### High-priority routine families identified for line-by-line review
+
+- **Parent portal:** `parent_portal_my_children`, `parent_portal_family_financial_summary`, `parent_portal_my_invoices`, `parent_portal_my_receipts`, `parent_portal_my_announcements`, `parent_portal_my_message_threads`, `parent_portal_my_messages`, `parent_portal_send_message`, `parent_portal_mark_announcement_read`, notification preference/consent routines. These commonly derive access from `guardian_accounts` and `student_guardians`; future checks must also validate school-scoped guardian profile, pupil link, finance and communication ownership.
+- **Pupil/guardian registration and linking:** `staff_save_student_registration`, `staff_save_student_registration_two_parents`, `staff_link_guardian_to_student`, `link_parent_account`. The school context must be derived from an authorised membership and validated for every supplied pupil/guardian/account identifier.
+- **Finance and accounting:** invoice creation, fee-batch creation, payment correction/reversal, journal posting/reversal and all `process_accounting_*` workers. School attribution must be immutable through queue, source, journal and reversal chains; preserve idempotency and ledger history.
+- **Attendance and QR:** manual/QR check-in/out, station operator assignment, QR credential read/write/revoke, attendance summaries and dashboard/report routines. Staff, pupil, station, calendar day, credential and attendance row must all resolve to one school.
+- **Academic and timetable:** `can_view_class_timetable`, `can_view_class_timetable_entry`, `can_view_combined_class_session` and related class/teacher assignment routines. The timetable, class, assignment and staff membership must share the same school.
+- **Announcements and parent communications:** staff portal announcement, readership, inbox, message and notification queue routines. Announcement, guardian, recipient, consent and delivery rows must remain school-scoped.
+
+### Verified examples from function definitions
+
+- `parent_portal_my_children` joins active `guardian_accounts` to `student_guardians` and `students` by guardian identity; no school predicate exists in the current source.
+- `parent_portal_my_invoices` filters invoice rows by the guardian-to-student link; the future invoice and student school keys must be proven equal.
+- `staff_report_card_attendance_summary_v1` checks an active proprietor/administrator profile and an active pupil, then reads the term calendar and attendance records; it does not currently validate that the caller's school membership owns the pupil and term.
+- `create_abla_invoice` checks a global staff role and verifies selected fee charges match the supplied pupil/year/term, but the current routine has no school ownership check. Future implementation must validate pupil, charges, invoice and finance actor against one school.
+
+No function was modified, revoked or deployed. No live records were read or changed. The full 76-function caller/body/call-site review remains open; do not treat this triage as a security approval.
+
 ## 8. Explicit non-claims
 
-This manifest does not implement tenant isolation, approve a final schema, prove that all 109 routines are safe, or authorise a production migration. The current result remains:
+This manifest does not implement tenant isolation, approve a final schema, prove that all 110 routines are safe, or authorise a production migration. The current result remains:
 
 `BASELINE_CONFIRMED_SINGLE_SCHOOL_NOT_TENANT_READY`
