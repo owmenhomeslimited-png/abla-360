@@ -138,7 +138,8 @@ jobs:
           if ! psql "$db_url" --set ON_ERROR_STOP=1 \
             --file "$GITHUB_WORKSPACE/supabase/migrations/20261228000100_support_advance_fee_payment_accounting.sql" \
             >/dev/null 2>"$work/advance-migration.err"; then
-            echo "Advance fee accounting migration failed in disposable database; diagnostics withheld."
+            echo "Advance fee accounting migration failed in disposable database; safe SQL diagnostics follow."
+            sed -n "1,120p" "$work/advance-migration.err"
             exit 1
           fi
 
