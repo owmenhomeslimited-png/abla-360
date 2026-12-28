@@ -35,6 +35,7 @@ Commercial rules:
 ## Product modules
 - Public discovery: home feed, category feeds, search, trending, channel pages, public video playback.
 - Creator Studio: registration, profile/channel setup, upload queue, drafts, content status, analytics.
+- School Connect & Growth: verified school profiles, school channels, school discovery, parent enquiries and subscriber visibility analytics.
 - Social graph: follow/unfollow, likes, comments, saves, share links, block and mute.
 - Trust & Safety: reports, moderation queue, appeals, content strikes, age/consent checks, audit trail.
 - Business suite: verified business channels, clearly labelled sponsored posts, campaign scheduling, payment status and reporting.
@@ -45,6 +46,7 @@ Commercial rules:
 - Registered member: profile, follow, like, save, comment and report, subject to rate limits and privacy settings.
 - Creator: submit/edit own drafts and view own channel analytics; cannot self-approve public content.
 - Moderator: review content/reports and take documented moderation actions; no finance permissions by default.
+- School tenant administrator: manage only their school's verified public profile, authorised content and aggregate visibility/enquiry analytics according to subscription entitlements.
 - Advertiser/business: manage own business profile and submit sponsored campaigns; no direct publishing of paid campaigns before approval and payment verification.
 - Platform administrator: manage configuration and roles with audited, least-privilege access.
 
@@ -56,6 +58,9 @@ Commercial rules:
 - tv_follows, tv_likes, tv_saves: unique actor/target relations.
 - tv_comments: post, author, body, moderation state, parent comment and timestamps.
 - tv_reports, tv_moderation_actions: report reason, evidence pointer, reviewer, decision, rationale and audit metadata.
+- tv_school_public_profiles: tenant-linked verified school identity, approved public details, location, levels, contacts and publication state.
+- tv_school_entitlements: subscription-linked features, quotas, status, renewal window and entitlement audit history.
+- tv_school_enquiries, tv_school_analytics: opt-in parent contact requests and privacy-respecting aggregate metrics, isolated by school tenant.
 - tv_advertiser_accounts, tv_campaigns: business identity, creative, schedule, placement, price, payment verification and approval state.
 
 ## Security and moderation requirements
@@ -71,12 +76,13 @@ Commercial rules:
 
 ## Delivery stages
 1. UX foundation: public discovery and Creator Studio information (static, no data collection).
-2. Identity and profiles: auth, verified handles, channel applications, role model and account recovery.
-3. Secure media pipeline: private quarantine storage, limits, validation, review queue and approved playback.
-4. Social graph: follows, likes, saves, comments, sharing, blocking and reporting.
-5. Discovery quality: search, categories, trending and transparent recommendation signals.
-6. Business and monetisation: verified business channels, sponsored campaigns, payment reconciliation and revenue reporting.
-7. Reliability: monitoring, backups, abuse response, data export/deletion, cost controls and incident runbooks.
+2. School Connect foundation: school profile/channel UX, subscription entitlements, public discovery and parent enquiry journey.
+3. Identity and profiles: auth, verified handles, channel applications, role model and account recovery.
+4. Secure media pipeline: private quarantine storage, limits, validation, review queue and approved playback.
+5. Social graph: follows, likes, saves, comments, sharing, blocking and reporting.
+6. Discovery quality: search, categories, trending and transparent recommendation signals.
+7. Business and monetisation: verified business channels, sponsored campaigns, payment reconciliation and revenue reporting.
+8. Reliability: monitoring, backups, abuse response, data export/deletion, cost controls and incident runbooks.
 
 ## Explicit launch gates
 Do not enable user uploads, public comments, paid campaigns or public creator registration until the corresponding auth/RLS/storage/moderation/privacy/cost controls have passed isolated tests and a reviewed release. Do not apply production schema migrations or activate paid storage/services as part of the static UX stage.
