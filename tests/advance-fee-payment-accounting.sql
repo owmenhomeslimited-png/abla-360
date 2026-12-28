@@ -6,6 +6,14 @@ DECLARE
     allocation_definition text := pg_get_functiondef('public.process_accounting_payment_allocations(integer)'::regprocedure);
     expense_definition text := pg_get_functiondef('public.process_accounting_school_expenses(integer)'::regprocedure);
 BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname='payments_parent_fee_guardian_required'
+          AND conrelid='public.payments'::regclass
+          AND convalidated IS TRUE
+    ) THEN
+        RAISE EXCEPTION 'Parent fee receipt guardian-link constraint is missing or unvalidated.';
+    END IF;
     IF public.get_payment_purpose_liability_account_code('unallocated') <> '2402'
        OR public.get_payment_purpose_liability_account_code('advance_school_fees') <> '2401' THEN
         RAISE EXCEPTION 'Payment purpose liability account mapping is incorrect.';
