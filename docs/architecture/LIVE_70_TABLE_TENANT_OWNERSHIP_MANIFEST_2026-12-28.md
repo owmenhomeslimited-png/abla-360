@@ -442,6 +442,59 @@ The following repository files on `main` were fetched and statically inspected o
 
 No application code was changed in this review. The findings are static source observations for the named files, not a complete repository-wide caller inventory or proof that existing single-school RLS is exploitable.
 
+
+## 7G. Parent communications, announcements, notifications and consent
+
+Read-only catalogue and routine-definition review on 2026-12-28. No messages, announcement bodies, guardian contact details, consent records or notification payloads were read or changed.
+
+### Current structures and access model
+
+- Relevant tables include `school_announcements`, `announcement_recipients`, `parent_announcement_reads`, `announcement_notification_attempts`, `announcement_notification_deliveries`, `guardian_notification_preferences`, `guardian_notification_consent_events`, `parent_message_threads`, `parent_messages`, `parent_message_reads`, `guardian_accounts`, `guardians` and `student_guardians`. None of the reviewed ownership structures carries a school ID.
+- Parent announcement reads are mediated by SECURITY DEFINER RPCs. `parent_portal_my_announcements` returns every published `all_parents` announcement plus specifically addressed guardian announcements for the logged-in guardian account. This is a guardian-level filter, not a school-level filter.
+- `staff_portal_publish_announcement` checks global proprietor/administrator role and validates selected guardian UUIDs against the global guardians table. It creates published announcements and recipient links without resolving a school membership or checking that all recipients belong to the publisher's school.
+- `staff_portal_queue_announcement_notifications` checks global leadership and a published announcement before queuing channel deliveries. School ownership and same-school recipient membership are not represented in the inspected routine contract.
+- Parent message RPCs check that the logged-in parent owns the thread through an active guardian account. Staff message RPCs use global leadership role and thread ID; `staff_portal_start_parent_thread` validates that a guardian exists globally, not that the guardian is in the staff member's school.
+- Notification consent RPCs preserve channel choices and consent events, but the inspected account relationship is guardian-based and not school-specific. Consent must remain attributable to the guardian, channel, school, timestamp, actor and evidence source after tenancy is introduced.
+- The announcement readership routine joins the announcement to guardian records for readership reporting. Its reporting cohort must be limited to the announcement's school; otherwise unrelated guardian records could enter a cross-school report.
+- The reviewed RPCs use explicit empty search paths and authenticated identity/role checks where applicable. These are useful controls but do not provide tenant boundaries.
+
+### Required multi-school controls
+
+1. Add immutable school ownership to announcements, recipient rows, delivery attempts/results, message threads/messages, reads, notification preferences and consent events; use same-school composite foreign keys where relationships cross tables.
+2. Resolve the publisher's active school membership and capability server-side. A global proprietor/administrator role must not implicitly authorise publishing to every school's parents.
+3. For `all_parents`, derive recipients only from active guardian-to-pupil relationships in that same school. For selected recipients, reject the entire request if any guardian is outside the publisher's school.
+4. Queue workers and delivery callbacks must carry immutable school and announcement IDs, validate them against the source record, and be idempotent. Retries must not broaden recipient scope.
+5. Parent inbox, thread list, message reads/writes, unread counts, announcement reads and financial/child summaries must be school-filtered even when one Auth user has guardian relationships in multiple schools.
+6. Keep channel consent separate by guardian, school and channel; opt-out in one school must not silently rewrite another school's consent history.
+7. Two-school tests must cover cross-school announcement UUID access, all-parent broadcast recipient resolution, selected recipient rejection, queue retry/callback isolation, message thread guessing, readership aggregation, shared guardian accounts and independent consent events.
+
+No messaging or notification routine was invoked. This is a first-pass review of the named RPCs and tables, not a complete inspection of every trigger, external delivery integration or application caller.
+
+## 7H. Storage and staff access review
+
+### Storage bucket and policies
+
+- The live Storage catalogue returned one bucket: `student-photos`, configured private (`public=false`), with a 20 MiB object limit and JPEG/PNG/WebP MIME allowlist.
+- Four Storage object policies were found: leadership can upload, replace and delete pupil photos; active proprietor/administrator/teacher roles can view photos. All four policies constrain `bucket_id='student-photos'` and call the global `has_staff_role` helper.
+- The private bucket and explicit MIME/size restrictions are positive controls. The current policies do not bind an object to a school, pupil's school, staff membership or a school-specific capability. In a multi-school system, a teacher in School A could satisfy the global teacher role predicate for photos belonging to School B unless object paths and policies are redesigned.
+- No object contents, names or pupil images were read. The review covered bucket configuration and policy definitions only.
+
+### Required storage design and tests
+
+1. Preserve private-by-default access. Do not make the pupil-photo bucket public to simplify multi-school delivery.
+2. Add authoritative school ownership to the object metadata/path model and validate it against the pupil record; path prefixes alone are not an authorisation source.
+3. Enforce school-specific view/upload/replace/delete capabilities in Storage policies or a tightly controlled server-side upload/download broker. Verify same-school pupil and staff membership for every operation.
+4. Signed URL issuance must verify current membership and pupil-photo relationship before minting a short-lived URL. Do not rely on a URL being difficult to guess.
+5. Test cross-school list, select, download, upload, overwrite/upsert, delete, signed URL issuance, stale membership, and path/metadata mismatch with real authenticated School A and School B users.
+
+### Staff access boundary
+
+- The shared Edge Function helper `supabase/functions/_shared/staff-access.ts` and the live `has_staff_role` database helper use the global `staff_profiles` model. The existing staff-management and attendance Edge Functions therefore require a future school-membership-aware authorisation layer before tenant release.
+- Staff profile identity, school employment/membership, school-specific role grants and platform support privileges must be separated. A single Auth identity may have distinct roles in multiple schools; a role in one school must not confer access in another.
+- Keep staff invitation, activation, suspension, role changes and offboarding audited and scoped to the selected school. Platform support access must be separately granted, time-bound and audited.
+
+No Storage policy, staff role, bucket setting or production record was changed. This is a read-only first-pass review; the external delivery worker and all staff-management caller paths remain to be inspected.
+
 ## 8. Explicit non-claims
 
 This manifest does not implement tenant isolation, approve a final schema, prove that all 110 routines are safe, or authorise a production migration. The current result remains:
