@@ -397,6 +397,51 @@ A read-only catalogue and source-definition review was performed on 2026-12-28. 
 
 No production changes were made. This is a first-pass review of the identified catalogue objects and definitions, not a complete review of every result-writing route, view, trigger, frontend caller or reporting query.
 
+
+## 7F. Application and Edge Function caller review — academic/teaching modules
+
+The following repository files on `main` were fetched and statically inspected on 2026-12-28. This is source inspection only; no browser session, user login, mark entry, report submission or AI request was performed.
+
+### Academic Performance & Report Cards — `ABLA_360_Academic_Performance_Report_Cards.html`
+
+- The page loads one global staff profile, the globally current academic term and all active Primary classes. It does not establish or retain an active-school context.
+- Teacher subject filtering uses the global staff profile ID and academic year; it is a useful assignment filter, but the browser cannot be the authorisation boundary.
+- Pupil roster and marks are fetched directly from `students` and `academic_subject_results` by class/term/subject IDs. Draft save/submission uses direct `upsert` to `academic_subject_results`.
+- Report-card generation directly fetches pupils, class subjects, approved/published results and curriculum subject names, calculates subject positions in the browser, calls the attendance-summary RPC, and directly upserts `academic_report_card_details`.
+- The review queue directly reads submitted results and updates them to approved status. The frontend role check is not a substitute for a server-side school membership/capability check.
+- These operations need server-enforced school scope on every Data API read/write and RPC, not just a future school selector in the UI. Subject positions and all cohort aggregates must be computed within the selected school and class/term.
+
+### Curriculum & Timetable Manager — `ABLA_360_Curriculum_Timetable_Manager.html`
+
+- The page loads the globally current term, active classes, active staff, active curriculum subjects and timetable periods without school context.
+- It directly reads/writes class-subject links, class-teacher assignments, timetable periods, timetable headers/entries and combined-class sessions. It calls `set_combined_class_timetable_session_status` for combined-session publication/archive state.
+- Timetable version lookup and loading are by class and term IDs; direct delete/update actions rely on database policies/triggers but no active school membership is carried in the page.
+- The page restricts its UI to global proprietor/administrator roles. Multi-school conversion must use a validated school-specific leadership capability and enforce the same school on class, term, staff, subject, period, room, timetable, entry and combined-session relationships.
+
+### Daily Teaching Confirmation — `ABLA_360_Daily_Teaching_Confirmation.html`
+
+- The page authenticates against a global `staff_profiles` row and reads school calendar days over a date range, then reads confirmations for those calendar-day IDs.
+- Online and offline submissions eventually insert `school_calendar_day_confirmations` referencing a calendar-day ID and submitter user ID. Review updates the confirmation by ID and records reviewer ID/time.
+- Offline IndexedDB snapshots/outbox are keyed by user ID, not school ID. On a multi-school account, queued reports must preserve the intended school membership and be revalidated at sync time; a cached role/profile must never authorise an offline write.
+- Calendar day, confirmation, submitter and reviewer must resolve to the same school. Offline data must be partitioned by school and must not be replayed into another school after a user changes their active context.
+
+### Lesson-plan AI Edge Function — `supabase/functions/lesson-plan-ai/index.ts`
+
+- The function validates the bearer token against Auth and fetches the caller's global staff profile; shared `canUseLessonPlanner` permits active proprietor, administrator or teacher roles.
+- It accepts class/subject/topic/date/term/curriculum text supplied by the client, sanitises allowed fields and requests a generated lesson draft. It does not query or mutate school data itself, and the AI response is returned as a draft.
+- The function does not resolve an active school membership or verify that the supplied class, subject, term, timetable reference or curriculum provenance belongs to one school. Before multi-school release, it must validate a school-specific capability and resolve identifiers server-side (or receive only server-validated contextual metadata). Client-provided display names/term strings are not proof of school ownership.
+- Preserve the current principle that AI-generated lesson content is a teacher draft, not an authoritative curriculum record or an automatically approved lesson plan. Do not expose API provider secrets or bypass the authenticated caller context.
+
+### Cross-cutting application requirements
+
+1. Add a shared, fail-closed active-school context only after server-side membership selection/validation. A browser state, URL parameter, local storage value or user metadata claim is not authority.
+2. Update all direct Supabase Data API calls and RPCs with server-side policies/constraints that derive school ownership from the authenticated user's active membership.
+3. Keep the school ID on offline queue items and snapshots as a routing hint only; the server must revalidate current membership and record ownership during sync.
+4. For result approval, report-card generation and timetable publication, enforce school-scoped capabilities at the database boundary even if the UI hides controls.
+5. Audit the active-school membership and target school on sensitive operations; never infer a school from a class label, term name, staff display name or pupil admission number.
+
+No application code was changed in this review. The findings are static source observations for the named files, not a complete repository-wide caller inventory or proof that existing single-school RLS is exploitable.
+
 ## 8. Explicit non-claims
 
 This manifest does not implement tenant isolation, approve a final schema, prove that all 110 routines are safe, or authorise a production migration. The current result remains:
