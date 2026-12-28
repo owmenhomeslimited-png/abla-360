@@ -112,7 +112,8 @@ jobs:
           if ! psql "$db_url" --set ON_ERROR_STOP=1 \
             --file "$GITHUB_WORKSPACE/tests/finance-recording-posting.sql" \
             >/dev/null 2>"$work/finance-posting.err"; then
-            echo "Finance receipt/expense posting rehearsal failed; diagnostics withheld."
+            safe_error="$(grep -m1 -E '^(psql:.*)?ERROR:' "$work/finance-posting.err" | sed -E 's/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/[uuid]/g' | cut -c1-400 || true)"
+            echo "Finance receipt/expense posting rehearsal failed. Sanitised database error: ${safe_error:-unavailable}"
             exit 1
           fi
 
