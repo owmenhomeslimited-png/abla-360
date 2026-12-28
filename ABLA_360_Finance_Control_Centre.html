@@ -152,7 +152,7 @@ footer{color:#8995a2;font-size:10px;padding:12px 2px;display:flex;justify-conten
    const hasActivity=trial.has_posted_activity===true&&Number(trial.posted_journal_count||0)>0;
    let feeSummary=null;
    try{
-    const feeResult=await db.from('school_fee_health_summary').select('*').maybeSingle();
+    const feeResult=await db.from('school_fee_financial_summary').select('*').maybeSingle();
     if(feeResult.error)throw feeResult.error;
     feeSummary=feeResult.data;
    }catch(feeError){feeSummary=null;}
@@ -189,17 +189,19 @@ footer{color:#8995a2;font-size:10px;padding:12px 2px;display:flex;justify-conten
    $('healthReconcile').textContent=String(statements.length)+' statements · '+unmatched.length+' unmatched';
    $('healthReconcileDetail').textContent=statements.length?'Review imported statement summaries and clear unmatched items.':'No bank or MoMo statement imports are available yet.';
    if(!feeSummary){
-    $('healthFees').textContent='Not activated';
-    $('healthFeesDetail').textContent='The verified fee summary is not installed. Do not rely on the existing unfiltered totals because they include test/demo/sample records.';
+    $('healthFees').textContent='Unable to verify';
+    $('healthFeesDetail').textContent='The live fee summary view could not be read. Do not rely on unfiltered fee totals until the report connection is restored.';
    }else{
-    const genuineChargeCount=Number(feeSummary.genuine_charge_count||0);
+    const chargedPupils=Number(feeSummary.students_with_charges||0);
+    const totalCharges=Number(feeSummary.total_charges||0);
+    const totalAllocated=Number(feeSummary.total_allocated||0);
     const outstandingFees=Number(feeSummary.total_outstanding_fees||0);
-    if(genuineChargeCount===0){
-     $('healthFees').textContent='No genuine charges yet';
-     $('healthFeesDetail').textContent='No non-test fee charges are recorded for active pupils. Confirm fee setup and opening balances before relying on this figure.';
+    if(chargedPupils===0&&totalCharges===0){
+     $('healthFees').textContent='No active-pupil charges yet';
+     $('healthFeesDetail').textContent='The live school fee summary reports no charges for active pupils. Withdrawn test pupils are excluded by the summary view.';
     }else{
      $('healthFees').textContent='GHS '+outstandingFees.toFixed(2);
-     $('healthFeesDetail').textContent=Number(feeSummary.students_with_outstanding||0)+' pupils with outstanding balances out of '+Number(feeSummary.students_with_charges||0)+' billed pupils. Genuine charges GHS '+Number(feeSummary.total_charges||0).toFixed(2)+'; net allocations GHS '+Number(feeSummary.total_allocated||0).toFixed(2)+'. Test/demo/sample rows excluded.';
+     $('healthFeesDetail').textContent=chargedPupils+' active pupils with charges. Total charges GHS '+totalCharges.toFixed(2)+'; net allocations GHS '+totalAllocated.toFixed(2)+'; outstanding GHS '+outstandingFees.toFixed(2)+'. Based on the live active-pupil fee summary.';
     }
    }
    if(shopRows===null){
