@@ -7,6 +7,8 @@ on:
       - 'supabase/migrations/20261227000600_verified_fee_health_summary.sql'
       - 'tests/verified-fee-health-summary.sql'
       - 'ABLA_360_Finance_Control_Centre.html'
+      - 'ABLA_360_Finance_Recording.html'
+      - 'tests/finance-recording-posting.sql'
       - '.github/workflows/verified-fee-health-summary-isolated-rehearsal.yml'
 
 permissions:
@@ -107,6 +109,13 @@ jobs:
             exit 1
           fi
 
+          if ! psql "$db_url" --set ON_ERROR_STOP=1 \
+            --file "$GITHUB_WORKSPACE/tests/finance-recording-posting.sql" \
+            >/dev/null 2>"$work/finance-posting.err"; then
+            echo "Finance receipt/expense posting rehearsal failed; diagnostics withheld."
+            exit 1
+          fi
+
           {
             echo "## Verified fee-health summary isolated rehearsal"
             echo "- Encrypted backup checksum and decryption: **PASS**"
@@ -115,6 +124,7 @@ jobs:
             echo "- Test/demo/sample charge and test receipt exclusions: **PASS**"
             echo "- Allocation reversal handling: **PASS**"
             echo "- Invoker security and finance RLS boundary: **PASS**"
+            echo "- Receipt and expense event capture plus balanced journal posting: **PASS**"
             echo "- Production database connection or changes: **NONE**"
             echo "- School records changed: **NONE**"
             echo "- Temporary plaintext and local stack: cleaned by runner"
