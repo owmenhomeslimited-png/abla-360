@@ -22,7 +22,9 @@ test('advance-school-fee receipts are not falsely reported as posted', () => {
 test('saved records distinguish posting/refresh problems from a failed insert', () => {
   assert.match(html, /Receipt saved; accounting posting is pending/);
   assert.match(html, /Expense saved; accounting posting is pending/);
-  assert.match(html, /Payment could not be confirmed/);
-  assert.match(html, /Expense could not be confirmed/);
+  assert.match(html, /recordSaved\?'Receipt saved, but a follow-up step failed:/);
+  assert.match(html, /recordSaved\?'Expense saved, but a follow-up step failed:/);
+  assert.match(html, /Payment was not saved:/);
+  assert.match(html, /Expense was not saved:/);
   assert.match(html, /\.pending\{color:#8a6420\}/);
 });
