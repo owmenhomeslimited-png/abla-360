@@ -1,0 +1,21 @@
+-- Regression checks for receipt-purpose accounting support.
+DO $$
+DECLARE
+    receipt_definition text := pg_get_functiondef('public.process_accounting_payment_receipts(integer)'::regprocedure);
+    allocation_definition text := pg_get_functiondef('public.process_accounting_payment_allocations(integer)'::regprocedure);
+    expense_definition text := pg_get_functiondef('public.process_accounting_school_expenses(integer)'::regprocedure);
+BEGIN
+    IF position('advance_school_fees' IN receipt_definition) = 0
+       OR position('get_payment_purpose_liability_account_code' IN receipt_definition) = 0 THEN
+        RAISE EXCEPTION 'Receipt worker does not support advance school-fee liability posting.';
+    END IF;
+    IF position('advance_school_fees' IN allocation_definition) = 0
+       OR position('get_payment_purpose_liability_account_code' IN allocation_definition) = 0 THEN
+        RAISE EXCEPTION 'Allocation worker does not release advance school-fee liabilities.';
+    END IF;
+    IF position('school_expenses' IN expense_definition) = 0
+       OR position('post_journal_entry' IN expense_definition) = 0 THEN
+        RAISE EXCEPTION 'Expense worker is missing its source or journal-posting path.';
+    END IF;
+END;
+$$;
