@@ -14,6 +14,9 @@ permissions:
 
 jobs:
   storage-backup:
+    outputs:
+      object_count: ${{ steps.backup.outputs.object_count }}
+      object_bytes: ${{ steps.backup.outputs.object_bytes }}
     if: ${{ github.ref == 'refs/heads/main' && inputs.confirm_storage_backup == 'BACKUP-STORAGE' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -34,6 +37,7 @@ jobs:
           echo "::add-mask::$ABLA_BACKUP_PASSPHRASE"
 
       - name: Download private Storage objects and encrypt archive
+        id: backup
         shell: bash
         run: |
           set -euo pipefail
@@ -56,6 +60,8 @@ jobs:
             cd "$work/encrypted"
             sha256sum storage-objects.tar.gz.enc > SHA256SUMS.txt
           )
+          echo "object_count=$file_count" >> "$GITHUB_OUTPUT"
+          echo "object_bytes=$total_bytes" >> "$GITHUB_OUTPUT"
           echo "Encrypted Storage backup created. Object count: $file_count; downloaded bytes: $total_bytes."
           echo "Object paths and file contents are not printed or uploaded in plaintext."
           rm -rf "$work/plain"
@@ -76,3 +82,164 @@ jobs:
           path: /tmp/abla-storage-backup/encrypted/*
           if-no-files-found: error
           retention-days: 7
+
+
+  storage-restore-rehearsal:
+    name: Restore Storage files into disposable local Supabase
+    needs: storage-backup
+    if: ${{ needs.storage-backup.result == 'success' && github.ref == 'refs/heads/main' && inputs.confirm_storage_backup == 'BACKUP-STORAGE' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      actions: read
+      contents: read
+    env:
+      ABLA_BACKUP_PASSPHRASE: ${{ secrets.ABLA_BACKUP_PASSPHRASE }}
+      SUPABASE_TELEMETRY_DISABLED: "1"
+      BUCKET_NAME: student-photos
+      EXPECTED_OBJECT_COUNT: ${{ needs.storage-backup.outputs.object_count }}
+      EXPECTED_OBJECT_BYTES: ${{ needs.storage-backup.outputs.object_bytes }}
+    steps:
+      - name: Download the encrypted artifact from this workflow run
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: abla-360-encrypted-storage-backup
+          path: encrypted-storage
+
+      - name: Decrypt safely and restore into a disposable local Storage service
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          work="$(mktemp -d "$RUNNER_TEMP/abla-storage-restore.XXXXXX")"
+          stack_started=0
+          cleanup() {
+            if [[ "$stack_started" -eq 1 ]]; then
+              (cd "$work/project" && npx --yes supabase@3.8.0 stop --no-backup >/dev/null 2>&1) || true
+            fi
+            rm -rf "$work" "$GITHUB_WORKSPACE/encrypted-storage"
+            unset ABLA_BACKUP_PASSPHRASE
+          }
+          trap cleanup EXIT
+
+          test -n "${ABLA_BACKUP_PASSPHRASE:-}" || { echo "Backup passphrase secret is missing."; exit 1; }
+          test -s encrypted-storage/SHA256SUMS.txt
+          (cd encrypted-storage && sha256sum -c SHA256SUMS.txt >/dev/null)
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
+            -pass env:ABLA_BACKUP_PASSPHRASE \
+            -in encrypted-storage/storage-objects.tar.gz.enc \
+            -out "$work/storage-objects.tar.gz"
+          unset ABLA_BACKUP_PASSPHRASE
+          echo "Encrypted Storage artifact checksum and decryption: PASS"
+
+          # Extract only regular files/directories. Reject absolute paths, traversal,
+          # symlinks and hard links so archive members cannot escape the temp folder.
+          python3 - "$work/storage-objects.tar.gz" "$work/restore" "$BUCKET_NAME" <<'PY'
+          import pathlib, sys, tarfile, shutil
+          archive_path, destination, expected_root = sys.argv[1:]
+          root = pathlib.Path(destination).resolve()
+          root.mkdir(parents=True, exist_ok=True)
+          with tarfile.open(archive_path, "r:gz") as archive:
+              members = archive.getmembers()
+              if not members:
+                  raise SystemExit("Storage archive is empty.")
+              for member in members:
+                  path = pathlib.PurePosixPath(member.name)
+                  if path.is_absolute() or ".." in path.parts or not path.parts or path.parts[0] != expected_root:
+                      raise SystemExit("Storage archive contains an unsafe path.")
+                  if member.issym() or member.islnk() or not (member.isdir() or member.isfile()):
+                      raise SystemExit("Storage archive contains an unsupported entry type.")
+                  target = root.joinpath(*path.parts).resolve()
+                  if root not in target.parents and target != root:
+                      raise SystemExit("Storage archive path escaped the restore directory.")
+                  if member.isdir():
+                      target.mkdir(parents=True, exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      source = archive.extractfile(member)
+                      if source is None:
+                          raise SystemExit("Storage archive file could not be read.")
+                      with source, target.open("wb") as output:
+                          shutil.copyfileobj(source, output)
+          bucket_dir = root / expected_root
+          if not bucket_dir.is_dir():
+              raise SystemExit("Expected Storage bucket directory is missing.")
+          files = [p for p in bucket_dir.rglob("*") if p.is_file()]
+          if not files:
+              raise SystemExit("Storage archive contains no object files.")
+          total = sum(p.stat().st_size for p in files)
+          print(f"Safe archive extraction: PASS; object files={len(files)}; bytes={total}")
+          PY
+
+          # Build a clean, disposable local Supabase stack; no production credentials or URL are used.
+          mkdir -p "$work/project"
+          cd "$work/project"
+          npx --yes supabase@3.8.0 init >/dev/null
+          npx --yes supabase@3.8.0 start >/dev/null
+          stack_started=1
+
+          status_env="$(npx --yes supabase@3.8.0 status -o env)"
+          api_url="$(printf '%s\n' "$status_env" | sed -nE 's/^API_URL="([^"]*)"$/\1/p' | head -n 1)"
+          service_key="$(printf '%s\n' "$status_env" | sed -nE 's/^SERVICE_ROLE_KEY="([^"]*)"$/\1/p' | head -n 1)"
+          test -n "$api_url" && test -n "$service_key" || { echo "Local Storage service credentials were not available."; exit 1; }
+          export LOCAL_STORAGE_API_URL="$api_url"
+          export LOCAL_STORAGE_SERVICE_KEY="$service_key"
+          export LOCAL_STORAGE_RESTORE_DIR="$work/restore/$BUCKET_NAME"
+          export LOCAL_STORAGE_BUCKET="$BUCKET_NAME"
+
+          python3 <<'PY'
+          import hashlib, json, os, pathlib, urllib.error, urllib.parse, urllib.request
+          base = os.environ["LOCAL_STORAGE_API_URL"].rstrip("/")
+          key = os.environ["LOCAL_STORAGE_SERVICE_KEY"]
+          bucket = os.environ["LOCAL_STORAGE_BUCKET"]
+          root = pathlib.Path(os.environ["LOCAL_STORAGE_RESTORE_DIR"])
+          headers = {"Authorization": f"Bearer {key}", "apikey": key}
+          def request(method, path, data=None, extra=None):
+              h = dict(headers)
+              if extra: h.update(extra)
+              req = urllib.request.Request(base + path, data=data, headers=h, method=method)
+              try:
+                  with urllib.request.urlopen(req, timeout=45) as response:
+                      return response.status, response.read()
+              except urllib.error.HTTPError as error:
+                  raise RuntimeError(f"Local Storage API returned HTTP {error.code}.") from None
+          payload = json.dumps({"id": bucket, "name": bucket, "public": False}).encode()
+          status, body = request("POST", "/storage/v1/bucket", payload, {"Content-Type":"application/json"})
+          if status not in (200, 201):
+              raise RuntimeError("Could not create the private local test bucket.")
+          bucket_info = json.loads(body)
+          if bucket_info.get("public") is not False:
+              raise RuntimeError("Local test bucket was not private.")
+          files = sorted(p for p in root.rglob("*") if p.is_file())
+          total = 0
+          verified = 0
+          for file_path in files:
+              rel = file_path.relative_to(root).as_posix()
+              encoded = urllib.parse.quote(rel, safe="/")
+              data = file_path.read_bytes()
+              upload_path = f"/storage/v1/object/{bucket}/{encoded}"
+              request("POST", upload_path, data, {"Content-Type":"application/octet-stream", "x-upsert":"true"})
+              download_path = f"/storage/v1/object/authenticated/{bucket}/{encoded}"
+              _, restored = request("GET", download_path)
+              if hashlib.sha256(restored).digest() != hashlib.sha256(data).digest():
+                  raise RuntimeError("A restored object checksum did not match its source.")
+              total += len(data)
+              verified += 1
+          expected_count = int(os.environ["EXPECTED_OBJECT_COUNT"])
+          expected_bytes = int(os.environ["EXPECTED_OBJECT_BYTES"])
+          if verified != len(files) or verified != expected_count or total != expected_bytes:
+              raise RuntimeError("Restored object count or byte-total validation failed.")
+          print(f"Isolated Storage restore: PASS; private bucket={bucket}; objects={verified}; bytes={total}; SHA-256 matches={verified}")
+          PY
+
+          {
+            echo "## ABLA 360 isolated Storage restore rehearsal"
+            echo "- Encrypted artifact checksum and decryption: **PASS**"
+            echo "- Safe archive extraction: **PASS**"
+            echo "- Disposable local Supabase Storage startup: **PASS**"
+            echo "- Private bucket creation: **PASS**"
+            echo "- Object count, byte total and per-object SHA-256 verification: **PASS**"
+            echo "- Production Storage access: **NONE**"
+            echo "- Production bucket changes: **NONE**"
+            echo "- Plaintext archive and local stack: removed by runner cleanup"
+          } >> "$GITHUB_STEP_SUMMARY"
