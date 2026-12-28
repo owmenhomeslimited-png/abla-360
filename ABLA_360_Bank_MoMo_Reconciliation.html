@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10243a">
+<title>ABLA 360 — Bank & Mobile Money Reconciliation</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#10243a;--gold:#d6b66f;--ink:#1b2938;--muted:#728092;--bg:#f4f6f9;--line:#e5eaf0;--green:#19845a;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}header{background:var(--navy);color:#fff;padding:16px clamp(16px,4vw,36px);border-bottom:4px solid var(--gold);display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}header strong{font-size:17px}header small{display:block;color:#d3deea;font-size:10px}a{color:#8b6b25;text-decoration:none;font-weight:750;font-size:12px}main{max-width:1180px;margin:24px auto;padding:0 16px 48px}.eyebrow{font-size:10px;font-weight:850;letter-spacing:1.4px;text-transform:uppercase;color:#92722c}h1{font-size:clamp(24px,4vw,32px);color:var(--navy);margin:5px 0}.intro,.muted{color:var(--muted)}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;margin:14px 0;box-shadow:0 8px 24px rgba(16,36,58,.045)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{min-width:0}.field.full{grid-column:1/-1}label{display:block;font-size:12px;font-weight:750;margin:0 0 5px;color:#425466}input,select,textarea{width:100%;padding:10px;border:1px solid #cbd6df;border-radius:9px;background:#fff;color:var(--ink);font:inherit}input[type=file]{padding:8px}button{border:0;border-radius:9px;padding:10px 14px;font-weight:750;cursor:pointer;background:var(--navy);color:white;font-size:12px}button.gold{background:var(--gold);color:#1b2938}button.secondary{background:#edf2f6;color:var(--navy)}button:disabled{opacity:.55;cursor:not-allowed}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.status{font-size:12px;margin-top:10px;white-space:pre-wrap}.success{color:var(--green)}.error{color:var(--red)}.hidden{display:none!important}.notice{padding:12px 14px;border-radius:11px;background:#fff8e8;border:1px solid #efdfb7;color:#66542a;font-size:11px;margin:12px 0}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:10px}table{border-collapse:collapse;width:100%;min-width:620px;font-size:11px}th,td{padding:8px 10px;border-bottom:1px solid #edf1f5;text-align:left;vertical-align:top}th{background:#f5f7fa;color:#526273;font-size:10px;text-transform:uppercase}.empty{padding:16px;color:var(--muted);background:#f8fafc;border:1px dashed #d6dee7;border-radius:10px;margin-top:10px;font-size:12px}.statgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.stat{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:12px}.stat small{display:block;color:var(--muted);font-size:10px}.stat strong{display:block;color:var(--navy);font-size:16px;margin-top:4px}.mapping{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.help{font-size:10px;color:var(--muted);margin-top:4px}
+@media(max-width:720px){.statgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.mapping{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.grid,.mapping{grid-template-columns:1fr}.field.full{grid-column:auto}.panel{padding:14px}}
+</style></head>
+<body>
+<header><div><strong>ABLA 360</strong><small>AMPONTUAH BEST LINK ACADEMY · BANK & MOBILE MONEY RECONCILIATION</small></div><div class="row"><a href="./ABLA_360_Finance_Control_Centre.html" style="color:#f0dfb2">← Finance Control Centre</a><span id="sessionLabel" style="font-size:11px;color:#d3deea">Secure workspace</span></div></header>
+<main>
+<section id="authPanel" class="panel hidden" style="max-width:520px;margin:40px auto"><div class="eyebrow">Authorised finance access</div><h1>Sign in to reconcile</h1><p class="muted">Only active proprietor, administrator and finance staff can import statements or create reconciliation matches.</p><form id="loginForm"><div class="field"><label>Email address</label><input id="email" type="email" autocomplete="username" required></div><div class="field" style="margin-top:10px"><label>Password</label><input id="password" type="password" autocomplete="current-password" required></div><div class="row" style="margin-top:12px"><button class="gold" id="loginButton" type="submit">Sign in</button></div></form><div id="authStatus" class="status" role="status"></div></section>
+<section id="appPanel" class="hidden">
+<div class="eyebrow">FINANCE CONTROL · GHS</div><h1>Bank & Mobile Money Reconciliation</h1><p class="intro">Import a statement, verify its arithmetic, then match each statement movement to an already-posted cashbook journal line. This process does not create income or expenses.</p>
+<div class="notice"><b>Important control:</b> Use original bank or Mobile Money CSV statements. Imports and matches are immutable and audited. Only posted cashbook lines for the same bank or MoMo account and exact opposite debit/credit amounts can be matched. Investigate differences; do not force a match.</div>
+<div class="panel">
+<div class="toolbar"><strong>Import a statement</strong><button class="secondary" id="refreshButton" type="button">Refresh statements</button></div>
+<form id="importForm">
+<div class="grid">
+<div class="field"><label for="account">Bank / Mobile Money account *</label><select id="account" required><option value="">Loading accounts…</option></select></div>
+<div class="field"><label for="statementReference">Statement reference *</label><input id="statementReference" maxlength="160" placeholder="e.g. Bank name + account + period" required></div>
+<div class="field"><label for="startDate">Statement start date *</label><input id="startDate" type="date" required></div>
+<div class="field"><label for="endDate">Statement end date *</label><input id="endDate" type="date" required></div>
+<div class="field"><label for="openingBalance">Opening balance (GHS) *</label><input id="openingBalance" type="number" step="0.01" inputmode="decimal" required></div>
+<div class="field"><label for="closingBalance">Closing balance (GHS) *</label><input id="closingBalance" type="number" step="0.01" inputmode="decimal" required></div>
+<div class="field full"><label for="csvFile">Original CSV statement *</label><input id="csvFile" type="file" accept=".csv,text/csv" required><div class="help">Maximum 10 MB and 5,000 transaction rows. The original file is hashed for audit reference; it is not uploaded to public storage.</div></div>
+</div>
+<div id="mappingPanel" class="hidden" style="margin-top:15px"><h3 style="font-size:14px;color:var(--navy)">Map the CSV columns</h3><p class="muted" style="font-size:11px">Choose the column that represents each field. Debit and credit must be separate columns; each row must have one positive side only.</p><div class="mapping" id="mappingFields"></div><div id="previewSummary" class="status" role="status"></div><div id="previewTable"></div></div>
+<div class="row" style="margin-top:14px"><button class="gold" id="importButton" type="submit" disabled>Validate and import statement</button></div>
+</form><div id="importStatus" class="status" role="status" aria-live="polite"></div>
+</div>
+<div class="panel">
+<div class="toolbar"><strong>Imported statement summaries</strong><span class="muted" id="statementCount" style="font-size:11px"></span></div>
+<div id="statementSummary"></div>
+</div>
+<div class="panel">
+<strong>Manual matching</strong><p class="muted" style="font-size:11px">Select one unmatched statement transaction and one unmatched posted cashbook line. The database rechecks account identity, posted status and exact amount direction before saving the match.</p>
+<div class="grid">
+<div class="field"><label for="selectedStatement">Statement to reconcile</label><select id="selectedStatement"><option value="">Choose an imported statement</option></select></div>
+<div class="field"><label for="statementTransaction">Unmatched statement transaction</label><select id="statementTransaction"><option value="">Choose a statement transaction</option></select></div>
+<div class="field"><label for="cashbookLine">Unmatched cashbook line</label><select id="cashbookLine"><option value="">Choose a cashbook line</option></select></div>
+<div class="field"><label for="matchNotes">Matching note (optional)</label><input id="matchNotes" maxlength="500" placeholder="Reason or supporting reference"></div>
+</div>
+<div class="row" style="margin-top:12px"><button class="gold" id="matchButton" type="button" disabled>Create reconciliation match</button></div>
+<div id="matchStatus" class="status" role="status" aria-live="polite"></div>
+<div id="unmatchedPreview"></div>
+</div>
+</section>
+</main>
+<script>
+(function(){
+'use strict';
+const URL='https://ffpxqqwtxfffmvmacweo.supabase.co';
+const KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
+const db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id);
+const allowed=['proprietor','administrator','finance'];
+let currentUser=null,accounts=[],csvFile=null,csvHeaders=[],csvRows=[],statements=[],activeStatement=null,unmatchedStatementRows=[],unmatchedCashbookRows=[];
+const money=n=>'GHS '+Number(n||0).toFixed(2);
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function say(id,msg,kind){$(id).textContent=msg;$(id).className='status '+(kind||'');}
+function parseCsv(input){
+ const rows=[];let row=[],field='',quoted=false;
+ for(let i=0;i<input.length;i++){const c=input[i];
+  if(quoted){if(c==='"'&&input[i+1]==='"'){field+='"';i++;}else if(c==='"'){quoted=false;}else{field+=c;}}
+  else if(c==='"'){quoted=true;}
+  else if(c===','){row.push(field);field='';}
+  else if(c==='\n'){row.push(field);rows.push(row);row=[];field='';}
+  else if(c==='\r'){if(input[i+1]==='\n')i++;row.push(field);rows.push(row);row=[];field='';}
+  else{field+=c;}
+ }
+ if(quoted)throw new Error('The CSV contains an unclosed quoted field.');
+ if(field.length||row.length){row.push(field);rows.push(row);}
+ return rows.filter(r=>r.some(x=>String(x).trim()!==''));
+}
+function isoDate(v){
+ const s=String(v||'').trim();if(!s)return '';
+ if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;
+ const m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+ if(m){const d=m[1].padStart(2,'0'),mo=m[2].padStart(2,'0'),y=m[3];return y+'-'+mo+'-'+d;}
+ const parsed=new Date(s);if(!Number.isNaN(parsed.getTime()))return parsed.toISOString().slice(0,10);
+ throw new Error('Unrecognised statement date: '+s+' (use YYYY-MM-DD or DD/MM/YYYY).');
+}
+function amount(v){
+ let s=String(v??'').trim();if(!s)return 0;
+ s=s.replace(/GHS|GH₵|GH¢|₵/gi,'').replace(/,/g,'').replace(/\s/g,'');
+ if(/^\(.*\)$/.test(s))s='-'+s.slice(1,-1);
+ const n=Number(s);if(!Number.isFinite(n))throw new Error('Invalid amount in CSV: '+v);return n;
+}
+function aliasIndex(names){const normalized=csvHeaders.map(h=>h.toLowerCase().replace(/[^a-z0-9]/g,''));for(const name of names){const idx=normalized.indexOf(name.replace(/[^a-z0-9]/g,''));if(idx>=0)return String(idx);}return '';}
+const mapping=[
+ ['transaction_date','Transaction date *',['transactiondate','date','transdate','valuedate']],
+ ['description','Description *',['description','details','narration','particulars','transactiondetails']],
+ ['statement_debit','Debit *',['debit','withdrawal','withdrawals','moneyout','paidout']],
+ ['statement_credit','Credit *',['credit','deposit','deposits','moneyin','paidin']],
+ ['transaction_reference','Reference (optional)',['reference','transactionreference','transactionid','ref']],
+ ['value_date','Value date (optional)',['valuedate','valuedate']],
+ ['running_balance','Running balance (optional)',['runningbalance','balance','closingbalance']]
+];
+function renderMapping(){
+ $('mappingFields').innerHTML=mapping.map(([key,label,aliases])=>'<div class="field"><label for="map_'+key+'">'+label+'</label><select id="map_'+key+'"><option value="">Not mapped</option>'+csvHeaders.map((h,i)=>'<option value="'+i+'">'+esc(h||('Column '+(i+1)))+'</option>').join('')+'</select></div>').join('');
+ mapping.forEach(([key,label,aliases])=>{const v=aliasIndex(aliases);if(v!=='')$('map_'+key).value=v;});
+}
+function mappedTransactions(){
+ const idx={};mapping.forEach(([k])=>idx[k]=$('map_'+k).value===''?null:Number($('map_'+k).value));
+ for(const k of ['transaction_date','description','statement_debit','statement_credit'])if(idx[k]===null)throw new Error('Map all required fields: transaction date, description, debit and credit.');
+ return csvRows.map((row,i)=>{
+  const raw={};csvHeaders.forEach((h,j)=>raw[h||('column_'+(j+1))]=row[j]??'');
+  const date=isoDate(row[idx.transaction_date]);const desc=String(row[idx.description]??'').trim();
+  const debit=amount(row[idx.statement_debit]),credit=amount(row[idx.statement_credit]);
+  if(!desc||debit<0||credit<0||!((debit>0&&credit===0)||(credit>0&&debit===0)))throw new Error('CSV row '+(i+2)+' must have a description and exactly one positive debit or credit.');
+  return {transaction_date:date,value_date:idx.value_date===null?null:(row[idx.value_date]?isoDate(row[idx.value_date]):null),description:desc,transaction_reference:idx.transaction_reference===null?null:(String(row[idx.transaction_reference]??'').trim()||null),statement_debit:debit,statement_credit:credit,running_balance:idx.running_balance===null||!String(row[idx.running_balance]??'').trim()?null:amount(row[idx.running_balance]),raw_statement_data:raw};
+ });
+}
+function preview(){
+ if(!csvRows.length)return;
+ const tx=mappedTransactions(),debits=tx.reduce((s,x)=>s+x.statement_debit,0),credits=tx.reduce((s,x)=>s+x.statement_credit,0);
+ const open=Number($('openingBalance').value),close=Number($('closingBalance').value),calculated=open+credits-debits,diff=close-calculated;
+ $('previewSummary').textContent='Rows: '+tx.length+' · Debits: '+money(debits)+' · Credits: '+money(credits)+' · Calculated closing: '+money(calculated)+' · Difference: '+money(diff);
+ $('previewSummary').className='status '+(Math.abs(diff)<=0.01?'success':'error');
+ $('previewTable').innerHTML='<div class="tablewrap"><table><thead><tr><th>Date</th><th>Description</th><th>Debit</th><th>Credit</th></tr></thead><tbody>'+tx.slice(0,8).map(x=>'<tr><td>'+esc(x.transaction_date)+'</td><td>'+esc(x.description)+'</td><td>'+money(x.statement_debit)+'</td><td>'+money(x.statement_credit)+'</td></tr>').join('')+'</tbody></table></div>';
+ $('importButton').disabled=!(Math.abs(diff)<=0.01&&tx.length>0&&$('account').value&&$('statementReference').value.trim()&&$('startDate').value&&$('endDate').value);
+}
+async function loadAccounts(){
+ const {data,error}=await db.from('chart_of_accounts').select('id,account_code,account_name,account_type,is_active,is_posting_account').eq('account_type','asset').eq('is_active',true).eq('is_posting_account',true).in('account_code',['1121','1122','1131','1132']).order('account_code');
+ if(error)throw error;accounts=data||[];$('account').innerHTML='<option value="">Choose account</option>'+accounts.map(a=>'<option value="'+a.id+'">'+a.account_code+' · '+esc(a.account_name)+'</option>').join('');
+}
+async function loadStatements(){
+ const {data,error}=await db.from('bank_reconciliation_statement_summary').select('*').order('imported_at',{ascending:false});
+ if(error)throw error;statements=data||[];$('statementCount').textContent=statements.length+' statement(s)';
+ $('statementSummary').innerHTML=statements.length?'<div class="tablewrap"><table><thead><tr><th>Account</th><th>Reference</th><th>Period</th><th>Opening</th><th>Closing</th><th>Matched / Total</th><th>Status</th></tr></thead><tbody>'+statements.map(s=>'<tr><td>'+esc(s.account_code+' · '+s.account_name)+'</td><td>'+esc(s.statement_reference)+'</td><td>'+esc(s.statement_start_date)+' to '+esc(s.statement_end_date)+'</td><td>'+money(s.opening_balance)+'</td><td>'+money(s.closing_balance)+'</td><td>'+esc(s.matched_transaction_count)+' / '+esc(s.transaction_count)+'</td><td>'+esc(s.reconciliation_status)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">No bank or Mobile Money statements have been imported yet.</div>';
+ $('selectedStatement').innerHTML='<option value="">Choose an imported statement</option>'+statements.map(s=>'<option value="'+s.statement_import_id+'">'+esc(s.account_code+' · '+s.statement_reference+' · '+s.statement_start_date+' to '+s.statement_end_date)+'</option>').join('');
+}
+async function loadMatchCandidates(){
+ const id=$('selectedStatement').value;activeStatement=statements.find(s=>s.statement_import_id===id)||null;
+ $('statementTransaction').innerHTML='<option value="">Choose a statement transaction</option>';
+ $('cashbookLine').innerHTML='<option value="">Choose a cashbook line</option>';
+ $('matchButton').disabled=true;unmatchedStatementRows=[];unmatchedCashbookRows=[];
+ if(!activeStatement){$('unmatchedPreview').innerHTML='';return;}
+ const [tx,matched,cb]=await Promise.all([
+  db.from('bank_statement_transactions').select('id,line_number,transaction_date,value_date,description,transaction_reference,statement_debit,statement_credit,running_balance').eq('statement_import_id',id).order('line_number'),
+  db.from('bank_reconciliation_matches').select('statement_transaction_id,journal_line_id'),
+  db.from('bank_reconciliation_unmatched_cashbook').select('journal_line_id,journal_number,journal_date,journal_description,line_description,cash_received,cash_paid,net_movement,account_code,account_name').eq('account_id',activeStatement.account_id).order('journal_date')
+ ]);
+ if(tx.error)throw tx.error;if(matched.error)throw matched.error;if(cb.error)throw cb.error;
+ const used=new Set((matched.data||[]).map(x=>x.statement_transaction_id));
+ unmatchedStatementRows=(tx.data||[]).filter(x=>!used.has(x.id));
+ unmatchedCashbookRows=cb.data||[];
+ $('statementTransaction').innerHTML+='<option value="">Select an unmatched transaction</option>'+unmatchedStatementRows.map(x=>'<option value="'+x.id+'">#'+x.line_number+' · '+x.transaction_date+' · '+esc(x.description)+' · '+money(x.statement_credit||x.statement_debit)+'</option>').join('');
+ $('cashbookLine').innerHTML+='<option value="">Select a posted cashbook line</option>'+unmatchedCashbookRows.map(x=>'<option value="'+x.journal_line_id+'">'+x.journal_date+' · '+esc(x.journal_number)+' · '+esc(x.line_description)+' · '+money(Math.abs(Number(x.net_movement)))+'</option>').join('');
+ $('unmatchedPreview').innerHTML='<div class="statgrid" style="margin-top:14px"><div class="stat"><small>Unmatched statement lines</small><strong>'+unmatchedStatementRows.length+'</strong></div><div class="stat"><small>Unmatched cashbook lines</small><strong>'+unmatchedCashbookRows.length+'</strong></div><div class="stat"><small>Statement account</small><strong>'+esc(activeStatement.account_code)+'</strong></div><div class="stat"><small>Statement difference</small><strong>'+money(activeStatement.statement_balance_check_difference)+'</strong></div></div>';
+}
+function updateMatchButton(){$('matchButton').disabled=!($('statementTransaction').value&&$('cashbookLine').value);}
+async function verify(session){
+ if(!session){currentUser=null;$('authPanel').classList.remove('hidden');$('appPanel').classList.add('hidden');$('sessionLabel').textContent='Signed out';return;}
+ const {data:p,error}=await db.from('staff_profiles').select('full_name,role,is_active').eq('user_id',session.user.id).maybeSingle();
+ if(error)throw error;if(!p||p.is_active!==true||!allowed.includes(p.role)){await db.auth.signOut();$('authPanel').classList.remove('hidden');$('appPanel').classList.add('hidden');say('authStatus','Access denied. Active proprietor, administrator or finance role required.','error');return;}
+ currentUser=session.user;$('authPanel').classList.add('hidden');$('appPanel').classList.remove('hidden');$('sessionLabel').textContent=p.role+' access';
+ await loadAccounts();await loadStatements();
+}
+$('csvFile').addEventListener('change',async e=>{
+ csvFile=e.target.files&&e.target.files[0];$('mappingPanel').classList.add('hidden');$('importButton').disabled=true;
+ if(!csvFile)return;if(csvFile.size>10*1024*1024){say('importStatus','CSV file exceeds 10 MB.','error');return;}
+ try{const text=await csvFile.text();const parsed=parseCsv(text.replace(/^\uFEFF/,''));if(parsed.length<2)throw new Error('CSV must contain a header and at least one transaction row.');if(parsed.length>5001)throw new Error('CSV exceeds the 5,000 transaction limit.');
+ csvHeaders=parsed[0].map(x=>String(x).trim());csvRows=parsed.slice(1);renderMapping();$('mappingPanel').classList.remove('hidden');preview();say('importStatus','CSV loaded. Confirm the column mapping and balance check before importing.','success');
+ }catch(err){say('importStatus',err.message||String(err),'error');}
+});
+['account','statementReference','startDate','endDate','openingBalance','closingBalance'].forEach(id=>$(id).addEventListener('change',()=>{try{if(csvRows.length)preview();}catch(e){$('importButton').disabled=true;say('previewSummary',e.message,'error');}}));
+$('mappingFields').addEventListener('change',()=>{try{preview();}catch(e){$('importButton').disabled=true;say('previewSummary',e.message,'error');}});
+$('importForm').addEventListener('submit',async e=>{
+ e.preventDefault();const b=$('importButton');b.disabled=true;say('importStatus','Validating and importing statement…');
+ try{
+  if(!currentUser)throw new Error('Session expired. Sign in again.');
+  const tx=mappedTransactions(),open=Number($('openingBalance').value),close=Number($('closingBalance').value);
+  const debit=tx.reduce((s,x)=>s+x.statement_debit,0),credit=tx.reduce((s,x)=>s+x.statement_credit,0);
+  if(Math.abs(close-(open+credit-debit))>0.01)throw new Error('Statement arithmetic does not reconcile. Check opening/closing balances and column mapping.');
+  if(tx.some(x=>x.transaction_date<$('startDate').value||x.transaction_date>$('endDate').value))throw new Error('Every transaction date must fall within the statement period.');
+  if(!crypto||!crypto.subtle)throw new Error('Secure file hashing is unavailable in this browser.');
+  const digest=await crypto.subtle.digest('SHA-256',await csvFile.arrayBuffer());
+  const hash=Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,'0')).join('');
+  const {data,error}=await db.rpc('import_bank_statement_v1',{p_account_id:$('account').value,p_statement_reference:$('statementReference').value.trim(),p_statement_start_date:$('startDate').value,p_statement_end_date:$('endDate').value,p_opening_balance:open,p_closing_balance:close,p_source_file_name:csvFile.name,p_source_file_hash:hash,p_transactions:tx});
+  if(error)throw error;
+  say('importStatus','Statement imported successfully. '+(data.transaction_count||tx.length)+' transaction(s) recorded. Reconciliation can now begin.','success');
+  $('importForm').reset();csvFile=null;csvHeaders=[];csvRows=[];$('mappingPanel').classList.add('hidden');$('importButton').disabled=true;
+  await loadStatements();
+ }catch(err){say('importStatus','Statement was not imported: '+(err.message||String(err)),'error');b.disabled=false;}
+});
+$('selectedStatement').addEventListener('change',async()=>{try{await loadMatchCandidates();}catch(e){say('matchStatus','Unable to load matching candidates: '+e.message,'error');}});
+$('statementTransaction').addEventListener('change',updateMatchButton);$('cashbookLine').addEventListener('change',updateMatchButton);
+$('matchButton').addEventListener('click',async()=>{
+ const b=$('matchButton');b.disabled=true;say('matchStatus','Checking and saving reconciliation match…');
+ try{const {data,error}=await db.rpc('create_bank_reconciliation_match_v1',{p_statement_transaction_id:$('statementTransaction').value,p_journal_line_id:$('cashbookLine').value,p_notes:$('matchNotes').value.trim()||null});if(error)throw error;say('matchStatus','Reconciliation match saved. The matched records are now protected from duplicate matching.','success');$('matchNotes').value='';await loadStatements();await loadMatchCandidates();}
+ catch(e){say('matchStatus','Match not saved: '+(e.message||String(e)),'error');}
+});
+$('refreshButton').addEventListener('click',async()=>{try{await loadStatements();if($('selectedStatement').value)await loadMatchCandidates();say('importStatus','Statements refreshed.','success');}catch(e){say('importStatus','Refresh failed: '+e.message,'error');}});
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('loginButton');b.disabled=true;say('authStatus','Signing in…');try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await verify(data.session);}catch(err){say('authStatus','Sign-in failed: '+err.message,'error');}finally{b.disabled=false;}});
+db.auth.getSession().then(({data,error})=>{if(error)throw error;return verify(data.session);}).catch(e=>{ $('authPanel').classList.remove('hidden');say('authStatus','Unable to verify session: '+e.message,'error');});
+db.auth.onAuthStateChange((_event,session)=>{if(session)verify(session).catch(e=>say('authStatus','Access error: '+e.message,'error'));});
+})();
+</script>
+</body></html>
