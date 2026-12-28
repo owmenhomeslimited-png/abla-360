@@ -204,10 +204,10 @@ $function$;
 
 -- Correct the live column name used by the existing reconciliation validation trigger.
 CREATE OR REPLACE FUNCTION public.validate_bank_reconciliation_match()
-RETURNS trigger
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path TO ''
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
 AS $function$
 DECLARE
     v_statement public.bank_statement_transactions%ROWTYPE;
@@ -217,63 +217,86 @@ DECLARE
     v_account_code text;
 BEGIN
     IF auth.uid() IS NULL
-       OR NOT public.has_staff_role(ARRAY['proprietor','administrator','finance']::text[]) THEN
-        RAISE EXCEPTION 'Only authorised finance staff can create reconciliation matches.';
+       OR NOT public.has_staff_role(
+           ARRAY['proprietor','administrator','finance']
+       )
+    THEN
+        RAISE EXCEPTION
+            'Only authorised finance staff can create reconciliation matches.';
     END IF;
 
     IF NEW.matched_by IS DISTINCT FROM auth.uid() THEN
-        RAISE EXCEPTION 'The matching user must be the authenticated user.';
+        RAISE EXCEPTION
+            'The matching user must be the authenticated user.';
     END IF;
 
-    SELECT st.* INTO v_statement
+    SELECT st.*
+    INTO v_statement
     FROM public.bank_statement_transactions st
     WHERE st.id = NEW.statement_transaction_id
     FOR UPDATE;
 
     IF NOT FOUND THEN
-        RAISE EXCEPTION 'Statement transaction does not exist.';
+        RAISE EXCEPTION
+            'Statement transaction does not exist.';
     END IF;
 
-    SELECT bi.account_id INTO v_statement_account_id
+    SELECT bi.account_id
+    INTO v_statement_account_id
     FROM public.bank_statement_imports bi
     WHERE bi.id = v_statement.statement_import_id;
 
-    SELECT jl.* INTO v_line
+    SELECT jl.*
+    INTO v_line
     FROM public.journal_lines jl
     WHERE jl.id = NEW.journal_line_id
     FOR UPDATE;
 
     IF NOT FOUND THEN
-        RAISE EXCEPTION 'Cashbook journal line does not exist.';
+        RAISE EXCEPTION
+            'Cashbook journal line does not exist.';
     END IF;
 
-    SELECT je.status INTO v_journal_status
+    SELECT je.status
+    INTO v_journal_status
     FROM public.journal_entries je
     WHERE je.id = v_line.journal_entry_id
     FOR UPDATE;
 
     IF v_journal_status IS DISTINCT FROM 'posted' THEN
-        RAISE EXCEPTION 'Only posted journal lines can be reconciled.';
+        RAISE EXCEPTION
+            'Only posted journal lines can be reconciled.';
     END IF;
 
-    SELECT coa.account_code INTO v_account_code
+    SELECT coa.account_code
+    INTO v_account_code
     FROM public.chart_of_accounts coa
     WHERE coa.id = v_line.account_id;
 
-    IF v_line.account_id IS DISTINCT FROM v_statement_account_id THEN
-        RAISE EXCEPTION 'Statement and cashbook accounts do not match.';
+    IF v_line.account_id IS DISTINCT FROM
+       v_statement_account_id
+    THEN
+        RAISE EXCEPTION
+            'Statement and cashbook accounts do not match.';
     END IF;
 
     IF v_account_code NOT IN ('1121','1122','1131','1132') THEN
-        RAISE EXCEPTION 'Only approved bank and Mobile Money accounts can be reconciled.';
+        RAISE EXCEPTION
+            'Only approved bank and Mobile Money accounts can be reconciled.';
     END IF;
 
-    IF v_statement.statement_debit IS DISTINCT FROM v_line.credit
-       OR v_statement.statement_credit IS DISTINCT FROM v_line.debit THEN
-        RAISE EXCEPTION 'Statement transaction amounts do not match the cashbook journal line.';
+    IF v_statement.statement_debit
+       IS DISTINCT FROM v_line.credit
+       OR
+       v_statement.statement_credit
+       IS DISTINCT FROM v_line.debit
+    THEN
+        RAISE EXCEPTION
+            'Statement transaction amounts do not match the cashbook journal line.';
     END IF;
 
     NEW.matched_at := now();
+
     RETURN NEW;
 END;
 $function$;
