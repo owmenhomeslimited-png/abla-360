@@ -115,7 +115,7 @@ footer{color:#8995a2;font-size:10px;padding:12px 2px;display:flex;justify-conten
   if(error){showAuth('Could not verify staff access: '+error.message);return;}
   if(!p||p.is_active!==true||!['proprietor','administrator','finance'].includes(p.role)){showAuth('Access denied. An active proprietor, administrator or finance profile is required.');return;}
   profile=p;showApp();$('welcome').textContent='Signed in as '+p.full_name+' · '+p.role;$('sessionLabel').textContent='Authorised · '+p.role;
-  await loadOverview();
+  await refreshOverviewSafely();
   if(currentTab!=='overview')await loadTab(currentTab);
  }
  function fmt(value){if(value===null||value===undefined)return '—';if(typeof value==='object')return JSON.stringify(value);return String(value);}
@@ -219,8 +219,14 @@ footer{color:#8995a2;font-size:10px;padding:12px 2px;display:flex;justify-conten
    status('Some report data could not be loaded: '+err.message,'error');
   }
  }
+ async function refreshOverviewSafely(){
+  if(!profile||overviewRefreshInFlight||document.hidden||currentTab!=='overview')return;
+  overviewRefreshInFlight=true;
+  try{await loadOverview();}finally{overviewRefreshInFlight=false;}
+ }
+ let overviewRefreshInFlight=false;
  async function loadTab(tab){
-  if(tab==='overview'){await loadOverview();return;}
+  if(tab==='overview'){await refreshOverviewSafely();return;}
   status('Loading '+tab+' report…');
   try{
    if(tab==='balance'){await loadBalance();status('Balance Sheet loaded.','success');return;}
@@ -244,6 +250,9 @@ footer{color:#8995a2;font-size:10px;padding:12px 2px;display:flex;justify-conten
   currentTab=btn.dataset.tab;await loadTab(currentTab);
  }));
  $('refreshButton').addEventListener('click',()=>loadTab(currentTab));
+ setInterval(()=>refreshOverviewSafely(),60000);
+ window.addEventListener('focus',()=>refreshOverviewSafely());
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshOverviewSafely();});
  $('loadBalanceButton').addEventListener('click',async()=>{try{await loadBalance();status('Balance Sheet refreshed.','success');}catch(err){status(err.message,'error');}});
  $('loginForm').addEventListener('submit',async e=>{
   e.preventDefault();$('loginButton').disabled=true;authMessage('Signing in…');
