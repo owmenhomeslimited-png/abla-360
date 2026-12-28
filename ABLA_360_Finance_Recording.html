@@ -63,7 +63,7 @@ main{max-width:1180px;margin:25px auto;padding:0 16px 50px}.eyebrow{font-size:10
 (function(){
 const URL='https://ffpxqqwtxfffmvmacweo.supabase.co',KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
 const db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id);
-let currentUser=null,assets=[],expenseAccounts=[],lastSavedReceipt=null;
+let currentUser=null,assets=[],expenseAccounts=[],lastSavedReceipt=null,recordsRefreshInFlight=false;
 const allowed=['proprietor','administrator','finance'];
 const money=n=>'GHS '+Number(n).toFixed(2);
 function receiptEscape(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
@@ -97,7 +97,7 @@ if(error)throw error;if(!p||p.is_active!==true||!allowed.includes(p.role)){await
 currentUser=session.user;$('authPanel').classList.add('hidden');$('appPanel').classList.remove('hidden');$('welcome').textContent='Signed in as '+p.full_name+' · '+p.role;$('sessionLabel').textContent=p.role+' access';await loadAccounts();await refreshRecords();}
 async function loadAccounts(){const {data,error}=await db.from('chart_of_accounts').select('id,account_code,account_name,account_type,is_active,is_posting_account').eq('is_active',true).eq('is_posting_account',true).order('account_code');if(error)throw error;assets=data.filter(a=>a.account_type==='asset'&&['1110','1121','1122','1131','1132','1140'].includes(a.account_code));expenseAccounts=data.filter(a=>a.account_type==='expense');$('expenseAccount').innerHTML='<option value="">Choose expense account</option>'+expenseAccounts.map(a=>'<option value="'+a.id+'">'+a.account_code+' · '+a.account_name+'</option>').join('');setMethodOptions($('paymentMethod').value,'depositAccount');setMethodOptions($('expenseMethod').value,'paidFrom');}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-async function refreshRecords(){const today=localDate();const [p,e,day]=await Promise.all([
+async function refreshRecords(){if(recordsRefreshInFlight)return;recordsRefreshInFlight=true;try{const today=localDate();const [p,e,day]=await Promise.all([
 db.from('payments').select('receipt_number,payer_name,amount,payment_method,received_at,payment_purpose').order('received_at',{ascending:false}).limit(12),
 db.from('school_expenses').select('expense_date,category,description,payee,amount,payment_method,created_at').order('expense_date',{ascending:false}).limit(12),
 db.from('cashbook_running_balances').select('journal_entry_id,cash_received,cash_paid,net_movement').eq('journal_date',today)
@@ -112,6 +112,7 @@ $('dailyPostedPayments').textContent=movements.length?money(paid):'No posted act
 $('dailyNetMovement').textContent=movements.length?money(net):'Not yet available';
 $('dailyPostedEntries').textContent=String(new Set(movements.map(r=>r.journal_entry_id).filter(Boolean)).size);
 $('dailyBookkeepingStatus').textContent=movements.length?'Daily summary refreshed from '+movements.length+' posted cashbook movement(s).':'No posted cashbook movements are recorded for today. This is not the same as confirming a zero cash balance.';
+}finally{recordsRefreshInFlight=false;}
 }
 function isTestDemoSample(row,fields){return fields.some(field=>/\b(test|demo|sample)\b/i.test(String(row?.[field]??'')));}
 function table(rows,cols){if(!rows.length)return '<div class="empty">No records to display.</div>';return '<div class="tablewrap"><table><thead><tr>'+cols.map(c=>'<th>'+c[0]+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+cols.map(c=>'<td>'+(c[2]?'<span class="money">'+money(r[c[1]])+'</span>':esc(r[c[1]]))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';}
@@ -131,6 +132,8 @@ const {error}=await db.from('school_expenses').insert(payload);if(error)throw er
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('loginButton');b.disabled=true;say('authStatus','Signing in…');try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await verify(data.session);}catch(err){say('authStatus','Sign-in failed: '+(err.message||String(err)),'error');}finally{b.disabled=false;}});
 $('signOutBtn').addEventListener('click',async()=>{await db.auth.signOut();currentUser=null;$('appPanel').classList.add('hidden');$('authPanel').classList.remove('hidden');$('sessionLabel').textContent='Signed out';});
 $('refreshBtn').addEventListener('click',async()=>{try{await refreshRecords();say('paymentStatus','Records refreshed.','success');}catch(err){say('paymentStatus','Refresh failed: '+err.message,'error');}});
+async function refreshDailyWhenVisible(){if(!currentUser||document.hidden)return;try{await refreshRecords();}catch(err){say('dailyBookkeepingStatus','Automatic refresh failed: '+(err.message||String(err)),'error');}}
+window.addEventListener('focus',refreshDailyWhenVisible);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDailyWhenVisible();});setInterval(refreshDailyWhenVisible,60000);
 $('receivedAt').value=localDateTime();$('expenseDate').value=localDate();
 db.auth.getSession().then(({data,error})=>{if(error)throw error;return verify(data.session);}).catch(err=>{ $('authPanel').classList.remove('hidden');say('authStatus','Unable to verify session: '+err.message,'error');});
 db.auth.onAuthStateChange((_event,session)=>{if(session)verify(session).catch(err=>say('authStatus','Authorisation error: '+err.message,'error'));});
