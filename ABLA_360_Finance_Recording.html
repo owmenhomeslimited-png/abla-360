@@ -163,7 +163,7 @@ const available=Number(p.amount)-Number(paymentReversed||0)-netAllocated;
 const {data:links,error:linkError}=await db.from('student_guardians').select('student_id').eq('guardian_id',p.guardian_id);if(linkError)throw linkError;
 const linkedIds=[...new Set((links||[]).map(x=>x.student_id))];
 if(!linkedIds.length){$('allocationAvailable').textContent=money(available)+' · no linked pupils';say('allocationStatus','This guardian has no linked pupils. Ask the administrator to correct the family link before allocating.','error');return;}
-const {data:activeStudents,error:studentError}=await db.from('students').select('id').in('id',linkedIds).eq('enrolment_status','active');if(studentError)throw studentError;
+const {data:activeStudents,error:studentError}=await db.from('students').select('id').in('id',linkedIds).eq('enrolment_status','Active');if(studentError)throw studentError;
 const activeIds=(activeStudents||[]).map(x=>x.id);
 if(!activeIds.length){$('allocationAvailable').textContent=money(available)+' · no active linked pupils';say('allocationStatus','This guardian has no active linked pupils with fee records available for allocation.','error');return;}
 const {data:charges,error:chargeError}=await db.from('fee_charge_outstanding_details').select('charge_id,student_id,admission_number,student_name,class_name,charge_category,description,academic_year,term,adjusted_charge_amount,net_allocated,outstanding_amount').in('student_id',activeIds).gt('outstanding_amount',0).order('created_at',{ascending:false});
