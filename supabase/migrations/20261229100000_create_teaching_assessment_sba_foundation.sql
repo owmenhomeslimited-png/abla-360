@@ -507,3 +507,32 @@ $$;
 
 revoke all on function public.create_assessment_pack_from_chatgpt(jsonb) from public, anon;
 grant execute on function public.create_assessment_pack_from_chatgpt(jsonb) to authenticated;
+
+-- Once a taught lesson has been used by an assessment question, its delivery
+-- status cannot be downgraded to postponed/not taught and silently invalidate
+-- the assessment's curriculum coverage.
+create or replace function abla_private.guard_assessment_lesson_delivery()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.delivery_status not in ('taught','partially_taught')
+     and old.delivery_status in ('taught','partially_taught')
+     and exists (
+       select 1
+       from public.assessment_question_lessons ql
+       where ql.lesson_delivery_id=old.id
+     ) then
+    raise exception 'This taught lesson is linked to an assessment question and cannot be changed to an untaught status';
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function abla_private.guard_assessment_lesson_delivery() from public, anon, authenticated;
+create trigger lesson_delivery_assessment_coverage_guard
+before update of delivery_status on public.lesson_delivery_records
+for each row execute function abla_private.guard_assessment_lesson_delivery();
+
