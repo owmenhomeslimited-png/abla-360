@@ -208,9 +208,47 @@ Deno.serve(async (req: Request) => {
     const sessionToken = String(body?.session_token || "");
     if (!/^[0-9a-f]{64}$/i.test(sessionToken)) return respond(req, 401, { error: "Your assessment session is invalid. Enter your access code again." });
     const tokenHash = await sha256(sessionToken);
-    const attempts = await db("student_assessment_attempts?select=id,assessment_id,student_id,status,expires_at,question_order&session_token_hash=eq." + eq(tokenHash) + "&limit=1");
+    const attempts = await db("student_assessment_attempts?select=id,assessment_id,student_id,status,expires_at,question_order,awarded_marks,total_marks,marking_status,released_at,submitted_at&session_token_hash=eq." + eq(tokenHash) + "&limit=1");
     const attempt = attempts?.[0];
     if (!attempt) return respond(req, 401, { error: "This assessment session is invalid." });
+    if (mode === "get_result") {
+      if (!["submitted", "auto_submitted"].includes(attempt.status)) {
+        return respond(req, 409, { error: "Submit the assessment before checking its result." });
+      }
+      if (attempt.marking_status !== "released" || !attempt.released_at) {
+        return respond(req, 200, { released: false, message: "Your result has not been released yet. Please check again later." });
+      }
+      const [packs, questions, answers] = await Promise.all([
+        db("assessment_packs?select=title&id=eq." + eq(attempt.assessment_id) + "&limit=1"),
+        db("assessment_questions?select=id,question_number,question_text,question_type,marks&assessment_id=eq." + eq(attempt.assessment_id) + "&order=question_number.asc"),
+        db("student_assessment_answers?select=question_id,answer,marks_awarded,teacher_feedback&attempt_id=eq." + eq(attempt.id)),
+      ]);
+      const answerByQuestion = new Map<string, any>((answers || []).map((a: any) => [a.question_id, a] as [string, any]));
+      const questionResults = (questions || []).map((question: any) => {
+        const answer = answerByQuestion.get(question.id);
+        return {
+          question_number: question.question_number,
+          question_text: question.question_text,
+          question_type: question.question_type,
+          maximum_marks: Number(question.marks) || 0,
+          marks_awarded: answer?.marks_awarded === null || answer?.marks_awarded === undefined ? null : Number(answer.marks_awarded),
+          pupil_answer: answer?.answer ?? null,
+          teacher_feedback: answer?.teacher_feedback || null,
+        };
+      });
+      const total = Number(attempt.total_marks) || 0;
+      const awarded = Number(attempt.awarded_marks) || 0;
+      return respond(req, 200, {
+        released: true,
+        assessment: packs?.[0]?.title || "Assessment",
+        awarded_marks: awarded,
+        total_marks: total,
+        percentage: total > 0 ? Math.round(awarded / total * 10000) / 100 : 0,
+        released_at: attempt.released_at,
+        questions: questionResults,
+      });
+    }
+
     if (attempt.status !== "in_progress") {
       if (["submitted", "auto_submitted"].includes(attempt.status) && ["load_test", "submit_test"].includes(mode)) {
         return respond(req, 200, { submitted: true, auto_submitted: attempt.status === "auto_submitted", message: "Your saved answers have already been submitted." });
