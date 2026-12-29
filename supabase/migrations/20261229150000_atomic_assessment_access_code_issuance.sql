@@ -23,7 +23,7 @@ begin
   if p_assessment_id is null or p_created_by is null
      or jsonb_typeof(p_codes) <> 'array'
      or jsonb_array_length(p_codes) < 1
-     or jsonb_array_length(p_codes) > 500 then
+     or jsonb_array_length(p_codes) > 2000 then
     raise exception 'Invalid assessment access-code batch';
   end if;
 
