@@ -160,6 +160,16 @@ test('SBA aggregation preserves ABLA mark scales and leaves missing evidence bla
   assert.ok(html.includes("scaledSba===null||exam50===null?null:scaledSba+exam50"));
 });
 
+test('SBA transfer recognises an existing empty report-card row and never duplicates it', () => {
+  const start=html.indexOf('async function buildSbaPreview()');
+  const end=html.indexOf('async function transferSbaDraftMarks()',start);
+  assert.ok(start>=0&&end>start);
+  const preview=html.slice(start,end);
+  assert.ok(preview.includes('const hasExisting=!!old;'));
+  assert.ok(preview.includes('existingMarks:hasExisting?existingFields.map'));
+  assert.ok(preview.includes('eligibleRows=rows.filter(x=>x.final!==null&&!x.existingMarks)'));
+});
+
 test('SBA preview is read-only and reports existing official marks without overwriting', () => {
   const start=html.indexOf('async function buildSbaPreview()');
   const end=html.indexOf('async function transferSbaDraftMarks()',start);
