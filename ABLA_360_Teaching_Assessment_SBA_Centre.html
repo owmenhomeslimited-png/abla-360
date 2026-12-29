@@ -40,7 +40,12 @@
  <p>Browse questions from previously approved assessments for the selected class and subject. Reusing a question copies it into the ChatGPT import draft only. It does not copy old lesson links or create a live assessment. Review the wording, answer and marking guide, then link it to lessons actually taught this term.</p>
  <div class="grid"><div class="field"><label for="libraryClass">Class</label><select id="libraryClass"></select></div><div class="field"><label for="librarySubject">Subject</label><select id="librarySubject"></select></div></div>
  <div class="actions"><button class="btn" id="loadQuestionLibrary" type="button">Load approved questions</button></div>
- <div id="libraryStatus" class="status" aria-live="polite">Choose a class and subject to browse approved questions.</div><div id="questionLibraryList"></div></div>
+ <div id="libraryStatus" class="status" aria-live="polite">Choose a class and subject to browse approved questions.</div><div id="questionLibraryList"></div>
+ <div class="divider" style="border-top:1px solid var(--line);margin:18px 0"></div>
+ <h2>Curriculum coverage report</h2><p>Compare planned lessons with confirmed delivery and approved assessment-question links. This is a read-only teaching coverage report, not a pupil performance score.</p>
+ <div class="actions"><button class="btn secondary" id="loadCoverageReport" type="button">Generate coverage report</button></div>
+ <div id="coverageStatus" class="status" aria-live="polite">Select a class and subject, then generate the report.</div>
+ <div id="coverageSummary" class="summary"></div><div id="coverageTable" class="table-wrap"></div></div>
 </section>
 <section id="guide" class="tab-panel"><div class="panel"><h2>ChatGPT assessment preparation template</h2><p>Copy this instruction into ChatGPT when preparing an assessment. Include the actual topics and learning indicators taught. ChatGPT must not invent official NaCCA references.</p><div class="actions"><button class="btn" id="copyPrompt" type="button">Copy ChatGPT instruction</button><button class="btn secondary" id="copyJson" type="button">Copy JSON format</button></div><div id="copyStatus" class="status"></div><pre class="code-sample" id="promptSample"></pre><pre class="code-sample" id="jsonSample"></pre></div></section>
 </main>
@@ -111,6 +116,7 @@ function initFilters(){
  $('librarySubject').addEventListener('change',()=>{$('questionLibraryList').innerHTML='';say('libraryStatus','Press Load approved questions to refresh the list.')});
  fillLibrarySubject();
  $('loadQuestionLibrary').addEventListener('click',loadQuestionLibrary);
+ $('loadCoverageReport').addEventListener('click',loadCoverageReport);
  $('questionLibraryList').addEventListener('click',e=>{const b=e.target.closest('[data-reuse-question]');if(b)reuseLibraryQuestion(b.dataset.reuseQuestion)});
 
 }
@@ -134,6 +140,26 @@ async function loadQuestionLibrary(){
  state.libraryQuestions=new Map(items.map(q=>[q.id,q]));
  $('questionLibraryList').innerHTML=items.map(q=>'<article class="question-card"><h3>'+esc(q.question_text)+'</h3><div class="lesson-meta">'+esc(q.sourceTitle)+' · '+esc(typeLabels[q.sourceType]||q.sourceType)+' · Question '+esc(q.question_number)+' · '+esc(q.marks)+' mark(s)</div>'+(q.options?.length?'<div class="lesson-meta">Options: '+esc(q.options.map(o=>typeof o==='string'?o:JSON.stringify(o)).join(' | '))+'</div>':'')+(q.marking_guide?'<div class="lesson-meta">Marking guide: '+esc(q.marking_guide)+'</div>':'')+'<div class="actions"><button class="btn secondary" type="button" data-reuse-question="'+esc(q.id)+'">Add to import draft</button></div></article>').join('');
  say('libraryStatus',items.length+' approved question(s) loaded. Reused questions must be reviewed and linked to current taught lessons.');
+}
+async function loadCoverageReport(){
+ const classSubjectId=$('librarySubject').value;
+ if(!classSubjectId){say('coverageStatus','Select a class and subject.',true);return}
+ const plans=state.plans.filter(p=>p.class_subject_id===classSubjectId);
+ const deliveries=new Map(state.deliveries.map(d=>[d.lesson_plan_id,d]));
+ say('coverageStatus','Calculating taught-topic coverage…');$('coverageTable').innerHTML='';$('coverageSummary').innerHTML='';
+ const {data,error}=await db.from('assessment_packs')
+  .select('id,status,assessment_questions(assessment_question_lessons(lesson_delivery_id))')
+  .eq('class_subject_id',classSubjectId).eq('academic_term_id',state.term.id)
+  .in('status',['approved','scheduled','open','closed','completed','released','archived']);
+ if(error){say('coverageStatus','Could not calculate assessment coverage: '+error.message,true);return}
+ const counts=new Map();
+ (data||[]).forEach(pack=>(pack.assessment_questions||[]).forEach(q=>(q.assessment_question_lessons||[]).forEach(link=>counts.set(link.lesson_delivery_id,(counts.get(link.lesson_delivery_id)||0)+1))));
+ const taught=plans.filter(p=>['taught','partially_taught'].includes(deliveries.get(p.id)?.delivery_status)).length;
+ const linked=plans.filter(p=>{const d=deliveries.get(p.id);return d&&counts.get(d.id)>0}).length;
+ const totalQuestions=[...counts.values()].reduce((a,b)=>a+b,0);
+ $('coverageSummary').innerHTML='<span>'+plans.length+' planned lessons</span><span>'+taught+' taught / partly taught</span><span>'+linked+' lessons assessed</span><span>'+totalQuestions+' approved question links</span>';
+ $('coverageTable').innerHTML='<table><thead><tr><th>Lesson / topic</th><th>Delivery</th><th>Approved question links</th><th>Coverage</th></tr></thead><tbody>'+plans.map(p=>{const d=deliveries.get(p.id),n=d?counts.get(d.id)||0:0,status=d?.delivery_status||'not recorded';return '<tr><td>'+esc(p.topic)+'<div class="lesson-meta">'+esc(p.lesson_date||'')+' · '+esc(p.strand||'')+'</div></td><td>'+esc(status.replaceAll('_',' '))+'</td><td>'+n+'</td><td>'+(n?'Assessed':'No approved question link')+'</td></tr>'}).join('')+'</tbody></table>';
+ say('coverageStatus','Coverage report generated from current-term lesson and approved assessment records. No records were changed.');
 }
 function reuseLibraryQuestion(id){
  const q=state.libraryQuestions.get(id);if(!q)return;
