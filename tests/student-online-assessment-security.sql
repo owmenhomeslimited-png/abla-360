@@ -176,3 +176,111 @@ end;
 $attempt_lifecycle$;
 select 'PASS: repeat-attempt lifecycle permits two attempts on one code and blocks the third' as result;
 rollback;
+
+
+-- Atomic access-code reissue: successful replacement revokes the old batch;
+-- a rejected/incomplete replacement leaves the current batch untouched.
+begin;
+do $atomic_code_issue$
+declare
+  v_user uuid;
+  v_term uuid;
+  v_class_subject uuid;
+  v_class uuid;
+  v_student uuid;
+  v_assessment uuid;
+  v_question uuid;
+  v_old_code uuid;
+  v_codes jsonb;
+  v_expected integer;
+  v_issued integer;
+  v_active integer;
+begin
+  select id into v_user from auth.users order by created_at limit 1;
+  select id into v_term from public.academic_terms
+    where is_current and is_active order by start_date desc limit 1;
+  select cs.id,cs.class_id,st.id into v_class_subject,v_class,v_student
+  from public.class_subjects cs
+  join public.academic_terms t on t.id=v_term
+  join public.students st
+    on st.academic_class_id=cs.class_id and st.enrolment_status='Active'
+  where cs.is_active and (cs.academic_year is null or cs.academic_year=t.academic_year)
+  order by cs.id,st.id limit 1;
+  if v_user is null or v_term is null or v_class_subject is null or v_student is null then
+    raise exception 'Atomic code fixture requires an active term, class subject, pupil and auth user';
+  end if;
+
+  insert into public.assessment_packs(
+    academic_term_id,class_subject_id,assessment_type,title,status,created_by,
+    opens_at,closes_at,max_attempts,randomize_questions,duration_minutes
+  ) values (
+    v_term,v_class_subject,'class_test','Disposable atomic code issuance test','open',v_user,
+    now()-interval '1 minute',now()+interval '30 minutes',1,false,10
+  ) returning id into v_assessment;
+
+  insert into public.assessment_questions(
+    assessment_id,question_number,question_type,question_text,options,correct_answer,marks
+  ) values (
+    v_assessment,1,'multiple_choice','Atomic code issuance test question',
+    '[{"label":"A","value":"A"},{"label":"B","value":"B"}]'::jsonb,
+    '"A"'::jsonb,1
+  ) returning id into v_question;
+
+  insert into public.assessment_student_access_codes(
+    assessment_id,student_id,code_hash,expires_at,created_by
+  ) values (
+    v_assessment,v_student,repeat('e',64),now()+interval '30 minutes',v_user
+  ) returning id into v_old_code;
+
+  select count(*) into v_expected
+  from public.students
+  where academic_class_id=v_class and enrolment_status='Active';
+
+  select jsonb_agg(jsonb_build_object(
+    'student_id',s.id,
+    'code_hash',md5(s.id::text || 'new-code') || md5('new-code' || s.id::text)
+  )) into v_codes
+  from public.students s
+  where s.academic_class_id=v_class and s.enrolment_status='Active';
+
+  perform set_config('request.jwt.claims','{"role":"service_role"}',true);
+  v_issued := public.issue_assessment_access_codes(v_assessment,v_user,v_codes);
+  if v_issued<>v_expected then
+    raise exception 'Atomic code issuance inserted %, expected %',v_issued,v_expected;
+  end if;
+  if (select revoked_at is null from public.assessment_student_access_codes where id=v_old_code) then
+    raise exception 'Successful code reissue did not revoke the previous code';
+  end if;
+
+  select count(*) into v_active
+  from public.assessment_student_access_codes
+  where assessment_id=v_assessment and revoked_at is null;
+  if v_active<>v_expected then
+    raise exception 'Atomic code reissue left %, expected % active codes',v_active,v_expected;
+  end if;
+
+  begin
+    perform public.issue_assessment_access_codes(
+      v_assessment,v_user,jsonb_build_array(jsonb_build_object(
+        'student_id',v_student,
+        'code_hash',repeat('f',64)
+      ))
+    );
+    raise exception 'Incomplete code batch unexpectedly succeeded';
+  exception when others then
+    if sqlerrm='Incomplete code batch unexpectedly succeeded' then raise; end if;
+    if sqlerrm not like '%every active pupil%' then raise; end if;
+  end;
+
+  select count(*) into v_active
+  from public.assessment_student_access_codes
+  where assessment_id=v_assessment and revoked_at is null;
+  if v_active<>v_expected then
+    raise exception 'Failed replacement changed the previously active code batch';
+  end if;
+  raise notice 'PASS: code replacement is atomic and failed replacement preserves active codes';
+end;
+$atomic_code_issue$;
+select 'PASS: atomic assessment access-code reissue and failure preservation' as result;
+rollback;
+
