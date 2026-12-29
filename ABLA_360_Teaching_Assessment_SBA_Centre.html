@@ -296,7 +296,7 @@ function renderPacks(){
  $('assessmentList').querySelectorAll('[data-mark-assessment]').forEach(b=>b.addEventListener('click',()=>markAssessment(b.dataset.markAssessment)));
  $('assessmentList').querySelectorAll('[data-paper-assessment]').forEach(b=>b.addEventListener('click',()=>recordPaperMarks(b.dataset.paperAssessment)));
 }
-async async function recordPaperMarks(id){
+async function recordPaperMarks(id){
  const p=state.packs.find(x=>x.id===id);if(!p)return;
  const cs=state.classSubjects.find(x=>x.id===p.class_subject_id);
  if(!cs){say('globalStatus','The assessment class and subject could not be resolved.',true);return}
@@ -329,7 +329,7 @@ async async function recordPaperMarks(id){
  });
  $('reviewPanel').scrollIntoView({behavior:'smooth',block:'start'});
 }
-function markAssessment(id){
+async function markAssessment(id){
  const p=state.packs.find(x=>x.id===id);if(!p)return;
  $('reviewPanel').innerHTML='<div class="panel"><h2>Loading pupil submissions…</h2><div id="markingStatus" class="status">Please wait.</div></div>';
  $('reviewPanel').classList.remove('hidden');
