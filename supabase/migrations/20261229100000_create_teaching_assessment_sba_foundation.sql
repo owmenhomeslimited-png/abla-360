@@ -352,10 +352,10 @@ begin
   if auth.uid() is null then
     raise exception 'Authentication required';
   end if;
-  if jsonb_typeof(p_payload) <> 'object'
-     or jsonb_typeof(p_payload->'questions') <> 'array'
-     or jsonb_array_length(p_payload->'questions') < 1
-     or jsonb_array_length(p_payload->'questions') > 150 then
+  if coalesce(jsonb_typeof(p_payload),'') <> 'object'
+     or coalesce(jsonb_typeof(p_payload->'questions'),'') <> 'array'
+     or coalesce(jsonb_array_length(p_payload->'questions'),0) < 1
+     or coalesce(jsonb_array_length(p_payload->'questions'),0) > 150 then
     raise exception 'Assessment pack must contain between 1 and 150 questions';
   end if;
 
