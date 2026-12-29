@@ -96,6 +96,25 @@ begin
     raise exception 'Linked lesson delivery downgrade guard trigger is missing';
   end if;
 
+  if not exists (
+    select 1 from pg_trigger
+    where tgrelid='public.lesson_delivery_records'::regclass
+      and tgname='lesson_delivery_assessment_coverage_guard'
+      and pg_get_triggerdef(oid) ilike '%lesson_plan_id%'
+  ) then
+    raise exception 'Linked lesson source reassignment must also be blocked';
+  end if;
+
+  if not exists (
+    select 1 from pg_proc p
+    join pg_namespace n on n.oid=p.pronamespace
+    where n.nspname='public'
+      and p.proname='create_assessment_pack_from_chatgpt'
+      and pg_get_functiondef(p.oid) ilike '%coalesce(jsonb_typeof(v_question->''lesson_delivery_ids''),'''')%'
+  ) then
+    raise exception 'Assessment import must reject missing lesson_delivery_ids JSON fields';
+  end if;
+
   if has_function_privilege('authenticated','abla_private.guard_assessment_lesson_delivery()','execute')
      or has_function_privilege('anon','abla_private.guard_assessment_lesson_delivery()','execute') then
     raise exception 'Internal lesson delivery trigger function must not be directly executable by API roles';
