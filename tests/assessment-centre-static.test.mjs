@@ -336,8 +336,10 @@ test('pupil access codes are not issued for empty or unsupported image-based ass
 });
 
 
-test('pupil code rate limits are scoped per access code on shared school networks', () => {
-  assert.ok(pupilEdge.includes('fingerprint(req, service, code)'));
+test('pupil rate limits protect shared networks and individual access codes separately', () => {
+  assert.ok(pupilEdge.includes('fingerprint(req, service, "shared-network")'));
+  assert.ok(pupilEdge.includes('fingerprint(req, service, "code:" + code)'));
+  assert.ok(pupilEdge.includes('maximum: 200'));
+  assert.ok(pupilEdge.includes('maximum: 12'));
   assert.ok(pupilEdge.includes('agent + "|" + scope'));
-  assert.ok(pupilEdge.includes("Number(limit.request_count) >= 12"));
 });
