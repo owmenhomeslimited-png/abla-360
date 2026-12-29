@@ -137,7 +137,7 @@ function startTimer(){
 }
 async function loadTest(){
  const data=await api('load_test',{session_token:state.token});
- state.questions=data.questions||[];state.expiresAt=data.expires_at;
+ state.questions=data.questions||[];state.expiresAt=data.expires_at;state.assessmentTitle=data.assessment||state.assessmentTitle||'Assessment';
  (data.answers||[]).forEach(a=>{state.answers[a.question_id]=a.answer});
  if(!state.questions.length)throw new Error('No questions were found for this assessment.');
  hide('entry');hide('instructions');show('test');
@@ -152,7 +152,7 @@ async function submit(auto=false){
  state.busy=true;$('submitButton').disabled=true;
  try{
   if(state.saveTimer){clearTimeout(state.saveTimer);state.saveTimer=null}
-  for(const q of state.questions){if(hasAnswer(q))await api('save_answer',{session_token:state.token,question_id:q.id,answer:answerValue(q)})}
+  if(!auto){for(const q of state.questions){if(hasAnswer(q))await api('save_answer',{session_token:state.token,question_id:q.id,answer:answerValue(q)})}}
   await api('submit_test',{session_token:state.token});
   clearInterval(state.timer);clearSession();hide('test');show('complete');
   $('completeMessage').textContent=auto?'Time ended. Your saved answers have been submitted.':'Your answers have been submitted successfully.';
