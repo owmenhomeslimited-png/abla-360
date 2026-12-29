@@ -518,7 +518,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 begin
   if exists (
        select 1
@@ -532,7 +532,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 revoke all on function abla_private.guard_assessment_lesson_delivery() from public, anon, authenticated;
 create trigger lesson_delivery_assessment_coverage_guard
