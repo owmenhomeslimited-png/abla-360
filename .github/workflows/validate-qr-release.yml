@@ -10,6 +10,7 @@ on:
       - "ABLA_360_Pupil_QR_Cards.html"
       - "ABLA_360_Academic_Performance_Report_Cards.html"
       - "supabase/functions/attendance-qr/**"
+      - "supabase/functions/student-assessment/**"
       - "supabase/migrations/**"
       - "supabase/config.toml"
       - ".github/workflows/validate-qr-release.yml"
@@ -28,6 +29,9 @@ jobs:
 
       - name: Type-check QR Edge Function
         run: deno check supabase/functions/attendance-qr/index.ts
+
+      - name: Type-check Student Assessment Edge Function
+        run: deno check supabase/functions/student-assessment/index.ts
 
       - name: Check inline browser JavaScript syntax
         run: |
