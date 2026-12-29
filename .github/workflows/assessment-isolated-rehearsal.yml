@@ -101,7 +101,8 @@ jobs:
           for migration in \
             20261229100000_create_teaching_assessment_sba_foundation.sql \
             20261229110000_student_online_assessment_attempts.sql \
-            20261229120000_assessment_marking_and_result_release.sql; do
+            20261229120000_assessment_marking_and_result_release.sql \
+            20261229130000_atomic_assessment_rate_limits.sql; do
             if ! psql "$db_url" --single-transaction --set ON_ERROR_STOP=1 \
               --file "$GITHUB_WORKSPACE/supabase/migrations/$migration" \
               >/dev/null 2>"$work/migration.err"; then
@@ -113,7 +114,7 @@ jobs:
             echo "Migration applied in disposable database: $migration"
           done
 
-          if ! psql "$db_url" --set ON_ERROR_STOP=1 \
+          if ! psql "$db_url" --tuples-only --no-align --set ON_ERROR_STOP=1 \
             --file "$GITHUB_WORKSPACE/tests/assessment-migration-boundary.sql" \
             >"$work/test.out" 2>"$work/test.err"; then
             echo "Assessment migration boundary test failed. Safe schema-only diagnostics:"
