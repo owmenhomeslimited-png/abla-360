@@ -167,6 +167,7 @@ Deno.serve(async (req: Request) => {
     if (!attempt || attempt.status !== "in_progress") return respond(req, 409, { error: "This assessment attempt is no longer active." });
     if (new Date(attempt.expires_at) <= now) {
       await db("student_assessment_attempts?id=eq." + eq(attempt.id), "PATCH", { status: "auto_submitted", submitted_at: now.toISOString() }, "return=minimal");
+      if (mode === "submit_test") return respond(req, 200, { submitted: true, auto_submitted: true, message: "Time ended. Your saved answers have been submitted." });
       return respond(req, 409, { error: "Time is up. Your saved answers have been submitted." });
     }
 
@@ -174,10 +175,14 @@ Deno.serve(async (req: Request) => {
       const ids = Array.isArray(attempt.question_order) ? attempt.question_order : [];
       if (!ids.length) return respond(req, 409, { error: "No questions are available for this attempt." });
       const questions = await db("assessment_questions?select=id,question_number,question_type,question_text,options,marks,sort_order&assessment_id=eq." + eq(attempt.assessment_id) + "&order=sort_order.asc,question_number.asc");
+      if ((questions || []).some((q: any) => q.question_type === "image_based")) {
+        return respond(req, 409, { error: "This assessment contains image questions that are not yet enabled for online testing. Please ask your teacher for the paper version." });
+      }
+      const packs = await db("assessment_packs?select=title&id=eq." + eq(attempt.assessment_id) + "&limit=1");
       const byId = new Map((questions || []).map((q: any) => [q.id, q]));
       const ordered = ids.map((id: string) => byId.get(id)).filter(Boolean);
       const answers = await db("student_assessment_answers?select=question_id,answer,saved_at&attempt_id=eq." + eq(attempt.id));
-      return respond(req, 200, { questions: ordered, answers: answers || [], expires_at: attempt.expires_at });
+      return respond(req, 200, { questions: ordered, answers: answers || [], expires_at: attempt.expires_at, assessment: packs?.[0]?.title || "Assessment" });
     }
 
     if (mode === "save_answer") {
@@ -205,9 +210,10 @@ Deno.serve(async (req: Request) => {
         totalMarks += Number(question.marks) || 0;
         const answerRow = answerByQuestion.get(question.id);
         if (["multiple_choice", "true_false"].includes(question.question_type) && question.correct_answer !== null && question.correct_answer !== undefined) {
-          const correct = JSON.stringify(question.correct_answer);
-          const submitted = JSON.stringify(answerRow?.answer ?? null);
-          const awarded = correct === submitted ? Number(question.marks) : 0;
+          const normal = (value: unknown) => String(value ?? "").trim().toLowerCase();
+          const correct = normal(question.correct_answer);
+          const submitted = normal(answerRow?.answer ?? null);
+          const awarded = correct !== "" && correct === submitted ? Number(question.marks) : 0;
           autoScore += awarded;
           if (answerRow) await db("student_assessment_answers?id=eq." + eq(answerRow.id), "PATCH", { marks_awarded: awarded }, "return=minimal");
         } else needsTeacher = true;
