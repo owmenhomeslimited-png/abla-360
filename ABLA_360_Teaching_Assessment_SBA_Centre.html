@@ -105,7 +105,7 @@ function renderLessons(){
  $('lessonList').querySelectorAll('[data-save-delivery]').forEach(b=>b.addEventListener('click',()=>saveDelivery(b.dataset.saveDelivery)));
 }
 async function saveDelivery(planId){
- const status=$('[data-delivery-state="'+planId+'"]').value,date=$('[data-delivery-date="'+planId+'"]').value,note=$('[data-delivery-note="'+planId+'"]').value.trim();
+ const status=document.querySelector('[data-delivery-state="'+planId+'"]').value,date=document.querySelector('[data-delivery-date="'+planId+'"]').value,note=document.querySelector('[data-delivery-note="'+planId+'"]').value.trim();
  if(!date){say('globalStatus','Enter the actual date of delivery.',true);return}
  const payload={lesson_plan_id:planId,delivery_status:status,taught_on:date,coverage_notes:note||null,recorded_by:state.user.id,updated_at:new Date().toISOString()};
  const result=await db.from('lesson_delivery_records').upsert(payload,{onConflict:'lesson_plan_id'}).select().single();
@@ -120,10 +120,10 @@ function validatePack(raw){
  if(!p||typeof p!=='object'||Array.isArray(p))throw new Error('The assessment pack must be a JSON object.');
  const cs=state.classSubjects.find(x=>x.id===$('packSubject').value);
  if(!cs||cs.class_id!==$('packClass').value)throw new Error('Select a valid assigned class and subject first.');
- if(p.academicYear&&p.academicYear!==state.term.academic_year)throw new Error('Academic year mismatch. Expected '+state.term.academic_year+'.');
- if(p.term&&norm(p.term)!==norm(state.term.term_name))throw new Error('Term mismatch. Expected '+state.term.term_name+'.');
- if(p.class&&norm(p.class)!==norm(className(cs.class_id)))throw new Error('Class mismatch. Expected '+className(cs.class_id)+'.');
- if(p.subject&&norm(p.subject)!==norm(subjectName(cs.subject_id)))throw new Error('Subject mismatch. Expected '+subjectName(cs.subject_id)+'.');
+ if(p.academicYear!==state.term.academic_year)throw new Error('Academic year must be '+state.term.academic_year+'.');
+ if(norm(p.term)!==norm(state.term.term_name))throw new Error('Term must be '+state.term.term_name+'.');
+ if(norm(p.class)!==norm(className(cs.class_id)))throw new Error('Class must be '+className(cs.class_id)+'.');
+ if(norm(p.subject)!==norm(subjectName(cs.subject_id)))throw new Error('Subject must be '+subjectName(cs.subject_id)+'.');
  if(!p.title||String(p.title).trim().length>220)throw new Error('Assessment title is required and must be 220 characters or fewer.');
  if(!validTypes.includes(p.assessmentType))throw new Error('assessmentType must be one of: '+validTypes.join(', ')+'.');
  if(!Array.isArray(p.questions)||!p.questions.length||p.questions.length>150)throw new Error('Include between 1 and 150 questions.');
@@ -135,7 +135,13 @@ function validatePack(raw){
   if(!Array.isArray(q.lessonTopics)||!q.lessonTopics.length)throw new Error('Question '+(i+1)+': add at least one lesson topic in lessonTopics.');
   return {...q,number:Number(q.number)||i+1,marks,lessonTopics:q.lessonTopics.map(String)};
  });
+ const numbers=qs.map(q=>q.number);
+ if(new Set(numbers).size!==numbers.length)throw new Error('Question numbers must be unique.');
  const total=qs.reduce((n,q)=>n+q.marks,0);
+ const taskMax={class_test:15,individual_test:15,group_work:15,project_work:15,examination:100}[p.assessmentType];
+ if(total>taskMax)throw new Error('The total marks for '+typeLabels[p.assessmentType]+' cannot exceed '+taskMax+'. The current total is '+total+'.');
+ if(p.assessmentDate&&(p.assessmentDate<state.term.start_date||p.assessmentDate>state.term.end_date))throw new Error('Assessment date must fall within the active term.');
+ if(p.durationMinutes!==undefined&&(!Number.isInteger(Number(p.durationMinutes))||Number(p.durationMinutes)<1||Number(p.durationMinutes)>300))throw new Error('durationMinutes must be a whole number from 1 to 300.');
  return {...p,questions:qs,totalMarks:total};
 }
 function eligibleLessons(){
@@ -162,7 +168,7 @@ function checkPackLinks(){
  else if(missing.length){say('importStatus','Select at least one taught lesson for question(s): '+missing.map(x=>x+1).join(', ')+'.',true);$('savePack').disabled=true}
  else{say('importStatus','Pack validated. '+state.currentPack.questions.length+' questions · '+state.currentPack.totalMarks+' marks · every question linked to taught content.');$('savePack').disabled=false}
 }
-$('previewPack').addEventListener('click',()=>{try{state.currentPack=validatePack($('chatgptPack').value);renderPackPreview(state.currentPack)}catch(e){state.currentPack=null;$('packPreview').classList.add('hidden');$('savePack').disabled=true;say('importStatus',e.message,true)}});
+
 $('clearPack').addEventListener('click',()=>{$('chatgptPack').value='';clearPreview()});
 $('savePack').addEventListener('click',savePack);
 async function savePack(){
