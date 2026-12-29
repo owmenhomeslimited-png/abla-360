@@ -202,8 +202,8 @@ begin
   end if;
 
   select count(distinct qid) into v_valid_questions
-  from unnest(p_question_order) qid
-  join public.assessment_questions q on q.id=qid and q.assessment_id=v_pack.id;
+  from unnest(p_question_order) as u(qid)
+  join public.assessment_questions q on q.id=u.qid and q.assessment_id=v_pack.id;
   if v_valid_questions <> array_length(p_question_order,1) then
     raise exception 'Question order is invalid';
   end if;
