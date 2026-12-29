@@ -1,5 +1,5 @@
--- Run after all three assessment migrations on an isolated restored database.
--- Read-only catalog checks; this script creates or changes no records.
+-- Run after all five assessment migrations on an isolated restored database.
+-- Catalog checks are read-only; the repeat-attempt fixture is transactional and rolled back.
 do $$
 declare
   t text;
