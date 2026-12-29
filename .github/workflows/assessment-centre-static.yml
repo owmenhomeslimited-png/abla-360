@@ -4,6 +4,10 @@ on:
     paths:
       - 'ABLA_360_Teaching_Assessment_SBA_Centre.html'
       - 'tests/assessment-centre-static.test.mjs'
+      - 'supabase/migrations/20261229110000_student_online_assessment_attempts.sql'
+      - 'supabase/functions/student-assessment/**'
+      - 'supabase/config.toml'
+      - '.github/workflows/validate-qr-release.yml'
       - '.github/workflows/assessment-centre-static.yml'
   push:
     branches: [main]
