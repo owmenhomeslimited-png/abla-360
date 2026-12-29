@@ -212,7 +212,7 @@ function renderPacks(){
 async function changePackStatus(id,next){
  const patch=next==='approved'?{status:'approved',approved_by:state.user.id,approved_at:new Date().toISOString(),updated_at:new Date().toISOString()}:{status:'submitted',updated_at:new Date().toISOString()};
  let query=db.from('assessment_packs').update(patch).eq('id',id);
- if(next==='submitted')query=query.eq('created_by',state.user.id).eq('status','draft');
+ if(next==='submitted')query=query.eq('created_by',state.user.id).in('status',['draft','returned']);
  else query=query.eq('status','submitted');
  const r=await query.select('id').maybeSingle();
  if(r.error||!r.data){say('globalStatus','Could not change assessment status: '+(r.error?.message||'No eligible draft was updated.'),true);return}
