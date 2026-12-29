@@ -28,6 +28,6 @@ jobs:
         with:
           deno-version: v2.x
       - name: Type-check hardened Edge Function sources
-        run: deno check supabase/functions/staff-management/index.ts supabase/functions/lesson-plan-ai/index.ts supabase/functions/attendance-qr/index.ts
+        run: deno check supabase/functions/staff-management/index.ts supabase/functions/lesson-plan-ai/index.ts supabase/functions/attendance-qr/index.ts supabase/functions/student-assessment/index.ts
       - name: Run Edge security unit tests
-        run: deno test tests/edge-security/cors_test.ts
+        run: deno test tests/edge-security/
