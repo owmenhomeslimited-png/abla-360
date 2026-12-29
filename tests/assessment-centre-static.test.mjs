@@ -161,6 +161,7 @@ test('paper assessment attempts use one source, validate every question mark and
   assert.ok(paperMigration.includes('A paper result already exists'));
   assert.ok(paperMigration.includes('create_paper_assessment_attempt'));
   assert.ok(paperMigration.includes('jsonb_array_length(p_marks)'));
+  assert.ok(paperMigration.includes('v_component_max := case v_pack.assessment_type'));
   assert.ok(paperMigration.includes('assessment_marking_events'));
   assert.ok(paperMigration.includes("marking_status,delivery_mode"));
   assert.ok(paperMigration.includes("'marked','paper'"));
