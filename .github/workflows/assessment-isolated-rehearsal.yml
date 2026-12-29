@@ -10,6 +10,7 @@ on:
       - 'supabase/migrations/20261229130000_atomic_assessment_rate_limits.sql'
       - 'supabase/migrations/20261229140000_paper_assessment_attempts.sql'
       - 'tests/assessment-migration-boundary.sql'
+      - 'tests/assessment-attempt-lifecycle.sql'
       - 'tests/student-online-assessment-security.sql'
       - 'tests/teaching-assessment-sba-foundation.sql'
       - '.github/workflows/assessment-isolated-rehearsal.yml'
@@ -130,7 +131,8 @@ jobs:
 
           for sql_test in \
             tests/teaching-assessment-sba-foundation.sql \
-            tests/student-online-assessment-security.sql; do
+            tests/student-online-assessment-security.sql \
+            tests/assessment-attempt-lifecycle.sql; do
             test_name="$(basename "$sql_test" .sql)"
             if ! psql "$db_url" --tuples-only --no-align --set ON_ERROR_STOP=1 \
               --file "$GITHUB_WORKSPACE/$sql_test" \
@@ -150,6 +152,7 @@ jobs:
             echo "- All five forward-only assessment migrations: **PASS**"
             echo "- RLS, table grants, RPC grants, fixed search paths and trigger checks: **PASS**"
             echo "- Teaching and pupil online-assessment security catalog assertions: **PASS**"
+            echo "- Repeat-attempt lifecycle integration test: **PASS**"
             echo "- Production database connection or changes: **NONE**"
             echo "- Pupil/staff/assessment records inserted or changed: **NONE**"
             echo "- Temporary plaintext and local stack: cleaned by runner"
