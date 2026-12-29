@@ -86,7 +86,7 @@ test('pupil assessment Edge Function never sends answer keys to the pupil', () =
 
 
 test('pupil assessment portal JavaScript parses and supports session recovery', () => {
-  const scripts = [...pupilHtml.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\\/script>/gi)]
+  const scripts = [...pupilHtml.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
     .map(match => match[1]).filter(source => source.trim());
   assert.ok(scripts.length > 0);
   scripts.forEach((source, index) => assert.doesNotThrow(
