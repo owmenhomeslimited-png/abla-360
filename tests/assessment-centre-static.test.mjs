@@ -36,8 +36,8 @@ test('ChatGPT import validates and links each question to taught lessons', () =>
   assert.equal((html.match(/\$\('previewPack'\)\.addEventListener/g) || []).length, 1);
 });
 
-test('pupil testing is not exposed before its secure attempt workflow exists', () => {
-  assert.ok(!html.includes('student_assessment_attempts'));
+test('staff assessment UI uses protected records without exposing service secrets', () => {
+  assert.ok(html.includes('student_assessment_attempts'));
   assert.ok(!html.includes('service_role'));
   assert.ok(!html.includes('OPENAI_API_KEY'));
 });
