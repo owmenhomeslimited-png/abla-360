@@ -10,6 +10,10 @@ on:
       - 'tests/assessment-migration-boundary.sql'
       - '.github/workflows/assessment-isolated-rehearsal.yml'
 
+concurrency:
+  group: assessment-migration-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 permissions:
   actions: read
   contents: read
