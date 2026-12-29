@@ -182,6 +182,11 @@ Deno.serve(async (req: Request) => {
       if (!pack || !isAssessmentCodeIssuable(pack.status, pack.opens_at, pack.closes_at, now)) {
         return respond(req, 409, { error: "Schedule and approve the assessment before issuing pupil access codes." });
       }
+      const packQuestions = await db("assessment_questions?select=id,question_type&assessment_id=eq." + eq(assessmentId));
+      if (!packQuestions?.length) return respond(req, 409, { error: "Add questions to this assessment before issuing pupil access codes." });
+      if (packQuestions.some((question: any) => question.question_type === "image_based")) {
+        return respond(req, 409, { error: "This assessment contains image questions. Use the printable paper assessment instead; no pupil access codes were issued." });
+      }
       const subjects = await db("class_subjects?select=id,class_id&id=eq." + eq(pack.class_subject_id) + "&limit=1");
       const classId = subjects?.[0]?.class_id;
       const terms = await db("academic_terms?select=academic_year&id=eq." + eq(pack.academic_term_id) + "&limit=1");
