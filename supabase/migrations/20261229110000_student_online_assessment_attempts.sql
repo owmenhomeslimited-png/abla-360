@@ -183,7 +183,7 @@ begin
     raise exception 'Assessment is not currently open';
   end if;
 
-  select id,full_name,academic_class_id,enrolment_status
+  select id,academic_class_id,enrolment_status
   into v_student
   from public.students
   where id=v_code.student_id
@@ -228,7 +228,6 @@ begin
     'attempt_id',v_attempt_id,
     'assessment_id',v_pack.id,
     'student_id',v_student.id,
-    'pupil_first_name',split_part(v_student.full_name,' ',1),
     'assessment_title',v_pack.title,
     'expires_at',v_expires_at
   );
