@@ -215,6 +215,60 @@ Deno.serve(async (req: Request) => {
     }
 
 
+    if (mode === "record_paper_marks") {
+      const auth = req.headers.get("Authorization") || "";
+      if (!auth.startsWith("Bearer ")) return respond(req, 401, { error: "Please sign in as an ABLA staff member." });
+      const userResponse = await fetch(url + "/auth/v1/user", { headers: { apikey: anon, Authorization: auth } });
+      if (!userResponse.ok) return respond(req, 401, { error: "Your staff session is invalid or has expired." });
+      const user = await userResponse.json();
+      const profiles = await db("staff_profiles?select=id,role,is_active&user_id=eq." + eq(user.id) + "&limit=1");
+      const profile = profiles?.[0];
+      if (!profile?.is_active || !["proprietor", "administrator", "teacher"].includes(profile.role)) return respond(req, 403, { error: "An active teacher or school leader account is required." });
+
+      const assessmentId = String(body?.assessment_id || "");
+      const studentId = String(body?.student_id || "");
+      const marks = body?.marks;
+      const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      if (!uuid.test(assessmentId) || !uuid.test(studentId) || !Array.isArray(marks) || marks.length < 1 || marks.length > 150) {
+        return respond(req, 400, { error: "Choose a valid assessment and pupil, then enter every question mark." });
+      }
+      const packs = await db("assessment_packs?select=id,class_subject_id,academic_term_id,status&id=eq." + eq(assessmentId) + "&limit=1");
+      const pack = packs?.[0];
+      const terms = pack ? await db("academic_terms?select=academic_year&id=eq." + eq(pack.academic_term_id) + "&limit=1") : [];
+      if (!pack || !terms?.[0] || !["approved", "scheduled", "open", "closed", "completed"].includes(pack.status)) {
+        return respond(req, 409, { error: "Only an approved assessment can receive paper marks." });
+      }
+      if (profile.role === "teacher") {
+        const assignments = await db("academic_subject_teacher_assignments?select=id&class_subject_id=eq." + eq(pack.class_subject_id) + "&academic_year=eq." + eq(terms[0].academic_year) + "&staff_profile_id=eq." + eq(profile.id) + "&is_active=eq.true&limit=1");
+        if (!assignments?.length) return respond(req, 403, { error: "You are not assigned to this assessment class and subject." });
+      }
+      for (const item of marks) {
+        if (!item || !uuid.test(String(item.question_id || "")) ||
+            typeof item.marks_awarded !== "number" || !Number.isFinite(item.marks_awarded) ||
+            item.marks_awarded < 0 || item.marks_awarded > 100 ||
+            item.feedback !== undefined && (typeof item.feedback !== "string" || item.feedback.length > 2000)) {
+          return respond(req, 400, { error: "One or more question marks or feedback entries are invalid." });
+        }
+      }
+      const result = await fetch(url + "/rest/v1/rpc/create_paper_assessment_attempt", {
+        method: "POST", headers,
+        body: JSON.stringify({
+          p_assessment_id: assessmentId,
+          p_student_id: studentId,
+          p_marks: marks,
+          p_marked_by: user.id,
+        }),
+      });
+      const raw = await result.text();
+      let data: any = null;
+      try { data = raw ? JSON.parse(raw) : null; } catch { data = null; }
+      if (!result.ok) {
+        const conflict = /cannot be mixed|already exists|outside this assessment|exceeds the maximum|active in the assessment class/i.test(raw);
+        return respond(req, conflict ? 409 : 400, { error: conflict ? "This pupil already has a conflicting assessment source or one of the marks is not valid." : "Paper marks could not be saved. Check that every question has a valid mark." });
+      }
+      return respond(req, 200, data || { success: true });
+    }
+
     if (mode === "mark_answer" || mode === "release_result") {
       const auth = req.headers.get("Authorization") || "";
       if (!auth.startsWith("Bearer ")) return respond(req, 401, { error: "Please sign in as an ABLA staff member." });
