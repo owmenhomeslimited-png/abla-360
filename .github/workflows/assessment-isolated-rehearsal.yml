@@ -13,6 +13,7 @@ on:
       - 'tests/student-online-assessment-security.sql'
       - 'tests/teaching-assessment-sba-foundation.sql'
       - 'tests/assessment-functional-rehearsal.sql'
+      - 'tests/assessment-centre-static.test.mjs'
       - '.github/workflows/assessment-isolated-rehearsal.yml'
 
 concurrency:
