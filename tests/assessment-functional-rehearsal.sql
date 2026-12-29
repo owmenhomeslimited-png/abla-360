@@ -249,8 +249,9 @@ begin
     raise exception 'Online result release was not recorded';
   end if;
 
-  raise notice 'PASS: paper creation, correction, audit, release, duplicate guards, source isolation, online code claim, marking and release';
 end;
 $assessment_e2e$;
+
+select 'PASS: paper creation, correction, audit, release, duplicate guards, source isolation, online code claim, marking and release' as result;
 
 rollback;
