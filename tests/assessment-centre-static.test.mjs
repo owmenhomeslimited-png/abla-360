@@ -10,6 +10,7 @@ const migration = readFileSync(new URL('../supabase/migrations/20261229100000_cr
 const pupilMigration = readFileSync(new URL('../supabase/migrations/20261229110000_student_online_assessment_attempts.sql', import.meta.url), 'utf8');
 const markingMigration = readFileSync(new URL('../supabase/migrations/20261229120000_assessment_marking_and_result_release.sql', import.meta.url), 'utf8');
 const rateLimitMigration = readFileSync(new URL('../supabase/migrations/20261229130000_atomic_assessment_rate_limits.sql', import.meta.url), 'utf8');
+const paperMigration = readFileSync(new URL('../supabase/migrations/20261229140000_paper_assessment_attempts.sql', import.meta.url), 'utf8');
 const pupilEdge = readFileSync(new URL('../supabase/functions/student-assessment/index.ts', import.meta.url), 'utf8');
 const assessmentSecurity = readFileSync(new URL('../supabase/functions/_shared/assessment-security.ts', import.meta.url), 'utf8');
 
@@ -111,6 +112,20 @@ test('staff can schedule approved packs and issue pupil access codes', () => {
   assert.ok(html.includes('opens_at'));
 });
 
+test('configured online attempts can reuse a valid code, while reissue revokes all prior codes', () => {
+  const claimStart=pupilMigration.indexOf('create or replace function public.claim_student_assessment_attempt');
+  const claimEnd=pupilMigration.indexOf('$;',claimStart);
+  assert.ok(claimStart>=0&&claimEnd>claimStart);
+  const claim=pupilMigration.slice(claimStart,claimEnd);
+  assert.ok(claim.includes('and revoked_at is null'));
+  assert.ok(!claim.includes('and used_at is null'));
+  assert.ok(claim.includes('v_attempt_number > v_pack.max_attempts'));
+  assert.ok(claim.includes('for update'));
+  assert.ok(pupilEdge.includes('&revoked_at=is.null", "PATCH", { revoked_at: now.toISOString() }'));
+  assert.ok(pupilEdge.includes('&revoked_at=is.null&expires_at=gt.'));
+  assert.ok(!pupilEdge.includes('&revoked_at=is.null&used_at=is.null&limit=1'));
+});
+
 
 test('SBA task and examination maximums match ABLA grading structure', () => {
   assert.ok(html.includes('examination:50'));
@@ -137,6 +152,39 @@ test('teacher marking and result release are audited and permission-gated', () =
   assert.ok(html.includes("if(markValue===''){say('globalStatus','Enter a mark before saving."));
 });
 
+
+
+test('staff paper-mark entry uses the protected endpoint and supports audited corrections', () => {
+  assert.ok(html.includes('data-paper-assessment'));
+  assert.ok(html.includes('async function recordPaperMarks'));
+  assert.ok(html.includes('mode:\'record_paper_marks\''));
+  assert.ok(html.includes('delivery_mode,attempt_number'));
+  assert.ok(html.includes("at.delivery_mode!=='paper'"));
+  assert.ok(html.includes('Paper script'));
+  assert.ok(html.includes('Save paper result'));
+  assert.ok(pupilEdge.includes('mode === "record_paper_marks"'));
+  assert.ok(pupilEdge.includes('academic_subject_teacher_assignments'));
+});
+
+test('paper assessment attempts use one source, validate every question mark and create audit events', () => {
+  assert.ok(paperMigration.includes("delivery_mode text not null default 'online'"));
+  assert.ok(paperMigration.includes('alter column access_code_id drop not null'));
+  assert.ok(paperMigration.includes('alter column session_token_hash drop not null'));
+  assert.ok(paperMigration.includes('student_assessment_delivery_mode_guard'));
+  assert.ok(paperMigration.includes('Paper and online attempts cannot be mixed'));
+  assert.ok(paperMigration.includes('A paper result already exists'));
+  assert.ok(paperMigration.includes('create_paper_assessment_attempt'));
+  assert.ok(paperMigration.includes('jsonb_array_length(p_marks)'));
+  assert.ok(paperMigration.includes('v_component_max := case v_pack.assessment_type'));
+  assert.ok(paperMigration.includes('assessment_marking_events'));
+  assert.ok(paperMigration.includes("marking_status,delivery_mode"));
+  assert.ok(paperMigration.includes("'marked','paper'"));
+  assert.ok(paperMigration.includes("v_attempt.delivery_mode <> 'paper'"));
+  assert.ok(paperMigration.includes('revoke all on function public.create_paper_assessment_attempt'));
+  assert.ok(paperMigration.includes('grant execute on function public.create_paper_assessment_attempt'));
+  assert.ok(pupilEdge.includes('mode === "record_paper_marks"'));
+  assert.ok(pupilEdge.includes('create_paper_assessment_attempt'));
+});
 
 test('pupil access codes have 64-bit random entropy and bounded redemption attempts', () => {
   assert.ok(pupilEdge.includes('randomHex(8).toUpperCase()'));
@@ -268,6 +316,13 @@ test('guardian result response is built only from the verified linked-child resu
   assert.ok(handler.includes('for (const row of allPublished || [])'));
   assert.ok(!handler.includes('const results = (allPublished || []).flatMap'));
   assert.ok(handler.indexOf('parent_portal_my_children') < handler.indexOf('const childIds ='));
+  assert.ok(pupilEdge.includes('const dbAll = async (path: string, pageSize = 1000)'));
+  assert.ok(pupilEdge.includes('Range: range'));
+  assert.ok(pupilEdge.includes('if (page.length < pageSize) return rows'));
+  assert.ok(handler.includes('const selectedResults = await dbAll('));
+  assert.ok(handler.includes('const allPublished = await dbAll('));
+  assert.ok(!handler.includes('&limit=5000'));
+  assert.ok(!handler.includes('&limit=10000'));
 });
 
 

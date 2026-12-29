@@ -46,9 +46,9 @@ Deno.serve(async (req: Request) => {
   const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !anon || !service) return respond(req, 503, { error: "Assessment service is not configured." });
   const headers = { apikey: service, Authorization: "Bearer " + service, "Content-Type": "application/json" };
-  const db = async (path: string, method = "GET", body?: unknown, prefer?: string) => {
+  const db = async (path: string, method = "GET", body?: unknown, prefer?: string, range?: string) => {
     const response = await fetch(url + "/rest/v1/" + path, {
-      method, headers: { ...headers, ...(prefer ? { Prefer: prefer } : {}) },
+      method, headers: { ...headers, ...(prefer ? { Prefer: prefer } : {}), ...(range ? { Range: range } : {}) },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
     const raw = await response.text();
@@ -59,6 +59,18 @@ Deno.serve(async (req: Request) => {
       throw new Error("The assessment service could not complete the request.");
     }
     return data;
+  };
+  // PostgREST applies a server row cap even when a larger limit is requested.
+  // Fetch every page so parent results and class positions are never silently
+  // calculated from only the first 5,000/10,000 records.
+  const dbAll = async (path: string, pageSize = 1000) => {
+    const rows: any[] = [];
+    for (let offset = 0; ; offset += pageSize) {
+      const page = await db(path, "GET", undefined, undefined, `${offset}-${offset + pageSize - 1}`);
+      if (!Array.isArray(page)) throw new Error("The assessment service returned an invalid paged result.");
+      rows.push(...page);
+      if (page.length < pageSize) return rows;
+    }
   };
   const now = new Date();
   try {
@@ -85,11 +97,11 @@ Deno.serve(async (req: Request) => {
       const childIds = [...new Set(children.map((child: any) => String(child.student_id)))];
       if (!childIds.length) return respond(req, 200, { results: [] });
       const childFilter = "(" + childIds.map(eq).join(",") + ")";
-      const selectedResults = await db("academic_subject_results?select=id,academic_term_id,student_id,class_subject_id,task_1_class_test,task_2_individual_test,task_3_group_work,task_4_project_work,exam_raw_mark,subject_remark_override,teacher_comment,published_at&student_id=in." + childFilter + "&status=eq.published&published_at=not.is.null&limit=5000");
+      const selectedResults = await dbAll("academic_subject_results?select=id,academic_term_id,student_id,class_subject_id,task_1_class_test,task_2_individual_test,task_3_group_work,task_4_project_work,exam_raw_mark,subject_remark_override,teacher_comment,published_at&student_id=in." + childFilter + "&status=eq.published&published_at=not.is.null");
       if (!selectedResults?.length) return respond(req, 200, { results: [] });
       const classSubjectIds: string[] = [...new Set<string>(selectedResults.map((row: any) => String(row.class_subject_id)).filter((id: string) => /^[0-9a-f-]{36}$/i.test(id)))];
       const classSubjectFilter = "(" + classSubjectIds.map(eq).join(",") + ")";
-      const allPublished = await db("academic_subject_results?select=id,academic_term_id,student_id,class_subject_id,task_1_class_test,task_2_individual_test,task_3_group_work,task_4_project_work,exam_raw_mark&class_subject_id=in." + classSubjectFilter + "&status=eq.published&published_at=not.is.null&limit=10000");
+      const allPublished = await dbAll("academic_subject_results?select=id,academic_term_id,student_id,class_subject_id,task_1_class_test,task_2_individual_test,task_3_group_work,task_4_project_work,exam_raw_mark&class_subject_id=in." + classSubjectFilter + "&status=eq.published&published_at=not.is.null");
       const [classSubjects, terms] = await Promise.all([
         db("class_subjects?select=id,class_id,subject_id&id=in." + classSubjectFilter),
         db("academic_terms?select=id,academic_year,term_name,start_date&id=in.(" + [...new Set<string>(selectedResults.map((row: any) => String(row.academic_term_id)))].map(eq).join(",") + ")"),
@@ -200,7 +212,7 @@ Deno.serve(async (req: Request) => {
       }
       const students = await db("students?select=id,full_name&academic_class_id=eq." + eq(classId) + "&enrolment_status=eq.Active&order=full_name.asc");
       if (!students?.length) return respond(req, 409, { error: "No active pupils were found in this class." });
-      await db("assessment_student_access_codes?assessment_id=eq." + eq(assessmentId) + "&used_at=is.null&revoked_at=is.null", "PATCH", { revoked_at: now.toISOString() }, "return=minimal");
+      await db("assessment_student_access_codes?assessment_id=eq." + eq(assessmentId) + "&revoked_at=is.null", "PATCH", { revoked_at: now.toISOString() }, "return=minimal");
       const issued: Array<{ student_id: string; pupil: string; access_code: string }> = [];
       for (const student of students) {
         const code = randomHex(8).toUpperCase();
@@ -214,6 +226,60 @@ Deno.serve(async (req: Request) => {
       return respond(req, 200, { assessment: pack.title, count: issued.length, codes: issued, warning: "Show or print these codes securely. They are displayed once and are not stored in readable form." });
     }
 
+
+    if (mode === "record_paper_marks") {
+      const auth = req.headers.get("Authorization") || "";
+      if (!auth.startsWith("Bearer ")) return respond(req, 401, { error: "Please sign in as an ABLA staff member." });
+      const userResponse = await fetch(url + "/auth/v1/user", { headers: { apikey: anon, Authorization: auth } });
+      if (!userResponse.ok) return respond(req, 401, { error: "Your staff session is invalid or has expired." });
+      const user = await userResponse.json();
+      const profiles = await db("staff_profiles?select=id,role,is_active&user_id=eq." + eq(user.id) + "&limit=1");
+      const profile = profiles?.[0];
+      if (!profile?.is_active || !["proprietor", "administrator", "teacher"].includes(profile.role)) return respond(req, 403, { error: "An active teacher or school leader account is required." });
+
+      const assessmentId = String(body?.assessment_id || "");
+      const studentId = String(body?.student_id || "");
+      const marks = body?.marks;
+      const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      if (!uuid.test(assessmentId) || !uuid.test(studentId) || !Array.isArray(marks) || marks.length < 1 || marks.length > 150) {
+        return respond(req, 400, { error: "Choose a valid assessment and pupil, then enter every question mark." });
+      }
+      const packs = await db("assessment_packs?select=id,class_subject_id,academic_term_id,status&id=eq." + eq(assessmentId) + "&limit=1");
+      const pack = packs?.[0];
+      const terms = pack ? await db("academic_terms?select=academic_year&id=eq." + eq(pack.academic_term_id) + "&limit=1") : [];
+      if (!pack || !terms?.[0] || !["approved", "scheduled", "open", "closed", "completed"].includes(pack.status)) {
+        return respond(req, 409, { error: "Only an approved assessment can receive paper marks." });
+      }
+      if (profile.role === "teacher") {
+        const assignments = await db("academic_subject_teacher_assignments?select=id&class_subject_id=eq." + eq(pack.class_subject_id) + "&academic_year=eq." + eq(terms[0].academic_year) + "&staff_profile_id=eq." + eq(profile.id) + "&is_active=eq.true&limit=1");
+        if (!assignments?.length) return respond(req, 403, { error: "You are not assigned to this assessment class and subject." });
+      }
+      for (const item of marks) {
+        if (!item || !uuid.test(String(item.question_id || "")) ||
+            typeof item.marks_awarded !== "number" || !Number.isFinite(item.marks_awarded) ||
+            item.marks_awarded < 0 || item.marks_awarded > 100 ||
+            item.feedback !== undefined && (typeof item.feedback !== "string" || item.feedback.length > 2000)) {
+          return respond(req, 400, { error: "One or more question marks or feedback entries are invalid." });
+        }
+      }
+      const result = await fetch(url + "/rest/v1/rpc/create_paper_assessment_attempt", {
+        method: "POST", headers,
+        body: JSON.stringify({
+          p_assessment_id: assessmentId,
+          p_student_id: studentId,
+          p_marks: marks,
+          p_marked_by: user.id,
+        }),
+      });
+      const raw = await result.text();
+      let data: any = null;
+      try { data = raw ? JSON.parse(raw) : null; } catch { data = null; }
+      if (!result.ok) {
+        const conflict = /cannot be mixed|already exists|outside this assessment|exceeds the maximum|active in the assessment class/i.test(raw);
+        return respond(req, conflict ? 409 : 400, { error: conflict ? "This pupil already has a conflicting assessment source or one of the marks is not valid." : "Paper marks could not be saved. Check that every question has a valid mark." });
+      }
+      return respond(req, 200, data || { success: true });
+    }
 
     if (mode === "mark_answer" || mode === "release_result") {
       const auth = req.headers.get("Authorization") || "";
@@ -271,7 +337,7 @@ Deno.serve(async (req: Request) => {
         if (allowed !== true) return respond(req, 429, { error: "Too many attempts. Wait 15 minutes before trying again." });
       }
       const codeHash = await sha256(code);
-      const codes = await db("assessment_student_access_codes?select=assessment_id&code_hash=eq." + eq(codeHash) + "&revoked_at=is.null&used_at=is.null&limit=1");
+      const codes = await db("assessment_student_access_codes?select=assessment_id&code_hash=eq." + eq(codeHash) + "&revoked_at=is.null&expires_at=gt." + eq(now.toISOString()) + "&limit=1");
       const assessmentId = codes?.[0]?.assessment_id;
       if (!assessmentId) return respond(req, 401, { error: "The access code is invalid or has expired." });
       const packs = await db("assessment_packs?select=id,title,status,duration_minutes,opens_at,closes_at,randomize_questions&id=eq." + eq(assessmentId) + "&limit=1");

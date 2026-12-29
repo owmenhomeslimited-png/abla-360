@@ -97,6 +97,41 @@ BEGIN
   END IF;
 
   IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema='public' AND table_name='student_assessment_attempts'
+      AND column_name='delivery_mode' AND is_nullable='NO'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema='public' AND table_name='student_assessment_attempts'
+      AND column_name='access_code_id' AND is_nullable='YES'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema='public' AND table_name='student_assessment_attempts'
+      AND column_name='session_token_hash' AND is_nullable='YES'
+  ) THEN
+    RAISE EXCEPTION 'Paper/online attempt delivery fields or nullable online-only credentials are missing';
+  END IF;
+
+  v_oid := to_regprocedure('public.create_paper_assessment_attempt(uuid,uuid,jsonb,uuid)');
+  IF v_oid IS NULL
+     OR NOT (SELECT prosecdef FROM pg_proc WHERE oid=v_oid)
+     OR NOT (SELECT coalesce(proconfig @> ARRAY['search_path=""'],false) FROM pg_proc WHERE oid=v_oid)
+     OR has_function_privilege('anon',v_oid,'EXECUTE')
+     OR has_function_privilege('authenticated',v_oid,'EXECUTE')
+     OR NOT has_function_privilege('service_role',v_oid,'EXECUTE') THEN
+    RAISE EXCEPTION 'Paper attempt RPC must be SECURITY DEFINER with service-role-only execute';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_trigger
+    WHERE tgname='student_assessment_delivery_mode_guard'
+      AND tgrelid='public.student_assessment_attempts'::regclass
+      AND NOT tgisinternal
+  ) THEN
+    RAISE EXCEPTION 'Paper/online source exclusivity trigger is missing';
+  END IF;
+
+  IF NOT EXISTS (
     SELECT 1 FROM pg_trigger
     WHERE tgname='lesson_delivery_assessment_coverage_guard' AND NOT tgisinternal
   ) THEN
