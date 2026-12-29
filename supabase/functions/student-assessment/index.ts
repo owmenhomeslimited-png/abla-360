@@ -137,7 +137,7 @@ Deno.serve(async (req: Request) => {
         p_feedback: String(body?.feedback || "").slice(0, 2000),
         p_marked_by: user.id,
       } : { p_attempt_id: attemptId, p_released_by: user.id };
-      if (mode === "mark_answer" && (!/^[0-9a-f-]{36}$/i.test(rpcArgs.p_question_id) || !Number.isFinite(rpcArgs.p_marks_awarded))) return respond(req, 400, { error: "Enter a valid question and mark." });
+      if (mode === "mark_answer" && (!/^[0-9a-f-]{36}$/i.test(String(rpcArgs.p_question_id || "")) || !Number.isFinite(Number(rpcArgs.p_marks_awarded)))) return respond(req, 400, { error: "Enter a valid question and mark." });
       const result = await fetch(url + "/rest/v1/rpc/" + rpc, { method: "POST", headers, body: JSON.stringify(rpcArgs) });
       const raw = await result.text();
       let data: any = null;
