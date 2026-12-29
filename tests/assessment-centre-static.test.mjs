@@ -318,3 +318,13 @@ test('assessment migration rehearsal covers RLS, grants and service-only functio
   assert.ok(boundary.includes("has_function_privilege('service_role'"));
   assert.ok(boundary.includes('lesson_delivery_assessment_coverage_guard'));
 });
+
+
+test('online assessment migration validates every stored SHA-256 hash', () => {
+  for (const column of ['code_hash','session_token_hash','fingerprint_hash']) {
+    assert.ok(
+      pupilMigration.includes(`${column} ~ '^[0-9a-f]{64}$'`),
+      'missing strict SHA-256 hex constraint for ' + column
+    );
+  }
+});
