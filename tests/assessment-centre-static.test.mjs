@@ -131,3 +131,11 @@ test('teacher marking and result release are audited and permission-gated', () =
   assert.ok(html.includes('data-save-mark'));
   assert.ok(html.includes('data-release-result'));
 });
+
+
+test('pupil access codes have 64-bit random entropy and bounded redemption attempts', () => {
+  assert.ok(pupilEdge.includes('randomHex(8).toUpperCase()'));
+  assert.ok(pupilEdge.includes('/^[0-9A-F]{16}$/'));
+  assert.ok(pupilEdge.includes('request_count') && pupilEdge.includes('>= 12'));
+  assert.ok(pupilHtml.includes('maxlength="20"'));
+});
