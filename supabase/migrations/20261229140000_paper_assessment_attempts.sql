@@ -147,7 +147,10 @@ begin
   for v_item in select value from jsonb_array_elements(p_marks)
   loop
     if coalesce(jsonb_typeof(v_item),'') <> 'object'
-       or coalesce(v_item->>'question_id','') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+       or coalesce(v_item->>'question_id','') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+       or coalesce(v_item->>'marks_awarded','') !~ '^[0-9]+(\.[0-9]{1,2})?$'
+       or (v_item ? 'feedback' and jsonb_typeof(v_item->'feedback') not in ('string','null'))
+       or length(coalesce(v_item->>'feedback','')) > 2000 then
       raise exception 'A question mark or feedback entry is invalid';
     end if;
     v_question_id := (v_item->>'question_id')::uuid;
