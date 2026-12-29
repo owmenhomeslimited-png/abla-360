@@ -212,7 +212,7 @@ Deno.serve(async (req: Request) => {
       }
       const students = await db("students?select=id,full_name&academic_class_id=eq." + eq(classId) + "&enrolment_status=eq.Active&order=full_name.asc");
       if (!students?.length) return respond(req, 409, { error: "No active pupils were found in this class." });
-      await db("assessment_student_access_codes?assessment_id=eq." + eq(assessmentId) + "&used_at=is.null&revoked_at=is.null", "PATCH", { revoked_at: now.toISOString() }, "return=minimal");
+      await db("assessment_student_access_codes?assessment_id=eq." + eq(assessmentId) + "&revoked_at=is.null", "PATCH", { revoked_at: now.toISOString() }, "return=minimal");
       const issued: Array<{ student_id: string; pupil: string; access_code: string }> = [];
       for (const student of students) {
         const code = randomHex(8).toUpperCase();
@@ -337,7 +337,7 @@ Deno.serve(async (req: Request) => {
         if (allowed !== true) return respond(req, 429, { error: "Too many attempts. Wait 15 minutes before trying again." });
       }
       const codeHash = await sha256(code);
-      const codes = await db("assessment_student_access_codes?select=assessment_id&code_hash=eq." + eq(codeHash) + "&revoked_at=is.null&used_at=is.null&limit=1");
+      const codes = await db("assessment_student_access_codes?select=assessment_id&code_hash=eq." + eq(codeHash) + "&revoked_at=is.null&expires_at=gt." + eq(now.toISOString()) + "&limit=1");
       const assessmentId = codes?.[0]?.assessment_id;
       if (!assessmentId) return respond(req, 401, { error: "The access code is invalid or has expired." });
       const packs = await db("assessment_packs?select=id,title,status,duration_minutes,opens_at,closes_at,randomize_questions&id=eq." + eq(assessmentId) + "&limit=1");
