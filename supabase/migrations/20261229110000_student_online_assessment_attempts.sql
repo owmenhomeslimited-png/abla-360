@@ -238,3 +238,11 @@ $$;
 
 revoke all on function public.claim_student_assessment_attempt(text,text,uuid[]) from public, anon, authenticated;
 grant execute on function public.claim_student_assessment_attempt(text,text,uuid[]) to service_role;
+
+-- Ensure inherited PUBLIC privileges cannot bypass the intended service/staff boundary.
+revoke all on table
+  public.assessment_student_access_codes,
+  public.student_assessment_attempts,
+  public.student_assessment_answers,
+  public.assessment_portal_rate_limits
+from public, anon;
