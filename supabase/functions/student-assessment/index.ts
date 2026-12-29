@@ -120,7 +120,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (mode === "redeem_code") {
-      const code = String(body?.access_code || "").replace(/\\s+/g, "").toUpperCase();
+      const code = String(body?.access_code || "").replace(/\s+/g, "").toUpperCase();
       if (!/^[0-9A-F]{12}$/.test(code)) return respond(req, 401, { error: "The access code is invalid or has expired." });
       const codeHash = await sha256(code);
       const codes = await db("assessment_student_access_codes?select=assessment_id&code_hash=eq." + eq(codeHash) + "&revoked_at=is.null&used_at=is.null&limit=1");
