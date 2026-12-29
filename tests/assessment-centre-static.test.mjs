@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const html = readFileSync(new URL('../ABLA_360_Teaching_Assessment_SBA_Centre.html', import.meta.url), 'utf8');
+const pupilHtml = readFileSync(new URL('../ABLA_360_Pupil_Assessment_Portal.html', import.meta.url), 'utf8');
 const migration = readFileSync(new URL('../supabase/migrations/20261229100000_create_teaching_assessment_sba_foundation.sql', import.meta.url), 'utf8');
 const pupilMigration = readFileSync(new URL('../supabase/migrations/20261229110000_student_online_assessment_attempts.sql', import.meta.url), 'utf8');
 const pupilEdge = readFileSync(new URL('../supabase/functions/student-assessment/index.ts', import.meta.url), 'utf8');
@@ -81,4 +82,26 @@ test('pupil assessment Edge Function never sends answer keys to the pupil', () =
   assert.ok(pupilEdge.includes('question_text,options,marks,sort_order'));
   assert.ok(!pupilEdge.includes('question_text,options,correct_answer'));
   assert.ok(pupilEdge.includes('session_token_hash'));
+});
+
+
+test('pupil assessment portal JavaScript parses and supports session recovery', () => {
+  const scripts = [...pupilHtml.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)]
+    .map(match => match[1]).filter(source => source.trim());
+  assert.ok(scripts.length > 0);
+  scripts.forEach((source, index) => assert.doesNotThrow(
+    () => new vm.Script(source, { filename: 'pupil-assessment-' + index + '.js' })
+  ));
+  assert.ok(pupilHtml.includes('sessionStorage'));
+  assert.ok(pupilHtml.includes('answers save automatically'));
+  assert.ok(pupilHtml.includes('Your teacher will review and release your result'));
+});
+
+test('staff can schedule approved packs and issue pupil access codes', () => {
+  assert.ok(html.includes('function schedulePack'));
+  assert.ok(html.includes('function issuePupilCodes'));
+  assert.ok(html.includes('data-issue-codes'));
+  assert.ok(html.includes('student-assessment'));
+  assert.ok(html.includes('max_attempts'));
+  assert.ok(html.includes('opens_at'));
 });
