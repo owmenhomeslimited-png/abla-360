@@ -5,6 +5,8 @@ import vm from 'node:vm';
 
 const html = readFileSync(new URL('../ABLA_360_Teaching_Assessment_SBA_Centre.html', import.meta.url), 'utf8');
 const migration = readFileSync(new URL('../supabase/migrations/20261229100000_create_teaching_assessment_sba_foundation.sql', import.meta.url), 'utf8');
+const pupilMigration = readFileSync(new URL('../supabase/migrations/20261229110000_student_online_assessment_attempts.sql', import.meta.url), 'utf8');
+const pupilEdge = readFileSync(new URL('../supabase/functions/student-assessment/index.ts', import.meta.url), 'utf8');
 
 test('assessment centre inline JavaScript parses', () => {
   const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
@@ -54,4 +56,29 @@ test('assessment migration has balanced PL/pgSQL dollar-quote delimiters', () =>
   assert.ok(delimiters.length >= 2, 'expected at least one function body');
   assert.ok(migration.includes('abla_private.guard_assessment_lesson_delivery()'));
   assert.ok(migration.includes('create trigger lesson_delivery_assessment_coverage_guard'));
+});
+
+
+test('pupil assessment data is protected behind the Edge Function', () => {
+  for (const table of ['assessment_student_access_codes', 'student_assessment_attempts', 'student_assessment_answers', 'assessment_portal_rate_limits']) {
+    assert.ok(pupilMigration.includes('alter table public.' + table + ' enable row level security'), 'RLS missing: ' + table);
+  }
+  assert.ok(pupilMigration.includes('revoke all on public.assessment_student_access_codes from anon, authenticated'));
+  assert.ok(pupilMigration.includes('revoke all on public.assessment_portal_rate_limits from anon, authenticated'));
+  assert.ok(pupilMigration.includes('claim_student_assessment_attempt'));
+  assert.ok(pupilMigration.includes("auth.jwt()->>'role'") && pupilMigration.includes("'service_role'"));
+  assert.ok(pupilMigration.includes('for update;'), 'student row must be locked while enforcing attempt limits');
+});
+
+test('pupil assessment Edge Function never sends answer keys to the pupil', () => {
+  assert.ok(pupilEdge.includes('mode === "redeem_code"'));
+  assert.ok(pupilEdge.includes('mode === "load_test"'));
+  assert.ok(pupilEdge.includes('mode === "save_answer"'));
+  assert.ok(pupilEdge.includes('mode === "submit_test"'));
+  assert.ok(pupilEdge.includes('claim_student_assessment_attempt'));
+  assert.ok(pupilEdge.includes('Cache-Control'));
+  assert.ok(pupilEdge.includes('assessment_portal_rate_limits'));
+  assert.ok(pupilEdge.includes('question_text,options,marks,sort_order'));
+  assert.ok(!pupilEdge.includes('question_text,options,correct_answer'));
+  assert.ok(pupilEdge.includes('session_token_hash'));
 });
