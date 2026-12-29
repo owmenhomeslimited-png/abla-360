@@ -28,9 +28,9 @@
 <section id="sba" class="tab-panel">
  <div class="panel"><div class="eyebrow">RELEASED ASSESSMENT EVIDENCE</div><h2>SBA aggregation & report-card preview</h2>
  <p>Build a read-only preview from completed assessments whose results have been released by school leadership. For each assessment, the pupil's highest released attempt is used; the percentages from separate assessment packs are then averaged within each task.</p>
- <div class="notice"><strong>No official marks will be changed here.</strong> This preview does not write to academic_subject_results. Missing tasks remain blank. Existing marks are displayed for comparison so they are not silently overwritten.</div>
+ <div class="notice"><strong>Safe transfer rule.</strong> Previewing is read-only. A separate leadership-only action can create draft report-card marks for pupils with all five components and no existing subject record. It never updates or overwrites an existing record. Drafts still require normal review and approval.</div>
  <div class="grid"><div class="field"><label for="sbaClass">Class</label><select id="sbaClass"></select></div><div class="field"><label for="sbaSubject">Subject</label><select id="sbaSubject"></select></div></div>
- <div class="actions"><button class="btn" id="buildSbaPreview" type="button">Build results preview</button><button class="btn secondary" id="exportSbaPreview" type="button" disabled>Export CSV</button></div>
+ <div class="actions"><button class="btn" id="buildSbaPreview" type="button">Build results preview</button><button class="btn secondary" id="exportSbaPreview" type="button" disabled>Export CSV</button><button class="btn good hidden" id="transferSbaDrafts" type="button" disabled>Create draft report-card marks</button></div>
  <div id="sbaPreviewStatus" class="status" aria-live="polite">Choose a class and subject, then build the preview.</div>
  <div id="sbaPreviewSummary" class="summary"></div><div id="sbaPreviewTable" class="table-wrap"></div>
  </div>
@@ -361,6 +361,8 @@ function initSbaPreview(){
  fillSbaPreviewSubjects();
  $('buildSbaPreview').addEventListener('click',buildSbaPreview);
  $('exportSbaPreview').addEventListener('click',exportSbaPreview);
+ $('transferSbaDrafts').addEventListener('click',transferSbaDraftMarks);
+ $('transferSbaDrafts').classList.toggle('hidden',!['proprietor','administrator'].includes(state.profile.role));
 }
 function fillSbaPreviewSubjects(){
  const classId=$('sbaClass').value;
@@ -369,7 +371,7 @@ function fillSbaPreviewSubjects(){
 }
 function clearSbaPreview(){
  sbaPreviewState.rows=[];$('sbaPreviewTable').innerHTML='';$('sbaPreviewSummary').innerHTML='';
- $('exportSbaPreview').disabled=true;say('sbaPreviewStatus','Choose a class and subject, then build the preview.');
+ $('exportSbaPreview').disabled=true;$('transferSbaDrafts').disabled=true;say('sbaPreviewStatus','Choose a class and subject, then build the preview.');
 }
 function average(values){return values.length?values.reduce((a,b)=>a+b,0)/values.length:null}
 function moneyMark(value){return value===null?'—':value.toFixed(2)}
@@ -416,13 +418,39 @@ async function buildSbaPreview(){
    return {id:p.id,name:p.full_name,admission:p.admission_number||'',t1:tasks[0],t2:tasks[1],t3:tasks[2],t4:tasks[3],rawSba,scaledSba,examPercent,exam50,final,packCount:scores.packCount,existing:hasExisting?old.status||'Existing record':'No existing record',existingMarks:hasExisting?existingFields.map(v=>v===null||v===undefined?'':Number(v)) :null};
   });
   sbaPreviewState.rows=rows;sbaPreviewState.classId=classId;sbaPreviewState.classSubjectId=subjectId;
-  const complete=rows.filter(x=>x.final!==null).length,withEvidence=rows.filter(x=>x.packCount>0).length,existingMarksRows=rows.filter(x=>x.existingMarks).length;
+  const complete=rows.filter(x=>x.final!==null).length,withEvidence=rows.filter(x=>x.packCount>0).length,existingMarksRows=rows.filter(x=>x.existingMarks).length,eligibleRows=rows.filter(x=>x.final!==null&&!x.existingMarks).length;
   $('sbaPreviewSummary').innerHTML='<span><strong>'+rows.length+'</strong> active pupils</span><span><strong>'+withEvidence+'</strong> with released assessment evidence</span><span><strong>'+complete+'</strong> with all five components</span><span><strong>'+existingMarksRows+'</strong> with existing report-card marks</span>';
   $('sbaPreviewTable').innerHTML='<table><thead><tr><th>Pupil</th><th>Task 1 /15</th><th>Task 2 /15</th><th>Task 3 /15</th><th>Task 4 /15</th><th>SBA /60</th><th>SBA /50</th><th>Exam /50</th><th>Final /100</th><th>Released packs</th><th>Existing record</th></tr></thead><tbody>'+rows.map(r=>'<tr><td><strong>'+esc(r.name)+'</strong><br><span class="lesson-meta">'+esc(r.admission)+'</span></td><td>'+moneyMark(r.t1)+'</td><td>'+moneyMark(r.t2)+'</td><td>'+moneyMark(r.t3)+'</td><td>'+moneyMark(r.t4)+'</td><td>'+moneyMark(r.rawSba)+'</td><td>'+moneyMark(r.scaledSba)+'</td><td>'+moneyMark(r.exam50)+'</td><td><strong>'+moneyMark(r.final)+'</strong></td><td>'+r.packCount+'</td><td>'+esc(r.existing)+'</td></tr>').join('')+'</tbody></table><p class="lesson-meta">Task marks are the average percentage across released packs of that task, converted to /15. The highest released attempt per pack is used. Examination percentages are converted to /50. Existing marks are not changed.</p>';
   $('exportSbaPreview').disabled=!rows.length;
-  say('sbaPreviewStatus','Preview ready. Read-only: no official marks were changed.');
+  $('transferSbaDrafts').disabled=!eligibleRows||!['proprietor','administrator'].includes(state.profile.role);
+  say('sbaPreviewStatus','Preview ready. No official marks have been changed.');
  }catch(e){say('sbaPreviewStatus','Preview could not be built: '+e.message,true);sbaPreviewState.rows=[]}
  finally{$('buildSbaPreview').disabled=false}
+}
+async function transferSbaDraftMarks(){
+ if(!['proprietor','administrator'].includes(state.profile.role)){say('sbaPreviewStatus','Only school leadership can create draft report-card marks.',true);return}
+ const eligible=sbaPreviewState.rows.filter(r=>r.final!==null&&!r.existingMarks);
+ if(!eligible.length){say('sbaPreviewStatus','There are no complete pupils without an existing subject record.',true);return}
+ const skipped=sbaPreviewState.rows.length-eligible.length;
+ const confirmed=confirm('Create '+eligible.length+' new draft report-card record(s) for '+subjectName(state.classSubjects.find(x=>x.id===sbaPreviewState.classSubjectId)?.subject_id)+'? '+skipped+' pupil(s) will be skipped because marks are incomplete or a record already exists. Existing records will never be updated.');
+ if(!confirmed)return;
+ const payload=eligible.map(r=>({
+  academic_term_id:state.term.id,
+  student_id:r.id,
+  class_subject_id:sbaPreviewState.classSubjectId,
+  task_1_class_test:Number(r.t1.toFixed(2)),
+  task_2_individual_test:Number(r.t2.toFixed(2)),
+  task_3_group_work:Number(r.t3.toFixed(2)),
+  task_4_project_work:Number(r.t4.toFixed(2)),
+  exam_raw_mark:Number(r.examPercent.toFixed(2)),
+  created_by:state.user.id,
+  status:'draft'
+ }));
+ $('transferSbaDrafts').disabled=true;say('sbaPreviewStatus','Creating new draft marks. Existing records are not being updated…');
+ const result=await db.from('academic_subject_results').insert(payload).select('student_id');
+ if(result.error){$('transferSbaDrafts').disabled=false;say('sbaPreviewStatus','Draft transfer failed safely: '+result.error.message+'. No existing marks were overwritten.',true);return}
+ await buildSbaPreview();
+ say('sbaPreviewStatus',result.data.length+' new draft report-card record(s) created. No existing record was changed; review the drafts in Academic Performance & Report Cards.');
 }
 function exportSbaPreview(){
  if(!sbaPreviewState.rows.length)return;
