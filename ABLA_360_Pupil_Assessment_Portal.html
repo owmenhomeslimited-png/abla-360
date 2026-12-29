@@ -47,7 +47,9 @@
 <section id="complete" class="panel hidden">
 <h1>Assessment submitted</h1>
 <p id="completeMessage">Your answers have been saved and submitted.</p>
-<div class="notice">Your score is not displayed here. Your teacher will mark any written responses, review the assessment and release your result through ABLA 360.</div>
+<div class="notice">Your result is private and will appear here only after school leadership releases it. You can check again later using this same browser tab.</div>
+<div class="actions"><button class="btn secondary" id="viewResultButton" type="button">Check result</button><button class="btn secondary" id="finishSessionButton" type="button">Finish and clear this session</button></div>
+<div id="resultStatus" class="status" role="status" aria-live="polite"></div><div id="resultHost"></div>
 </section>
 <div class="foot">ABLA 360 · WE INSPIRE, WE LEARN, WE LINK</div>
 </main>
@@ -137,7 +139,7 @@ function startTimer(){
 }
 async function loadTest(){
  const data=await api('load_test',{session_token:state.token});
- if(data.submitted){clearInterval(state.timer);clearSession();hide('entry');hide('instructions');hide('test');show('complete');$('completeMessage').textContent=data.message||'Your saved answers have been submitted.';return}
+ if(data.submitted){clearInterval(state.timer);hide('entry');hide('instructions');hide('test');show('complete');$('completeMessage').textContent=data.message||'Your saved answers have been submitted.';return}
  state.questions=data.questions||[];state.expiresAt=data.expires_at;state.assessmentTitle=data.assessment||state.assessmentTitle||'Assessment';
  (data.answers||[]).forEach(a=>{state.answers[a.question_id]=a.answer});
  if(!state.questions.length)throw new Error('No questions were found for this assessment.');
@@ -145,6 +147,32 @@ async function loadTest(){
  $('testTitle').textContent=state.assessmentTitle||'Assessment';
  $('testMeta').replaceChildren(safeText('span',state.questions.length+' questions','chip'),safeText('span','Autosave enabled','chip'));
  buildNav();renderQuestion();startTimer();
+}
+async function checkResult(){
+ if(!state.token)return;
+ $('viewResultButton').disabled=true;status('resultStatus','Checking whether your result has been released…');
+ try{
+  const data=await api('get_result',{session_token:state.token});
+  if(!data.released){status('resultStatus',data.message||'Your result has not been released yet. Please check again later.');return}
+  const host=$('resultHost');host.replaceChildren();
+  const summary=document.createElement('section');summary.className='panel';
+  summary.append(safeText('h2',data.assessment||'Assessment result'));
+  summary.append(safeText('p','Your score: '+Number(data.awarded_marks).toFixed(2)+' / '+Number(data.total_marks).toFixed(2)));
+  summary.append(safeText('p','Percentage: '+Number(data.percentage).toFixed(2)+'%'));
+  summary.append(safeText('p','Released: '+new Date(data.released_at).toLocaleString()));
+  host.append(summary);
+  for(const item of data.questions||[]){
+   const card=document.createElement('article');card.className='question';
+   card.append(safeText('h3','Question '+item.question_number+' · '+Number(item.marks_awarded??0).toFixed(2)+' / '+Number(item.maximum_marks).toFixed(2)));
+   card.append(safeText('p',item.question_text));
+   const answer=item.pupil_answer===null||item.pupil_answer===undefined?'No answer submitted':typeof item.pupil_answer==='string'?item.pupil_answer:JSON.stringify(item.pupil_answer);
+   card.append(safeText('p','Your answer: '+answer));
+   if(item.teacher_feedback)card.append(safeText('p','Teacher feedback: '+item.teacher_feedback));
+   host.append(card);
+  }
+  status('resultStatus','Your result has been released. Keep it private.');
+ }catch(e){status('resultStatus',e.message,true)}
+ finally{$('viewResultButton').disabled=false}
 }
 async function submit(auto=false){
  if(state.busy)return;
@@ -155,7 +183,7 @@ async function submit(auto=false){
   if(state.saveTimer){clearTimeout(state.saveTimer);state.saveTimer=null}
   if(!auto){for(const q of state.questions){if(hasAnswer(q))await api('save_answer',{session_token:state.token,question_id:q.id,answer:answerValue(q)})}}
   await api('submit_test',{session_token:state.token});
-  clearInterval(state.timer);clearSession();hide('test');show('complete');
+  clearInterval(state.timer);hide('test');show('complete');
   $('completeMessage').textContent=auto?'Time ended. Your saved answers have been submitted.':'Your answers have been submitted successfully.';
  }catch(e){status('saveStatus',e.message,true);$('submitButton').disabled=false;state.busy=false;}
 }
@@ -174,6 +202,11 @@ $('codeForm').addEventListener('submit',async e=>{
 $('previousButton').addEventListener('click',()=>go(state.index-1));
 $('nextButton').addEventListener('click',()=>go(state.index+1));
 $('submitButton').addEventListener('click',()=>submit(false));
+$('viewResultButton').addEventListener('click',checkResult);
+$('finishSessionButton').addEventListener('click',()=>{
+ clearSession();state.token=null;$('viewResultButton').disabled=true;$('finishSessionButton').disabled=true;
+ $('resultHost').replaceChildren();status('resultStatus','This assessment session has been cleared. You may now close the page.');
+});
 try{
  const saved=sessionStorage.getItem('abla_student_assessment_session');
  if(saved&&/^[0-9a-f]{64}$/i.test(saved)){state.token=saved;loadTest().catch(()=>{clearSession();show('entry')})}
