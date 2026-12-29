@@ -10,6 +10,7 @@ const migration = readFileSync(new URL('../supabase/migrations/20261229100000_cr
 const pupilMigration = readFileSync(new URL('../supabase/migrations/20261229110000_student_online_assessment_attempts.sql', import.meta.url), 'utf8');
 const markingMigration = readFileSync(new URL('../supabase/migrations/20261229120000_assessment_marking_and_result_release.sql', import.meta.url), 'utf8');
 const pupilEdge = readFileSync(new URL('../supabase/functions/student-assessment/index.ts', import.meta.url), 'utf8');
+const assessmentSecurity = readFileSync(new URL('../supabase/functions/_shared/assessment-security.ts', import.meta.url), 'utf8');
 
 test('assessment centre inline JavaScript parses', () => {
   const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
@@ -137,7 +138,8 @@ test('teacher marking and result release are audited and permission-gated', () =
 
 test('pupil access codes have 64-bit random entropy and bounded redemption attempts', () => {
   assert.ok(pupilEdge.includes('randomHex(8).toUpperCase()'));
-  assert.ok(pupilEdge.includes('/^[0-9A-F]{16}$/'));
+  assert.ok(assessmentSecurity.includes('/^[0-9A-F]{16}$/'));
+  assert.ok(pupilEdge.includes('normalizeAssessmentAccessCode'));
   assert.ok(pupilEdge.includes('request_count') && pupilEdge.includes('>= 12'));
   assert.ok(pupilHtml.includes('maxlength="20"'));
 });
