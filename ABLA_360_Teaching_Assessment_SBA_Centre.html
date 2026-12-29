@@ -175,19 +175,27 @@ async function savePack(){
  if(!state.currentPack||$('savePack').disabled)return;
  const p=state.currentPack,cs=state.classSubjects.find(x=>x.id===$('packSubject').value);
  const button=$('savePack');button.disabled=true;button.textContent='Saving draft…';
- const head=await db.from('assessment_packs').insert({academic_term_id:state.term.id,class_subject_id:cs.id,assessment_type:p.assessmentType,title:p.title.trim(),instructions:p.instructions||null,assessment_date:p.assessmentDate||null,duration_minutes:p.durationMinutes||null,status:'draft',source_type:'chatgpt_import',created_by:state.user.id}).select().single();
- if(head.error){say('importStatus','Could not save assessment draft: '+head.error.message,true);button.textContent='Save assessment draft';checkPackLinks();return}
- let partial=false;
- for(let i=0;i<p.questions.length;i++){
-  const q=p.questions[i];
-  const inserted=await db.from('assessment_questions').insert({assessment_id:head.data.id,question_number:q.number||i+1,question_type:q.type,question_text:q.question,options:q.options||[],correct_answer:q.correctAnswer===undefined?null:q.correctAnswer,marks:q.marks,marking_guide:q.markingGuide||null,image_storage_path:q.imageStoragePath||null,sort_order:i}).select().single();
-  if(inserted.error){partial=true;say('importStatus','Assessment draft '+head.data.id+' was created, but question '+(i+1)+' failed: '+inserted.error.message+'. Keep this draft for recovery; do not create a duplicate.',true);break}
-  const selected=[...document.querySelectorAll('[data-link-question="'+i+'"]:checked')].map(x=>x.value);
-  const links=selected.map(id=>({assessment_question_id:inserted.data.id,lesson_delivery_id:id}));
-  if(links.length){const linked=await db.from('assessment_question_lessons').insert(links);if(linked.error){partial=true;say('importStatus','Assessment draft '+head.data.id+' saved, but lesson links for question '+(i+1)+' failed: '+linked.error.message+'. Keep this draft for recovery.',true);break}}
- }
+ const payload={
+  academic_term_id:state.term.id,
+  class_subject_id:cs.id,
+  assessment_type:p.assessmentType,
+  title:p.title.trim(),
+  instructions:p.instructions||'',
+  assessment_date:p.assessmentDate||'',
+  duration_minutes:p.durationMinutes||'',
+  questions:p.questions.map((q,i)=>({
+   number:q.number||i+1,type:q.type,question:q.question,options:q.options||[],
+   correct_answer:q.correctAnswer===undefined?null:q.correctAnswer,
+   marks:q.marks,marking_guide:q.markingGuide||'',
+   image_storage_path:q.imageStoragePath||'',sort_order:i,
+   lesson_delivery_ids:[...document.querySelectorAll('[data-link-question="'+i+'"]:checked')].map(x=>x.value)
+  }))
+ };
+ const result=await db.rpc('create_assessment_pack_from_chatgpt',{p_payload:payload});
  button.textContent='Save assessment draft';
- if(!partial){say('importStatus','Assessment draft saved successfully. It is not approved, published or open to pupils. Reference: '+head.data.id);$('chatgptPack').value='';clearPreview();await loadPacks()}
+ if(result.error){say('importStatus','The assessment was not saved. '+result.error.message,true);checkPackLinks();return}
+ say('importStatus','Assessment draft saved successfully. All questions and taught-lesson links were saved together. It is not approved, published or open to pupils. Reference: '+result.data);
+ $('chatgptPack').value='';clearPreview();await loadPacks();
 }
 async function loadPacks(){
  const r=await db.from('assessment_packs').select('id,title,assessment_type,status,created_at,class_subject_id').eq('academic_term_id',state.term.id).order('created_at',{ascending:false});
