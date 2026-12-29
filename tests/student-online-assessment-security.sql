@@ -43,7 +43,8 @@ begin
   foreach f in array array[
     'claim_student_assessment_attempt(text,text,uuid[])',
     'record_student_assessment_mark(uuid,uuid,numeric,text,uuid)',
-    'release_student_assessment_result(uuid,uuid)'
+    'release_student_assessment_result(uuid,uuid)',
+    'create_paper_assessment_attempt(uuid,uuid,jsonb,uuid)'
   ] loop
     if not has_function_privilege('service_role','public.'||f,'execute') then
       raise exception 'Service role cannot execute required Edge RPC: %',f;
