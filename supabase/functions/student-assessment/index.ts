@@ -46,9 +46,9 @@ Deno.serve(async (req: Request) => {
   const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !anon || !service) return respond(req, 503, { error: "Assessment service is not configured." });
   const headers = { apikey: service, Authorization: "Bearer " + service, "Content-Type": "application/json" };
-  const db = async (path: string, method = "GET", body?: unknown, prefer?: string) => {
+  const db = async (path: string, method = "GET", body?: unknown, prefer?: string, range?: string) => {
     const response = await fetch(url + "/rest/v1/" + path, {
-      method, headers: { ...headers, ...(prefer ? { Prefer: prefer } : {}) },
+      method, headers: { ...headers, ...(prefer ? { Prefer: prefer } : {}), ...(range ? { Range: range } : {}) },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
     const raw = await response.text();
@@ -59,6 +59,18 @@ Deno.serve(async (req: Request) => {
       throw new Error("The assessment service could not complete the request.");
     }
     return data;
+  };
+  // PostgREST applies a server row cap even when a larger limit is requested.
+  // Fetch every page so parent results and class positions are never silently
+  // calculated from only the first 5,000/10,000 records.
+  const dbAll = async (path: string, pageSize = 1000) => {
+    const rows: any[] = [];
+    for (let offset = 0; ; offset += pageSize) {
+      const page = await db(path, "GET", undefined, undefined, `${offset}-${offset + pageSize - 1}`);
+      if (!Array.isArray(page)) throw new Error("The assessment service returned an invalid paged result.");
+      rows.push(...page);
+      if (page.length < pageSize) return rows;
+    }
   };
   const now = new Date();
   try {
@@ -85,11 +97,11 @@ Deno.serve(async (req: Request) => {
       const childIds = [...new Set(children.map((child: any) => String(child.student_id)))];
       if (!childIds.length) return respond(req, 200, { results: [] });
       const childFilter = "(" + childIds.map(eq).join(",") + ")";
-      const selectedResults = await db("academic_subject_results?select=id,academic_term_id,student_id,class_subject_id,task_1_class_test,task_2_individual_test,task_3_group_work,task_4_project_work,exam_raw_mark,subject_remark_override,teacher_comment,published_at&student_id=in." + childFilter + "&status=eq.published&published_at=not.is.null&limit=5000");
+      const selectedResults = await dbAll("academic_subject_results?select=id,academic_term_id,student_id,class_subject_id,task_1_class_test,task_2_individual_test,task_3_group_work,task_4_project_work,exam_raw_mark,subject_remark_override,teacher_comment,published_at&student_id=in." + childFilter + "&status=eq.published&published_at=not.is.null");
       if (!selectedResults?.length) return respond(req, 200, { results: [] });
       const classSubjectIds: string[] = [...new Set<string>(selectedResults.map((row: any) => String(row.class_subject_id)).filter((id: string) => /^[0-9a-f-]{36}$/i.test(id)))];
       const classSubjectFilter = "(" + classSubjectIds.map(eq).join(",") + ")";
-      const allPublished = await db("academic_subject_results?select=id,academic_term_id,student_id,class_subject_id,task_1_class_test,task_2_individual_test,task_3_group_work,task_4_project_work,exam_raw_mark&class_subject_id=in." + classSubjectFilter + "&status=eq.published&published_at=not.is.null&limit=10000");
+      const allPublished = await dbAll("academic_subject_results?select=id,academic_term_id,student_id,class_subject_id,task_1_class_test,task_2_individual_test,task_3_group_work,task_4_project_work,exam_raw_mark&class_subject_id=in." + classSubjectFilter + "&status=eq.published&published_at=not.is.null");
       const [classSubjects, terms] = await Promise.all([
         db("class_subjects?select=id,class_id,subject_id&id=in." + classSubjectFilter),
         db("academic_terms?select=id,academic_year,term_name,start_date&id=in.(" + [...new Set<string>(selectedResults.map((row: any) => String(row.academic_term_id)))].map(eq).join(",") + ")"),
