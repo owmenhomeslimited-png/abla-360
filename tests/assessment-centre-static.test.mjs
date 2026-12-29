@@ -5,6 +5,7 @@ import vm from 'node:vm';
 
 const html = readFileSync(new URL('../ABLA_360_Teaching_Assessment_SBA_Centre.html', import.meta.url), 'utf8');
 const pupilHtml = readFileSync(new URL('../ABLA_360_Pupil_Assessment_Portal.html', import.meta.url), 'utf8');
+const parentHtml = readFileSync(new URL('../ABLA_360_Parent_Portal.html', import.meta.url), 'utf8');
 const migration = readFileSync(new URL('../supabase/migrations/20261229100000_create_teaching_assessment_sba_foundation.sql', import.meta.url), 'utf8');
 const pupilMigration = readFileSync(new URL('../supabase/migrations/20261229110000_student_online_assessment_attempts.sql', import.meta.url), 'utf8');
 const markingMigration = readFileSync(new URL('../supabase/migrations/20261229120000_assessment_marking_and_result_release.sql', import.meta.url), 'utf8');
@@ -211,4 +212,32 @@ test('SBA draft transfer is leadership-only, insert-only and skips incomplete or
   assert.ok(!transfer.includes('.update('));
   assert.ok(transfer.includes("status:'draft'"));
   assert.ok(transfer.includes('Existing records will never be updated.'));
+});
+
+
+test('verified Parent Portal shows only leadership-published academic results', () => {
+  const start=pupilEdge.indexOf('if (mode === "parent_results")');
+  const end=pupilEdge.indexOf('if (mode === "issue_codes")',start);
+  assert.ok(start>=0&&end>start);
+  const handler=pupilEdge.slice(start,end);
+  assert.ok(handler.includes('/rest/v1/rpc/parent_portal_my_children'));
+  assert.ok(handler.includes('Authorization: auth'));
+  assert.ok(handler.includes('status=eq.published'));
+  assert.ok(handler.includes('published_at=not.is.null'));
+  assert.ok(handler.includes('isTestLabel(child.admission_number)'));
+  assert.ok(parentHtml.includes('id="parentResultsPanel"'));
+  assert.ok(parentHtml.includes("mode:'parent_results'"));
+  assert.ok(parentHtml.includes('Only results approved and published'));
+  assert.ok(parentHtml.includes('parent_portal_my_children'));
+});
+
+test('Parent Portal academic results script parses and uses the signed-in session', () => {
+  const scripts=[...parentHtml.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)]
+    .map(match=>match[1]).filter(source=>source.trim());
+  assert.ok(scripts.length>0);
+  scripts.forEach((source,index)=>assert.doesNotThrow(
+    ()=>new vm.Script(source,{filename:'parent-portal-'+index+'.js'})
+  ));
+  assert.ok(parentHtml.includes("db.auth.getSession()"));
+  assert.ok(parentHtml.includes("Authorization:'Bearer '+data.session.access_token"));
 });
