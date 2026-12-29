@@ -7,6 +7,7 @@ const html = readFileSync(new URL('../ABLA_360_Teaching_Assessment_SBA_Centre.ht
 const pupilHtml = readFileSync(new URL('../ABLA_360_Pupil_Assessment_Portal.html', import.meta.url), 'utf8');
 const migration = readFileSync(new URL('../supabase/migrations/20261229100000_create_teaching_assessment_sba_foundation.sql', import.meta.url), 'utf8');
 const pupilMigration = readFileSync(new URL('../supabase/migrations/20261229110000_student_online_assessment_attempts.sql', import.meta.url), 'utf8');
+const markingMigration = readFileSync(new URL('../supabase/migrations/20261229120000_assessment_marking_and_result_release.sql', import.meta.url), 'utf8');
 const pupilEdge = readFileSync(new URL('../supabase/functions/student-assessment/index.ts', import.meta.url), 'utf8');
 
 test('assessment centre inline JavaScript parses', () => {
@@ -113,4 +114,20 @@ test('SBA task and examination maximums match ABLA grading structure', () => {
   for (const task of ['class_test:15','individual_test:15','group_work:15','project_work:15']) {
     assert.ok(html.includes(task), 'missing SBA task cap ' + task);
   }
+});
+
+
+test('teacher marking and result release are audited and permission-gated', () => {
+  assert.ok(markingMigration.includes('assessment_marking_events'));
+  assert.ok(markingMigration.includes('assessment_result_release_events'));
+  assert.ok(markingMigration.includes('record_student_assessment_mark'));
+  assert.ok(markingMigration.includes('release_student_assessment_result'));
+  assert.ok(markingMigration.includes("v_attempt.marking_status='released'"));
+  assert.ok(markingMigration.includes("grant execute on function public.record_student_assessment_mark"));
+  assert.ok(markingMigration.includes("grant execute on function public.release_student_assessment_result"));
+  assert.ok(pupilEdge.includes('mode === "mark_answer"'));
+  assert.ok(pupilEdge.includes('mode === "release_result"'));
+  assert.ok(html.includes('function markAssessment'));
+  assert.ok(html.includes('data-save-mark'));
+  assert.ok(html.includes('data-release-result'));
 });
