@@ -46,3 +46,12 @@ test('database migration rejects missing taught-lesson links and protects linked
   assert.ok(migration.includes('revoke all on function public.create_assessment_pack_from_chatgpt(jsonb) from public, anon'));
   assert.ok(migration.includes('revoke all on function abla_private.guard_assessment_lesson_delivery() from public, anon, authenticated'));
 });
+
+
+test('assessment migration has balanced PL/pgSQL dollar-quote delimiters', () => {
+  const delimiters = migration.match(/\$\$/g) || [];
+  assert.equal(delimiters.length % 2, 0, 'expected paired $$ function-body delimiters');
+  assert.ok(delimiters.length >= 2, 'expected at least one function body');
+  assert.ok(migration.includes('abla_private.guard_assessment_lesson_delivery()'));
+  assert.ok(migration.includes('create trigger lesson_delivery_assessment_coverage_guard'));
+});
