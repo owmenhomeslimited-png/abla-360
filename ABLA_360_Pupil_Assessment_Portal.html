@@ -28,7 +28,7 @@
 <section id="instructions" class="panel hidden">
 <h1 id="assessmentTitle">Assessment</h1>
 <p id="pupilGreeting">Your assessment is ready.</p>
-<div class="meta"><span class="chip" id="questionCount">Questions</span><span class="chip" id="durationLabel">Timed assessment</span><span class="chip">Answers save automatically</span></div>
+<div class="meta"><span class="chip" id="questionCount">Questions</span><span class="chip" id="durationLabel">Timed assessment</span><span class="chip">Answers save automatically</span><span class="chip timer" id="instructionCountdown">--:--</span></div>
 <div class="notice">Read each question carefully. You may move between questions. Your answers are saved as you work. When you submit, you cannot change them. Your teacher will review and release your result.</div>
 <div class="actions"><button class="btn" id="beginButton">Begin assessment</button></div>
 </section>
@@ -130,7 +130,7 @@ function startTimer(){
  const tick=()=>{
   const left=Math.max(0,new Date(state.expiresAt).getTime()-Date.now());
   const mins=Math.floor(left/60000),secs=Math.floor(left%60000/1000);
-  $('countdown').textContent=String(mins).padStart(2,'0')+':'+String(secs).padStart(2,'0');
+  const label=String(mins).padStart(2,'0')+':'+String(secs).padStart(2,'0');$('countdown').textContent=label;if($('instructionCountdown'))$('instructionCountdown').textContent=label+' remaining';
   if(left<=0){clearInterval(state.timer);submit(true)}
  };
  tick();state.timer=setInterval(tick,1000);
@@ -164,7 +164,7 @@ $('codeForm').addEventListener('submit',async e=>{
   const data=await api('redeem_code',{access_code:$('accessCode').value});
   state.token=data.session_token;state.attempt=data.attempt_id;state.assessmentTitle=data.assessment;state.expiresAt=data.expires_at;saveSession();
   hide('entry');show('instructions');$('assessmentTitle').textContent=data.assessment;
-  $('pupilGreeting').textContent='Welcome, '+data.pupil+'. Your assessment is ready.';
+  $('pupilGreeting').textContent='Your assessment is ready. The timer starts now.';startTimer();
   $('durationLabel').textContent='Timed assessment';$('questionCount').textContent='Starting shortly';
   $('beginButton').onclick=()=>loadTest().catch(err=>{status('entryStatus',err.message,true);hide('instructions');show('entry')});
  }catch(err){status('entryStatus',err.message,true)}
