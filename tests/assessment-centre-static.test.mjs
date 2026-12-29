@@ -404,3 +404,20 @@ test('pupil rate limits protect shared networks and individual access codes sepa
   assert.ok(pupilEdge.includes('maximum: 12'));
   assert.ok(pupilEdge.includes('agent + "|" + scope'));
 });
+
+test('transactional functional rehearsal covers paper and online attempt lifecycles without retaining fixtures', () => {
+  const functional = readFileSync(new URL('./assessment-functional-rehearsal.sql', import.meta.url), 'utf8');
+  for (const evidence of [
+    'create_paper_assessment_attempt',
+    'record_student_assessment_mark',
+    'release_student_assessment_result',
+    'assessment_marking_events',
+    'assessment_result_release_events',
+    'claim_student_assessment_attempt',
+    'Paper and online attempts were allowed for the same pupil',
+    'A consumed online access code was accepted twice',
+    'rollback;'
+  ]) assert.ok(functional.toLowerCase().includes(evidence.toLowerCase()), 'functional rehearsal is missing: ' + evidence);
+  assert.ok(functional.includes('begin;'));
+  assert.ok(functional.includes('set_config(\'request.jwt.claims\',\'{"role":"service_role"}\',true)'));
+});
