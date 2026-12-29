@@ -140,7 +140,7 @@ function validatePack(raw){
  const numbers=qs.map(q=>q.number);
  if(new Set(numbers).size!==numbers.length)throw new Error('Question numbers must be unique.');
  const total=qs.reduce((n,q)=>n+q.marks,0);
- const taskMax={class_test:15,individual_test:15,group_work:15,project_work:15,examination:100}[p.assessmentType];
+ const taskMax={class_test:15,individual_test:15,group_work:15,project_work:15,examination:50}[p.assessmentType];
  if(total>taskMax)throw new Error('The total marks for '+typeLabels[p.assessmentType]+' cannot exceed '+taskMax+'. The current total is '+total+'.');
  if(p.assessmentDate&&(p.assessmentDate<state.term.start_date||p.assessmentDate>state.term.end_date))throw new Error('Assessment date must fall within the active term.');
  if(p.durationMinutes!==undefined&&(!Number.isInteger(Number(p.durationMinutes))||Number(p.durationMinutes)<1||Number(p.durationMinutes)>300))throw new Error('durationMinutes must be a whole number from 1 to 300.');
