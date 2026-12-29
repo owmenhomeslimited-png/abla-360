@@ -8,6 +8,7 @@ on:
       - 'supabase/migrations/20261229110000_student_online_assessment_attempts.sql'
       - 'supabase/migrations/20261229120000_assessment_marking_and_result_release.sql'
       - 'supabase/migrations/20261229130000_atomic_assessment_rate_limits.sql'
+      - 'supabase/migrations/20261229140000_paper_assessment_attempts.sql'
       - 'tests/assessment-migration-boundary.sql'
       - 'tests/student-online-assessment-security.sql'
       - 'tests/teaching-assessment-sba-foundation.sql'
@@ -105,7 +106,8 @@ jobs:
             20261229100000_create_teaching_assessment_sba_foundation.sql \
             20261229110000_student_online_assessment_attempts.sql \
             20261229120000_assessment_marking_and_result_release.sql \
-            20261229130000_atomic_assessment_rate_limits.sql; do
+            20261229130000_atomic_assessment_rate_limits.sql \\
+            20261229140000_paper_assessment_attempts.sql; do
             if ! psql "$db_url" --single-transaction --set ON_ERROR_STOP=1 \
               --file "$GITHUB_WORKSPACE/supabase/migrations/$migration" \
               >/dev/null 2>"$work/migration.err"; then
@@ -145,7 +147,7 @@ jobs:
             echo "## Assessment migrations isolated rehearsal"
             echo "- Encrypted backup checksum and decryption: **PASS**"
             echo "- Disposable local Supabase restore: **PASS**"
-            echo "- All four forward-only assessment migrations: **PASS**"
+            echo "- All five forward-only assessment migrations: **PASS**"
             echo "- RLS, table grants, RPC grants, fixed search paths and trigger checks: **PASS**"
             echo "- Teaching and pupil online-assessment security catalog assertions: **PASS**"
             echo "- Production database connection or changes: **NONE**"
