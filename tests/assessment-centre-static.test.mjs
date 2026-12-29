@@ -328,3 +328,9 @@ test('online assessment migration validates every stored SHA-256 hash', () => {
     );
   }
 });
+
+
+test('pupil access codes are not issued for empty or unsupported image-based assessments', () => {
+  assert.ok(pupilEdge.includes('Add questions to this assessment before issuing pupil access codes.'));
+  assert.ok(pupilEdge.includes('This assessment contains image questions. Use the printable paper assessment instead; no pupil access codes were issued.'));
+});
