@@ -200,7 +200,7 @@ async function savePack(){
  $('chatgptPack').value='';clearPreview();await loadPacks();
 }
 async function loadPacks(){
- const r=await db.from('assessment_packs').select('id,title,assessment_type,status,created_at,class_subject_id,created_by').eq('academic_term_id',state.term.id).order('created_at',{ascending:false});
+ const r=await db.from('assessment_packs').select('id,title,assessment_type,status,created_at,class_subject_id,created_by,opens_at,closes_at,duration_minutes,max_attempts,randomize_questions').eq('academic_term_id',state.term.id).order('created_at',{ascending:false});
  if(r.error){$('assessmentList').textContent='Could not load assessment packs: '+r.error.message;return}state.packs=r.data||[];renderPacks();
 }
 function renderPacks(){
