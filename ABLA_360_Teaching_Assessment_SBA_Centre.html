@@ -124,12 +124,12 @@ async function loadQuestionLibrary(){
  if(!classSubjectId){say('libraryStatus','Select a class and subject.',true);return}
  $('questionLibraryList').innerHTML='';say('libraryStatus','Loading approved questions…');
  const {data,error}=await db.from('assessment_packs')
-  .select('id,title,assessment_type,status,assessment_date,assessment_questions(id,question_number,question_type,question_text,options,marks,marking_guide)')
+  .select('id,title,assessment_type,status,assessment_date,assessment_questions(id,question_number,question_type,question_text,options,correct_answer,marks,marking_guide)')
   .eq('class_subject_id',classSubjectId).eq('academic_term_id',state.term.id)
   .in('status',['approved','scheduled','open','closed','completed','released','archived'])
   .order('created_at',{ascending:false}).limit(40);
  if(error){say('libraryStatus','Could not load approved questions: '+error.message,true);return}
- const items=(data||[]).flatMap(pack=>(pack.assessment_questions||[]).map(q=>({...q,sourceTitle:pack.title,sourceType:pack.assessment_type})));
+ const items=(data||[]).flatMap(pack=>(pack.assessment_questions||[]).filter(q=>q.question_type!=='image_based').map(q=>({...q,sourceTitle:pack.title,sourceType:pack.assessment_type})));
  if(!items.length){say('libraryStatus','No approved questions found for this class and subject in the current term.');return}
  state.libraryQuestions=new Map(items.map(q=>[q.id,q]));
  $('questionLibraryList').innerHTML=items.map(q=>'<article class="question-card"><h3>'+esc(q.question_text)+'</h3><div class="lesson-meta">'+esc(q.sourceTitle)+' · '+esc(typeLabels[q.sourceType]||q.sourceType)+' · Question '+esc(q.question_number)+' · '+esc(q.marks)+' mark(s)</div>'+(q.options?.length?'<div class="lesson-meta">Options: '+esc(q.options.map(o=>typeof o==='string'?o:JSON.stringify(o)).join(' | '))+'</div>':'')+(q.marking_guide?'<div class="lesson-meta">Marking guide: '+esc(q.marking_guide)+'</div>':'')+'<div class="actions"><button class="btn secondary" type="button" data-reuse-question="'+esc(q.id)+'">Add to import draft</button></div></article>').join('');
@@ -141,7 +141,7 @@ function reuseLibraryQuestion(id){
  try{pack=JSON.parse($('chatgptPack').value||'{}')}catch(e){say('libraryStatus','The import JSON has a syntax error. Correct it before reusing a question.',true);return}
  if(!Array.isArray(pack.questions))pack.questions=[];
  const nextNumber=pack.questions.reduce((m,x)=>Math.max(m,Number(x.number)||0),0)+1;
- pack.questions.push({number:nextNumber,type:q.question_type,question:q.question_text,options:q.options||[],correctAnswer:null,marks:Number(q.marks),markingGuide:q.marking_guide||'',lessonTopics:[]});
+ pack.questions.push({number:nextNumber,type:q.question_type,question:q.question_text,options:q.options||[],correctAnswer:q.correct_answer??null,marks:Number(q.marks),markingGuide:q.marking_guide||'',lessonTopics:[]});
  $('chatgptPack').value=JSON.stringify(pack,null,2);
  setTab('import');
  say('importStatus','Question copied into the import draft. Add exact taught lesson topic(s), verify the answer and marking guide, then preview and link current lesson delivery records.');
