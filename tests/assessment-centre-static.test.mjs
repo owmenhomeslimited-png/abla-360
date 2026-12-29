@@ -6,7 +6,7 @@ import vm from 'node:vm';
 const html = readFileSync(new URL('../ABLA_360_Teaching_Assessment_SBA_Centre.html', import.meta.url), 'utf8');
 
 test('assessment centre inline JavaScript parses', () => {
-  const scripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)]
+  const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
     .map(match => match[1]).filter(source => source.trim());
   assert.ok(scripts.length > 0, 'expected inline application script');
   scripts.forEach((source, index) => assert.doesNotThrow(
@@ -28,7 +28,7 @@ test('ChatGPT import validates and links each question to taught lessons', () =>
   assert.ok(html.includes('data-link-question'));
   assert.ok(html.includes('create_assessment_pack_from_chatgpt'));
   assert.ok(html.includes('cannot exceed'));
-  assert.equal((html.match(/\$\\('previewPack'\\)\\.addEventListener/g) || []).length, 1);
+  assert.equal((html.match(/\$\('previewPack'\)\.addEventListener/g) || []).length, 1);
 });
 
 test('pupil testing is not exposed before its secure attempt workflow exists', () => {
