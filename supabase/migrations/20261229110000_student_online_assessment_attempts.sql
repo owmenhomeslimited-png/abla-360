@@ -132,3 +132,107 @@ create policy student_assessment_answers_staff_read
 
 -- Service-role access is confined to the Edge Function. No public RPC or
 -- anonymous SQL function can read answer keys or alter attempt records.
+
+-- Atomic one-time code redemption. Only the Edge Function's service-role
+-- request can invoke this SECURITY DEFINER function.
+create or replace function public.claim_student_assessment_attempt(
+  p_code_hash text,
+  p_session_token_hash text,
+  p_question_order uuid[]
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_code public.assessment_student_access_codes%rowtype;
+  v_pack record;
+  v_student record;
+  v_attempt_number integer;
+  v_attempt_id uuid;
+  v_expires_at timestamptz;
+  v_valid_questions integer;
+begin
+  if coalesce(auth.jwt()->>'role','') <> 'service_role' then
+    raise exception 'Service access required';
+  end if;
+  if p_code_hash is null or p_session_token_hash is null
+     or coalesce(array_length(p_question_order,1),0) < 1 then
+    raise exception 'Invalid assessment claim';
+  end if;
+
+  select * into v_code
+  from public.assessment_student_access_codes
+  where code_hash=p_code_hash
+    and revoked_at is null
+    and used_at is null
+    and expires_at > now()
+  for update;
+  if not found then raise exception 'Access code is invalid or expired'; end if;
+
+  select p.id,p.title,p.status,p.duration_minutes,p.opens_at,p.closes_at,
+         p.max_attempts,p.class_subject_id,cs.class_id
+  into v_pack
+  from public.assessment_packs p
+  join public.class_subjects cs on cs.id=p.class_subject_id
+  where p.id=v_code.assessment_id;
+  if not found or v_pack.status not in ('scheduled','open')
+     or v_pack.opens_at is null or v_pack.closes_at is null
+     or now() < v_pack.opens_at or now() >= v_pack.closes_at then
+    raise exception 'Assessment is not currently open';
+  end if;
+
+  select id,full_name,academic_class_id,enrolment_status
+  into v_student
+  from public.students
+  where id=v_code.student_id;
+  if not found or v_student.enrolment_status <> 'Active'
+     or v_student.academic_class_id is distinct from v_pack.class_id then
+    raise exception 'Pupil is not eligible for this assessment';
+  end if;
+
+  select count(*) into v_attempt_number
+  from public.student_assessment_attempts
+  where assessment_id=v_pack.id and student_id=v_student.id;
+  v_attempt_number := v_attempt_number + 1;
+  if v_attempt_number > v_pack.max_attempts then
+    raise exception 'Permitted assessment attempts have been used';
+  end if;
+
+  select count(distinct qid) into v_valid_questions
+  from unnest(p_question_order) qid
+  join public.assessment_questions q on q.id=qid and q.assessment_id=v_pack.id;
+  if v_valid_questions <> array_length(p_question_order,1) then
+    raise exception 'Question order is invalid';
+  end if;
+
+  v_expires_at := least(
+    now() + make_interval(mins => greatest(1,least(300,coalesce(v_pack.duration_minutes,60)))),
+    v_pack.closes_at
+  );
+  insert into public.student_assessment_attempts(
+    assessment_id,student_id,access_code_id,session_token_hash,
+    attempt_number,expires_at,question_order,total_marks
+  ) values (
+    v_pack.id,v_student.id,v_code.id,p_session_token_hash,
+    v_attempt_number,v_expires_at,to_jsonb(p_question_order),0
+  ) returning id into v_attempt_id;
+
+  update public.assessment_student_access_codes
+  set used_at=now()
+  where id=v_code.id;
+
+  return jsonb_build_object(
+    'attempt_id',v_attempt_id,
+    'assessment_id',v_pack.id,
+    'student_id',v_student.id,
+    'pupil_first_name',split_part(v_student.full_name,' ',1),
+    'assessment_title',v_pack.title,
+    'expires_at',v_expires_at
+  );
+end;
+$$;
+
+revoke all on function public.claim_student_assessment_attempt(text,text,uuid[]) from public, anon, authenticated;
+grant execute on function public.claim_student_assessment_attempt(text,text,uuid[]) to service_role;
