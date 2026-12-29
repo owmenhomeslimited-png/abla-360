@@ -77,6 +77,18 @@ test('pupil assessment data is protected behind the Edge Function', () => {
   assert.ok(pupilMigration.includes('for update;'), 'student row must be locked while enforcing attempt limits');
 });
 
+test('one-time pupil codes explain and enforce permitted retakes', () => {
+  assert.ok(html.includes('Each access code is valid for one pupil and one attempt.'));
+  assert.ok(html.includes('a teacher must issue a fresh code for each retake'));
+  assert.ok(html.includes('Used codes remain recorded and cannot be reused'));
+  assert.ok(pupilEdge.includes('used_at=is.null'));
+  assert.ok(pupilEdge.includes("set revoked_at") || pupilEdge.includes('revoked_at'));
+  assert.ok(pupilEdge.includes('&used_at=is.null&revoked_at=is.null'));
+  assert.ok(pupilMigration.includes('set used_at=now()'));
+  assert.ok(pupilMigration.includes('v_attempt_number > v_pack.max_attempts'));
+  assert.ok(pupilMigration.includes('unique (assessment_id, student_id, attempt_number)'));
+});
+
 test('pupil assessment Edge Function never sends answer keys to the pupil', () => {
   assert.ok(pupilEdge.includes('mode === "redeem_code"'));
   assert.ok(pupilEdge.includes('mode === "load_test"'));
