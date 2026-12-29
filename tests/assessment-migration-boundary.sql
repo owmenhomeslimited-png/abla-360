@@ -122,6 +122,16 @@ BEGIN
     RAISE EXCEPTION 'Paper attempt RPC must be SECURITY DEFINER with service-role-only execute';
   END IF;
 
+  v_oid := to_regprocedure('public.issue_assessment_access_codes(uuid,uuid,jsonb)');
+  IF v_oid IS NULL
+     OR NOT (SELECT prosecdef FROM pg_proc WHERE oid=v_oid)
+     OR NOT (SELECT coalesce(proconfig @> ARRAY['search_path=""'],false) FROM pg_proc WHERE oid=v_oid)
+     OR has_function_privilege('anon',v_oid,'EXECUTE')
+     OR has_function_privilege('authenticated',v_oid,'EXECUTE')
+     OR NOT has_function_privilege('service_role',v_oid,'EXECUTE') THEN
+    RAISE EXCEPTION 'Atomic access-code issuance RPC must be SECURITY DEFINER with service-role-only execute';
+  END IF;
+
   IF NOT EXISTS (
     SELECT 1 FROM pg_trigger
     WHERE tgname='student_assessment_delivery_mode_guard'
