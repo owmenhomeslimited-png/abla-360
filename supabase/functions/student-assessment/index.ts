@@ -196,7 +196,7 @@ Deno.serve(async (req: Request) => {
       return respond(req, 200, {
         session_token: sessionToken,
         attempt_id: claim.attempt_id,
-        pupil: claim.pupil_first_name || "Pupil",
+        pupil: "Pupil",
         assessment: claim.assessment_title || pack.title,
         expires_at: claim.expires_at,
       });
