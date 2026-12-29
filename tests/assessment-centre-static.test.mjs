@@ -93,7 +93,7 @@ test('pupil assessment portal JavaScript parses and supports session recovery', 
     () => new vm.Script(source, { filename: 'pupil-assessment-' + index + '.js' })
   ));
   assert.ok(pupilHtml.includes('sessionStorage'));
-  assert.ok(pupilHtml.includes('answers save automatically'));
+  assert.ok(pupilHtml.toLowerCase().includes('answers save automatically'));
   assert.ok(pupilHtml.includes('Your teacher will review and release your result'));
 });
 
