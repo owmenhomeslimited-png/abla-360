@@ -413,7 +413,7 @@ begin
     when 'individual_test' then 15
     when 'group_work' then 15
     when 'project_work' then 15
-    when 'examination' then 100
+    when 'examination' then 50
     else null
   end;
   if v_max_marks is null then
