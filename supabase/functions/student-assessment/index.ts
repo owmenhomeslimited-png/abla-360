@@ -133,6 +133,8 @@ Deno.serve(async (req: Request) => {
       }
       const questions = await db("assessment_questions?select=id&assessment_id=eq." + eq(pack.id) + "&order=sort_order.asc,question_number.asc");
       if (!questions?.length) return respond(req, 409, { error: "This assessment has no questions yet. Please contact your teacher." });
+      const questionDetails = await db("assessment_questions?select=question_type&assessment_id=eq." + eq(pack.id));
+      if ((questionDetails || []).some((q: any) => q.question_type === "image_based")) return respond(req, 409, { error: "This assessment contains image questions that are not yet enabled for online testing. Please ask your teacher for the paper version." });
       const questionOrder = pack.randomize_questions ? shuffled(questions.map((q: any) => q.id)) : questions.map((q: any) => q.id);
       const sessionToken = randomHex(32);
       const claimed = await fetch(url + "/rest/v1/rpc/claim_student_assessment_attempt", {
@@ -175,9 +177,6 @@ Deno.serve(async (req: Request) => {
       const ids = Array.isArray(attempt.question_order) ? attempt.question_order : [];
       if (!ids.length) return respond(req, 409, { error: "No questions are available for this attempt." });
       const questions = await db("assessment_questions?select=id,question_number,question_type,question_text,options,marks,sort_order&assessment_id=eq." + eq(attempt.assessment_id) + "&order=sort_order.asc,question_number.asc");
-      if ((questions || []).some((q: any) => q.question_type === "image_based")) {
-        return respond(req, 409, { error: "This assessment contains image questions that are not yet enabled for online testing. Please ask your teacher for the paper version." });
-      }
       const packs = await db("assessment_packs?select=title&id=eq." + eq(attempt.assessment_id) + "&limit=1");
       const byId = new Map((questions || []).map((q: any) => [q.id, q]));
       const ordered = ids.map((id: string) => byId.get(id)).filter(Boolean);
