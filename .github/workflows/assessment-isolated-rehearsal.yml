@@ -12,6 +12,7 @@ on:
       - 'tests/assessment-migration-boundary.sql'
       - 'tests/student-online-assessment-security.sql'
       - 'tests/teaching-assessment-sba-foundation.sql'
+      - 'tests/assessment-functional-rehearsal.sql'
       - '.github/workflows/assessment-isolated-rehearsal.yml'
 
 concurrency:
@@ -130,7 +131,8 @@ jobs:
 
           for sql_test in \
             tests/teaching-assessment-sba-foundation.sql \
-            tests/student-online-assessment-security.sql; do
+            tests/student-online-assessment-security.sql \
+            tests/assessment-functional-rehearsal.sql; do
             test_name="$(basename "$sql_test" .sql)"
             if ! psql "$db_url" --tuples-only --no-align --set ON_ERROR_STOP=1 \
               --file "$GITHUB_WORKSPACE/$sql_test" \
@@ -150,6 +152,7 @@ jobs:
             echo "- All five forward-only assessment migrations: **PASS**"
             echo "- RLS, table grants, RPC grants, fixed search paths and trigger checks: **PASS**"
             echo "- Teaching and pupil online-assessment security catalog assertions: **PASS**"
+            echo "- Transactional paper and online lifecycle integration rehearsal: **PASS**"
             echo "- Production database connection or changes: **NONE**"
             echo "- Pupil/staff/assessment records inserted or changed: **NONE**"
             echo "- Temporary plaintext and local stack: cleaned by runner"
