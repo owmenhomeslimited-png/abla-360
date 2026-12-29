@@ -437,8 +437,10 @@ begin
   for v_question in select value from jsonb_array_elements(p_payload->'questions')
   loop
     v_total_marks := v_total_marks + coalesce((v_question->>'marks')::numeric,0);
-    if jsonb_typeof(v_question->'lesson_delivery_ids') <> 'array'
-       or jsonb_array_length(v_question->'lesson_delivery_ids') = 0 then
+    -- Coalesce is essential: a missing JSON key yields SQL NULL, and
+    -- NULL OR NULL would otherwise bypass this IF condition.
+    if coalesce(jsonb_typeof(v_question->'lesson_delivery_ids'),'') <> 'array'
+       or coalesce(jsonb_array_length(v_question->'lesson_delivery_ids'),0) = 0 then
       raise exception 'Every question must reference at least one confirmed taught lesson';
     end if;
     v_question_number := v_question_number + 1;
@@ -516,23 +518,24 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $$
+as $
 begin
-  if new.delivery_status not in ('taught','partially_taught')
-     and old.delivery_status in ('taught','partially_taught')
-     and exists (
+  if exists (
        select 1
        from public.assessment_question_lessons ql
        where ql.lesson_delivery_id=old.id
+     ) and (
+       new.delivery_status not in ('taught','partially_taught')
+       or new.lesson_plan_id is distinct from old.lesson_plan_id
      ) then
-    raise exception 'This taught lesson is linked to an assessment question and cannot be changed to an untaught status';
+    raise exception 'A lesson linked to an assessment cannot be changed to an untaught status or reassigned to another lesson';
   end if;
   return new;
 end;
-$$;
+$;
 
 revoke all on function abla_private.guard_assessment_lesson_delivery() from public, anon, authenticated;
 create trigger lesson_delivery_assessment_coverage_guard
-before update of delivery_status on public.lesson_delivery_records
+before update of delivery_status, lesson_plan_id on public.lesson_delivery_records
 for each row execute function abla_private.guard_assessment_lesson_delivery();
 
