@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { corsHeaders, isAllowedOrigin } from "../_shared/cors.ts";
+import { isAssessmentCodeIssuable, isAssessmentWindowOpen, isValidAssessmentSessionToken, normalizeAssessmentAccessCode, scoreObjectiveAnswer } from "../_shared/assessment-security.ts";
 
 const encoder = new TextEncoder();
 const respond = (req: Request, status: number, body: unknown) =>
@@ -178,7 +179,7 @@ Deno.serve(async (req: Request) => {
       if (!/^[0-9a-f-]{36}$/i.test(assessmentId)) return respond(req, 400, { error: "Choose a valid assessment." });
       const packs = await db("assessment_packs?select=id,status,class_subject_id,academic_term_id,title,opens_at,closes_at&id=eq." + eq(assessmentId) + "&limit=1");
       const pack = packs?.[0];
-      if (!pack || !["scheduled", "open"].includes(pack.status) || !pack.opens_at || !pack.closes_at || new Date(pack.closes_at) <= now) {
+      if (!pack || !isAssessmentCodeIssuable(pack.status, pack.opens_at, pack.closes_at, now)) {
         return respond(req, 409, { error: "Schedule and approve the assessment before issuing pupil access codes." });
       }
       const subjects = await db("class_subjects?select=id,class_id&id=eq." + eq(pack.class_subject_id) + "&limit=1");
@@ -265,15 +266,15 @@ Deno.serve(async (req: Request) => {
     }
 
     if (mode === "redeem_code") {
-      const code = String(body?.access_code || "").replace(/\s+/g, "").toUpperCase();
-      if (!/^[0-9A-F]{16}$/.test(code)) return respond(req, 401, { error: "The access code is invalid or has expired." });
+      const code = normalizeAssessmentAccessCode(body?.access_code);
+      if (!code) return respond(req, 401, { error: "The access code is invalid or has expired." });
       const codeHash = await sha256(code);
       const codes = await db("assessment_student_access_codes?select=assessment_id&code_hash=eq." + eq(codeHash) + "&revoked_at=is.null&used_at=is.null&limit=1");
       const assessmentId = codes?.[0]?.assessment_id;
       if (!assessmentId) return respond(req, 401, { error: "The access code is invalid or has expired." });
       const packs = await db("assessment_packs?select=id,title,status,duration_minutes,opens_at,closes_at,randomize_questions&id=eq." + eq(assessmentId) + "&limit=1");
       const pack = packs?.[0];
-      if (!pack || !["scheduled", "open"].includes(pack.status) || !pack.opens_at || !pack.closes_at || now < new Date(pack.opens_at) || now >= new Date(pack.closes_at)) {
+      if (!pack || !isAssessmentWindowOpen(pack.status, pack.opens_at, pack.closes_at, now)) {
         return respond(req, 409, { error: "This assessment is not currently open." });
       }
       const questions = await db("assessment_questions?select=id&assessment_id=eq." + eq(pack.id) + "&order=sort_order.asc,question_number.asc");
@@ -307,7 +308,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const sessionToken = String(body?.session_token || "");
-    if (!/^[0-9a-f]{64}$/i.test(sessionToken)) return respond(req, 401, { error: "Your assessment session is invalid. Enter your access code again." });
+    if (!isValidAssessmentSessionToken(sessionToken)) return respond(req, 401, { error: "Your assessment session is invalid. Enter your access code again." });
     const tokenHash = await sha256(sessionToken);
     const attempts = await db("student_assessment_attempts?select=id,assessment_id,student_id,status,expires_at,question_order,awarded_marks,total_marks,marking_status,released_at,submitted_at&session_token_hash=eq." + eq(tokenHash) + "&limit=1");
     const attempt = attempts?.[0];
@@ -365,8 +366,7 @@ Deno.serve(async (req: Request) => {
         timedTotal += Number(question.marks) || 0;
         const answerRow = timedByQuestion.get(question.id);
         if (["multiple_choice", "true_false"].includes(question.question_type) && question.correct_answer !== null && question.correct_answer !== undefined) {
-          const normal = (value: unknown) => String(value ?? "").trim().toLowerCase();
-          const awarded = normal(question.correct_answer) !== "" && normal(question.correct_answer) === normal(answerRow?.answer ?? null) ? Number(question.marks) : 0;
+          const awarded = scoreObjectiveAnswer(question.correct_answer, answerRow?.answer ?? null, Number(question.marks));
           timedScore += awarded;
           if (answerRow) await db("student_assessment_answers?id=eq." + eq(answerRow.id), "PATCH", { marks_awarded: awarded }, "return=minimal");
           else await db("student_assessment_answers?on_conflict=attempt_id,question_id", "POST", { attempt_id: attempt.id, question_id: question.id, answer: null, marks_awarded: 0 }, "resolution=merge-duplicates,return=minimal");
@@ -420,10 +420,7 @@ Deno.serve(async (req: Request) => {
         totalMarks += Number(question.marks) || 0;
         const answerRow = answerByQuestion.get(question.id);
         if (["multiple_choice", "true_false"].includes(question.question_type) && question.correct_answer !== null && question.correct_answer !== undefined) {
-          const normal = (value: unknown) => String(value ?? "").trim().toLowerCase();
-          const correct = normal(question.correct_answer);
-          const submitted = normal(answerRow?.answer ?? null);
-          const awarded = correct !== "" && correct === submitted ? Number(question.marks) : 0;
+          const awarded = scoreObjectiveAnswer(question.correct_answer, answerRow?.answer ?? null, Number(question.marks));
           autoScore += awarded;
           if (answerRow) await db("student_assessment_answers?id=eq." + eq(answerRow.id), "PATCH", { marks_awarded: awarded }, "return=minimal");
           else await db("student_assessment_answers?on_conflict=attempt_id,question_id", "POST", { attempt_id: attempt.id, question_id: question.id, answer: null, marks_awarded: 0 }, "resolution=merge-duplicates,return=minimal");
