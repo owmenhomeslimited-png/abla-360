@@ -131,6 +131,7 @@ test('teacher marking and result release are audited and permission-gated', () =
   assert.ok(html.includes('function markAssessment'));
   assert.ok(html.includes('data-save-mark'));
   assert.ok(html.includes('data-release-result'));
+  assert.ok(html.includes("if(markValue===''){say('globalStatus','Enter a mark before saving."));
 });
 
 
