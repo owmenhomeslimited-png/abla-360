@@ -209,8 +209,30 @@ Deno.serve(async (req: Request) => {
     const attempt = attempts?.[0];
     if (!attempt || attempt.status !== "in_progress") return respond(req, 409, { error: "This assessment attempt is no longer active." });
     if (new Date(attempt.expires_at) <= now) {
-      await db("student_assessment_attempts?id=eq." + eq(attempt.id), "PATCH", { status: "auto_submitted", submitted_at: now.toISOString() }, "return=minimal");
-      if (mode === "submit_test") return respond(req, 200, { submitted: true, auto_submitted: true, message: "Time ended. Your saved answers have been submitted." });
+      const timedQuestions = await db("assessment_questions?select=id,question_type,correct_answer,marks&assessment_id=eq." + eq(attempt.assessment_id));
+      const timedAnswers = await db("student_assessment_answers?select=id,question_id,answer&attempt_id=eq." + eq(attempt.id));
+      const timedByQuestion = new Map<string, any>((timedAnswers || []).map((a: any) => [a.question_id, a] as [string, any]));
+      let timedScore = 0, timedTotal = 0, timedNeedsTeacher = false;
+      for (const question of timedQuestions || []) {
+        timedTotal += Number(question.marks) || 0;
+        const answerRow = timedByQuestion.get(question.id);
+        if (["multiple_choice", "true_false"].includes(question.question_type) && question.correct_answer !== null && question.correct_answer !== undefined) {
+          const normal = (value: unknown) => String(value ?? "").trim().toLowerCase();
+          const awarded = normal(question.correct_answer) !== "" && normal(question.correct_answer) === normal(answerRow?.answer ?? null) ? Number(question.marks) : 0;
+          timedScore += awarded;
+          if (answerRow) await db("student_assessment_answers?id=eq." + eq(answerRow.id), "PATCH", { marks_awarded: awarded }, "return=minimal");
+          else await db("student_assessment_answers?on_conflict=attempt_id,question_id", "POST", { attempt_id: attempt.id, question_id: question.id, answer: null, marks_awarded: 0 }, "resolution=merge-duplicates,return=minimal");
+        } else {
+          timedNeedsTeacher = true;
+          if (!answerRow) await db("student_assessment_answers?on_conflict=attempt_id,question_id", "POST", { attempt_id: attempt.id, question_id: question.id, answer: null }, "resolution=merge-duplicates,return=minimal");
+        }
+      }
+      await db("student_assessment_attempts?id=eq." + eq(attempt.id), "PATCH", {
+        status: "auto_submitted", submitted_at: now.toISOString(), auto_score: timedScore,
+        awarded_marks: timedScore, total_marks: timedTotal,
+        marking_status: timedNeedsTeacher ? "awaiting_teacher" : "marked",
+      }, "return=minimal");
+      if (mode === "submit_test" || mode === "load_test") return respond(req, 200, { submitted: true, auto_submitted: true, message: "Time ended. Your saved answers have been submitted." });
       return respond(req, 409, { error: "Time is up. Your saved answers have been submitted." });
     }
 
