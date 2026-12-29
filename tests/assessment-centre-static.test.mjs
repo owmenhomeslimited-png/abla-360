@@ -105,3 +105,12 @@ test('staff can schedule approved packs and issue pupil access codes', () => {
   assert.ok(html.includes('max_attempts'));
   assert.ok(html.includes('opens_at'));
 });
+
+
+test('SBA task and examination maximums match ABLA grading structure', () => {
+  assert.ok(html.includes('examination:50'));
+  assert.ok(sql.includes("when 'examination' then 50"));
+  for (const task of ['class_test:15','individual_test:15','group_work:15','project_work:15']) {
+    assert.ok(html.includes(task), 'missing SBA task cap ' + task);
+  }
+});
