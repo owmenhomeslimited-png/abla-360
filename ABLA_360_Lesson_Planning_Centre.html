@@ -10,7 +10,15 @@
 <main id="app" class="hidden"><div class="hero"><div><div class="eyebrow">ACADEMIC OPERATIONS</div><h1>Lesson Planning Centre</h1><div class="muted">Prepare, submit and review structured lessons connected to ABLA's curriculum and timetable.</div></div><div class="context" id="termContext">Loading term…</div></div>
 <div class="panel no-print"><div class="section-title"><div><h2>My planning workspace</h2><p id="welcome">Loading…</p></div><span class="pill" id="rolePill">STAFF</span></div><div id="accessStatus" class="status"></div></div>
 <section id="editor" class="panel"><div class="section-title"><div><h2 id="formHeading">Prepare a lesson plan</h2><p>Save drafts, then submit completed plans for review.</p></div><span class="pill" id="planState">NEW DRAFT</span></div>
-<form id="planForm"><input type="hidden" id="planId"><div class="grid">
+<form id="planForm"><input type="hidden" id="planId"><section class="panel no-print" id="chatgptImport" style="background:#f8faff;margin:14px 0">
+<div class="section-title"><div><h2>Import ChatGPT Lesson Plan</h2><p>Paste a lesson prepared with the ABLA 360 17-field template. Review the preview before filling this form.</p></div><span class="pill">NO API CREDITS REQUIRED</span></div>
+<div class="field"><label for="chatgptLessonText">Paste the complete lesson plan here</label><textarea id="chatgptLessonText" rows="10" placeholder="Paste the ChatGPT lesson plan with the 17 numbered ABLA 360 headings…"></textarea></div>
+<div class="notice">The importer recognises the 17 ABLA 360 headings. It does not change your assigned class, subject, timetable or teacher identity. Select those in the form and verify the imported content before saving.</div>
+<div class="actions"><button class="btn" type="button" id="parseChatGPTLesson">Preview imported lesson</button><button class="btn secondary" type="button" id="applyChatGPTLesson" disabled>Fill lesson fields</button></div>
+<div id="chatgptImportStatus" class="status" aria-live="polite">Nothing imported yet.</div>
+<div id="chatgptImportPreview" class="review-card hidden" aria-live="polite"></div>
+</section>
+<div class="grid">
 <div class="field"><label>Plan type</label><select id="scope"><option value="class">Individual class lesson</option><option value="combined">Combined-class lesson</option></select></div>
 <div class="field"><label>Lesson date</label><input id="lessonDate" type="date" required></div>
 <div class="field" id="classField"><label>Assigned class</label><select id="classId" required></select></div>
@@ -43,6 +51,55 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const msg=(id,text,error=false)=>{$(id).textContent=text;$(id).className='status '+(error?'error':'ok')};
 async function rows(q){const {data,error}=await q;if(error)throw error;return data||[]}
 const fields={lesson_date:'lessonDate',week_number:'weekNumber',topic:'topic',strand:'strand',sub_strand:'subStrand',content_standard:'contentStandard',learning_indicator:'indicator',learning_objectives:'objectives',core_competencies:'competencies',teaching_resources:'resources',prior_knowledge:'priorKnowledge',introduction:'introduction',teaching_learning_activities:'activities',differentiation_inclusion:'differentiation',assessment_evaluation:'assessment',conclusion_homework:'conclusion',teacher_reflection:'reflection'};
+const importFieldNames=[
+ ['lesson date','Lesson date','lessonDate'],['week number','Week number','weekNumber'],['lesson topic focus','Lesson topic / focus','topic'],['strand','Strand','strand'],['sub strand','Sub-strand','subStrand'],['content standard','Content standard','contentStandard'],['learning indicator objective reference','Learning indicator / objective reference','indicator'],['learning objectives','Learning objectives','objectives'],['core competencies','Core competencies','competencies'],['teaching and learning resources','Teaching and learning resources','resources'],['previous knowledge','Previous knowledge','priorKnowledge'],['introduction starter','Introduction / starter','introduction'],['main teaching and learning activities','Main teaching and learning activities','activities'],['differentiation and inclusion','Differentiation and inclusion','differentiation'],['assessment and evaluation','Assessment and evaluation','assessment'],['conclusion homework','Conclusion / homework','conclusion'],['teacher reflection','Teacher reflection','reflection']
+];
+let parsedChatGPTLesson=null;
+function normaliseImportHeading(value){return value.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ')}
+function parseChatGPTLessonText(source){
+ const byHeading=new Map(importFieldNames.map(([key,label,id])=>[key,id]));
+ const result={};let active=null;
+ for(const raw of source.split(/\r?\n/)){
+  let line=raw.trim();if(!line){if(active)result[active]=(result[active]||'')+'\n';continue}
+  line=line.replace(/^#{1,6}\s*/,'').replace(/^[>*-]\s*/,'').replace(/\*\*/g,'').replace(/__/g,'').replace(/\`/g,'').trim();
+  line=line.replace(/^\d{1,2}[.)]\s*/,'');
+  const colon=line.indexOf(':');let heading=colon>=0?line.slice(0,colon).trim():line;let inline=colon>=0?line.slice(colon+1).trim():'';
+  const id=byHeading.get(normaliseImportHeading(heading));
+  if(id){active=id;if(inline)result[id]=(result[id]?result[id]+'\n':'')+inline;else if(!(id in result))result[id]='';continue}
+  if(active)result[active]=(result[active]?result[active]+'\n':'')+raw.trim();
+ }
+ Object.keys(result).forEach(k=>result[k]=result[k].trim());
+ return result;
+}
+function normaliseImportedDate(value){
+ const v=String(value||'').trim();if(/^\d{4}-\d{2}-\d{2}$/.test(v))return v;
+ let m=v.match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})$/);
+ if(m){const d=Number(m[1]),mo=Number(m[2]),y=Number(m[3]);const date=new Date(Date.UTC(y,mo-1,d));return date.getUTCFullYear()===y&&date.getUTCMonth()===mo-1&&date.getUTCDate()===d?date.toISOString().slice(0,10):''}
+ const date=new Date(v);if(Number.isNaN(date.getTime()))return '';
+ return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+}
+function previewChatGPTLesson(){
+ const source=$('chatgptLessonText').value.trim();if(!source){msg('chatgptImportStatus','Paste a lesson plan before previewing.',true);return}
+ parsedChatGPTLesson=parseChatGPTLessonText(source);
+ const present=importFieldNames.filter(([,label,id])=>String(parsedChatGPTLesson[id]||'').trim());
+ if(!present.length){parsedChatGPTLesson=null;$('applyChatGPTLesson').disabled=true;$('chatgptImportPreview').classList.add('hidden');msg('chatgptImportStatus','No ABLA 360 headings were recognised. Use the official 17-field template.',true);return}
+ const missing=importFieldNames.filter(([,label,id])=>!String(parsedChatGPTLesson[id]||'').trim()).map(([,label])=>label);
+ $('chatgptImportPreview').innerHTML='<b>Import preview · '+present.length+' of 17 fields recognised</b><p>'+present.map(([,label,id])=>'<span class="pill">'+esc(label)+'</span>').join(' ')+'</p>'+(missing.length?'<p class="muted">Not supplied: '+esc(missing.join(', '))+'</p>':'<p class="ok">All 17 fields are present.</p>')+'<p class="muted">Missing fields will remain unchanged in the form. Class, subject and timetable must be selected separately.</p>';
+ $('chatgptImportPreview').classList.remove('hidden');$('applyChatGPTLesson').disabled=false;msg('chatgptImportStatus','Preview ready. Check the recognised fields, then fill the form.');
+}
+function applyChatGPTLesson(){
+ if(!parsedChatGPTLesson)return;
+ const hasExisting=Object.values(fields).some(([,id])=>false)||Object.values(fields).some(id=>$(id).value.trim());
+ if(hasExisting&&!confirm('Some lesson fields already contain information. Importing will replace only the fields found in the pasted lesson. Continue?'))return;
+ let applied=0,notes=[];
+ Object.entries(fields).forEach(([key,id])=>{if(!(id in parsedChatGPTLesson)||!parsedChatGPTLesson[id])return;let value=parsedChatGPTLesson[id];
+  if(id==='lessonDate'){const date=normaliseImportedDate(value);if(!date){notes.push('Lesson date was not recognised; please enter it manually.');return}value=date}
+  if(id==='weekNumber'){const week=Number(value.match(/\d+/)?.[0]);if(!Number.isInteger(week)||week<1||week>20){notes.push('Week number must be between 1 and 20; please check it.');return}value=String(week)}
+  $(id).value=value;applied++;
+ });
+ updateTimetableOptions();msg('chatgptImportStatus',applied+' lesson fields filled. '+(notes.length?notes.join(' '):'Review all fields, select the assigned class and subject, then save or submit.'));
+}
+
 function fill(id,items,placeholder){$(id).innerHTML=(placeholder?'<option value="">'+esc(placeholder)+'</option>':'')+items.map(x=>'<option value="'+esc(x.value)+'">'+esc(x.label)+'</option>').join('')}
 function updateSubjects(){fill('subjectId',classSubjects.filter(x=>x.class_id===$('classId').value).map(x=>({value:x.id,label:x.curriculum_subjects?.subject_name||'Subject'})),'Select subject');updateTimetableOptions()}
 function updateTimetableOptions(){const date=$('lessonDate').value,day=date?((new Date(date+'T12:00:00').getDay()+6)%7)+1:null;const options=timetableEntries.filter(e=>e.class_id===$('classId').value&&e.class_subject_id===$('subjectId').value&&(!day||e.day_of_week===day)).map(e=>({value:e.id,label:['Mon','Tue','Wed','Thu','Fri'][e.day_of_week-1]+' · '+e.lesson_starts_at.slice(0,5)+'–'+e.lesson_ends_at.slice(0,5)+' · '+(e.school_timetable_periods?.period_name||'Timetabled lesson')}));const current=$('timetableEntry').value;fill('timetableEntry',options,'No timetable link');if(options.some(o=>o.value===current))$('timetableEntry').value=current}
@@ -107,7 +164,7 @@ async function runAI(mode){
  finally{button.disabled=false}
 }
 async function review(id,decision){let feedback=null;if(decision==='returned'){feedback=prompt('Explain what the teacher should correct before resubmitting:');if(!feedback||!feedback.trim())return}const {error}=await db.rpc('review_lesson_plan',{p_lesson_plan_id:id,p_decision:decision,p_feedback:feedback});if(error){msg('accessStatus',error.message,true);return}msg('accessStatus',decision==='approved'?'Lesson plan approved.':'Lesson plan returned with feedback.');await loadPlans()}
-$('generateAI').onclick=()=>runAI('generate');$('improveAI').onclick=()=>runAI('improve');$('scope').onchange=updateScope;$('classId').onchange=updateSubjects;$('subjectId').onchange=updateTimetableOptions;$('lessonDate').onchange=updateTimetableOptions;$('saveDraft').onclick=()=>savePlan(false);$('submitPlan').onclick=()=>{if(confirm('Submit this lesson plan to school leadership for review?'))savePlan(true)};$('newPlan').onclick=()=>{setForm(null);$('classId').value=classAssignments[0]?.class_id||'';updateSubjects();$('lessonDate').value=new Date().toISOString().slice(0,10)};$('refreshPlans').onclick=()=>loadPlans().catch(e=>msg('accessStatus',e.message,true));$('printPlan').onclick=()=>window.print();
+$('parseChatGPTLesson').onclick=previewChatGPTLesson;$('applyChatGPTLesson').onclick=applyChatGPTLesson;$('generateAI').onclick=()=>runAI('generate');$('improveAI').onclick=()=>runAI('improve');$('scope').onchange=updateScope;$('classId').onchange=updateSubjects;$('subjectId').onchange=updateTimetableOptions;$('lessonDate').onchange=updateTimetableOptions;$('saveDraft').onclick=()=>savePlan(false);$('submitPlan').onclick=()=>{if(confirm('Submit this lesson plan to school leadership for review?'))savePlan(true)};$('newPlan').onclick=()=>{setForm(null);$('classId').value=classAssignments[0]?.class_id||'';updateSubjects();$('lessonDate').value=new Date().toISOString().slice(0,10)};$('refreshPlans').onclick=()=>loadPlans().catch(e=>msg('accessStatus',e.message,true));$('printPlan').onclick=()=>window.print();
 async function verify(){const {data:{session}}=await db.auth.getSession();if(!session){$('auth').classList.remove('hidden');$('app').classList.add('hidden');return}const {data:p,error}=await db.from('staff_profiles').select('id,full_name,role,is_active').eq('user_id',session.user.id).maybeSingle();if(error||!p||!p.is_active||!['proprietor','administrator','teacher'].includes(p.role)){await db.auth.signOut();$('auth').classList.remove('hidden');$('app').classList.add('hidden');$('authStatus').textContent='An active teacher or leadership profile is required.';return}profile=p;$('auth').classList.add('hidden');$('app').classList.remove('hidden');await loadBase();await loadPlans();$('newPlan').click()}
 async function start(){db=window.supabase.createClient(URL,KEY);$('loginForm').onsubmit=async e=>{e.preventDefault();$('authStatus').textContent='Signing in…';const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('authStatus').textContent=error.message;return}await verify()};await verify()}start().catch(e=>msg('accessStatus',e.message,true));
 })();
