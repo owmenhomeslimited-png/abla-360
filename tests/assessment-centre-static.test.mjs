@@ -241,3 +241,13 @@ test('Parent Portal academic results script parses and uses the signed-in sessio
   assert.ok(parentHtml.includes("db.auth.getSession()"));
   assert.ok(parentHtml.includes("'Authorization':'Bearer '+data.session.access_token"));
 });
+
+test('question library reuses approved questions only as reviewed import drafts', () => {
+  assert.ok(html.includes('data-tab="library"'));
+  assert.ok(html.includes('id="questionLibraryList"'));
+  assert.ok(html.includes(".in('status',['approved','scheduled','open','closed','completed','released','archived'])"));
+  assert.ok(html.includes("function reuseLibraryQuestion(id)"));
+  assert.ok(html.includes('lessonTopics:[]'));
+  assert.ok(html.includes('Add to import draft'));
+  assert.ok(html.includes('link current lesson delivery records'));
+});
