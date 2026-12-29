@@ -2,12 +2,13 @@ name: ABLA 360 assessment migrations isolated rehearsal
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, assessment/sba-foundation]
     paths:
       - 'supabase/migrations/20261229100000_create_teaching_assessment_sba_foundation.sql'
       - 'supabase/migrations/20261229110000_student_online_assessment_attempts.sql'
       - 'supabase/migrations/20261229120000_assessment_marking_and_result_release.sql'
       - 'supabase/migrations/20261229130000_atomic_assessment_rate_limits.sql'
+      - 'supabase/migrations/20261229140000_paper_assessment_attempts.sql'
       - 'tests/assessment-migration-boundary.sql'
       - 'tests/student-online-assessment-security.sql'
       - 'tests/teaching-assessment-sba-foundation.sql'
