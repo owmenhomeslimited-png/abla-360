@@ -84,15 +84,15 @@ Deno.serve(async (req: Request) => {
       const childFilter = "(" + childIds.map(eq).join(",") + ")";
       const selectedResults = await db("academic_subject_results?select=id,academic_term_id,student_id,class_subject_id,task_1_class_test,task_2_individual_test,task_3_group_work,task_4_project_work,exam_raw_mark,subject_remark_override,teacher_comment,published_at&student_id=in." + childFilter + "&status=eq.published&published_at=not.is.null&limit=5000");
       if (!selectedResults?.length) return respond(req, 200, { results: [] });
-      const classSubjectIds = [...new Set(selectedResults.map((row: any) => String(row.class_subject_id)).filter((id: string) => /^[0-9a-f-]{36}$/i.test(id)))];
+      const classSubjectIds: string[] = [...new Set<string>(selectedResults.map((row: any) => String(row.class_subject_id)).filter((id: string) => /^[0-9a-f-]{36}$/i.test(id)))];
       const classSubjectFilter = "(" + classSubjectIds.map(eq).join(",") + ")";
       const allPublished = await db("academic_subject_results?select=id,academic_term_id,student_id,class_subject_id,task_1_class_test,task_2_individual_test,task_3_group_work,task_4_project_work,exam_raw_mark&class_subject_id=in." + classSubjectFilter + "&status=eq.published&published_at=not.is.null&limit=10000");
       const [classSubjects, terms] = await Promise.all([
         db("class_subjects?select=id,class_id,subject_id&id=in." + classSubjectFilter),
-        db("academic_terms?select=id,academic_year,term_name,start_date&id=in.(" + [...new Set(selectedResults.map((row: any) => String(row.academic_term_id)))].map(eq).join(",") + ")"),
+        db("academic_terms?select=id,academic_year,term_name,start_date&id=in.(" + [...new Set<string>(selectedResults.map((row: any) => String(row.academic_term_id)))].map(eq).join(",") + ")"),
       ]);
-      const classIds = [...new Set((classSubjects || []).map((row: any) => String(row.class_id)))];
-      const subjectIds = [...new Set((classSubjects || []).map((row: any) => String(row.subject_id)))];
+      const classIds: string[] = [...new Set<string>((classSubjects || []).map((row: any) => String(row.class_id)))];
+      const subjectIds: string[] = [...new Set<string>((classSubjects || []).map((row: any) => String(row.subject_id)))];
       const [classes, subjects] = await Promise.all([
         db("academic_classes?select=id,class_name&id=in.(" + classIds.map(eq).join(",") + ")"),
         db("curriculum_subjects?select=id,subject_name&id=in.(" + subjectIds.map(eq).join(",") + ")"),
