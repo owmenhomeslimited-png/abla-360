@@ -69,8 +69,9 @@ begin
   from public.student_assessment_attempts
   where id=p_attempt_id
   for update;
-  if not found or v_attempt.status not in ('submitted','auto_submitted') then
-    raise exception 'Only submitted assessment attempts can be marked';
+  if not found or v_attempt.status not in ('submitted','auto_submitted')
+     or v_attempt.marking_status='released' then
+    raise exception 'Only unreleased submitted assessment attempts can be marked';
   end if;
 
   select * into v_question
