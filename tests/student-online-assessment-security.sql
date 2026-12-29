@@ -100,20 +100,15 @@ begin
     raise exception 'Lifecycle fixture requires an auth user and current active academic term';
   end if;
 
-  select cs.id,cs.class_id into v_class_subject,v_class
+  select cs.id,cs.class_id,st.id into v_class_subject,v_class,v_student
   from public.class_subjects cs
   join public.academic_terms t on t.id=v_term
+  join public.students st
+    on st.academic_class_id=cs.class_id and st.enrolment_status='Active'
   where cs.is_active and (cs.academic_year is null or cs.academic_year=t.academic_year)
-  order by cs.id limit 1;
-  if v_class_subject is null then
-    raise exception 'Lifecycle fixture requires an active class subject in the current academic year';
-  end if;
-
-  select id into v_student from public.students
-  where enrolment_status='Active' and academic_class_id=v_class
-  order by id limit 1;
-  if v_student is null then
-    raise exception 'Lifecycle fixture requires an active pupil in the selected class';
+  order by cs.id,st.id limit 1;
+  if v_class_subject is null or v_student is null then
+    raise exception 'Lifecycle fixture requires an active class subject with an active pupil in the current academic year';
   end if;
 
   insert into public.assessment_packs(
