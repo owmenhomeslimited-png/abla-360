@@ -13,6 +13,7 @@ const rateLimitMigration = readFileSync(new URL('../supabase/migrations/20261229
 const paperMigration = readFileSync(new URL('../supabase/migrations/20261229140000_paper_assessment_attempts.sql', import.meta.url), 'utf8');
 const pupilEdge = readFileSync(new URL('../supabase/functions/student-assessment/index.ts', import.meta.url), 'utf8');
 const assessmentSecurity = readFileSync(new URL('../supabase/functions/_shared/assessment-security.ts', import.meta.url), 'utf8');
+const parentResultHelper = readFileSync(new URL('../supabase/functions/_shared/parent-assessment-results.ts', import.meta.url), 'utf8');
 
 test('assessment centre inline JavaScript parses', () => {
   const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
@@ -296,11 +297,14 @@ test('guardian result response is built only from the verified linked-child resu
   assert.ok(handler.includes('const childIds = [...new Set(children.map'));
   assert.ok(handler.includes('const childFilter = "(" + childIds.map(eq).join(",") + ")"'));
   assert.ok(handler.includes('published_at&student_id=in." + childFilter'));
-  assert.ok(handler.includes('const results = (selectedResults || []).flatMap'));
-  assert.ok(handler.includes('const child = childById.get(row.student_id)'));
-  assert.ok(handler.includes('if (!child || !classSubject || !term || finalScore === undefined) return []'));
-  assert.ok(handler.includes('for (const row of allPublished || [])'));
+  assert.ok(handler.includes('const results = buildParentAssessmentResults({'));
+  assert.ok(handler.includes('published_at&class_subject_id=in.'));
   assert.ok(!handler.includes('const results = (allPublished || []).flatMap'));
+  assert.ok(parentResultHelper.includes('childById.has(String(row.student_id))'));
+  assert.ok(parentResultHelper.includes('const results = selectedResults.flatMap'));
+  assert.ok(parentResultHelper.includes('for (const row of Array.isArray(input.allPublished)'));
+  assert.ok(parentResultHelper.includes('rankById.get(String(row.id))'));
+  assert.ok(parentResultHelper.includes('row.published_at'));
   assert.ok(handler.indexOf('parent_portal_my_children') < handler.indexOf('const childIds ='));
 });
 
