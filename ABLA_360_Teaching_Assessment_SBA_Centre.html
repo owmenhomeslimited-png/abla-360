@@ -336,8 +336,10 @@ async function markAssessment(id){
  $('reviewPanel').querySelectorAll('[data-save-mark]').forEach(button=>button.addEventListener('click',async()=>{
   const [attemptId,questionId]=button.dataset.saveMark.split('|');
   const key=attemptId+'|'+questionId;
-  const mark=Number($('reviewPanel').querySelector('[data-mark-input="'+key+'"]').value);
+  const markValue=$('reviewPanel').querySelector('[data-mark-input="'+key+'"]').value.trim();
   const feedback=$('reviewPanel').querySelector('[data-feedback-input="'+key+'"]').value;
+  if(markValue===''){say('globalStatus','Enter a mark before saving. Use zero only when the answer earns no marks.',true);return}
+  const mark=Number(markValue);
   if(!Number.isFinite(mark)||mark<0){say('globalStatus','Enter a valid mark of zero or more.',true);return}
   const {data:{session}}=await db.auth.getSession();if(!session){say('globalStatus','Please sign in again.',true);return}
   button.disabled=true;button.textContent='Saving…';
@@ -348,7 +350,7 @@ async function markAssessment(id){
   await markAssessment(id);
  }));
  $('reviewPanel').querySelectorAll('[data-release-result]').forEach(button=>button.addEventListener('click',async()=>{
-  if(!confirm('Release this pupil result? It will become visible to the pupil only when a pupil results view is activated. The marks will be locked.'))return;
+  if(!confirm('Release this pupil result? The pupil can view it in the assessment portal after release. The marks will be locked.'))return;
   const {data:{session}}=await db.auth.getSession();if(!session){say('globalStatus','Please sign in again.',true);return}
   button.disabled=true;
   const response=await fetch('https://ffpxqqwtxfffmvmacweo.supabase.co/functions/v1/student-assessment',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og','Authorization':'Bearer '+session.access_token},body:JSON.stringify({mode:'release_result',attempt_id:button.dataset.releaseResult})});
