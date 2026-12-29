@@ -119,7 +119,7 @@ $$;
 
 -- Exercise the atomic rate limiter as its only permitted caller in a disposable DB.
 SET LOCAL ROLE service_role;
-DO $
+DO $rate_limit_test$
 DECLARE
   v_fingerprint text := repeat('a',64);
   v_now timestamptz := '2026-12-29 12:00:00+00';
@@ -136,7 +136,7 @@ BEGIN
     RAISE EXCEPTION 'Atomic rate limiter did not reset after the 15-minute window';
   END IF;
 END;
-$;
+$rate_limit_test$;
 RESET ROLE;
 
 SELECT 'assessment_migration_boundary=PASS';
