@@ -75,12 +75,12 @@ Deno.serve(async (req: Request) => {
       }
       const assessmentId = String(body?.assessment_id || "");
       if (!/^[0-9a-f-]{36}$/i.test(assessmentId)) return respond(req, 400, { error: "Choose a valid assessment." });
-      const packs = await db("assessment_packs?select=id,status,class_subject_id,academic_term_id,title,opens_at,closes_at& id=eq." .replace("& ", "&") + eq(assessmentId) + "&limit=1");
+      const packs = await db("assessment_packs?select=id,status,class_subject_id,academic_term_id,title,opens_at,closes_at&id=eq." + eq(assessmentId) + "&limit=1");
       const pack = packs?.[0];
       if (!pack || !["scheduled", "open"].includes(pack.status) || !pack.opens_at || !pack.closes_at || new Date(pack.closes_at) <= now) {
         return respond(req, 409, { error: "Schedule and approve the assessment before issuing pupil access codes." });
       }
-      const subjects = await db("class_subjects?select=id,class_id& id=eq.".replace("& ", "&") + eq(pack.class_subject_id) + "&limit=1");
+      const subjects = await db("class_subjects?select=id,class_id&id=eq." + eq(pack.class_subject_id) + "&limit=1");
       const classId = subjects?.[0]?.class_id;
       const terms = await db("academic_terms?select=academic_year&id=eq." + eq(pack.academic_term_id) + "&limit=1");
       const academicYear = terms?.[0]?.academic_year;
@@ -91,6 +91,7 @@ Deno.serve(async (req: Request) => {
       }
       const students = await db("students?select=id,full_name&academic_class_id=eq." + eq(classId) + "&enrolment_status=eq.Active&order=full_name.asc");
       if (!students?.length) return respond(req, 409, { error: "No active pupils were found in this class." });
+      await db("assessment_student_access_codes?assessment_id=eq." + eq(assessmentId) + "&used_at=is.null&revoked_at=is.null", "PATCH", { revoked_at: now.toISOString() }, "return=minimal");
       const issued: Array<{ student_id: string; pupil: string; access_code: string }> = [];
       for (const student of students) {
         const code = randomHex(6).toUpperCase();
@@ -119,41 +120,43 @@ Deno.serve(async (req: Request) => {
     }
 
     if (mode === "redeem_code") {
-      const code = String(body?.access_code || "").replace(/\s+/g, "").toUpperCase();
+      const code = String(body?.access_code || "").replace(/\\s+/g, "").toUpperCase();
       if (!/^[0-9A-F]{12}$/.test(code)) return respond(req, 401, { error: "The access code is invalid or has expired." });
       const codeHash = await sha256(code);
-      const codes = await db("assessment_student_access_codes?select=id,assessment_id,student_id,expires_at,revoked_at,used_at&code_hash=eq." + eq(codeHash) + "&limit=1");
-      const access = codes?.[0];
-      if (!access || access.revoked_at || access.used_at || new Date(access.expires_at) <= now) return respond(req, 401, { error: "The access code is invalid or has expired." });
-      const packs = await db("assessment_packs?select=id,title,status,duration_minutes,opens_at,closes_at,max_attempts,randomize_questions,class_subject_id& id=eq.".replace("& ", "&") + eq(access.assessment_id) + "&limit=1");
+      const codes = await db("assessment_student_access_codes?select=assessment_id&code_hash=eq." + eq(codeHash) + "&revoked_at=is.null&used_at=is.null&limit=1");
+      const assessmentId = codes?.[0]?.assessment_id;
+      if (!assessmentId) return respond(req, 401, { error: "The access code is invalid or has expired." });
+      const packs = await db("assessment_packs?select=id,title,status,duration_minutes,opens_at,closes_at,randomize_questions&id=eq." + eq(assessmentId) + "&limit=1");
       const pack = packs?.[0];
       if (!pack || !["scheduled", "open"].includes(pack.status) || !pack.opens_at || !pack.closes_at || now < new Date(pack.opens_at) || now >= new Date(pack.closes_at)) {
         return respond(req, 409, { error: "This assessment is not currently open." });
       }
-      const studentRows = await db("students?select=id,full_name,academic_class_id,enrolment_status&id=eq." + eq(access.student_id) + "&limit=1");
-      const student = studentRows?.[0];
-      const subjects = await db("class_subjects?select=class_id&id=eq." + eq(pack.class_subject_id) + "&limit=1");
-      if (!student || student.enrolment_status !== "Active" || student.academic_class_id !== subjects?.[0]?.class_id) {
-        return respond(req, 401, { error: "The access code is invalid or has expired." });
-      }
-      const prior = await db("student_assessment_attempts?select=id,attempt_number&assessment_id=eq." + eq(pack.id) + "&student_id=eq." + eq(student.id));
-      const attemptNumber = (prior?.length || 0) + 1;
-      if (attemptNumber > Number(pack.max_attempts || 1)) return respond(req, 409, { error: "The permitted number of attempts has been used." });
       const questions = await db("assessment_questions?select=id&assessment_id=eq." + eq(pack.id) + "&order=sort_order.asc,question_number.asc");
       if (!questions?.length) return respond(req, 409, { error: "This assessment has no questions yet. Please contact your teacher." });
       const questionOrder = pack.randomize_questions ? shuffled(questions.map((q: any) => q.id)) : questions.map((q: any) => q.id);
-      const duration = Math.max(1, Math.min(300, Number(pack.duration_minutes) || 60));
-      const expiresAt = new Date(Math.min(now.getTime() + duration * 60000, new Date(pack.closes_at).getTime())).toISOString();
       const sessionToken = randomHex(32);
-      const attempts = await db("student_assessment_attempts", "POST", {
-        assessment_id: pack.id, student_id: student.id, access_code_id: access.id,
-        session_token_hash: await sha256(sessionToken), attempt_number: attemptNumber,
-        expires_at: expiresAt, question_order: questionOrder, total_marks: 0,
-      }, "return=representation");
-      const attempt = attempts?.[0];
-      if (!attempt) throw new Error("The assessment attempt could not be started.");
-      await db("assessment_student_access_codes?id=eq." + eq(access.id), "PATCH", { used_at: now.toISOString() }, "return=minimal");
-      return respond(req, 200, { session_token: sessionToken, attempt_id: attempt.id, pupil: student.full_name, assessment: pack.title, expires_at: expiresAt });
+      const claimed = await fetch(url + "/rest/v1/rpc/claim_student_assessment_attempt", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          p_code_hash: codeHash,
+          p_session_token_hash: await sha256(sessionToken),
+          p_question_order: questionOrder,
+        }),
+      });
+      const claimText = await claimed.text();
+      let claim: any = null;
+      try { claim = claimText ? JSON.parse(claimText) : null; } catch { claim = null; }
+      if (!claimed.ok || !claim?.attempt_id) {
+        return respond(req, 409, { error: "The access code could not be used. It may have expired or already been used." });
+      }
+      return respond(req, 200, {
+        session_token: sessionToken,
+        attempt_id: claim.attempt_id,
+        pupil: claim.pupil_first_name || "Pupil",
+        assessment: claim.assessment_title || pack.title,
+        expires_at: claim.expires_at,
+      });
     }
 
     const sessionToken = String(body?.session_token || "");
