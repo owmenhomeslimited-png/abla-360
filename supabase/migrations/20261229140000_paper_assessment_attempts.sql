@@ -75,6 +75,7 @@ declare
   v_attempt_number integer;
   v_question_count integer;
   v_total_marks numeric(8,2);
+  v_component_max numeric(8,2);
   v_awarded_marks numeric(8,2);
   v_item jsonb;
   v_question_id uuid;
@@ -116,9 +117,18 @@ begin
   into v_question_count,v_total_marks
   from public.assessment_questions q
   where q.assessment_id=p_assessment_id;
+  v_component_max := case v_pack.assessment_type
+    when 'class_test' then 15
+    when 'individual_test' then 15
+    when 'group_work' then 15
+    when 'project_work' then 15
+    when 'examination' then 50
+    else null
+  end;
   if v_question_count < 1 or v_question_count <> jsonb_array_length(p_marks)
-     or v_question_count > 150 then
-    raise exception 'A mark is required for every assessment question';
+     or v_question_count > 150 or v_component_max is null
+     or v_total_marks > v_component_max then
+    raise exception 'A mark is required for every question and the assessment total must respect its component maximum';
   end if;
 
   if exists (
