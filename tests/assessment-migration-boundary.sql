@@ -1,4 +1,5 @@
--- Read-only schema, privilege and RLS boundary checks after isolated migration rehearsal.
+-- Schema, privilege, RLS and rate-limit behaviour checks after isolated migration rehearsal.
+BEGIN;
 DO $$
 DECLARE
   v_name text;
@@ -116,4 +117,27 @@ BEGIN
 END;
 $$;
 
+-- Exercise the atomic rate limiter as its only permitted caller in a disposable DB.
+SET LOCAL ROLE service_role;
+DO $
+DECLARE
+  v_fingerprint text := repeat('a',64);
+  v_now timestamptz := '2026-12-29 12:00:00+00';
+BEGIN
+  IF NOT public.consume_assessment_rate_limit(v_fingerprint,3,v_now)
+     OR NOT public.consume_assessment_rate_limit(v_fingerprint,3,v_now + interval '1 second')
+     OR NOT public.consume_assessment_rate_limit(v_fingerprint,3,v_now + interval '2 seconds') THEN
+    RAISE EXCEPTION 'Atomic rate limiter rejected a request inside the configured limit';
+  END IF;
+  IF public.consume_assessment_rate_limit(v_fingerprint,3,v_now + interval '3 seconds') THEN
+    RAISE EXCEPTION 'Atomic rate limiter allowed a request beyond the configured limit';
+  END IF;
+  IF NOT public.consume_assessment_rate_limit(v_fingerprint,3,v_now + interval '15 minutes 3 seconds') THEN
+    RAISE EXCEPTION 'Atomic rate limiter did not reset after the 15-minute window';
+  END IF;
+END;
+$;
+RESET ROLE;
+
 SELECT 'assessment_migration_boundary=PASS';
+ROLLBACK;
