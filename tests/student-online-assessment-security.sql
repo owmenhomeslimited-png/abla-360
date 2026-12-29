@@ -263,13 +263,13 @@ begin
     perform public.issue_assessment_access_codes(
       v_assessment,v_user,jsonb_build_array(jsonb_build_object(
         'student_id',v_student,
-        'code_hash',repeat('f',64)
+        'code_hash',repeat('z',64)
       ))
     );
     raise exception 'Incomplete code batch unexpectedly succeeded';
   exception when others then
     if sqlerrm='Incomplete code batch unexpectedly succeeded' then raise; end if;
-    if sqlerrm not like '%every active pupil%' then raise; end if;
+    if sqlerrm not like '%Invalid pupil or access-code hash%' then raise; end if;
   end;
 
   select count(*) into v_active
