@@ -9,6 +9,7 @@ const parentHtml = readFileSync(new URL('../ABLA_360_Parent_Portal.html', import
 const migration = readFileSync(new URL('../supabase/migrations/20261229100000_create_teaching_assessment_sba_foundation.sql', import.meta.url), 'utf8');
 const pupilMigration = readFileSync(new URL('../supabase/migrations/20261229110000_student_online_assessment_attempts.sql', import.meta.url), 'utf8');
 const markingMigration = readFileSync(new URL('../supabase/migrations/20261229120000_assessment_marking_and_result_release.sql', import.meta.url), 'utf8');
+const rateLimitMigration = readFileSync(new URL('../supabase/migrations/20261229130000_atomic_assessment_rate_limits.sql', import.meta.url), 'utf8');
 const pupilEdge = readFileSync(new URL('../supabase/functions/student-assessment/index.ts', import.meta.url), 'utf8');
 const assessmentSecurity = readFileSync(new URL('../supabase/functions/_shared/assessment-security.ts', import.meta.url), 'utf8');
 
@@ -81,7 +82,7 @@ test('pupil assessment Edge Function never sends answer keys to the pupil', () =
   assert.ok(pupilEdge.includes('mode === "submit_test"'));
   assert.ok(pupilEdge.includes('claim_student_assessment_attempt'));
   assert.ok(pupilEdge.includes('Cache-Control'));
-  assert.ok(pupilEdge.includes('assessment_portal_rate_limits'));
+  assert.ok(pupilEdge.includes('rpc/consume_assessment_rate_limit'));
   assert.ok(pupilEdge.includes('question_text,options,marks,sort_order'));
   assert.ok(!pupilEdge.includes('question_text,options,correct_answer'));
   assert.ok(pupilEdge.includes('session_token_hash'));
@@ -140,8 +141,14 @@ test('pupil access codes have 64-bit random entropy and bounded redemption attem
   assert.ok(pupilEdge.includes('randomHex(8).toUpperCase()'));
   assert.ok(assessmentSecurity.includes('/^[0-9A-F]{16}$/'));
   assert.ok(pupilEdge.includes('normalizeAssessmentAccessCode'));
-  assert.ok(pupilEdge.includes('request_count') && pupilEdge.includes('maximum: 12'));
+  assert.ok(pupilEdge.includes('p_maximum: rateLimit.maximum'));
+  assert.ok(pupilEdge.includes('maximum: 12'));
   assert.ok(pupilEdge.includes('maximum: 200'));
+  assert.ok(rateLimitMigration.includes('on conflict (fingerprint_hash) do update'));
+  assert.ok(rateLimitMigration.includes('request_count + 1'));
+  assert.ok(rateLimitMigration.includes('security definer'));
+  assert.ok(rateLimitMigration.includes('grant execute on function public.consume_assessment_rate_limit'));
+  assert.ok(!rateLimitMigration.includes('to anon, authenticated'));
   assert.ok(pupilHtml.includes('maxlength="20"'));
 });
 
