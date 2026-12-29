@@ -104,4 +104,5 @@ begin
   raise notice 'PASS: same code permits two configured attempts and blocks the third';
 end;
 $attempt_lifecycle$;
+select 'PASS: repeat-attempt lifecycle permits two attempts on one code and blocks the third' as result;
 rollback;
