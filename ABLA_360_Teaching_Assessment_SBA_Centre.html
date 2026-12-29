@@ -428,8 +428,8 @@ function exportSbaPreview(){
  if(!sbaPreviewState.rows.length)return;
  const headers=['Pupil','Admission number','Task 1 /15','Task 2 /15','Task 3 /15','Task 4 /15','Raw SBA /60','Scaled SBA /50','Examination percentage /100','Examination /50','Final /100','Released assessment packs','Existing record'];
  const csv=[headers,...sbaPreviewState.rows.map(r=>[r.name,r.admission,r.t1,r.t2,r.t3,r.t4,r.rawSba,r.scaledSba,r.examPercent,r.exam50,r.final,r.packCount,r.existing])].map(row=>row.map(v=>{const s=v===null||v===undefined?'':String(v);return '"'+s.replace(/"/g,'""')+'"'}).join(',')).join('\r\n');
- const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=url;a.download='ABLA-360-SBA-preview-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=window.URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='ABLA-360-SBA-preview-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();window.URL.revokeObjectURL(url);
  say('sbaPreviewStatus','CSV exported. The file is a review copy only; it has not been transferred to official marks.');
 }
 
