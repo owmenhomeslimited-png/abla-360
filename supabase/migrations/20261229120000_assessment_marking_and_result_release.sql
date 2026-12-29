@@ -163,3 +163,9 @@ revoke all on function public.record_student_assessment_mark(uuid,uuid,numeric,t
 grant execute on function public.record_student_assessment_mark(uuid,uuid,numeric,text,uuid) to service_role;
 revoke all on function public.release_student_assessment_result(uuid,uuid) from public, anon, authenticated;
 grant execute on function public.release_student_assessment_result(uuid,uuid) to service_role;
+
+-- Audit event tables are service-role only; remove inherited PUBLIC grants too.
+revoke all on table
+  public.assessment_marking_events,
+  public.assessment_result_release_events
+from public, anon;
