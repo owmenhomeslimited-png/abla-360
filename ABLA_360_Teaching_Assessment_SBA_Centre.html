@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101b3d"><title>ABLA 360 — Teaching, Assessment & SBA Centre</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#101b3d;--blue:#2563eb;--cyan:#06b6d4;--purple:#8b5cf6;--orange:#f97316;--pink:#ec4899;--ink:#172235;--muted:#65758b;--line:#dfe6ef;--bg:#f4f7fb;--paper:#fff;--good:#16764c;--bad:#b42318}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,Arial,sans-serif}header{background:var(--navy);color:#fff;padding:14px clamp(14px,4vw,38px);display:flex;justify-content:space-between;gap:12px;align-items:center}header a{color:#dbeafe;text-decoration:none;font-weight:700}main{max-width:1240px;margin:auto;padding:20px 14px 60px}.hero{display:flex;justify-content:space-between;gap:12px;align-items:end;margin-bottom:15px}.hero h1{font-size:clamp(23px,4vw,32px);margin:3px 0}.eyebrow{font-size:10px;font-weight:850;letter-spacing:1.2px;color:var(--blue)}.muted,.sub{color:var(--muted)}.panel{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:15px;margin:12px 0}.panel h2{font-size:17px;margin:0 0 4px}.panel p{font-size:12px;color:var(--muted);margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{min-width:0}.field label{display:block;font-size:11px;font-weight:750;margin:0 0 5px}.field input,.field select,.field textarea,#auth input{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px 11px;background:#fff;color:var(--ink);font:inherit}.field textarea{min-height:78px;resize:vertical}.wide{grid-column:1/-1}.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:#fff;font:inherit;font-weight:750;cursor:pointer}.btn.secondary{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.good{background:var(--good)}.btn:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.notice{padding:11px 13px;background:#eef6ff;color:#25436d;border-radius:9px;font-size:12px;margin:10px 0}.status{font-size:12px;margin:10px 0;color:var(--muted)}.error{color:var(--bad)}.ok{color:var(--good)}.pill{display:inline-block;padding:3px 8px;border-radius:20px;background:#eaf0ff;color:#244783;font-size:10px;font-weight:800}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.tab{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 13px;font:inherit;font-weight:750;cursor:pointer}.tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}.tab-panel{display:none}.tab-panel.active{display:block}.lesson-card,.question-card,.assessment-card{border:1px solid var(--line);border-radius:10px;padding:12px;margin:9px 0;background:#fff}.lesson-card h3,.question-card h3{font-size:14px;margin:0 0 5px}.lesson-meta{font-size:11px;color:var(--muted)}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line);font-size:12px;vertical-align:top}th{font-size:10px;text-transform:uppercase;color:var(--muted)}.hidden{display:none!important}.checkrow{display:flex;gap:8px;align-items:flex-start;padding:6px 0;font-size:12px}.checkrow input{margin-top:3px}.summary{display:flex;gap:9px;flex-wrap:wrap}.summary span{background:#f1f5f9;border-radius:8px;padding:8px 10px;font-size:12px}.code-sample{background:#111827;color:#e5e7eb;border-radius:9px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.5 ui-monospace,monospace;max-height:280px;overflow:auto}#auth{max-width:430px;margin:55px auto;background:#fff;border:1px solid var(--line);border-radius:13px;padding:22px}#auth input{margin:5px 0 12px}.question-links{background:#f8fafc;border-radius:8px;padding:9px;margin-top:8px}.question-links label{font-size:11px;font-weight:800}.danger{color:var(--bad)}@media(max-width:680px){main{padding:14px 10px}.hero{display:block}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.panel{padding:12px}.actions .btn{flex:1 1 auto}.tabs{display:grid;grid-template-columns:1fr 1fr}.tab{font-size:12px}}
+</style></head><body>
+<header><strong>ABLA 360 · Teaching, Assessment & SBA Centre</strong><a href="./ABLA_360_Central_Dashboard.html">← Dashboard</a></header>
+<section id="auth" class="hidden"><div class="eyebrow">STAFF ACCESS</div><h2>Sign in to the assessment centre</h2><p class="muted">Access is limited to active ABLA teachers and school leadership.</p><form id="loginForm"><label>Email address</label><input id="email" type="email" required autocomplete="username"><label>Password</label><input id="password" type="password" required autocomplete="current-password"><button class="btn" style="width:100%">Sign in</button></form><div id="authStatus" class="status"></div></section>
+<main id="app" class="hidden"><div class="hero"><div><div class="eyebrow">ACADEMIC OPERATIONS</div><h1>Teaching, Assessment & SBA Centre</h1><div class="muted">Record lessons delivered, build assessments from taught content and organise SBA evidence.</div></div><div class="pill" id="termLabel">Loading current term…</div></div>
+<div class="panel"><div class="summary"><span id="staffLabel">Staff</span><span id="termSummary">Academic term</span><span>Manual + ChatGPT import · No API credits</span></div><div id="globalStatus" class="status" role="status"></div></div>
+<div class="tabs"><button class="tab active" data-tab="lessons">Lessons taught</button><button class="tab" data-tab="import">ChatGPT import</button><button class="tab" data-tab="saved">Assessment packs</button><button class="tab" data-tab="guide">ChatGPT template</button></div>
+<section id="lessons" class="tab-panel active">
+ <div class="panel"><h2>Lessons Taught Register</h2><p>Only lessons explicitly confirmed here count as taught for assessment coverage. A saved or approved plan alone is not proof of delivery.</p>
+ <div class="grid"><div class="field"><label for="lessonClass">Class</label><select id="lessonClass"></select></div><div class="field"><label for="lessonSubject">Subject</label><select id="lessonSubject"></select></div></div>
+ <div id="lessonList"><div class="notice">Loading lesson plans…</div></div></div>
+</section>
+<section id="import" class="tab-panel">
+ <div class="panel"><div class="eyebrow">CHATGPT PREPARATION WORKFLOW</div><h2>Import a ChatGPT assessment pack</h2><p>Prepare the questions in ChatGPT, paste the structured JSON pack below, preview it, link every question to lessons confirmed as taught, then save as a draft for teacher review.</p>
+ <div class="notice"><strong>Coverage rule:</strong> each question must be linked to at least one taught or partially taught lesson for the selected class, subject and term. Questions from untaught topics cannot be imported as valid coverage.</div>
+ <div class="grid"><div class="field"><label for="packClass">Class</label><select id="packClass"></select></div><div class="field"><label for="packSubject">Subject</label><select id="packSubject"></select></div></div>
+ <div class="field" style="margin-top:10px"><label for="chatgptPack">Paste the complete ChatGPT JSON assessment pack</label><textarea id="chatgptPack" rows="12" placeholder='Paste the JSON assessment pack generated by ChatGPT…'></textarea></div>
+ <div class="actions"><button class="btn" id="previewPack" type="button">Preview and check pack</button><button class="btn secondary" id="clearPack" type="button">Clear</button></div>
+ <div id="importStatus" class="status" aria-live="polite">No assessment pack loaded.</div><div id="packPreview" class="hidden"></div>
+ <div class="actions"><button class="btn good" id="savePack" type="button" disabled>Save assessment draft</button></div>
+ </div>
+</section>
+<section id="saved" class="tab-panel"><div class="panel"><h2>Assessment packs</h2><p>Drafts and submitted assessments for the current academic term. Official marks remain in the existing report-card workflow until reviewed and approved.</p><div id="assessmentList"><div class="notice">Loading assessment packs…</div></div></div></section>
+<section id="guide" class="tab-panel"><div class="panel"><h2>ChatGPT assessment preparation template</h2><p>Copy this instruction into ChatGPT when preparing an assessment. Include the actual topics and learning indicators taught. ChatGPT must not invent official NaCCA references.</p><div class="actions"><button class="btn" id="copyPrompt" type="button">Copy ChatGPT instruction</button><button class="btn secondary" id="copyJson" type="button">Copy JSON format</button></div><div id="copyStatus" class="status"></div><pre class="code-sample" id="promptSample"></pre><pre class="code-sample" id="jsonSample"></pre></div></section>
+</main>
+<script>
+(()=>{'use strict';
+const URL='https://ffpxqqwtxfffmvmacweo.supabase.co',KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
+const $=id=>document.getElementById(id),db=window.supabase.createClient(URL,KEY);
+const state={user:null,profile:null,term:null,classes:[],subjects:[],classSubjects:[],plans:[],deliveries:[],packs:[],currentPack:null,deliveryById:new Map()};
+const validTypes=['class_test','individual_test','group_work','project_work','examination'];
+const typeLabels={class_test:'Class test (Task 1)',individual_test:'Individual test (Task 2)',group_work:'Group work (Task 3)',project_work:'Project work (Task 4)',examination:'Examination'};
+const questionTypes=['multiple_choice','true_false','short_answer','written_response','image_based'];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=v=>String(v??'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function say(id,msg,bad=false){$(id).textContent=msg;$(id).className='status'+(bad?' error':'')}
+function showAuth(msg){$('auth').classList.remove('hidden');$('app').classList.add('hidden');if(msg)say('authStatus',msg)}
+function showApp(){ $('auth').classList.add('hidden');$('app').classList.remove('hidden');$('staffLabel').textContent=state.profile.full_name+' · '+state.profile.role;$('termLabel').textContent=state.term.academic_year+' · '+state.term.term_name;$('termSummary').textContent=state.term.start_date+' to '+state.term.end_date;}
+function setTab(name){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active',p.id===name))}
+function className(id){return state.classes.find(x=>x.id===id)?.class_name||'Class'}
+function subjectName(id){return state.subjects.find(x=>x.id===id)?.subject_name||'Subject'}
+function deliveryFor(planId){return state.deliveries.find(x=>x.lesson_plan_id===planId)}
+function assignedSubjectIds(){return new Set(state.classSubjects.map(x=>x.id))}
+async function verify(){
+ const {data:{session},error}=await db.auth.getSession();if(error){showAuth(error.message);return}
+ if(!session){showAuth('Please sign in with your authorised staff account.');return}
+ state.user=session.user;
+ const p=await db.from('staff_profiles').select('id,user_id,full_name,role,is_active').eq('user_id',session.user.id).maybeSingle();
+ if(p.error||!p.data||!p.data.is_active||!['proprietor','administrator','teacher'].includes(p.data.role)){await db.auth.signOut();showAuth('Access denied. An active teacher or school leadership profile is required.');return}
+ state.profile=p.data;
+ const t=await db.from('academic_terms').select('id,academic_year,term_name,start_date,end_date').eq('is_current',true).eq('is_active',true).maybeSingle();
+ if(t.error||!t.data){showAuth('No current academic term is configured.');return}state.term=t.data;
+ const [c,s,cs]=await Promise.all([
+  db.from('academic_classes').select('id,class_name,education_stage,display_order,is_active').eq('is_active',true).order('display_order'),
+  db.from('curriculum_subjects').select('id,subject_name,is_active').eq('is_active',true).order('subject_name'),
+  db.from('class_subjects').select('id,class_id,subject_id,academic_year,is_active').eq('is_active',true)
+ ]);
+ if(c.error||s.error||cs.error){showAuth('Could not load academic classes and subjects. '+(c.error?.message||s.error?.message||cs.error?.message));return}
+ state.classes=c.data||[];state.subjects=s.data||[];
+ let allowed=cs.data||[];
+ if(state.profile.role==='teacher'){
+  const a=await db.from('academic_subject_teacher_assignments').select('class_subject_id').eq('staff_profile_id',state.profile.id).eq('academic_year',state.term.academic_year).eq('is_active',true);
+  if(a.error){showAuth('Could not verify teaching assignments: '+a.error.message);return}
+  const ids=new Set((a.data||[]).map(x=>x.class_subject_id));allowed=allowed.filter(x=>ids.has(x.id));
+ } else {allowed=allowed.filter(x=>!x.academic_year||x.academic_year===state.term.academic_year)}
+ state.classSubjects=allowed;
+ if(!state.classSubjects.length){showAuth('No active class/subject teaching assignments were found for this academic year.');return}
+ showApp();
+ const [plans,deliveries,packs]=await Promise.all([
+  db.from('lesson_plans').select('*').eq('academic_term_id',state.term.id).order('lesson_date',{ascending:false}),
+  db.from('lesson_delivery_records').select('*'),
+  db.from('assessment_packs').select('id,title,assessment_type,status,created_at,class_subject_id').eq('academic_term_id',state.term.id).order('created_at',{ascending:false})
+ ]);
+ if(plans.error||deliveries.error||packs.error){say('globalStatus','The assessment schema is not yet active on this database. No records have been changed. '+(plans.error?.message||deliveries.error?.message||packs.error?.message),true);return}
+ state.plans=plans.data||[];state.deliveries=deliveries.data||[];state.packs=packs.data||[];
+ state.deliveryById=new Map(state.deliveries.map(d=>[d.id,d]));
+ initFilters();renderLessons();renderPacks();setTab('lessons');say('globalStatus','Connected. Confirm lesson delivery before using those lessons for assessment coverage.');
+}
+function fillSelect(id,items,placeholder){$(id).innerHTML=(placeholder?'<option value="">'+esc(placeholder)+'</option>':'')+items.map(x=>'<option value="'+esc(x.value)+'">'+esc(x.label)+'</option>').join('')}
+function initFilters(){
+ const classIds=[...new Set(state.classSubjects.map(x=>x.class_id))];
+ const classOpts=classIds.map(id=>({value:id,label:className(id)}));
+ ['lessonClass','packClass'].forEach(id=>fillSelect(id,classOpts));
+ for(const id of ['lessonClass','packClass'])$(id).addEventListener('change',()=>{fillSubjectSelect(id==='lessonClass'?'lessonSubject':'packSubject');if(id==='lessonClass')renderLessons();else clearPreview()});
+ fillSubjectSelect('lessonSubject');fillSubjectSelect('packSubject');
+ $('lessonSubject').addEventListener('change',renderLessons);$('packSubject').addEventListener('change',clearPreview);
+}
+function fillSubjectSelect(target){
+ const classId=$(target==='lessonSubject'?'lessonClass':'packClass').value;
+ const opts=state.classSubjects.filter(x=>x.class_id===classId).map(x=>({value:x.id,label:subjectName(x.subject_id)}));
+ fillSelect(target,opts);
+}
+function renderLessons(){
+ const classId=$('lessonClass').value,subjectId=$('lessonSubject').value;
+ const rows=state.plans.filter(p=>p.class_id===classId&&p.class_subject_id===subjectId);
+ if(!rows.length){$('lessonList').innerHTML='<div class="notice">No saved lesson plans found for this class and subject in the current term.</div>';return}
+ $('lessonList').innerHTML=rows.map(p=>{
+  const d=deliveryFor(p.id),status=d?.delivery_status||'not_recorded';
+  return '<article class="lesson-card"><h3>'+esc(p.topic)+'</h3><div class="lesson-meta">'+esc(p.lesson_date||'Date not set')+' · Week '+esc(p.week_number||'—')+' · '+esc(p.status)+'</div><p class="muted">'+esc((p.strand||'')+(p.sub_strand?' / '+p.sub_strand:''))+' · '+esc(p.learning_indicator||'No indicator recorded')+'</p><div class="grid"><div class="field"><label>Delivery status</label><select data-delivery-state="'+p.id+'"><option value="taught" '+(status==='taught'?'selected':'')+'>Taught / completed</option><option value="partially_taught" '+(status==='partially_taught'?'selected':'')+'>Partially covered</option><option value="postponed" '+(status==='postponed'?'selected':'')+'>Postponed</option><option value="not_taught" '+(status==='not_taught'?'selected':'')+'>Not taught</option></select></div><div class="field"><label>Date delivered / recorded</label><input type="date" data-delivery-date="'+p.id+'" value="'+esc(d?.taught_on||p.lesson_date||'')+'"></div><div class="field wide"><label>Coverage notes (optional)</label><textarea data-delivery-note="'+p.id+'" rows="2">'+esc(d?.coverage_notes||'')+'</textarea></div></div><div class="actions"><button class="btn" data-save-delivery="'+p.id+'">'+(d?'Update delivery record':'Confirm lesson delivery')+'</button><span class="pill">'+(d?esc(status.replace('_',' ').toUpperCase()):'NOT CONFIRMED')+'</span></div></article>';
+ }).join('');
+ $('lessonList').querySelectorAll('[data-save-delivery]').forEach(b=>b.addEventListener('click',()=>saveDelivery(b.dataset.saveDelivery)));
+}
+async function saveDelivery(planId){
+ const status=$('[data-delivery-state="'+planId+'"]').value,date=$('[data-delivery-date="'+planId+'"]').value,note=$('[data-delivery-note="'+planId+'"]').value.trim();
+ if(!date){say('globalStatus','Enter the actual date of delivery.',true);return}
+ const payload={lesson_plan_id:planId,delivery_status:status,taught_on:date,coverage_notes:note||null,recorded_by:state.user.id,updated_at:new Date().toISOString()};
+ const result=await db.from('lesson_delivery_records').upsert(payload,{onConflict:'lesson_plan_id'}).select().single();
+ if(result.error){say('globalStatus','Could not save lesson delivery: '+result.error.message,true);return}
+ const old=state.deliveries.findIndex(x=>x.lesson_plan_id===planId);if(old>=0)state.deliveries[old]=result.data;else state.deliveries.push(result.data);
+ renderLessons();say('globalStatus','Lesson delivery record saved. This lesson is '+status.replace('_',' ')+'.');
+}
+function clearPreview(){state.currentPack=null;$('packPreview').innerHTML='';$('packPreview').classList.add('hidden');$('savePack').disabled=true;say('importStatus','Paste a pack and select its class and subject.')}
+function stripFence(s){return String(s||'').trim().replace(/^\u0060\u0060\u0060(?:json)?\s*/i,'').replace(/\s*\u0060\u0060\u0060$/,'')}
+function validatePack(raw){
+ let p;try{p=JSON.parse(stripFence(raw))}catch(e){throw new Error('The pasted content is not valid JSON. Copy the JSON block only from ChatGPT.')}
+ if(!p||typeof p!=='object'||Array.isArray(p))throw new Error('The assessment pack must be a JSON object.');
+ const cs=state.classSubjects.find(x=>x.id===$('packSubject').value);
+ if(!cs||cs.class_id!==$('packClass').value)throw new Error('Select a valid assigned class and subject first.');
+ if(p.academicYear&&p.academicYear!==state.term.academic_year)throw new Error('Academic year mismatch. Expected '+state.term.academic_year+'.');
+ if(p.term&&norm(p.term)!==norm(state.term.term_name))throw new Error('Term mismatch. Expected '+state.term.term_name+'.');
+ if(p.class&&norm(p.class)!==norm(className(cs.class_id)))throw new Error('Class mismatch. Expected '+className(cs.class_id)+'.');
+ if(p.subject&&norm(p.subject)!==norm(subjectName(cs.subject_id)))throw new Error('Subject mismatch. Expected '+subjectName(cs.subject_id)+'.');
+ if(!p.title||String(p.title).trim().length>220)throw new Error('Assessment title is required and must be 220 characters or fewer.');
+ if(!validTypes.includes(p.assessmentType))throw new Error('assessmentType must be one of: '+validTypes.join(', ')+'.');
+ if(!Array.isArray(p.questions)||!p.questions.length||p.questions.length>150)throw new Error('Include between 1 and 150 questions.');
+ const qs=p.questions.map((q,i)=>{
+  if(!questionTypes.includes(q.type))throw new Error('Question '+(i+1)+': unsupported type '+q.type+'.');
+  if(!q.question||String(q.question).trim().length>10000)throw new Error('Question '+(i+1)+': question text is required.');
+  const marks=Number(q.marks);if(!Number.isFinite(marks)||marks<=0||marks>100)throw new Error('Question '+(i+1)+': marks must be greater than 0 and no more than 100.');
+  if(q.type==='multiple_choice'&&(!Array.isArray(q.options)||q.options.length<2))throw new Error('Question '+(i+1)+': multiple choice requires at least two options.');
+  if(!Array.isArray(q.lessonTopics)||!q.lessonTopics.length)throw new Error('Question '+(i+1)+': add at least one lesson topic in lessonTopics.');
+  return {...q,number:Number(q.number)||i+1,marks,lessonTopics:q.lessonTopics.map(String)};
+ });
+ const total=qs.reduce((n,q)=>n+q.marks,0);
+ return {...p,questions:qs,totalMarks:total};
+}
+function eligibleLessons(){
+ const cs=state.classSubjects.find(x=>x.id===$('packSubject').value),classId=$('packClass').value;
+ return state.plans.filter(p=>p.class_id===classId&&p.class_subject_id===cs?.id).map(p=>({plan:p,delivery:deliveryFor(p.id)})).filter(x=>x.delivery&&['taught','partially_taught'].includes(x.delivery.delivery_status));
+}
+function renderPackPreview(p){
+ const lessons=eligibleLessons();
+ const qs=p.questions.map((q,i)=>{
+  const matched=lessons.filter(x=>q.lessonTopics.some(t=>norm(t)===norm(x.plan.topic)));
+  const checks=lessons.map(x=>'<label class="checkrow"><input type="checkbox" data-link-question="'+i+'" value="'+x.delivery.id+'" '+(matched.some(m=>m.delivery.id===x.delivery.id)?'checked':'')+'><span>'+esc(x.plan.topic)+' <small class="lesson-meta">('+esc(x.plan.lesson_date)+')</small></span></label>').join('');
+  return '<article class="question-card"><h3>Question '+(i+1)+' · '+esc(q.type.replace('_',' '))+' · '+q.marks+' mark(s)</h3><div>'+esc(q.question)+'</div>'+(Array.isArray(q.options)?'<ol>'+q.options.map(o=>'<li>'+esc(o)+'</li>').join('')+'</ol>':'')+'<div class="lesson-meta">Expected topic(s): '+esc(q.lessonTopics.join(', '))+'</div><div class="question-links"><label>Link this question to lesson(s) confirmed as taught</label>'+(checks||'<p class="danger">No taught lessons available for this class and subject. Confirm lesson delivery first.</p>')+'</div></article>';
+ }).join('');
+ $('packPreview').innerHTML='<div class="notice"><strong>'+esc(p.title)+'</strong><br>'+esc(className($('packClass').value))+' · '+esc(subjectName(state.classSubjects.find(x=>x.id===$('packSubject').value)?.subject_id))+' · '+esc(typeLabels[p.assessmentType])+'<br>'+p.questions.length+' questions · '+p.totalMarks+' total marks · '+(p.durationMinutes||'No')+' minutes</div>'+qs;
+ $('packPreview').classList.remove('hidden');
+ $('packPreview').querySelectorAll('input[data-link-question]').forEach(x=>x.addEventListener('change',checkPackLinks));
+ checkPackLinks();
+}
+function checkPackLinks(){
+ if(!state.currentPack)return;
+ const missing=state.currentPack.questions.map((q,i)=>i).filter(i=>!document.querySelectorAll('[data-link-question="'+i+'"]:checked').length);
+ const noLessons=eligibleLessons().length===0;
+ if(noLessons){say('importStatus','Cannot save: no taught lessons exist for this class and subject.',true);$('savePack').disabled=true}
+ else if(missing.length){say('importStatus','Select at least one taught lesson for question(s): '+missing.map(x=>x+1).join(', ')+'.',true);$('savePack').disabled=true}
+ else{say('importStatus','Pack validated. '+state.currentPack.questions.length+' questions · '+state.currentPack.totalMarks+' marks · every question linked to taught content.');$('savePack').disabled=false}
+}
+$('previewPack').addEventListener('click',()=>{try{state.currentPack=validatePack($('chatgptPack').value);renderPackPreview(state.currentPack)}catch(e){state.currentPack=null;$('packPreview').classList.add('hidden');$('savePack').disabled=true;say('importStatus',e.message,true)}});
+$('clearPack').addEventListener('click',()=>{$('chatgptPack').value='';clearPreview()});
+$('savePack').addEventListener('click',savePack);
+async function savePack(){
+ if(!state.currentPack||$('savePack').disabled)return;
+ const p=state.currentPack,cs=state.classSubjects.find(x=>x.id===$('packSubject').value);
+ const button=$('savePack');button.disabled=true;button.textContent='Saving draft…';
+ const head=await db.from('assessment_packs').insert({academic_term_id:state.term.id,class_subject_id:cs.id,assessment_type:p.assessmentType,title:p.title.trim(),instructions:p.instructions||null,assessment_date:p.assessmentDate||null,duration_minutes:p.durationMinutes||null,status:'draft',source_type:'chatgpt_import',created_by:state.user.id}).select().single();
+ if(head.error){say('importStatus','Could not save assessment draft: '+head.error.message,true);button.textContent='Save assessment draft';checkPackLinks();return}
+ let partial=false;
+ for(let i=0;i<p.questions.length;i++){
+  const q=p.questions[i];
+  const inserted=await db.from('assessment_questions').insert({assessment_id:head.data.id,question_number:q.number||i+1,question_type:q.type,question_text:q.question,options:q.options||[],correct_answer:q.correctAnswer===undefined?null:q.correctAnswer,marks:q.marks,marking_guide:q.markingGuide||null,image_storage_path:q.imageStoragePath||null,sort_order:i}).select().single();
+  if(inserted.error){partial=true;say('importStatus','Assessment draft '+head.data.id+' was created, but question '+(i+1)+' failed: '+inserted.error.message+'. Keep this draft for recovery; do not create a duplicate.',true);break}
+  const selected=[...document.querySelectorAll('[data-link-question="'+i+'"]:checked')].map(x=>x.value);
+  const links=selected.map(id=>({assessment_question_id:inserted.data.id,lesson_delivery_id:id}));
+  if(links.length){const linked=await db.from('assessment_question_lessons').insert(links);if(linked.error){partial=true;say('importStatus','Assessment draft '+head.data.id+' saved, but lesson links for question '+(i+1)+' failed: '+linked.error.message+'. Keep this draft for recovery.',true);break}}
+ }
+ button.textContent='Save assessment draft';
+ if(!partial){say('importStatus','Assessment draft saved successfully. It is not approved, published or open to pupils. Reference: '+head.data.id);$('chatgptPack').value='';clearPreview();await loadPacks()}
+}
+async function loadPacks(){
+ const r=await db.from('assessment_packs').select('id,title,assessment_type,status,created_at,class_subject_id').eq('academic_term_id',state.term.id).order('created_at',{ascending:false});
+ if(r.error){$('assessmentList').textContent='Could not load assessment packs: '+r.error.message;return}state.packs=r.data||[];renderPacks();
+}
+function renderPacks(){
+ if(!state.packs.length){$('assessmentList').innerHTML='<div class="notice">No assessment packs have been created for this term yet.</div>';return}
+ $('assessmentList').innerHTML='<div class="table-wrap"><table><thead><tr><th>Assessment</th><th>Class / Subject</th><th>Task</th><th>Status</th><th>Created</th></tr></thead><tbody>'+state.packs.map(p=>{const cs=state.classSubjects.find(x=>x.id===p.class_subject_id);return '<tr><td><strong>'+esc(p.title)+'</strong></td><td>'+esc(className(cs?.class_id))+' / '+esc(subjectName(cs?.subject_id))+'</td><td>'+esc(typeLabels[p.assessment_type]||p.assessment_type)+'</td><td><span class="pill">'+esc(p.status.toUpperCase())+'</span></td><td>'+esc(new Date(p.created_at).toLocaleDateString('en-GB'))+'</td></tr>'}).join('')+'</tbody></table></div>';
+}
+const prompt='You are preparing an assessment for Ampontuah Best Link Academy (ABLA), Ghana. Create an age-appropriate assessment strictly from the lessons and learning indicators supplied below. Do not add untaught topics. Do not invent official NaCCA codes or indicators; if a reference is missing, mark it for teacher verification. Use clear Ghanaian English and realistic local contexts. Balance recall, understanding and application. Give every question a positive mark allocation, answer key and marking guide. For every question, include lessonTopics using the exact lesson topic names supplied. Return ONLY valid JSON matching the ABLA 360 assessment pack format. The teacher will review the content before saving or releasing it. For SBA tasks, observe the task maximum of 15 marks; examination questions may use the teacher-specified total. Include model answers and rubrics for written/project questions where appropriate.';
+const jsonSample={academicYear:'2026/2027',term:'Second Term',class:'Class 4',subject:'English Language',title:'Assessment title',assessmentType:'class_test',assessmentDate:'2027-01-12',durationMinutes:30,instructions:'Read each question carefully.',questions:[{number:1,type:'multiple_choice',question:'Write the question here.',options:['Option A','Option B','Option C','Option D'],correctAnswer:'Option A',marks:1,markingGuide:'Award 1 mark for the correct answer.',lessonTopics:['Exact taught lesson topic']} ]};
+$('promptSample').textContent=prompt;$('jsonSample').textContent=JSON.stringify(jsonSample,null,2);
+$('copyPrompt').addEventListener('click',()=>copy(prompt));$('copyJson').addEventListener('click',()=>copy(JSON.stringify(jsonSample,null,2)));
+async function copy(v){try{await navigator.clipboard.writeText(v);say('copyStatus','Copied. Paste this into ChatGPT.')}catch(e){say('copyStatus','Copy is unavailable in this browser. Select and copy the text manually.',true)}}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+$('previewPack').addEventListener('click',()=>{try{state.currentPack=validatePack($('chatgptPack').value);renderPackPreview(state.currentPack)}catch(e){state.currentPack=null;$('packPreview').classList.add('hidden');$('savePack').disabled=true;say('importStatus',e.message,true)}});
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();say('authStatus','Signing in…');const r=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(r.error){say('authStatus',r.error.message,true);return}await verify()});
+db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')showAuth('You have signed out.');if(event==='SIGNED_IN')setTimeout(verify,0)});
+verify().catch(e=>showAuth(e.message));
+})();
+</script></body></html>
