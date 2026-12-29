@@ -371,6 +371,20 @@ begin
   if v_max_marks is null then
     raise exception 'Unsupported assessment type';
   end if;
+  if not exists (
+    select 1
+    from public.academic_terms t
+    join public.class_subjects cs on cs.id=(p_payload->>'class_subject_id')::uuid
+    where t.id=(p_payload->>'academic_term_id')::uuid
+      and cs.is_active
+      and (cs.academic_year is null or cs.academic_year=t.academic_year)
+      and (
+        nullif(p_payload->>'assessment_date','') is null
+        or (nullif(p_payload->>'assessment_date','')::date between t.start_date and t.end_date)
+      )
+  ) then
+    raise exception 'The selected class subject, term or assessment date is invalid';
+  end if;
 
   for v_question in select value from jsonb_array_elements(p_payload->'questions')
   loop
@@ -422,6 +436,17 @@ begin
     for v_delivery_id in
       select jsonb_array_elements_text(v_question->'lesson_delivery_ids')
     loop
+      if not exists (
+        select 1
+        from public.lesson_delivery_records d
+        join public.lesson_plans lp on lp.id=d.lesson_plan_id
+        where d.id=v_delivery_id::uuid
+          and d.delivery_status in ('taught','partially_taught')
+          and lp.academic_term_id=(p_payload->>'academic_term_id')::uuid
+          and lp.class_subject_id=(p_payload->>'class_subject_id')::uuid
+      ) then
+        raise exception 'A question references a lesson that was not taught for this class, subject and term';
+      end if;
       insert into public.assessment_question_lessons (
         assessment_question_id, lesson_delivery_id
       ) values (v_question_id, v_delivery_id::uuid);
