@@ -9,6 +9,8 @@ on:
       - 'supabase/migrations/20261229120000_assessment_marking_and_result_release.sql'
       - 'supabase/migrations/20261229130000_atomic_assessment_rate_limits.sql'
       - 'tests/assessment-migration-boundary.sql'
+      - 'tests/student-online-assessment-security.sql'
+      - 'tests/teaching-assessment-sba-foundation.sql'
       - '.github/workflows/assessment-isolated-rehearsal.yml'
 
 concurrency:
@@ -124,12 +126,28 @@ jobs:
           fi
           grep -Fxq 'assessment_migration_boundary=PASS' "$work/test.out"
 
+          for sql_test in \
+            tests/teaching-assessment-sba-foundation.sql \
+            tests/student-online-assessment-security.sql; do
+            test_name="$(basename "$sql_test" .sql)"
+            if ! psql "$db_url" --tuples-only --no-align --set ON_ERROR_STOP=1 \
+              --file "$GITHUB_WORKSPACE/$sql_test" \
+              >"$work/$test_name.out" 2>"$work/$test_name.err"; then
+              echo "Assessment schema security test failed: $sql_test."
+              grep -E '^(psql:|ERROR:|CONTEXT:)' "$work/$test_name.err" | cut -c1-500 || true
+              exit 1
+            fi
+            grep -Fq 'PASS:' "$work/$test_name.out"
+            echo "Additional schema assertions passed: $sql_test"
+          done
+
           {
             echo "## Assessment migrations isolated rehearsal"
             echo "- Encrypted backup checksum and decryption: **PASS**"
             echo "- Disposable local Supabase restore: **PASS**"
             echo "- All four forward-only assessment migrations: **PASS**"
             echo "- RLS, table grants, RPC grants, fixed search paths and trigger checks: **PASS**"
+            echo "- Teaching and pupil online-assessment security catalog assertions: **PASS**"
             echo "- Production database connection or changes: **NONE**"
             echo "- Pupil/staff/assessment records inserted or changed: **NONE**"
             echo "- Temporary plaintext and local stack: cleaned by runner"
