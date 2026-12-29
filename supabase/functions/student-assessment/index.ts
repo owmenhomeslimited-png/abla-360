@@ -263,18 +263,12 @@ Deno.serve(async (req: Request) => {
         { fingerprintHash: await fingerprint(req, service, "code:" + code), maximum: 12 },
       ];
       for (const rateLimit of rateLimitKeys) {
-        const limits = await db("assessment_portal_rate_limits?select=fingerprint_hash,window_started_at,request_count&fingerprint_hash=eq." + eq(rateLimit.fingerprintHash) + "&limit=1");
-        const limit = limits?.[0];
-        if (!limit || now.getTime() - new Date(limit.window_started_at).getTime() > 15 * 60 * 1000) {
-          await db("assessment_portal_rate_limits?on_conflict=fingerprint_hash", "POST", {
-            fingerprint_hash: rateLimit.fingerprintHash, window_started_at: now.toISOString(), request_count: 1, updated_at: now.toISOString(),
-          }, "resolution=merge-duplicates,return=minimal");
-        } else {
-          if (Number(limit.request_count) >= rateLimit.maximum) return respond(req, 429, { error: "Too many attempts. Wait 15 minutes before trying again." });
-          await db("assessment_portal_rate_limits?fingerprint_hash=eq." + eq(rateLimit.fingerprintHash), "PATCH", {
-            request_count: Number(limit.request_count) + 1, updated_at: now.toISOString(),
-          }, "return=minimal");
-        }
+        const allowed = await db("rpc/consume_assessment_rate_limit", "POST", {
+          p_fingerprint_hash: rateLimit.fingerprintHash,
+          p_maximum: rateLimit.maximum,
+          p_now: now.toISOString(),
+        });
+        if (allowed !== true) return respond(req, 429, { error: "Too many attempts. Wait 15 minutes before trying again." });
       }
       const codeHash = await sha256(code);
       const codes = await db("assessment_student_access_codes?select=assessment_id&code_hash=eq." + eq(codeHash) + "&revoked_at=is.null&used_at=is.null&limit=1");
