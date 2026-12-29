@@ -212,16 +212,27 @@ Deno.serve(async (req: Request) => {
       }
       const students = await db("students?select=id,full_name&academic_class_id=eq." + eq(classId) + "&enrolment_status=eq.Active&order=full_name.asc");
       if (!students?.length) return respond(req, 409, { error: "No active pupils were found in this class." });
-      await db("assessment_student_access_codes?assessment_id=eq." + eq(assessmentId) + "&revoked_at=is.null", "PATCH", { revoked_at: now.toISOString() }, "return=minimal");
+      // Generate every new code before making one atomic database call. The RPC
+      // revokes previous codes and inserts this complete replacement set together.
       const issued: Array<{ student_id: string; pupil: string; access_code: string }> = [];
+      const codeRows: Array<{ student_id: string; code_hash: string }> = [];
       for (const student of students) {
         const code = randomHex(8).toUpperCase();
-        const codeHash = await sha256(code);
-        await db("assessment_student_access_codes?on_conflict=code_hash", "POST", {
-          assessment_id: assessmentId, student_id: student.id, code_hash: codeHash,
-          expires_at: pack.closes_at, created_by: user.id,
-        }, "resolution=merge-duplicates,return=minimal");
+        codeRows.push({ student_id: student.id, code_hash: await sha256(code) });
         issued.push({ student_id: student.id, pupil: student.full_name, access_code: code });
+      }
+      const issuance = await fetch(url + "/rest/v1/rpc/issue_assessment_access_codes", {
+        method: "POST", headers,
+        body: JSON.stringify({
+          p_assessment_id: assessmentId,
+          p_created_by: user.id,
+          p_codes: codeRows,
+        }),
+      });
+      if (!issuance.ok) {
+        const raw = await issuance.text();
+        console.error("Atomic assessment code issuance failed", issuance.status, raw.slice(0, 500));
+        return respond(req, 409, { error: "Access codes were not replaced. The existing valid codes remain unchanged; please retry." });
       }
       return respond(req, 200, { assessment: pack.title, count: issued.length, codes: issued, warning: "Show or print these codes securely. They are displayed once and are not stored in readable form." });
     }
