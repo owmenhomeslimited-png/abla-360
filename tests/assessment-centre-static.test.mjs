@@ -167,7 +167,7 @@ test('SBA preview is read-only and reports existing official marks without overw
   assert.ok(preview.includes("db.from('academic_subject_results').select("));
   assert.ok(!['.insert(','.upsert(','.update(','.delete('].some(method=>preview.includes(method)));
   assert.ok(preview.includes('Existing marks are not changed.'));
-  assert.ok(html.includes('No official marks will be changed here.'));
+  assert.ok(html.includes('Previewing is read-only.'));
   assert.ok(html.includes('function exportSbaPreview()'));
 });
 
