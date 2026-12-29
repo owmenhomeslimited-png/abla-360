@@ -17,11 +17,13 @@ async function sha256(value: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", encoder.encode(value));
   return [...new Uint8Array(digest)].map((v) => v.toString(16).padStart(2, "0")).join("");
 }
-async function fingerprint(req: Request, secret: string): Promise<string> {
+async function fingerprint(req: Request, secret: string, scope: string): Promise<string> {
   const ip = (req.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim();
   const agent = (req.headers.get("user-agent") || "unknown").slice(0, 200);
   const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(ip + "|" + agent));
+  // Scope by the individual access code so a shared classroom network does not
+  // make one pupil's attempts consume another pupil's rate-limit allowance.
+  const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(ip + "|" + agent + "|" + scope));
   return [...new Uint8Array(signature)].map((v) => v.toString(16).padStart(2, "0")).join("");
 }
 const eq = (value: string) => encodeURIComponent(value);
@@ -254,7 +256,9 @@ Deno.serve(async (req: Request) => {
     }
 
     if (mode === "redeem_code") {
-      const fingerprintHash = await fingerprint(req, service);
+      const code = normalizeAssessmentAccessCode(body?.access_code);
+      if (!code) return respond(req, 401, { error: "The access code is invalid or has expired." });
+      const fingerprintHash = await fingerprint(req, service, code);
       const limits = await db("assessment_portal_rate_limits?select=fingerprint_hash,window_started_at,request_count&fingerprint_hash=eq." + eq(fingerprintHash) + "&limit=1");
       const limit = limits?.[0];
       if (!limit || now.getTime() - new Date(limit.window_started_at).getTime() > 15 * 60 * 1000) {
@@ -267,12 +271,6 @@ Deno.serve(async (req: Request) => {
           request_count: Number(limit.request_count) + 1, updated_at: now.toISOString(),
         }, "return=minimal");
       }
-  
-    }
-
-    if (mode === "redeem_code") {
-      const code = normalizeAssessmentAccessCode(body?.access_code);
-      if (!code) return respond(req, 401, { error: "The access code is invalid or has expired." });
       const codeHash = await sha256(code);
       const codes = await db("assessment_student_access_codes?select=assessment_id&code_hash=eq." + eq(codeHash) + "&revoked_at=is.null&used_at=is.null&limit=1");
       const assessmentId = codes?.[0]?.assessment_id;
