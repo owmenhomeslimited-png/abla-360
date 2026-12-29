@@ -232,7 +232,7 @@ test('verified Parent Portal shows only leadership-published academic results', 
 });
 
 test('Parent Portal academic results script parses and uses the signed-in session', () => {
-  const scripts=[...parentHtml.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)]
+  const scripts=[...parentHtml.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
     .map(match=>match[1]).filter(source=>source.trim());
   assert.ok(scripts.length>0);
   scripts.forEach((source,index)=>assert.doesNotThrow(
