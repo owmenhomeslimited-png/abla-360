@@ -252,6 +252,24 @@ test('verified Parent Portal shows only leadership-published academic results', 
   assert.ok(parentHtml.includes('parent_portal_my_children'));
 });
 
+
+test('guardian result response is built only from the verified linked-child result query', () => {
+  const start=pupilEdge.indexOf('if (mode === "parent_results")');
+  const end=pupilEdge.indexOf('if (mode === "issue_codes")',start);
+  assert.ok(start>=0&&end>start);
+  const handler=pupilEdge.slice(start,end);
+  assert.ok(handler.includes('const childIds = [...new Set(children.map'));
+  assert.ok(handler.includes('const childFilter = "(" + childIds.map(eq).join(",") + ")"'));
+  assert.ok(handler.includes('"&student_id=in." + childFilter'));
+  assert.ok(handler.includes('const results = (selectedResults || []).flatMap'));
+  assert.ok(handler.includes('const child = childById.get(row.student_id)'));
+  assert.ok(handler.includes('if (!child || !classSubject || !term || finalScore === undefined) return []'));
+  assert.ok(handler.includes('for (const row of allPublished || [])'));
+  assert.ok(!handler.includes('const results = (allPublished || []).flatMap'));
+  assert.ok(handler.indexOf('parent_portal_my_children') < handler.indexOf('const childIds ='));
+});
+
+
 test('Parent Portal academic results script parses and uses the signed-in session', () => {
   const scripts=[...parentHtml.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
     .map(match=>match[1]).filter(source=>source.trim());
