@@ -24,7 +24,7 @@
  <div class="actions"><button class="btn good" id="savePack" type="button" disabled>Save assessment draft</button></div>
  </div>
 </section>
-<section id="saved" class="tab-panel"><div class="panel"><h2>Assessment packs</h2><p>Drafts and submitted assessments for the current academic term. Official marks remain in the existing report-card workflow until reviewed and approved.</p><div id="assessmentList"><div class="notice">Loading assessment packs…</div></div></div></section>
+<section id="saved" class="tab-panel"><div class="panel"><h2>Assessment packs</h2><p>Drafts and submitted assessments for the current academic term. Official marks remain in the existing report-card workflow until reviewed and approved.</p><div id="assessmentList"><div class="notice">Loading assessment packs…</div></div><div id="reviewPanel" class="hidden"></div></div></section>
 <section id="guide" class="tab-panel"><div class="panel"><h2>ChatGPT assessment preparation template</h2><p>Copy this instruction into ChatGPT when preparing an assessment. Include the actual topics and learning indicators taught. ChatGPT must not invent official NaCCA references.</p><div class="actions"><button class="btn" id="copyPrompt" type="button">Copy ChatGPT instruction</button><button class="btn secondary" id="copyJson" type="button">Copy JSON format</button></div><div id="copyStatus" class="status"></div><pre class="code-sample" id="promptSample"></pre><pre class="code-sample" id="jsonSample"></pre></div></section>
 </main>
 <script>
@@ -73,7 +73,7 @@ async function verify(){
  const [plans,deliveries,packs]=await Promise.all([
   db.from('lesson_plans').select('*').eq('academic_term_id',state.term.id).order('lesson_date',{ascending:false}),
   db.from('lesson_delivery_records').select('*'),
-  db.from('assessment_packs').select('id,title,assessment_type,status,created_at,class_subject_id').eq('academic_term_id',state.term.id).order('created_at',{ascending:false})
+  db.from('assessment_packs').select('id,title,assessment_type,status,created_at,class_subject_id,created_by').eq('academic_term_id',state.term.id).order('created_at',{ascending:false})
  ]);
  if(plans.error||deliveries.error||packs.error){say('globalStatus','The assessment schema is not yet active on this database. No records have been changed. '+(plans.error?.message||deliveries.error?.message||packs.error?.message),true);return}
  state.plans=plans.data||[];state.deliveries=deliveries.data||[];state.packs=packs.data||[];
@@ -205,7 +205,35 @@ async function loadPacks(){
 }
 function renderPacks(){
  if(!state.packs.length){$('assessmentList').innerHTML='<div class="notice">No assessment packs have been created for this term yet.</div>';return}
- $('assessmentList').innerHTML='<div class="table-wrap"><table><thead><tr><th>Assessment</th><th>Class / Subject</th><th>Task</th><th>Status</th><th>Created</th></tr></thead><tbody>'+state.packs.map(p=>{const cs=state.classSubjects.find(x=>x.id===p.class_subject_id);return '<tr><td><strong>'+esc(p.title)+'</strong></td><td>'+esc(className(cs?.class_id))+' / '+esc(subjectName(cs?.subject_id))+'</td><td>'+esc(typeLabels[p.assessment_type]||p.assessment_type)+'</td><td><span class="pill">'+esc(p.status.toUpperCase())+'</span></td><td>'+esc(new Date(p.created_at).toLocaleDateString('en-GB'))+'</td></tr>'}).join('')+'</tbody></table></div>';
+ $('assessmentList').innerHTML='<div class="table-wrap"><table><thead><tr><th>Assessment</th><th>Class / Subject</th><th>Task</th><th>Status</th><th>Created</th><th>Action</th></tr></thead><tbody>'+state.packs.map(p=>{const cs=state.classSubjects.find(x=>x.id===p.class_subject_id);const own=p.created_by===state.user.id;const action=(state.profile.role==='teacher'&&own&&['draft','returned'].includes(p.status)?'<button class="btn secondary" data-submit-pack="'+p.id+'">Submit for review</button>':'')+'<button class="btn" data-review-pack="'+p.id+'">Review / View</button>';return '<tr><td><strong>'+esc(p.title)+'</strong></td><td>'+esc(className(cs?.class_id))+' / '+esc(subjectName(cs?.subject_id))+'</td><td>'+esc(typeLabels[p.assessment_type]||p.assessment_type)+'</td><td><span class="pill">'+esc(p.status.toUpperCase())+'</span></td><td>'+esc(new Date(p.created_at).toLocaleDateString('en-GB'))+'</td><td><div class="actions">'+action+'</div></td></tr>'}).join('')+'</tbody></table></div>';
+ $('assessmentList').querySelectorAll('[data-submit-pack]').forEach(b=>b.addEventListener('click',()=>changePackStatus(b.dataset.submitPack,'submitted')));
+ $('assessmentList').querySelectorAll('[data-review-pack]').forEach(b=>b.addEventListener('click',()=>reviewPack(b.dataset.reviewPack)));
+}
+async function changePackStatus(id,next){
+ const patch=next==='approved'?{status:'approved',approved_by:state.user.id,approved_at:new Date().toISOString(),updated_at:new Date().toISOString()}:{status:'submitted',updated_at:new Date().toISOString()};
+ let query=db.from('assessment_packs').update(patch).eq('id',id);
+ if(next==='submitted')query=query.eq('created_by',state.user.id).eq('status','draft');
+ else query=query.eq('status','submitted');
+ const r=await query.select('id').maybeSingle();
+ if(r.error||!r.data){say('globalStatus','Could not change assessment status: '+(r.error?.message||'No eligible draft was updated.'),true);return}
+ say('globalStatus',next==='submitted'?'Assessment submitted for leadership review.':'Assessment approved. It is still not open to pupils.');await loadPacks();
+}
+async function reviewPack(id){
+ const p=state.packs.find(x=>x.id===id);if(!p)return;
+ const [q,links]=await Promise.all([
+  db.from('assessment_questions').select('*').eq('assessment_id',id).order('sort_order'),
+  db.from('assessment_question_lessons').select('assessment_question_id,lesson_delivery_id').in('assessment_question_id',(await db.from('assessment_questions').select('id').eq('assessment_id',id)).data?.map(x=>x.id)||[])
+ ]);
+ if(q.error||links.error){say('globalStatus','Could not load assessment review: '+(q.error?.message||links.error?.message),true);return}
+ const questionHtml=q.data.map((x,i)=>{
+  const linked=links.data.filter(l=>l.assessment_question_id===x.id).map(l=>{const d=state.deliveries.find(y=>y.id===l.lesson_delivery_id);const lp=state.plans.find(y=>y.id===d?.lesson_plan_id);return lp?.topic||'Taught lesson'}).join(', ');
+  return '<article class="question-card"><h3>Question '+(i+1)+' · '+esc(x.question_type.replace('_',' '))+' · '+x.marks+' mark(s)</h3><p>'+esc(x.question_text)+'</p>'+(Array.isArray(x.options)&&x.options.length?'<ol>'+x.options.map(o=>'<li>'+esc(o)+'</li>').join('')+'</ol>':'')+'<p><strong>Answer key:</strong> '+esc(typeof x.correct_answer==='object'?JSON.stringify(x.correct_answer):x.correct_answer||'Teacher-marked')+'</p><p><strong>Marking guide:</strong> '+esc(x.marking_guide||'—')+'</p><p class="lesson-meta"><strong>Taught lesson(s):</strong> '+esc(linked||'No linked lesson')+'</p></article>';
+ }).join('');
+ const canApprove=['proprietor','administrator'].includes(state.profile.role)&&p.status==='submitted';
+ $('reviewPanel').innerHTML='<div class="panel"><div class="section-title"><div><h2>'+esc(p.title)+'</h2><p>'+esc(typeLabels[p.assessment_type]||p.assessment_type)+' · '+q.data.length+' questions · '+q.data.reduce((n,x)=>n+Number(x.marks),0)+' marks</p></div><button class="btn secondary" id="closeReview">Close review</button></div><div class="notice">Staff-only review. Answer keys are not shown to pupils. Approval does not publish or start the assessment.</div>'+questionHtml+(canApprove?'<div class="actions"><button class="btn good" id="approvePack">Approve assessment pack</button></div>':'')+'</div>';
+ $('reviewPanel').classList.remove('hidden');$('closeReview').addEventListener('click',()=>{$('reviewPanel').classList.add('hidden');$('reviewPanel').innerHTML=''});
+ if(canApprove)$('approvePack').addEventListener('click',()=>changePackStatus(id,'approved'));
+ $('reviewPanel').scrollIntoView({behavior:'smooth',block:'start'});
 }
 const prompt='You are preparing an assessment for Ampontuah Best Link Academy (ABLA), Ghana. Create an age-appropriate assessment strictly from the lessons and learning indicators supplied below. Do not add untaught topics. Do not invent official NaCCA codes or indicators; if a reference is missing, mark it for teacher verification. Use clear Ghanaian English and realistic local contexts. Balance recall, understanding and application. Give every question a positive mark allocation, answer key and marking guide. For every question, include lessonTopics using the exact lesson topic names supplied. Return ONLY valid JSON matching the ABLA 360 assessment pack format. The teacher will review the content before saving or releasing it. For SBA tasks, observe the task maximum of 15 marks; examination questions may use the teacher-specified total. Include model answers and rubrics for written/project questions where appropriate.';
 const jsonSample={academicYear:'2026/2027',term:'Second Term',class:'Class 4',subject:'English Language',title:'Assessment title',assessmentType:'class_test',assessmentDate:'2027-01-12',durationMinutes:30,instructions:'Read each question carefully.',questions:[{number:1,type:'multiple_choice',question:'Write the question here.',options:['Option A','Option B','Option C','Option D'],correctAnswer:'Option A',marks:1,markingGuide:'Award 1 mark for the correct answer.',lessonTopics:['Exact taught lesson topic']} ]};
