@@ -50,6 +50,7 @@ test('database migration rejects missing taught-lesson links and protects linked
   assert.ok(migration.includes('before update of delivery_status, lesson_plan_id on public.lesson_delivery_records'));
   assert.ok(migration.includes('new.lesson_plan_id is distinct from old.lesson_plan_id'));
   assert.ok(migration.includes('security invoker'));
+  assert.ok(migration.includes('and t.is_current and t.is_active'), 'assessment import must be restricted to the current active term');
   assert.ok(migration.includes('revoke all on function public.create_assessment_pack_from_chatgpt(jsonb) from public, anon'));
   assert.ok(migration.includes('revoke all on function abla_private.guard_assessment_lesson_delivery() from public, anon, authenticated'));
 });
