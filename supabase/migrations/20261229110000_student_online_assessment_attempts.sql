@@ -87,6 +87,8 @@ grant all on public.student_assessment_attempts to service_role;
 grant all on public.student_assessment_answers to service_role;
 grant all on public.assessment_portal_rate_limits to service_role;
 
+revoke all on public.student_assessment_attempts from public, anon, authenticated;
+revoke all on public.student_assessment_answers from public, anon, authenticated;
 grant select on public.student_assessment_attempts to authenticated;
 grant select on public.student_assessment_answers to authenticated;
 
