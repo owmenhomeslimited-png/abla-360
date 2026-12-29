@@ -231,10 +231,17 @@ create policy assessment_questions_teacher_insert
   on public.assessment_questions for insert to authenticated
   with check (
     exists (
-      select 1 from public.assessment_packs p
-      where p.id = assessment_questions.assessment_id
-        and p.created_by = (select auth.uid())
+      select 1
+      from public.assessment_packs p
+      join public.academic_terms t on t.id=p.academic_term_id
+      join public.academic_subject_teacher_assignments a on a.class_subject_id=p.class_subject_id
+      join public.staff_profiles sp on sp.id=a.staff_profile_id
+      where p.id=assessment_questions.assessment_id
+        and p.created_by=(select auth.uid())
         and p.status in ('draft','returned')
+        and a.academic_year=t.academic_year
+        and a.is_active and sp.is_active
+        and sp.user_id=(select auth.uid())
     )
   );
 
@@ -242,18 +249,32 @@ create policy assessment_questions_teacher_update
   on public.assessment_questions for update to authenticated
   using (
     exists (
-      select 1 from public.assessment_packs p
-      where p.id = assessment_questions.assessment_id
-        and p.created_by = (select auth.uid())
+      select 1
+      from public.assessment_packs p
+      join public.academic_terms t on t.id=p.academic_term_id
+      join public.academic_subject_teacher_assignments a on a.class_subject_id=p.class_subject_id
+      join public.staff_profiles sp on sp.id=a.staff_profile_id
+      where p.id=assessment_questions.assessment_id
+        and p.created_by=(select auth.uid())
         and p.status in ('draft','returned')
+        and a.academic_year=t.academic_year
+        and a.is_active and sp.is_active
+        and sp.user_id=(select auth.uid())
     )
   )
   with check (
     exists (
-      select 1 from public.assessment_packs p
-      where p.id = assessment_questions.assessment_id
-        and p.created_by = (select auth.uid())
+      select 1
+      from public.assessment_packs p
+      join public.academic_terms t on t.id=p.academic_term_id
+      join public.academic_subject_teacher_assignments a on a.class_subject_id=p.class_subject_id
+      join public.staff_profiles sp on sp.id=a.staff_profile_id
+      where p.id=assessment_questions.assessment_id
+        and p.created_by=(select auth.uid())
         and p.status in ('draft','returned')
+        and a.academic_year=t.academic_year
+        and a.is_active and sp.is_active
+        and sp.user_id=(select auth.uid())
     )
   );
 
@@ -261,10 +282,17 @@ create policy assessment_questions_teacher_delete
   on public.assessment_questions for delete to authenticated
   using (
     exists (
-      select 1 from public.assessment_packs p
-      where p.id = assessment_questions.assessment_id
-        and p.created_by = (select auth.uid())
+      select 1
+      from public.assessment_packs p
+      join public.academic_terms t on t.id=p.academic_term_id
+      join public.academic_subject_teacher_assignments a on a.class_subject_id=p.class_subject_id
+      join public.staff_profiles sp on sp.id=a.staff_profile_id
+      where p.id=assessment_questions.assessment_id
+        and p.created_by=(select auth.uid())
         and p.status in ('draft','returned')
+        and a.academic_year=t.academic_year
+        and a.is_active and sp.is_active
+        and sp.user_id=(select auth.uid())
     )
   );
 
@@ -312,6 +340,16 @@ create policy assessment_question_lessons_teacher_insert
       where q.id = assessment_question_lessons.assessment_question_id
         and p.created_by = (select auth.uid())
         and p.status in ('draft','returned')
+        and exists (
+          select 1
+          from public.academic_terms t
+          join public.academic_subject_teacher_assignments a on a.class_subject_id=p.class_subject_id
+          join public.staff_profiles sp on sp.id=a.staff_profile_id
+          where t.id=p.academic_term_id
+            and a.academic_year=t.academic_year
+            and a.is_active and sp.is_active
+            and sp.user_id=(select auth.uid())
+        )
         and d.delivery_status in ('taught','partially_taught')
         and lp.academic_term_id = p.academic_term_id
         and lp.class_subject_id = p.class_subject_id
@@ -328,6 +366,16 @@ create policy assessment_question_lessons_teacher_delete
       where q.id = assessment_question_lessons.assessment_question_id
         and p.created_by = (select auth.uid())
         and p.status in ('draft','returned')
+        and exists (
+          select 1
+          from public.academic_terms t
+          join public.academic_subject_teacher_assignments a on a.class_subject_id=p.class_subject_id
+          join public.staff_profiles sp on sp.id=a.staff_profile_id
+          where t.id=p.academic_term_id
+            and a.academic_year=t.academic_year
+            and a.is_active and sp.is_active
+            and sp.user_id=(select auth.uid())
+        )
     )
   );
 
