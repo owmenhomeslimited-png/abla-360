@@ -207,7 +207,13 @@ Deno.serve(async (req: Request) => {
     const tokenHash = await sha256(sessionToken);
     const attempts = await db("student_assessment_attempts?select=id,assessment_id,student_id,status,expires_at,question_order&session_token_hash=eq." + eq(tokenHash) + "&limit=1");
     const attempt = attempts?.[0];
-    if (!attempt || attempt.status !== "in_progress") return respond(req, 409, { error: "This assessment attempt is no longer active." });
+    if (!attempt) return respond(req, 401, { error: "This assessment session is invalid." });
+    if (attempt.status !== "in_progress") {
+      if (["submitted", "auto_submitted"].includes(attempt.status) && ["load_test", "submit_test"].includes(mode)) {
+        return respond(req, 200, { submitted: true, auto_submitted: attempt.status === "auto_submitted", message: "Your saved answers have already been submitted." });
+      }
+      return respond(req, 409, { error: "This assessment attempt is no longer active." });
+    }
     if (new Date(attempt.expires_at) <= now) {
       const timedQuestions = await db("assessment_questions?select=id,question_type,correct_answer,marks&assessment_id=eq." + eq(attempt.assessment_id));
       const timedAnswers = await db("student_assessment_answers?select=id,question_id,answer&attempt_id=eq." + eq(attempt.id));
