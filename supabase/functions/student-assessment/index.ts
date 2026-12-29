@@ -201,7 +201,7 @@ Deno.serve(async (req: Request) => {
     if (mode === "submit_test") {
       const questions = await db("assessment_questions?select=id,question_type,correct_answer,marks&assessment_id=eq." + eq(attempt.assessment_id));
       const answers = await db("student_assessment_answers?select=id,question_id,answer&attempt_id=eq." + eq(attempt.id));
-      const answerByQuestion = new Map((answers || []).map((a: any) => [a.question_id, a]));
+      const answerByQuestion = new Map<string, any>((answers || []).map((a: any) => [a.question_id, a] as [string, any]));
       let autoScore = 0;
       let totalMarks = 0;
       let needsTeacher = false;
