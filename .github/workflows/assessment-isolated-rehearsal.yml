@@ -7,6 +7,7 @@ on:
       - 'supabase/migrations/20261229100000_create_teaching_assessment_sba_foundation.sql'
       - 'supabase/migrations/20261229110000_student_online_assessment_attempts.sql'
       - 'supabase/migrations/20261229120000_assessment_marking_and_result_release.sql'
+      - 'supabase/migrations/20261229130000_atomic_assessment_rate_limits.sql'
       - 'tests/assessment-migration-boundary.sql'
       - '.github/workflows/assessment-isolated-rehearsal.yml'
 
@@ -127,7 +128,7 @@ jobs:
             echo "## Assessment migrations isolated rehearsal"
             echo "- Encrypted backup checksum and decryption: **PASS**"
             echo "- Disposable local Supabase restore: **PASS**"
-            echo "- All three forward-only assessment migrations: **PASS**"
+            echo "- All four forward-only assessment migrations: **PASS**"
             echo "- RLS, table grants, RPC grants, fixed search paths and trigger checks: **PASS**"
             echo "- Production database connection or changes: **NONE**"
             echo "- Pupil/staff/assessment records inserted or changed: **NONE**"
