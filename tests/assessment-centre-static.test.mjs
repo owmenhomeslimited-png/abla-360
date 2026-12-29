@@ -112,6 +112,20 @@ test('staff can schedule approved packs and issue pupil access codes', () => {
   assert.ok(html.includes('opens_at'));
 });
 
+test('configured online attempts can reuse a valid code, while reissue revokes all prior codes', () => {
+  const claimStart=pupilMigration.indexOf('create or replace function public.claim_student_assessment_attempt');
+  const claimEnd=pupilMigration.indexOf('$;',claimStart);
+  assert.ok(claimStart>=0&&claimEnd>claimStart);
+  const claim=pupilMigration.slice(claimStart,claimEnd);
+  assert.ok(claim.includes('and revoked_at is null'));
+  assert.ok(!claim.includes('and used_at is null'));
+  assert.ok(claim.includes('v_attempt_number > v_pack.max_attempts'));
+  assert.ok(claim.includes('for update'));
+  assert.ok(pupilEdge.includes('&revoked_at=is.null", "PATCH", { revoked_at: now.toISOString() }'));
+  assert.ok(pupilEdge.includes('&revoked_at=is.null&expires_at=gt.'));
+  assert.ok(!pupilEdge.includes('&revoked_at=is.null&used_at=is.null&limit=1'));
+});
+
 
 test('SBA task and examination maximums match ABLA grading structure', () => {
   assert.ok(html.includes('examination:50'));
