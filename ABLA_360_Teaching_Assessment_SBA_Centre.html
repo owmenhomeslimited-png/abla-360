@@ -447,7 +447,9 @@ async function transferSbaDraftMarks(){
   status:'draft'
  }));
  $('transferSbaDrafts').disabled=true;say('sbaPreviewStatus','Creating new draft marks. Existing records are not being updated…');
- const result=await db.from('academic_subject_results').insert(payload).select('student_id');
+ let result;
+ try{result=await db.from('academic_subject_results').insert(payload).select('student_id')}
+ catch(error){$('transferSbaDrafts').disabled=false;say('sbaPreviewStatus','Draft transfer could not be completed: '+(error?.message||'network error')+'. No existing marks were overwritten.',true);return}
  if(result.error){$('transferSbaDrafts').disabled=false;say('sbaPreviewStatus','Draft transfer failed safely: '+result.error.message+'. No existing marks were overwritten.',true);return}
  await buildSbaPreview();
  say('sbaPreviewStatus',result.data.length+' new draft report-card record(s) created. No existing record was changed; review the drafts in Academic Performance & Report Cards.');
