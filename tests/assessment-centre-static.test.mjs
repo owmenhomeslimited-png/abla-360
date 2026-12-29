@@ -252,6 +252,16 @@ test('Parent Portal academic results script parses and uses the signed-in sessio
   assert.ok(parentHtml.includes("'Authorization':'Bearer '+data.session.access_token"));
 });
 
+test('staff can print pupil assessment papers and a separate teacher marking key', () => {
+  assert.ok(html.includes('async function printPaperAssessment(id,includeKey=false)'));
+  assert.ok(html.includes('id="printPupilPaper"'));
+  assert.ok(html.includes('id="printTeacherKey"'));
+  assert.ok(html.includes("printPaperAssessment(id,false)"));
+  assert.ok(html.includes("printPaperAssessment(id,true)"));
+  assert.ok(html.includes('CONFIDENTIAL · TEACHER USE ONLY'));
+  assert.ok(html.includes('IMAGE REQUIRED: this print layout does not embed an uploaded image'));
+});
+
 test('question library reuses approved questions only as reviewed import drafts', () => {
   assert.ok(html.includes('data-tab="library"'));
   assert.ok(html.includes('id="questionLibraryList"'));
