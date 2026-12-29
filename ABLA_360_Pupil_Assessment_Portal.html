@@ -137,6 +137,7 @@ function startTimer(){
 }
 async function loadTest(){
  const data=await api('load_test',{session_token:state.token});
+ if(data.submitted){clearInterval(state.timer);clearSession();hide('entry');hide('instructions');hide('test');show('complete');$('completeMessage').textContent=data.message||'Your saved answers have been submitted.';return}
  state.questions=data.questions||[];state.expiresAt=data.expires_at;state.assessmentTitle=data.assessment||state.assessmentTitle||'Assessment';
  (data.answers||[]).forEach(a=>{state.answers[a.question_id]=a.answer});
  if(!state.questions.length)throw new Error('No questions were found for this assessment.');
