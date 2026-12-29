@@ -114,7 +114,8 @@ jobs:
           if ! psql "$db_url" --set ON_ERROR_STOP=1 \
             --file "$GITHUB_WORKSPACE/tests/assessment-migration-boundary.sql" \
             >"$work/test.out" 2>"$work/test.err"; then
-            echo "Assessment migration boundary test failed; private SQL diagnostics withheld."
+            echo "Assessment migration boundary test failed. Safe schema-only diagnostics:"
+            grep -E '^(psql:|ERROR:|CONTEXT:)' "$work/test.err" | cut -c1-500 || true
             exit 1
           fi
           grep -Fxq 'assessment_migration_boundary=PASS' "$work/test.out"
