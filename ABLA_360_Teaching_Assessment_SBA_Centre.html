@@ -132,6 +132,8 @@ function validatePack(raw){
   if(!q.question||String(q.question).trim().length>10000)throw new Error('Question '+(i+1)+': question text is required.');
   const marks=Number(q.marks);if(!Number.isFinite(marks)||marks<=0||marks>100)throw new Error('Question '+(i+1)+': marks must be greater than 0 and no more than 100.');
   if(q.type==='multiple_choice'&&(!Array.isArray(q.options)||q.options.length<2))throw new Error('Question '+(i+1)+': multiple choice requires at least two options.');
+  if(['multiple_choice','true_false'].includes(q.type)&&(q.correctAnswer===undefined||q.correctAnswer===null||q.correctAnswer===''))throw new Error('Question '+(i+1)+': provide the correct answer for objective questions.');
+  if(!Number.isInteger(Number(q.number||i+1))||Number(q.number||i+1)<1)throw new Error('Question '+(i+1)+': question number must be a positive whole number.');
   if(!Array.isArray(q.lessonTopics)||!q.lessonTopics.length)throw new Error('Question '+(i+1)+': add at least one lesson topic in lessonTopics.');
   return {...q,number:Number(q.number)||i+1,marks,lessonTopics:q.lessonTopics.map(String)};
  });
