@@ -1,0 +1,24 @@
+name: Assessment Centre Static Checks
+on:
+  pull_request:
+    paths:
+      - 'ABLA_360_Teaching_Assessment_SBA_Centre.html'
+      - 'tests/assessment-centre-static.test.mjs'
+      - '.github/workflows/assessment-centre-static.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'ABLA_360_Teaching_Assessment_SBA_Centre.html'
+      - 'tests/assessment-centre-static.test.mjs'
+      - '.github/workflows/assessment-centre-static.yml'
+permissions:
+  contents: read
+jobs:
+  static-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/assessment-centre-static.test.mjs
