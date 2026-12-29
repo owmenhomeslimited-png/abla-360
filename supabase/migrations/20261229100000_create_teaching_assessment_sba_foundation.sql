@@ -424,6 +424,7 @@ begin
     from public.academic_terms t
     join public.class_subjects cs on cs.id=(p_payload->>'class_subject_id')::uuid
     where t.id=(p_payload->>'academic_term_id')::uuid
+      and t.is_current and t.is_active
       and cs.is_active
       and (cs.academic_year is null or cs.academic_year=t.academic_year)
       and (
