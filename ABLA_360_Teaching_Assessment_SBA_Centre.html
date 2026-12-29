@@ -8,7 +8,7 @@
 <section id="auth" class="hidden"><div class="eyebrow">STAFF ACCESS</div><h2>Sign in to the assessment centre</h2><p class="muted">Access is limited to active ABLA teachers and school leadership.</p><form id="loginForm"><label>Email address</label><input id="email" type="email" required autocomplete="username"><label>Password</label><input id="password" type="password" required autocomplete="current-password"><button class="btn" style="width:100%">Sign in</button></form><div id="authStatus" class="status"></div></section>
 <main id="app" class="hidden"><div class="hero"><div><div class="eyebrow">ACADEMIC OPERATIONS</div><h1>Teaching, Assessment & SBA Centre</h1><div class="muted">Record lessons delivered, build assessments from taught content and organise SBA evidence.</div></div><div class="pill" id="termLabel">Loading current term…</div></div>
 <div class="panel"><div class="summary"><span id="staffLabel">Staff</span><span id="termSummary">Academic term</span><span>Manual + ChatGPT import · No API credits</span></div><div id="globalStatus" class="status" role="status"></div></div>
-<div class="tabs"><button class="tab active" data-tab="lessons">Lessons taught</button><button class="tab" data-tab="import">ChatGPT import</button><button class="tab" data-tab="saved">Assessment packs</button><button class="tab" data-tab="guide">ChatGPT template</button></div>
+<div class="tabs"><button class="tab active" data-tab="lessons">Lessons taught</button><button class="tab" data-tab="import">ChatGPT import</button><button class="tab" data-tab="saved">Assessment packs</button><button class="tab" data-tab="sba">SBA results preview</button><button class="tab" data-tab="guide">ChatGPT template</button></div>
 <section id="lessons" class="tab-panel active">
  <div class="panel"><h2>Lessons Taught Register</h2><p>Only lessons explicitly confirmed here count as taught for assessment coverage. A saved or approved plan alone is not proof of delivery.</p>
  <div class="grid"><div class="field"><label for="lessonClass">Class</label><select id="lessonClass"></select></div><div class="field"><label for="lessonSubject">Subject</label><select id="lessonSubject"></select></div></div>
@@ -25,6 +25,16 @@
  </div>
 </section>
 <section id="saved" class="tab-panel"><div class="panel"><h2>Assessment packs</h2><p>Drafts and submitted assessments for the current academic term. Official marks remain in the existing report-card workflow until reviewed and approved.</p><div id="assessmentList"><div class="notice">Loading assessment packs…</div></div><div id="reviewPanel" class="hidden"></div></div></section>
+<section id="sba" class="tab-panel">
+ <div class="panel"><div class="eyebrow">RELEASED ASSESSMENT EVIDENCE</div><h2>SBA aggregation & report-card preview</h2>
+ <p>Build a read-only preview from completed assessments whose results have been released by school leadership. For each assessment, the pupil's highest released attempt is used; the percentages from separate assessment packs are then averaged within each task.</p>
+ <div class="notice"><strong>No official marks will be changed here.</strong> This preview does not write to academic_subject_results. Missing tasks remain blank. Existing marks are displayed for comparison so they are not silently overwritten.</div>
+ <div class="grid"><div class="field"><label for="sbaClass">Class</label><select id="sbaClass"></select></div><div class="field"><label for="sbaSubject">Subject</label><select id="sbaSubject"></select></div></div>
+ <div class="actions"><button class="btn" id="buildSbaPreview" type="button">Build results preview</button><button class="btn secondary" id="exportSbaPreview" type="button" disabled>Export CSV</button></div>
+ <div id="sbaPreviewStatus" class="status" aria-live="polite">Choose a class and subject, then build the preview.</div>
+ <div id="sbaPreviewSummary" class="summary"></div><div id="sbaPreviewTable" class="table-wrap"></div>
+ </div>
+</section>
 <section id="guide" class="tab-panel"><div class="panel"><h2>ChatGPT assessment preparation template</h2><p>Copy this instruction into ChatGPT when preparing an assessment. Include the actual topics and learning indicators taught. ChatGPT must not invent official NaCCA references.</p><div class="actions"><button class="btn" id="copyPrompt" type="button">Copy ChatGPT instruction</button><button class="btn secondary" id="copyJson" type="button">Copy JSON format</button></div><div id="copyStatus" class="status"></div><pre class="code-sample" id="promptSample"></pre><pre class="code-sample" id="jsonSample"></pre></div></section>
 </main>
 <script>
@@ -78,7 +88,7 @@ async function verify(){
  if(plans.error||deliveries.error||packs.error){say('globalStatus','The assessment schema is not yet active on this database. No records have been changed. '+(plans.error?.message||deliveries.error?.message||packs.error?.message),true);return}
  state.plans=plans.data||[];state.deliveries=deliveries.data||[];state.packs=packs.data||[];
  state.deliveryById=new Map(state.deliveries.map(d=>[d.id,d]));
- initFilters();renderLessons();renderPacks();setTab('lessons');say('globalStatus','Connected. Confirm lesson delivery before using those lessons for assessment coverage.');
+ initFilters();initSbaPreview();renderLessons();renderPacks();setTab('lessons');say('globalStatus','Connected. Confirm lesson delivery before using those lessons for assessment coverage.');
 }
 function fillSelect(id,items,placeholder){$(id).innerHTML=(placeholder?'<option value="">'+esc(placeholder)+'</option>':'')+items.map(x=>'<option value="'+esc(x.value)+'">'+esc(x.label)+'</option>').join('')}
 function initFilters(){
@@ -342,6 +352,87 @@ async function reviewPack(id){
  if(canApprove)$('approvePack').addEventListener('click',()=>changePackStatus(id,'approved'));
  $('reviewPanel').scrollIntoView({behavior:'smooth',block:'start'});
 }
+const sbaPreviewState={rows:[],classId:null,classSubjectId:null};
+function initSbaPreview(){
+ const classIds=[...new Set(state.classSubjects.map(x=>x.class_id))];
+ fillSelect('sbaClass',classIds.map(id=>({value:id,label:className(id)})));
+ $('sbaClass').addEventListener('change',()=>{fillSbaPreviewSubjects();clearSbaPreview()});
+ $('sbaSubject').addEventListener('change',clearSbaPreview);
+ fillSbaPreviewSubjects();
+ $('buildSbaPreview').addEventListener('click',buildSbaPreview);
+ $('exportSbaPreview').addEventListener('click',exportSbaPreview);
+}
+function fillSbaPreviewSubjects(){
+ const classId=$('sbaClass').value;
+ const options=state.classSubjects.filter(x=>x.class_id===classId).map(x=>({value:x.id,label:subjectName(x.subject_id)}));
+ fillSelect('sbaSubject',options);
+}
+function clearSbaPreview(){
+ sbaPreviewState.rows=[];$('sbaPreviewTable').innerHTML='';$('sbaPreviewSummary').innerHTML='';
+ $('exportSbaPreview').disabled=true;say('sbaPreviewStatus','Choose a class and subject, then build the preview.');
+}
+function average(values){return values.length?values.reduce((a,b)=>a+b,0)/values.length:null}
+function moneyMark(value){return value===null?'—':value.toFixed(2)}
+async function buildSbaPreview(){
+ const classId=$('sbaClass').value,subjectId=$('sbaSubject').value;
+ if(!classId||!subjectId){say('sbaPreviewStatus','Select both a class and a subject.',true);return}
+ $('buildSbaPreview').disabled=true;$('exportSbaPreview').disabled=true;
+ say('sbaPreviewStatus','Loading active pupils, released assessment results and existing marks…');
+ try{
+  const [pupils,attempts,existing]=await Promise.all([
+   db.from('students').select('id,admission_number,full_name').eq('academic_class_id',classId).eq('enrolment_status','Active').order('full_name'),
+   db.from('student_assessment_attempts').select('id,assessment_id,student_id,awarded_marks,total_marks,marking_status,released_at,assessment_packs!inner(id,title,assessment_type,class_subject_id,academic_term_id)').eq('marking_status','released').not('released_at','is',null).eq('assessment_packs.class_subject_id',subjectId).eq('assessment_packs.academic_term_id',state.term.id),
+   db.from('academic_subject_results').select('student_id,task_1_class_test,task_2_individual_test,task_3_group_work,task_4_project_work,exam_raw_mark,status').eq('academic_term_id',state.term.id).eq('class_subject_id',subjectId)
+  ]);
+  if(pupils.error||attempts.error||existing.error)throw new Error(pupils.error?.message||attempts.error?.message||existing.error?.message||'Could not load the preview data.');
+  const allowedTypes=new Set(['class_test','individual_test','group_work','project_work','examination']);
+  const bestByStudentPack=new Map();
+  for(const attempt of attempts.data||[]){
+   const pack=attempt.assessment_packs;
+   if(!pack||!allowedTypes.has(pack.assessment_type)||!attempt.released_at||attempt.marking_status!=='released')continue;
+   const total=Number(attempt.total_marks),awarded=Number(attempt.awarded_marks);
+   if(!Number.isFinite(total)||total<=0||!Number.isFinite(awarded)||awarded<0||awarded>total)continue;
+   const key=attempt.student_id+'|'+attempt.assessment_id,percent=awarded/total*100;
+   const old=bestByStudentPack.get(key);
+   if(!old||percent>old.percent)bestByStudentPack.set(key,{studentId:attempt.student_id,assessmentId:attempt.assessment_id,type:pack.assessment_type,title:pack.title,percent});
+  }
+  const byStudent=new Map();
+  for(const item of bestByStudentPack.values()){
+   if(!byStudent.has(item.studentId))byStudent.set(item.studentId,{class_test:[],individual_test:[],group_work:[],project_work:[],examination:[],packCount:0});
+   const target=byStudent.get(item.studentId);target[item.type].push(item.percent);target.packCount++;
+  }
+  const oldByStudent=new Map((existing.data||[]).map(x=>[x.student_id,x]));
+  const rows=(pupils.data||[]).map(p=>{
+   const scores=byStudent.get(p.id)||{class_test:[],individual_test:[],group_work:[],project_work:[],examination:[],packCount:0};
+   const t1=average(scores.class_test),t2=average(scores.individual_test),t3=average(scores.group_work),t4=average(scores.project_work),examPercent=average(scores.examination);
+   const tasks=[t1,t2,t3,t4].map(v=>v===null?null:v/100*15);
+   const rawSba=tasks.every(v=>v!==null)?tasks.reduce((a,b)=>a+b,0):null;
+   const scaledSba=rawSba===null?null:rawSba/60*50;
+   const exam50=examPercent===null?null:examPercent/2;
+   const final=scaledSba===null||exam50===null?null:scaledSba+exam50;
+   const old=oldByStudent.get(p.id);
+   const existingFields=old?[old.task_1_class_test,old.task_2_individual_test,old.task_3_group_work,old.task_4_project_work,old.exam_raw_mark]:[];
+   const hasExisting=existingFields.some(v=>v!==null&&v!==undefined);
+   return {id:p.id,name:p.full_name,admission:p.admission_number||'',t1:tasks[0],t2:tasks[1],t3:tasks[2],t4:tasks[3],rawSba,scaledSba,examPercent,exam50,final,packCount:scores.packCount,existing:hasExisting?old.status||'Existing record':'No existing record',existingMarks:hasExisting?existingFields.map(v=>v===null||v===undefined?'':Number(v)) :null};
+  });
+  sbaPreviewState.rows=rows;sbaPreviewState.classId=classId;sbaPreviewState.classSubjectId=subjectId;
+  const complete=rows.filter(x=>x.final!==null).length,withEvidence=rows.filter(x=>x.packCount>0).length,existing=rows.filter(x=>x.existingMarks).length;
+  $('sbaPreviewSummary').innerHTML='<span><strong>'+rows.length+'</strong> active pupils</span><span><strong>'+withEvidence+'</strong> with released assessment evidence</span><span><strong>'+complete+'</strong> with all five components</span><span><strong>'+existing+'</strong> with existing report-card marks</span>';
+  $('sbaPreviewTable').innerHTML='<table><thead><tr><th>Pupil</th><th>Task 1 /15</th><th>Task 2 /15</th><th>Task 3 /15</th><th>Task 4 /15</th><th>SBA /60</th><th>SBA /50</th><th>Exam /50</th><th>Final /100</th><th>Released packs</th><th>Existing record</th></tr></thead><tbody>'+rows.map(r=>'<tr><td><strong>'+esc(r.name)+'</strong><br><span class="lesson-meta">'+esc(r.admission)+'</span></td><td>'+moneyMark(r.t1)+'</td><td>'+moneyMark(r.t2)+'</td><td>'+moneyMark(r.t3)+'</td><td>'+moneyMark(r.t4)+'</td><td>'+moneyMark(r.rawSba)+'</td><td>'+moneyMark(r.scaledSba)+'</td><td>'+moneyMark(r.exam50)+'</td><td><strong>'+moneyMark(r.final)+'</strong></td><td>'+r.packCount+'</td><td>'+esc(r.existing)+'</td></tr>').join('')+'</tbody></table><p class="lesson-meta">Task marks are the average percentage across released packs of that task, converted to /15. The highest released attempt per pack is used. Examination percentages are converted to /50. Existing marks are not changed.</p>';
+  $('exportSbaPreview').disabled=!rows.length;
+  say('sbaPreviewStatus','Preview ready. Read-only: no official marks were changed.');
+ }catch(e){say('sbaPreviewStatus','Preview could not be built: '+e.message,true);sbaPreviewState.rows=[]}
+ finally{$('buildSbaPreview').disabled=false}
+}
+function exportSbaPreview(){
+ if(!sbaPreviewState.rows.length)return;
+ const headers=['Pupil','Admission number','Task 1 /15','Task 2 /15','Task 3 /15','Task 4 /15','Raw SBA /60','Scaled SBA /50','Examination percentage /100','Examination /50','Final /100','Released assessment packs','Existing record'];
+ const csv=[headers,...sbaPreviewState.rows.map(r=>[r.name,r.admission,r.t1,r.t2,r.t3,r.t4,r.rawSba,r.scaledSba,r.examPercent,r.exam50,r.final,r.packCount,r.existing])].map(row=>row.map(v=>{const s=v===null||v===undefined?'':String(v);return '"'+s.replace(/"/g,'""')+'"'}).join(',')).join('\r\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='ABLA-360-SBA-preview-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ say('sbaPreviewStatus','CSV exported. The file is a review copy only; it has not been transferred to official marks.');
+}
+
 const prompt='You are preparing an assessment for Ampontuah Best Link Academy (ABLA), Ghana. Create an age-appropriate assessment strictly from the lessons and learning indicators supplied below. Do not add untaught topics. Do not invent official NaCCA codes or indicators; if a reference is missing, mark it for teacher verification. Use clear Ghanaian English and realistic local contexts. Balance recall, understanding and application. Give every question a positive mark allocation, answer key and marking guide. For every question, include lessonTopics using the exact lesson topic names supplied. Return ONLY valid JSON matching the ABLA 360 assessment pack format. The teacher will review the content before saving or releasing it. For SBA tasks, observe the task maximum of 15 marks; examination questions may use the teacher-specified total. Include model answers and rubrics for written/project questions where appropriate.';
 const jsonSample={academicYear:'2026/2027',term:'Second Term',class:'Class 4',subject:'English Language',title:'Assessment title',assessmentType:'class_test',assessmentDate:'2027-01-12',durationMinutes:30,instructions:'Read each question carefully.',questions:[{number:1,type:'multiple_choice',question:'Write the question here.',options:['Option A','Option B','Option C','Option D'],correctAnswer:'Option A',marks:1,markingGuide:'Award 1 mark for the correct answer.',lessonTopics:['Exact taught lesson topic']} ]};
 $('promptSample').textContent=prompt;$('jsonSample').textContent=JSON.stringify(jsonSample,null,2);
