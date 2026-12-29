@@ -239,5 +239,5 @@ test('Parent Portal academic results script parses and uses the signed-in sessio
     ()=>new vm.Script(source,{filename:'parent-portal-'+index+'.js'})
   ));
   assert.ok(parentHtml.includes("db.auth.getSession()"));
-  assert.ok(parentHtml.includes("Authorization:'Bearer '+data.session.access_token"));
+  assert.ok(parentHtml.includes("'Authorization':'Bearer '+data.session.access_token"));
 });
