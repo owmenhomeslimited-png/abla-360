@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { corsHeaders, isAllowedOrigin } from "../_shared/cors.ts";
 import { isAssessmentCodeIssuable, isAssessmentWindowOpen, isValidAssessmentSessionToken, normalizeAssessmentAccessCode, scoreObjectiveAnswer } from "../_shared/assessment-security.ts";
+import { buildParentAssessmentResults } from "../_shared/parent-assessment-results.ts";
 
 const encoder = new TextEncoder();
 const respond = (req: Request, status: number, body: unknown) =>
@@ -89,7 +90,7 @@ Deno.serve(async (req: Request) => {
       if (!selectedResults?.length) return respond(req, 200, { results: [] });
       const classSubjectIds: string[] = [...new Set<string>(selectedResults.map((row: any) => String(row.class_subject_id)).filter((id: string) => /^[0-9a-f-]{36}$/i.test(id)))];
       const classSubjectFilter = "(" + classSubjectIds.map(eq).join(",") + ")";
-      const allPublished = await db("academic_subject_results?select=id,academic_term_id,student_id,class_subject_id,task_1_class_test,task_2_individual_test,task_3_group_work,task_4_project_work,exam_raw_mark&class_subject_id=in." + classSubjectFilter + "&status=eq.published&published_at=not.is.null&limit=10000");
+      const allPublished = await db("academic_subject_results?select=id,academic_term_id,student_id,class_subject_id,task_1_class_test,task_2_individual_test,task_3_group_work,task_4_project_work,exam_raw_mark,published_at&class_subject_id=in." + classSubjectFilter + "&status=eq.published&published_at=not.is.null&limit=10000");
       const [classSubjects, terms] = await Promise.all([
         db("class_subjects?select=id,class_id,subject_id&id=in." + classSubjectFilter),
         db("academic_terms?select=id,academic_year,term_name,start_date&id=in.(" + [...new Set<string>(selectedResults.map((row: any) => String(row.academic_term_id)))].map(eq).join(",") + ")"),
@@ -100,69 +101,15 @@ Deno.serve(async (req: Request) => {
         db("academic_classes?select=id,class_name&id=in.(" + classIds.map(eq).join(",") + ")"),
         db("curriculum_subjects?select=id,subject_name&id=in.(" + subjectIds.map(eq).join(",") + ")"),
       ]);
-      const classSubjectById = new Map<string, any>((classSubjects || []).map((row: any) => [row.id, row] as [string, any]));
-      const classNameById = new Map<string, string>((classes || []).map((row: any) => [row.id, row.class_name] as [string, string]));
-      const subjectNameById = new Map<string, string>((subjects || []).map((row: any) => [row.id, row.subject_name] as [string, string]));
-      const termById = new Map<string, any>((terms || []).map((row: any) => [row.id, row] as [string, any]));
-      const childById = new Map<string, any>(children.map((child: any) => [child.student_id, child] as [string, any]));
-      const scoreById = new Map<string, number>();
-      const rankGroups = new Map<string, Array<{ id: string; score: number }>>();
-      for (const row of allPublished || []) {
-        const taskMarks = [row.task_1_class_test, row.task_2_individual_test, row.task_3_group_work, row.task_4_project_work].map(Number);
-        const examMark = Number(row.exam_raw_mark);
-        if (!taskMarks.every((mark: number) => Number.isFinite(mark) && mark >= 0 && mark <= 15) || !Number.isFinite(examMark) || examMark < 0 || examMark > 100) continue;
-        const sba = taskMarks.reduce((sum: number, mark: number) => sum + mark, 0) / 60 * 50;
-        const exam = examMark / 100 * 50;
-        const finalScore = Math.round((sba + exam) * 100) / 100;
-        scoreById.set(row.id, finalScore);
-        const groupKey = row.academic_term_id + "|" + row.class_subject_id;
-        if (!rankGroups.has(groupKey)) rankGroups.set(groupKey, []);
-        rankGroups.get(groupKey)!.push({ id: row.id, score: finalScore });
-      }
-      const rankById = new Map<string, number>();
-      for (const group of rankGroups.values()) {
-        group.sort((a, b) => b.score - a.score);
-        let lastScore: number | null = null;
-        let rank = 0;
-        group.forEach((item, index) => {
-          if (lastScore === null || item.score !== lastScore) rank = index + 1;
-          rankById.set(item.id, rank);
-          lastScore = item.score;
-        });
-      }
-      const results = (selectedResults || []).flatMap((row: any) => {
-        const child = childById.get(row.student_id);
-        const classSubject = classSubjectById.get(row.class_subject_id);
-        const term = termById.get(row.academic_term_id);
-        const finalScore = scoreById.get(row.id);
-        if (!child || !classSubject || !term || finalScore === undefined) return [];
-        const grade = finalScore >= 80 ? "A" : finalScore >= 70 ? "B" : finalScore >= 60 ? "C" : finalScore >= 50 ? "D" : finalScore >= 40 ? "E" : "F";
-        const computedRemark = finalScore >= 80 ? "Excellent" : finalScore >= 70 ? "Exceeds Expectations" : finalScore >= 60 ? "Very Good" : finalScore >= 50 ? "Good" : finalScore >= 40 ? "Satisfactory" : "Needs Improvement";
-        const sbaRaw = [row.task_1_class_test, row.task_2_individual_test, row.task_3_group_work, row.task_4_project_work].reduce((sum: number, mark: unknown) => sum + Number(mark), 0);
-        return [{
-          student_id: row.student_id,
-          student_name: child.full_name,
-          admission_number: child.admission_number,
-          class_name: classNameById.get(classSubject.class_id) || child.class_name || "Class",
-          academic_year: term.academic_year,
-          term_name: term.term_name,
-          subject_name: subjectNameById.get(classSubject.subject_id) || "Subject",
-          task_1_class_test: Number(row.task_1_class_test),
-          task_2_individual_test: Number(row.task_2_individual_test),
-          task_3_group_work: Number(row.task_3_group_work),
-          task_4_project_work: Number(row.task_4_project_work),
-          sba_raw: Math.round(sbaRaw * 100) / 100,
-          sba_score: Math.round((sbaRaw / 60 * 50) * 100) / 100,
-          exam_score: Math.round((Number(row.exam_raw_mark) / 2) * 100) / 100,
-          final_score: finalScore,
-          grade,
-          subject_remark: String(row.subject_remark_override || "").trim() || computedRemark,
-          teacher_comment: row.teacher_comment || "",
-          subject_position: rankById.get(row.id) || null,
-          published_at: row.published_at,
-        }];
+      const results = buildParentAssessmentResults({
+        children,
+        selectedResults,
+        allPublished,
+        classSubjects,
+        terms,
+        classes,
+        subjects,
       });
-      results.sort((a: any, b: any) => String(b.published_at).localeCompare(String(a.published_at)) || String(a.student_name).localeCompare(String(b.student_name)) || String(a.subject_name).localeCompare(String(b.subject_name)));
       return respond(req, 200, { results });
     }
 
