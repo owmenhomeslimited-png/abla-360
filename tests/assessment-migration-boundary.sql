@@ -80,6 +80,14 @@ BEGIN
     RAISE EXCEPTION 'Atomic assessment rate-limit RPC security boundary is incorrect';
   END IF;
 
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_proc p
+    WHERE p.oid=to_regprocedure('public.create_assessment_pack_from_chatgpt(jsonb)')
+      AND pg_get_functiondef(p.oid) ILIKE '%t.is_current and t.is_active%'
+  ) THEN
+    RAISE EXCEPTION 'Assessment import must require the current active academic term';
+  END IF;
+
   v_oid := to_regprocedure('public.create_assessment_pack_from_chatgpt(jsonb)');
   IF v_oid IS NULL
      OR (SELECT prosecdef FROM pg_proc WHERE oid=v_oid)
