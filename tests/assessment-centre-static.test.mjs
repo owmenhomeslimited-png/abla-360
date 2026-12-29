@@ -161,7 +161,7 @@ test('SBA aggregation preserves ABLA mark scales and leaves missing evidence bla
 
 test('SBA preview is read-only and reports existing official marks without overwriting', () => {
   const start=html.indexOf('async function buildSbaPreview()');
-  const end=html.indexOf('function exportSbaPreview()',start);
+  const end=html.indexOf('async function transferSbaDraftMarks()',start);
   assert.ok(start>=0&&end>start);
   const preview=html.slice(start,end);
   assert.ok(preview.includes("db.from('academic_subject_results').select("));
