@@ -142,7 +142,7 @@ test('pupil access codes have 64-bit random entropy and bounded redemption attem
 
 
 test('SBA aggregation preview only uses fully released assessment attempts', () => {
-  assert.ok(html.includes('SBA aggregation &amp; report-card preview'));
+  assert.ok(html.includes('SBA aggregation & report-card preview'));
   assert.ok(html.includes('data-tab="sba"'));
   assert.ok(html.includes(".eq('marking_status','released')"));
   assert.ok(html.includes(".not('released_at','is',null)"));
