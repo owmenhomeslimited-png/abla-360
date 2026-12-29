@@ -186,7 +186,8 @@ begin
   select id,full_name,academic_class_id,enrolment_status
   into v_student
   from public.students
-  where id=v_code.student_id;
+  where id=v_code.student_id
+  for update;
   if not found or v_student.enrolment_status <> 'Active'
      or v_student.academic_class_id is distinct from v_pack.class_id then
     raise exception 'Pupil is not eligible for this assessment';
