@@ -10,6 +10,7 @@ const migration = readFileSync(new URL('../supabase/migrations/20261229100000_cr
 const pupilMigration = readFileSync(new URL('../supabase/migrations/20261229110000_student_online_assessment_attempts.sql', import.meta.url), 'utf8');
 const markingMigration = readFileSync(new URL('../supabase/migrations/20261229120000_assessment_marking_and_result_release.sql', import.meta.url), 'utf8');
 const rateLimitMigration = readFileSync(new URL('../supabase/migrations/20261229130000_atomic_assessment_rate_limits.sql', import.meta.url), 'utf8');
+const paperMigration = readFileSync(new URL('../supabase/migrations/20261229140000_paper_assessment_attempts.sql', import.meta.url), 'utf8');
 const pupilEdge = readFileSync(new URL('../supabase/functions/student-assessment/index.ts', import.meta.url), 'utf8');
 const assessmentSecurity = readFileSync(new URL('../supabase/functions/_shared/assessment-security.ts', import.meta.url), 'utf8');
 
@@ -137,6 +138,26 @@ test('teacher marking and result release are audited and permission-gated', () =
   assert.ok(html.includes("if(markValue===''){say('globalStatus','Enter a mark before saving."));
 });
 
+
+
+test('paper assessment attempts use one source, validate every question mark and create audit events', () => {
+  assert.ok(paperMigration.includes("delivery_mode text not null default 'online'"));
+  assert.ok(paperMigration.includes('alter column access_code_id drop not null'));
+  assert.ok(paperMigration.includes('alter column session_token_hash drop not null'));
+  assert.ok(paperMigration.includes('student_assessment_delivery_mode_guard'));
+  assert.ok(paperMigration.includes('Paper and online attempts cannot be mixed'));
+  assert.ok(paperMigration.includes('A paper result already exists'));
+  assert.ok(paperMigration.includes('create_paper_assessment_attempt'));
+  assert.ok(paperMigration.includes('jsonb_array_length(p_marks)'));
+  assert.ok(paperMigration.includes('assessment_marking_events'));
+  assert.ok(paperMigration.includes("marking_status,delivery_mode"));
+  assert.ok(paperMigration.includes("'marked','paper'"));
+  assert.ok(paperMigration.includes("v_attempt.delivery_mode <> 'paper'"));
+  assert.ok(paperMigration.includes('revoke all on function public.create_paper_assessment_attempt'));
+  assert.ok(paperMigration.includes('grant execute on function public.create_paper_assessment_attempt'));
+  assert.ok(pupilEdge.includes('mode === "record_paper_marks"'));
+  assert.ok(pupilEdge.includes('create_paper_assessment_attempt'));
+});
 
 test('pupil access codes have 64-bit random entropy and bounded redemption attempts', () => {
   assert.ok(pupilEdge.includes('randomHex(8).toUpperCase()'));
