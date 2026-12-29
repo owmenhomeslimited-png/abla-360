@@ -1,0 +1,161 @@
+name: ABLA 360 assessment migrations isolated rehearsal
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/migrations/20261229100000_create_teaching_assessment_sba_foundation.sql'
+      - 'supabase/migrations/20261229110000_student_online_assessment_attempts.sql'
+      - 'supabase/migrations/20261229120000_assessment_marking_and_result_release.sql'
+      - 'supabase/migrations/20261229130000_atomic_assessment_rate_limits.sql'
+      - 'supabase/migrations/20261229140000_paper_assessment_attempts.sql'
+      - 'tests/assessment-migration-boundary.sql'
+      - 'tests/student-online-assessment-security.sql'
+      - 'tests/teaching-assessment-sba-foundation.sql'
+      - 'tests/assessment-functional-rehearsal.sql'
+      - 'tests/assessment-centre-static.test.mjs'
+      - '.github/workflows/assessment-isolated-rehearsal.yml'
+
+concurrency:
+  group: assessment-migration-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  isolated-assessment-migration-rehearsal:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SUPABASE_TELEMETRY_DISABLED: "1"
+    steps:
+      - name: Check out proposed change
+        uses: actions/checkout@v4
+
+      - name: Download verified encrypted database backup
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          repository: owmenhomeslimited-png/abla-360
+          run-id: 52008178689
+          artifact-ids: 17936663236
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: encrypted-backup
+
+      - name: Restore backup and rehearse assessment migrations in disposable Supabase
+        shell: bash
+        env:
+          ABLA_BACKUP_PASSPHRASE: ${{ secrets.ABLA_BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          umask 077
+          work="$(mktemp -d "$RUNNER_TEMP/abla-assessment.XXXXXX")"
+          stack_started=0
+          cleanup() {
+            if [[ "$stack_started" -eq 1 ]]; then
+              (cd "$work/project" && npx --yes supabase@3.8.0 stop --no-backup >/dev/null 2>&1) || true
+            fi
+            rm -rf "$work" "$GITHUB_WORKSPACE/encrypted-backup"
+            unset ABLA_BACKUP_PASSPHRASE
+          }
+          trap cleanup EXIT
+
+          test -n "${ABLA_BACKUP_PASSPHRASE:-}" || { echo "Backup passphrase secret is missing."; exit 1; }
+          backup_dir="$GITHUB_WORKSPACE/encrypted-backup/abla-360-encrypted-database-backup"
+          test -s "$backup_dir/SHA256SUMS.txt"
+          cd "$backup_dir"
+          sha256sum -c SHA256SUMS.txt >/dev/null
+          mkdir -p "$work/plain" "$work/project"
+          for encrypted in roles.sql.enc schema.sql.enc data.sql.enc; do
+            test -s "$encrypted"
+            openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 \
+              -in "$encrypted" -out "$work/plain/${encrypted%.enc}" \
+              -pass env:ABLA_BACKUP_PASSPHRASE
+          done
+
+          cd "$work/project"
+          npx --yes supabase@3.8.0 init >/dev/null
+          npx --yes supabase@3.8.0 start >/dev/null
+          stack_started=1
+          sudo apt-get update -qq
+          sudo apt-get install -y postgresql-client >/dev/null
+          db_url="$(npx --yes supabase@3.8.0 status -o env | sed -nE 's/^DB_URL="?([^"]*)"?$/\1/p' | head -n 1)"
+          test -n "$db_url"
+
+          cat > "$work/privileges.sql" <<'SQL'
+          alter default privileges for role postgres in schema public
+            revoke all on tables from anon, authenticated, service_role;
+          alter default privileges for role postgres in schema public
+            revoke all on sequences from anon, authenticated, service_role;
+          alter default privileges for role postgres in schema public
+            revoke all on functions from anon, authenticated, service_role;
+          SQL
+
+          if ! psql "$db_url" --single-transaction --set ON_ERROR_STOP=1 \
+            --file "$work/privileges.sql" \
+            --file "$work/plain/roles.sql" \
+            --file "$work/plain/schema.sql" \
+            --command 'SET session_replication_role = replica' \
+            --file "$work/plain/data.sql" >/dev/null 2>"$work/restore.err"; then
+            echo "Disposable database restore failed; private SQL diagnostics withheld."
+            exit 1
+          fi
+          echo "Verified encrypted backup restore into disposable local Supabase: PASS"
+
+          for migration in \
+            20261229100000_create_teaching_assessment_sba_foundation.sql \
+            20261229110000_student_online_assessment_attempts.sql \
+            20261229120000_assessment_marking_and_result_release.sql \
+            20261229130000_atomic_assessment_rate_limits.sql \
+            20261229140000_paper_assessment_attempts.sql; do
+            if ! psql "$db_url" --single-transaction --set ON_ERROR_STOP=1 \
+              --file "$GITHUB_WORKSPACE/supabase/migrations/$migration" \
+              >/dev/null 2>"$work/migration.err"; then
+              echo "Assessment migration failed in disposable database: $migration."
+              echo "Safe SQL diagnostics (error text only; no row data):"
+              grep -E "^(psql:.*ERROR:|ERROR:|DETAIL:|HINT:|LINE )" "$work/migration.err" | cut -c1-500 || true
+              exit 1
+            fi
+            echo "Migration applied in disposable database: $migration"
+          done
+
+          if ! psql "$db_url" --tuples-only --no-align --set ON_ERROR_STOP=1 \
+            --file "$GITHUB_WORKSPACE/tests/assessment-migration-boundary.sql" \
+            >"$work/test.out" 2>"$work/test.err"; then
+            echo "Assessment migration boundary test failed. Safe schema-only diagnostics:"
+            grep -E '^(psql:|ERROR:|CONTEXT:)' "$work/test.err" | cut -c1-500 || true
+            exit 1
+          fi
+          grep -Fxq 'assessment_migration_boundary=PASS' "$work/test.out"
+
+          for sql_test in \
+            tests/teaching-assessment-sba-foundation.sql \
+            tests/student-online-assessment-security.sql \
+            tests/assessment-functional-rehearsal.sql; do
+            test_name="$(basename "$sql_test" .sql)"
+            if ! psql "$db_url" --tuples-only --no-align --set ON_ERROR_STOP=1 \
+              --file "$GITHUB_WORKSPACE/$sql_test" \
+              >"$work/$test_name.out" 2>"$work/$test_name.err"; then
+              echo "Assessment schema security test failed: $sql_test."
+              grep -E '^(psql:|ERROR:|CONTEXT:)' "$work/$test_name.err" | cut -c1-500 || true
+              exit 1
+            fi
+            grep -Fq 'PASS:' "$work/$test_name.out"
+            echo "Additional schema assertions passed: $sql_test"
+          done
+
+          {
+            echo "## Assessment migrations isolated rehearsal"
+            echo "- Encrypted backup checksum and decryption: **PASS**"
+            echo "- Disposable local Supabase restore: **PASS**"
+            echo "- All five forward-only assessment migrations: **PASS**"
+            echo "- RLS, table grants, RPC grants, fixed search paths and trigger checks: **PASS**"
+            echo "- Teaching and pupil online-assessment security catalog assertions: **PASS**"
+            echo "- Transactional paper and online lifecycle integration rehearsal: **PASS**"
+            echo "- Production database connection or changes: **NONE**"
+            echo "- Pupil/staff/assessment records inserted or changed: **NONE**"
+            echo "- Temporary plaintext and local stack: cleaned by runner"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Assessment migrations isolated rehearsal: PASS"
