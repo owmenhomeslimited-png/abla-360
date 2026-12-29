@@ -37,6 +37,7 @@ create table if not exists public.student_assessment_attempts (
     check (status in ('in_progress','submitted','auto_submitted','voided')),
   started_at timestamptz not null default now(),
   expires_at timestamptz not null,
+  question_order jsonb not null default '[]'::jsonb check (jsonb_typeof(question_order)='array'),
   submitted_at timestamptz,
   auto_score numeric(8,2),
   total_marks numeric(8,2),
