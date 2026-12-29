@@ -69,6 +69,16 @@ BEGIN
     END IF;
   END LOOP;
 
+  v_oid := to_regprocedure('public.consume_assessment_rate_limit(text,integer,timestamptz)');
+  IF v_oid IS NULL
+     OR NOT (SELECT prosecdef FROM pg_proc WHERE oid=v_oid)
+     OR NOT (SELECT coalesce(proconfig @> ARRAY['search_path=""'],false) FROM pg_proc WHERE oid=v_oid)
+     OR has_function_privilege('anon',v_oid,'EXECUTE')
+     OR has_function_privilege('authenticated',v_oid,'EXECUTE')
+     OR NOT has_function_privilege('service_role',v_oid,'EXECUTE') THEN
+    RAISE EXCEPTION 'Atomic assessment rate-limit RPC security boundary is incorrect';
+  END IF;
+
   v_oid := to_regprocedure('public.create_assessment_pack_from_chatgpt(jsonb)');
   IF v_oid IS NULL
      OR (SELECT prosecdef FROM pg_proc WHERE oid=v_oid)
