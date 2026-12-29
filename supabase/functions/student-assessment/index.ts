@@ -94,7 +94,7 @@ Deno.serve(async (req: Request) => {
       await db("assessment_student_access_codes?assessment_id=eq." + eq(assessmentId) + "&used_at=is.null&revoked_at=is.null", "PATCH", { revoked_at: now.toISOString() }, "return=minimal");
       const issued: Array<{ student_id: string; pupil: string; access_code: string }> = [];
       for (const student of students) {
-        const code = randomHex(6).toUpperCase();
+        const code = randomHex(8).toUpperCase();
         const codeHash = await sha256(code);
         await db("assessment_student_access_codes?on_conflict=code_hash", "POST", {
           assessment_id: assessmentId, student_id: student.id, code_hash: codeHash,
@@ -162,7 +162,7 @@ Deno.serve(async (req: Request) => {
 
     if (mode === "redeem_code") {
       const code = String(body?.access_code || "").replace(/\s+/g, "").toUpperCase();
-      if (!/^[0-9A-F]{12}$/.test(code)) return respond(req, 401, { error: "The access code is invalid or has expired." });
+      if (!/^[0-9A-F]{16}$/.test(code)) return respond(req, 401, { error: "The access code is invalid or has expired." });
       const codeHash = await sha256(code);
       const codes = await db("assessment_student_access_codes?select=assessment_id&code_hash=eq." + eq(codeHash) + "&revoked_at=is.null&used_at=is.null&limit=1");
       const assessmentId = codes?.[0]?.assessment_id;
