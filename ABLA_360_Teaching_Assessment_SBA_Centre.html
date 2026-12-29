@@ -408,6 +408,32 @@ async function changePackStatus(id,next){
  if(r.error||!r.data){say('globalStatus','Could not change assessment status: '+(r.error?.message||'No eligible draft was updated.'),true);return}
  say('globalStatus',next==='submitted'?'Assessment submitted for leadership review.':'Assessment approved. It is still not open to pupils.');await loadPacks();
 }
+async function printPaperAssessment(id,includeKey=false){
+ const popup=window.open('','_blank');
+ if(!popup){say('globalStatus','Allow pop-ups for ABLA 360 to open the printable assessment.',true);return}
+ popup.document.write('<!doctype html><html><head><title>ABLA 360 assessment</title><style>@page{size:A4;margin:18mm}body{font:12pt/1.5 Arial,sans-serif;color:#111}h1{font-size:19pt;margin:0 0 4px}h2{font-size:14pt;margin:18px 0 6px}.meta{border:1px solid #777;padding:10px;margin:14px 0}.meta div{margin:3px 0}.question{break-inside:avoid;margin:15px 0;padding-bottom:8px;border-bottom:1px solid #ddd}.question p{margin:5px 0}.options{margin:7px 0 7px 22px}.answer{min-height:34px;border-bottom:1px solid #999;margin:8px 0}.lines div{height:27px;border-bottom:1px solid #aaa}.key{background:#f2f2f2;padding:8px;margin-top:8px}.small{font-size:9pt;color:#555}.warning{border:1px solid #a66;padding:8px;margin:10px 0}@media print{button{display:none}}</style></head><body><p>Preparing printable assessment…</p></body></html>');
+ popup.document.close();
+ try{
+  const [packResult,questionsResult]=await Promise.all([
+   db.from('assessment_packs').select('id,title,assessment_type,duration_minutes,class_subject_id,academic_term_id').eq('id',id).maybeSingle(),
+   db.from('assessment_questions').select('id,question_number,question_type,question_text,options,correct_answer,marks,marking_guide,sort_order').eq('assessment_id',id).order('sort_order')
+  ]);
+  if(packResult.error||questionsResult.error||!packResult.data)throw new Error(packResult.error?.message||questionsResult.error?.message||'Assessment could not be loaded.');
+  const pack=packResult.data,cs=state.classSubjects.find(x=>x.id===pack.class_subject_id);
+  const qs=questionsResult.data||[];
+  if(!qs.length)throw new Error('This assessment has no questions to print.');
+  const hasImages=qs.some(q=>q.question_type==='image_based');
+  const questions=qs.map((q,i)=>{
+   const options=Array.isArray(q.options)&&q.options.length?'<ol class="options">'+q.options.map(o=>'<li>'+esc(o)+'</li>').join('')+'</ol>':'';
+   const answer=includeKey?'<div class="key"><strong>Correct answer:</strong> '+esc(typeof q.correct_answer==='object'?JSON.stringify(q.correct_answer):q.correct_answer||'Teacher-marked')+'<br><strong>Marking guide:</strong> '+esc(q.marking_guide||'—')+'</div>':(q.question_type==='written_response'||q.question_type==='short_answer'?'<div class="lines">'+Array.from({length:Math.max(2,Math.min(8,Math.ceil(Number(q.marks)*1.5)))},()=>'<div></div>').join('')+'</div>':'<div class="answer">Answer: </div>');
+   const imageNote=q.question_type==='image_based'?'<div class="warning">IMAGE REQUIRED: this print layout does not embed an uploaded image. Attach the approved image separately before administering this paper.</div>':'';
+   return '<section class="question"><p><strong>'+(i+1)+'. '+esc(q.question_text)+'</strong> <span class="small">('+esc(q.marks)+' marks)</span></p>'+options+imageNote+answer+'</section>';
+  }).join('');
+  const html='<!doctype html><html><head><meta charset="utf-8"><title>'+esc(pack.title)+'</title><style>@page{size:A4;margin:18mm}body{font:12pt/1.5 Arial,sans-serif;color:#111}h1{font-size:19pt;margin:0 0 4px}h2{font-size:14pt;margin:18px 0 6px}.meta{border:1px solid #777;padding:10px;margin:14px 0}.meta div{margin:3px 0}.question{break-inside:avoid;margin:15px 0;padding-bottom:8px;border-bottom:1px solid #ddd}.question p{margin:5px 0}.options{margin:7px 0 7px 22px}.answer{min-height:34px;border-bottom:1px solid #999;margin:8px 0}.lines div{height:27px;border-bottom:1px solid #aaa}.key{background:#f2f2f2;padding:8px;margin-top:8px}.small{font-size:9pt;color:#555}.warning{border:1px solid #a66;padding:8px;margin:10px 0}.footer{margin-top:25px;border-top:1px solid #777;padding-top:8px;font-size:9pt}</style></head><body><h1>AMPONTUAH BEST LINK ACADEMY</h1><div>WE INSPIRE, WE LEARN, WE LINK</div><h2>'+esc(pack.title)+(includeKey?' · TEACHER MARKING KEY':'')+'</h2><div class="meta"><div><strong>Class:</strong> '+esc(className(cs?.class_id))+' &nbsp; <strong>Subject:</strong> '+esc(subjectName(cs?.subject_id))+'</div><div><strong>Academic term:</strong> '+esc(state.term.term_name)+' · '+esc(state.term.academic_year)+'</div><div><strong>Pupil name:</strong> ___________________________________ &nbsp; <strong>Admission No.:</strong> ______________</div><div><strong>Date:</strong> ____________________ &nbsp; <strong>Time allowed:</strong> '+esc(pack.duration_minutes||'—')+' minutes</div><div><strong>Total marks:</strong> '+qs.reduce((n,q)=>n+Number(q.marks||0),0)+'</div></div>'+(hasImages&&!includeKey?'<div class="warning"><strong>Teacher notice:</strong> one or more questions require images. The image files are not embedded in this printout; attach the approved images before giving the paper to pupils.</div>':'')+questions+'<div class="footer">'+(includeKey?'CONFIDENTIAL · TEACHER USE ONLY':'Check your answers before submitting. Best of luck.')+'</div></body></html>';
+  popup.document.open();popup.document.write(html);popup.document.close();popup.focus();popup.setTimeout(()=>popup.print(),350);
+  say('globalStatus',includeKey?'Teacher marking key opened for printing.':'Pupil assessment paper opened for printing.');
+ }catch(error){popup.close();say('globalStatus','Could not prepare the printable assessment: '+(error?.message||'unknown error'),true)}
+}
 async function reviewPack(id){
  const p=state.packs.find(x=>x.id===id);if(!p)return;
  const [q,links]=await Promise.all([
@@ -420,9 +446,11 @@ async function reviewPack(id){
   return '<article class="question-card"><h3>Question '+(i+1)+' · '+esc(x.question_type.replace('_',' '))+' · '+x.marks+' mark(s)</h3><p>'+esc(x.question_text)+'</p>'+(Array.isArray(x.options)&&x.options.length?'<ol>'+x.options.map(o=>'<li>'+esc(o)+'</li>').join('')+'</ol>':'')+'<p><strong>Answer key:</strong> '+esc(typeof x.correct_answer==='object'?JSON.stringify(x.correct_answer):x.correct_answer||'Teacher-marked')+'</p><p><strong>Marking guide:</strong> '+esc(x.marking_guide||'—')+'</p><p class="lesson-meta"><strong>Taught lesson(s):</strong> '+esc(linked||'No linked lesson')+'</p></article>';
  }).join('');
  const canApprove=['proprietor','administrator'].includes(state.profile.role)&&p.status==='submitted';
- $('reviewPanel').innerHTML='<div class="panel"><div class="section-title"><div><h2>'+esc(p.title)+'</h2><p>'+esc(typeLabels[p.assessment_type]||p.assessment_type)+' · '+q.data.length+' questions · '+q.data.reduce((n,x)=>n+Number(x.marks),0)+' marks</p></div><button class="btn secondary" id="closeReview">Close review</button></div><div class="notice">Staff-only review. Answer keys are not shown to pupils. Approval does not publish or start the assessment.</div>'+questionHtml+(canApprove?'<div class="actions"><button class="btn good" id="approvePack">Approve assessment pack</button></div>':'')+'</div>';
+ $('reviewPanel').innerHTML='<div class="panel"><div class="section-title"><div><h2>'+esc(p.title)+'</h2><p>'+esc(typeLabels[p.assessment_type]||p.assessment_type)+' · '+q.data.length+' questions · '+q.data.reduce((n,x)=>n+Number(x.marks),0)+' marks</p></div><button class="btn secondary" id="closeReview">Close review</button></div><div class="notice">Staff-only review. Answer keys are not shown to pupils. Approval does not publish or start the assessment.</div>'<div class="actions"><button class="btn secondary" id="printPupilPaper">Print pupil paper</button><button class="btn secondary" id="printTeacherKey">Print teacher marking key</button></div>'+questionHtml+(canApprove?'<div class="actions"><button class="btn good" id="approvePack">Approve assessment pack</button></div>':'')+'</div>';
  $('reviewPanel').classList.remove('hidden');$('closeReview').addEventListener('click',()=>{$('reviewPanel').classList.add('hidden');$('reviewPanel').innerHTML=''});
  if(canApprove)$('approvePack').addEventListener('click',()=>changePackStatus(id,'approved'));
+ $('printPupilPaper').addEventListener('click',()=>printPaperAssessment(id,false));
+ $('printTeacherKey').addEventListener('click',()=>printPaperAssessment(id,true));
  $('reviewPanel').scrollIntoView({behavior:'smooth',block:'start'});
 }
 const sbaPreviewState={rows:[],classId:null,classSubjectId:null};
