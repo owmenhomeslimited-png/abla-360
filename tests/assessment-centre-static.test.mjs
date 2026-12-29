@@ -299,10 +299,10 @@ test('curriculum coverage report is read-only and limited to approved assessment
 
 
 test('online assessment migration is a single complete SQL unit with no duplicated fragments', () => {
-  assert.equal((pupilMigration.match(/^create table if not exists public\\./gm) || []).length, 4);
-  assert.equal((pupilMigration.match(/^create or replace function public\\.claim_student_assessment_attempt/gm) || []).length, 1);
-  assert.equal((pupilMigration.match(/^revoke all on function public\\.claim_student_assessment_attempt/gm) || []).length, 1);
-  assert.equal(pupilMigration.split('\\n').filter(line => line.trim() === '),').length, 0);
+  assert.equal((pupilMigration.match(/^create table if not exists public\./gm) || []).length, 4);
+  assert.equal((pupilMigration.match(/^create or replace function public\.claim_student_assessment_attempt/gm) || []).length, 1);
+  assert.equal((pupilMigration.match(/^revoke all on function public\.claim_student_assessment_attempt/gm) || []).length, 1);
+  assert.equal(pupilMigration.split('\n').filter(line => line.trim() === '),').length, 0);
   assert.ok(pupilMigration.trimEnd().endsWith('to service_role;'));
 });
 
