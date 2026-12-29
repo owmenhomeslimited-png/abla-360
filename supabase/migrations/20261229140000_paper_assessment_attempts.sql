@@ -125,7 +125,7 @@ begin
     select 1
     from (
       select item->>'question_id' as question_id,count(*) as n
-      from jsonb_array_elements(p_marks) item
+      from jsonb_array_elements(p_marks) as x(item)
       group by item->>'question_id'
     ) d
     where d.n <> 1 or d.question_id is null
