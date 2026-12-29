@@ -139,3 +139,34 @@ test('pupil access codes have 64-bit random entropy and bounded redemption attem
   assert.ok(pupilEdge.includes('request_count') && pupilEdge.includes('>= 12'));
   assert.ok(pupilHtml.includes('maxlength="20"'));
 });
+
+
+test('SBA aggregation preview only uses fully released assessment attempts', () => {
+  assert.ok(html.includes('SBA aggregation &amp; report-card preview'));
+  assert.ok(html.includes('data-tab="sba"'));
+  assert.ok(html.includes(".eq('marking_status','released')"));
+  assert.ok(html.includes(".not('released_at','is',null)"));
+  assert.ok(html.includes("assessment_packs.class_subject_id"));
+  assert.ok(html.includes("assessment_packs.academic_term_id"));
+  assert.ok(html.includes("if(!old||percent>old.percent)"));
+});
+
+test('SBA aggregation preserves ABLA mark scales and leaves missing evidence blank', () => {
+  assert.ok(html.includes("v/100*15"));
+  assert.ok(html.includes("rawSba/60*50"));
+  assert.ok(html.includes("examPercent/2"));
+  assert.ok(html.includes("tasks.every(v=>v!==null)"));
+  assert.ok(html.includes("scaledSba===null||exam50===null?null:scaledSba+exam50"));
+});
+
+test('SBA preview is read-only and reports existing official marks without overwriting', () => {
+  const start=html.indexOf('async function buildSbaPreview()');
+  const end=html.indexOf('function exportSbaPreview()',start);
+  assert.ok(start>=0&&end>start);
+  const preview=html.slice(start,end);
+  assert.ok(preview.includes("db.from('academic_subject_results').select("));
+  assert.ok(!/\\.\\s*(insert|upsert|update|delete)\\s*\\(/.test(preview));
+  assert.ok(preview.includes('Existing marks are not changed.'));
+  assert.ok(html.includes('No official marks will be changed here.'));
+  assert.ok(html.includes('function exportSbaPreview()'));
+});
