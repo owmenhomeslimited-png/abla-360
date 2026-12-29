@@ -330,3 +330,107 @@ create policy assessment_question_lessons_teacher_delete
         and p.status in ('draft','returned')
     )
   );
+
+-- One-transaction import: either the complete assessment pack and all lesson
+-- links are saved, or the transaction rolls back without leaving a partial pack.
+create or replace function public.create_assessment_pack_from_chatgpt(p_payload jsonb)
+returns uuid
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  v_assessment_id uuid;
+  v_question_id uuid;
+  v_question jsonb;
+  v_delivery_id text;
+  v_question_number integer := 0;
+  v_total_marks numeric := 0;
+  v_max_marks numeric;
+  v_type text;
+begin
+  if auth.uid() is null then
+    raise exception 'Authentication required';
+  end if;
+  if jsonb_typeof(p_payload) <> 'object'
+     or jsonb_typeof(p_payload->'questions') <> 'array'
+     or jsonb_array_length(p_payload->'questions') < 1
+     or jsonb_array_length(p_payload->'questions') > 150 then
+    raise exception 'Assessment pack must contain between 1 and 150 questions';
+  end if;
+
+  v_type := p_payload->>'assessment_type';
+  v_max_marks := case v_type
+    when 'class_test' then 15
+    when 'individual_test' then 15
+    when 'group_work' then 15
+    when 'project_work' then 15
+    when 'examination' then 100
+    else null
+  end;
+  if v_max_marks is null then
+    raise exception 'Unsupported assessment type';
+  end if;
+
+  for v_question in select value from jsonb_array_elements(p_payload->'questions')
+  loop
+    v_total_marks := v_total_marks + coalesce((v_question->>'marks')::numeric,0);
+    if jsonb_typeof(v_question->'lesson_delivery_ids') <> 'array'
+       or jsonb_array_length(v_question->'lesson_delivery_ids') = 0 then
+      raise exception 'Every question must reference at least one confirmed taught lesson';
+    end if;
+    v_question_number := v_question_number + 1;
+  end loop;
+  if v_total_marks <= 0 or v_total_marks > v_max_marks then
+    raise exception 'Assessment total must be greater than zero and no more than % marks', v_max_marks;
+  end if;
+
+  insert into public.assessment_packs (
+    academic_term_id, class_subject_id, assessment_type, title, instructions,
+    assessment_date, duration_minutes, status, source_type, created_by
+  ) values (
+    (p_payload->>'academic_term_id')::uuid,
+    (p_payload->>'class_subject_id')::uuid,
+    v_type,
+    p_payload->>'title',
+    nullif(p_payload->>'instructions',''),
+    nullif(p_payload->>'assessment_date','')::date,
+    nullif(p_payload->>'duration_minutes','')::integer,
+    'draft',
+    'chatgpt_import',
+    auth.uid()
+  ) returning id into v_assessment_id;
+
+  for v_question in select value from jsonb_array_elements(p_payload->'questions')
+  loop
+    insert into public.assessment_questions (
+      assessment_id, question_number, question_type, question_text,
+      options, correct_answer, marks, marking_guide, image_storage_path, sort_order
+    ) values (
+      v_assessment_id,
+      (v_question->>'number')::integer,
+      v_question->>'type',
+      v_question->>'question',
+      coalesce(v_question->'options','[]'::jsonb),
+      v_question->'correct_answer',
+      (v_question->>'marks')::numeric,
+      nullif(v_question->>'marking_guide',''),
+      nullif(v_question->>'image_storage_path',''),
+      coalesce((v_question->>'sort_order')::integer,0)
+    ) returning id into v_question_id;
+
+    for v_delivery_id in
+      select jsonb_array_elements_text(v_question->'lesson_delivery_ids')
+    loop
+      insert into public.assessment_question_lessons (
+        assessment_question_id, lesson_delivery_id
+      ) values (v_question_id, v_delivery_id::uuid);
+    end loop;
+  end loop;
+
+  return v_assessment_id;
+end;
+$$;
+
+revoke all on function public.create_assessment_pack_from_chatgpt(jsonb) from public, anon;
+grant execute on function public.create_assessment_pack_from_chatgpt(jsonb) to authenticated;
