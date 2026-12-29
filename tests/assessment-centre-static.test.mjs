@@ -334,3 +334,10 @@ test('pupil access codes are not issued for empty or unsupported image-based ass
   assert.ok(pupilEdge.includes('Add questions to this assessment before issuing pupil access codes.'));
   assert.ok(pupilEdge.includes('This assessment contains image questions. Use the printable paper assessment instead; no pupil access codes were issued.'));
 });
+
+
+test('pupil code rate limits are scoped per access code on shared school networks', () => {
+  assert.ok(pupilEdge.includes('fingerprint(req, service, code)'));
+  assert.ok(pupilEdge.includes('agent + "|" + scope'));
+  assert.ok(pupilEdge.includes("Number(limit.request_count) >= 12"));
+});
