@@ -487,7 +487,7 @@ async function buildSbaPreview(){
    const final=scaledSba===null||exam50===null?null:scaledSba+exam50;
    const old=oldByStudent.get(p.id);
    const existingFields=old?[old.task_1_class_test,old.task_2_individual_test,old.task_3_group_work,old.task_4_project_work,old.exam_raw_mark]:[];
-   const hasExisting=existingFields.some(v=>v!==null&&v!==undefined);
+   const hasExisting=!!old;
    return {id:p.id,name:p.full_name,admission:p.admission_number||'',t1:tasks[0],t2:tasks[1],t3:tasks[2],t4:tasks[3],rawSba,scaledSba,examPercent,exam50,final,packCount:scores.packCount,existing:hasExisting?old.status||'Existing record':'No existing record',existingMarks:hasExisting?existingFields.map(v=>v===null||v===undefined?'':Number(v)) :null};
   });
   sbaPreviewState.rows=rows;sbaPreviewState.classId=classId;sbaPreviewState.classSubjectId=subjectId;
