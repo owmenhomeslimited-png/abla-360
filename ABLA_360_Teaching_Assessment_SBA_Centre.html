@@ -288,20 +288,54 @@ async function loadPacks(){
 }
 function renderPacks(){
  if(!state.packs.length){$('assessmentList').innerHTML='<div class="notice">No assessment packs have been created for this term yet.</div>';return}
- $('assessmentList').innerHTML='<div class="table-wrap"><table><thead><tr><th>Assessment</th><th>Class / Subject</th><th>Task</th><th>Status</th><th>Created</th><th>Action</th></tr></thead><tbody>'+state.packs.map(p=>{const cs=state.classSubjects.find(x=>x.id===p.class_subject_id);const own=p.created_by===state.user.id;const canSchedule=['proprietor','administrator'].includes(state.profile.role)&&p.status==='approved';const canIssue=['proprietor','administrator','teacher'].includes(state.profile.role)&&['scheduled','open'].includes(p.status);const action=(state.profile.role==='teacher'&&own&&['draft','returned'].includes(p.status)?'<button class="btn secondary" data-submit-pack="'+p.id+'">Submit for review</button>':'')+(canSchedule?'<button class="btn secondary" data-schedule-pack="'+p.id+'">Schedule online test</button>':'')+(canIssue?'<button class="btn secondary" data-issue-codes="'+p.id+'">Issue pupil codes</button>':'')+(['scheduled','open','closed','completed','released'].includes(p.status)?'<button class="btn secondary" data-mark-assessment="'+p.id+'">Mark submissions</button>':'')+'<button class="btn" data-review-pack="'+p.id+'">Review / View</button>';return '<tr><td><strong>'+esc(p.title)+'</strong></td><td>'+esc(className(cs?.class_id))+' / '+esc(subjectName(cs?.subject_id))+'</td><td>'+esc(typeLabels[p.assessment_type]||p.assessment_type)+'</td><td><span class="pill">'+esc(p.status.toUpperCase())+'</span></td><td>'+esc(new Date(p.created_at).toLocaleDateString('en-GB'))+'</td><td><div class="actions">'+action+'</div></td></tr>'}).join('')+'</tbody></table></div>';
+ $('assessmentList').innerHTML='<div class="table-wrap"><table><thead><tr><th>Assessment</th><th>Class / Subject</th><th>Task</th><th>Status</th><th>Created</th><th>Action</th></tr></thead><tbody>'+state.packs.map(p=>{const cs=state.classSubjects.find(x=>x.id===p.class_subject_id);const own=p.created_by===state.user.id;const canSchedule=['proprietor','administrator'].includes(state.profile.role)&&p.status==='approved';const canIssue=['proprietor','administrator','teacher'].includes(state.profile.role)&&['scheduled','open'].includes(p.status);const action=(state.profile.role==='teacher'&&own&&['draft','returned'].includes(p.status)?'<button class="btn secondary" data-submit-pack="'+p.id+'">Submit for review</button>':'')+(canSchedule?'<button class="btn secondary" data-schedule-pack="'+p.id+'">Schedule online test</button>':'')+(canIssue?'<button class="btn secondary" data-issue-codes="'+p.id+'">Issue pupil codes</button>':'')+(['approved','scheduled','open','closed','completed'].includes(p.status)?'<button class="btn secondary" data-paper-assessment="'+p.id+'">Enter paper marks</button>':'')+(['scheduled','open','closed','completed','released'].includes(p.status)?'<button class="btn secondary" data-mark-assessment="'+p.id+'">Mark submissions</button>':'')+'<button class="btn" data-review-pack="'+p.id+'">Review / View</button>';return '<tr><td><strong>'+esc(p.title)+'</strong></td><td>'+esc(className(cs?.class_id))+' / '+esc(subjectName(cs?.subject_id))+'</td><td>'+esc(typeLabels[p.assessment_type]||p.assessment_type)+'</td><td><span class="pill">'+esc(p.status.toUpperCase())+'</span></td><td>'+esc(new Date(p.created_at).toLocaleDateString('en-GB'))+'</td><td><div class="actions">'+action+'</div></td></tr>'}).join('')+'</tbody></table></div>';
  $('assessmentList').querySelectorAll('[data-submit-pack]').forEach(b=>b.addEventListener('click',()=>changePackStatus(b.dataset.submitPack,'submitted')));
  $('assessmentList').querySelectorAll('[data-review-pack]').forEach(b=>b.addEventListener('click',()=>reviewPack(b.dataset.reviewPack)));
  $('assessmentList').querySelectorAll('[data-schedule-pack]').forEach(b=>b.addEventListener('click',()=>schedulePack(b.dataset.schedulePack)));
  $('assessmentList').querySelectorAll('[data-issue-codes]').forEach(b=>b.addEventListener('click',()=>issuePupilCodes(b.dataset.issueCodes)));
  $('assessmentList').querySelectorAll('[data-mark-assessment]').forEach(b=>b.addEventListener('click',()=>markAssessment(b.dataset.markAssessment)));
+ $('assessmentList').querySelectorAll('[data-paper-assessment]').forEach(b=>b.addEventListener('click',()=>recordPaperMarks(b.dataset.paperAssessment)));
 }
-async function markAssessment(id){
+async async function recordPaperMarks(id){
+ const p=state.packs.find(x=>x.id===id);if(!p)return;
+ const cs=state.classSubjects.find(x=>x.id===p.class_subject_id);
+ if(!cs){say('globalStatus','The assessment class and subject could not be resolved.',true);return}
+ $('reviewPanel').innerHTML='<div class="panel"><h2>Preparing paper-mark entry…</h2><div class="status">Loading assessment questions and active pupils.</div></div>';
+ $('reviewPanel').classList.remove('hidden');
+ const [questionsResult,pupilsResult]=await Promise.all([
+  db.from('assessment_questions').select('id,question_number,question_type,question_text,marking_guide,marks').eq('assessment_id',id).order('question_number'),
+  db.from('students').select('id,full_name,admission_number').eq('academic_class_id',cs.class_id).eq('enrolment_status','Active').order('full_name')
+ ]);
+ if(questionsResult.error||pupilsResult.error){$('reviewPanel').innerHTML='<div class="panel"><h2>Could not prepare paper marking</h2><p class="status error">'+esc(questionsResult.error?.message||pupilsResult.error?.message)+'</p></div>';return}
+ const questions=questionsResult.data||[],pupils=pupilsResult.data||[];
+ if(!questions.length||!pupils.length){$('reviewPanel').innerHTML='<div class="panel"><h2>Paper marking unavailable</h2><p class="notice">'+(!questions.length?'This assessment has no questions.':'There are no active pupils in this class.')+'</p></div>';return}
+ const pupilOptions=pupils.map(s=>'<option value="'+s.id+'">'+esc(s.full_name)+(s.admission_number?' · '+esc(s.admission_number):'')+'</option>').join('');
+ $('reviewPanel').innerHTML='<div class="panel"><div class="section-title"><div><h2>Paper mark entry · '+esc(p.title)+'</h2><p>'+esc(className(cs.class_id))+' / '+esc(subjectName(cs.subject_id))+' · '+questions.length+' questions</p></div><button class="btn secondary" id="closePaperMarks">Close</button></div><div class="notice">Enter the marks from one pupil’s paper script. Every question requires a mark. The server checks each question maximum, prevents paper/online double entry, and records an audit event. Saving creates a marked but unreleased result.</div><form id="paperMarksForm"><label for="paperPupil">Pupil</label><select id="paperPupil" required>'+pupilOptions+'</select><div id="paperQuestionMarks">'+questions.map(q=>'<article class="question-card"><h3>Question '+esc(q.question_number)+' · '+esc(q.question_type.replace('_',' '))+' · maximum '+esc(q.marks)+'</h3><p>'+esc(q.question_text)+'</p><p class="lesson-meta">Marking guide: '+esc(q.marking_guide||'—')+'</p><label>Marks awarded</label><input type="number" min="0" max="'+esc(q.marks)+'" step="0.5" required data-paper-mark="'+q.id+'" placeholder="0 to '+esc(q.marks)+'"><label>Teacher feedback (optional)</label><textarea rows="2" maxlength="2000" data-paper-feedback="'+q.id+'" placeholder="Feedback for this question"></textarea></article>').join('')+'</div><div class="actions"><button class="btn" id="savePaperMarks" type="submit">Save paper result</button></div><div id="paperMarksStatus" class="status"></div></form></div>';
+ $('closePaperMarks').addEventListener('click',()=>{$('reviewPanel').classList.add('hidden');$('reviewPanel').innerHTML=''});
+ $('paperMarksForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const marks=questions.map(q=>({question_id:q.id,marks_awarded:Number($('reviewPanel').querySelector('[data-paper-mark="'+q.id+'"]').value),feedback:$('reviewPanel').querySelector('[data-paper-feedback="'+q.id+'"]').value.trim()}));
+  if(marks.some((m,i)=>$('reviewPanel').querySelector('[data-paper-mark="'+questions[i].id+'"]').value.trim()===''||!Number.isFinite(m.marks_awarded)||m.marks_awarded<0||m.marks_awarded>Number(questions[i].marks))){
+   say('paperMarksStatus','Enter a valid mark for every question without exceeding its maximum.',true);return;
+  }
+  const {data:{session}}=await db.auth.getSession();if(!session){say('paperMarksStatus','Please sign in again.',true);return}
+  const button=$('savePaperMarks');button.disabled=true;button.textContent='Saving paper marks…';
+  const response=await fetch('https://ffpxqqwtxfffmvmacweo.supabase.co/functions/v1/student-assessment',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og','Authorization':'Bearer '+session.access_token},body:JSON.stringify({mode:'record_paper_marks',assessment_id:id,student_id:$('paperPupil').value,marks})});
+  const data=await response.json().catch(()=>({error:'The server returned an unreadable response.'}));
+  if(!response.ok){say('paperMarksStatus',data.error||'Paper marks could not be saved.',true);button.disabled=false;button.textContent='Save paper result';return}
+  say('paperMarksStatus','Paper result saved as a draft and marked. It is not visible to the pupil until leadership releases it. Reference: '+(data.attempt_id||'saved') );
+  button.textContent='Paper result saved';button.disabled=true;
+  await markAssessment(id);
+ });
+ $('reviewPanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function markAssessment(id){
  const p=state.packs.find(x=>x.id===id);if(!p)return;
  $('reviewPanel').innerHTML='<div class="panel"><h2>Loading pupil submissions…</h2><div id="markingStatus" class="status">Please wait.</div></div>';
  $('reviewPanel').classList.remove('hidden');
  const [questionsResult,attemptsResult]=await Promise.all([
   db.from('assessment_questions').select('id,question_number,question_type,question_text,correct_answer,marking_guide,marks').eq('assessment_id',id).order('question_number'),
-  db.from('student_assessment_attempts').select('id,student_id,status,marking_status,attempt_number,started_at,submitted_at,auto_score,awarded_marks,total_marks,released_at').eq('assessment_id',id).in('status',['submitted','auto_submitted']).order('submitted_at',{ascending:true})
+  db.from('student_assessment_attempts').select('id,student_id,status,marking_status,delivery_mode,attempt_number,started_at,submitted_at,auto_score,awarded_marks,total_marks,released_at').eq('assessment_id',id).in('status',['submitted','auto_submitted']).order('submitted_at',{ascending:true})
  ]);
  if(questionsResult.error||attemptsResult.error){$('reviewPanel').innerHTML='<div class="panel"><h2>Could not load submissions</h2><p class="status error">'+esc(questionsResult.error?.message||attemptsResult.error?.message)+'</p></div>';return}
  const questions=questionsResult.data||[],attempts=attemptsResult.data||[];
@@ -319,8 +353,8 @@ async function markAssessment(id){
   const pupilLabel=pupil?.full_name||'Pupil record '+at.student_id.slice(0,8);
   const rows=questions.map(q=>{
    const answer=answers.find(a=>a.attempt_id===at.id&&a.question_id===q.id);
-   const objective=['multiple_choice','true_false'].includes(q.question_type);
-   const response=answer?.answer===null||answer?.answer===undefined||answer?.answer===''?'No answer':typeof answer.answer==='object'?JSON.stringify(answer.answer):String(answer.answer);
+   const objective=['multiple_choice','true_false'].includes(q.question_type)&&at.delivery_mode!=='paper';
+   const response=at.delivery_mode==='paper'?'Paper script':answer?.answer===null||answer?.answer===undefined||answer?.answer===''?'No answer':typeof answer.answer==='object'?JSON.stringify(answer.answer):String(answer.answer);
    const marked=answer?.marks_awarded!==null&&answer?.marks_awarded!==undefined;
    const marking=objective
     ?'<p><strong>Auto-marked:</strong> '+(marked?esc(answer.marks_awarded):'Pending')+' / '+esc(q.marks)+' · <strong>Correct answer:</strong> '+esc(typeof q.correct_answer==='object'?JSON.stringify(q.correct_answer):q.correct_answer||'Not set')+'</p>'
