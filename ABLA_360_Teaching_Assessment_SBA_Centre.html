@@ -8,7 +8,7 @@
 <section id="auth" class="hidden"><div class="eyebrow">STAFF ACCESS</div><h2>Sign in to the assessment centre</h2><p class="muted">Access is limited to active ABLA teachers and school leadership.</p><form id="loginForm"><label>Email address</label><input id="email" type="email" required autocomplete="username"><label>Password</label><input id="password" type="password" required autocomplete="current-password"><button class="btn" style="width:100%">Sign in</button></form><div id="authStatus" class="status"></div></section>
 <main id="app" class="hidden"><div class="hero"><div><div class="eyebrow">ACADEMIC OPERATIONS</div><h1>Teaching, Assessment & SBA Centre</h1><div class="muted">Record lessons delivered, build assessments from taught content and organise SBA evidence.</div></div><div class="pill" id="termLabel">Loading current term…</div></div>
 <div class="panel"><div class="summary"><span id="staffLabel">Staff</span><span id="termSummary">Academic term</span><span>Manual + ChatGPT import · No API credits</span></div><div id="globalStatus" class="status" role="status"></div></div>
-<div class="tabs"><button class="tab active" data-tab="lessons">Lessons taught</button><button class="tab" data-tab="import">ChatGPT import</button><button class="tab" data-tab="saved">Assessment packs</button><button class="tab" data-tab="sba">SBA results preview</button><button class="tab" data-tab="guide">ChatGPT template</button></div>
+<div class="tabs"><button class="tab active" data-tab="lessons">Lessons taught</button><button class="tab" data-tab="import">ChatGPT import</button><button class="tab" data-tab="saved">Assessment packs</button><button class="tab" data-tab="sba">SBA results preview</button><button class="tab" data-tab="library">Question library</button><button class="tab" data-tab="guide">ChatGPT template</button></div>
 <section id="lessons" class="tab-panel active">
  <div class="panel"><h2>Lessons Taught Register</h2><p>Only lessons explicitly confirmed here count as taught for assessment coverage. A saved or approved plan alone is not proof of delivery.</p>
  <div class="grid"><div class="field"><label for="lessonClass">Class</label><select id="lessonClass"></select></div><div class="field"><label for="lessonSubject">Subject</label><select id="lessonSubject"></select></div></div>
@@ -35,13 +35,20 @@
  <div id="sbaPreviewSummary" class="summary"></div><div id="sbaPreviewTable" class="table-wrap"></div>
  </div>
 </section>
+<section id="library" class="tab-panel">
+ <div class="panel"><div class="eyebrow">REUSABLE ASSESSMENT CONTENT</div><h2>Question library</h2>
+ <p>Browse questions from previously approved assessments for the selected class and subject. Reusing a question copies it into the ChatGPT import draft only. It does not copy old lesson links or create a live assessment. Review the wording, answer and marking guide, then link it to lessons actually taught this term.</p>
+ <div class="grid"><div class="field"><label for="libraryClass">Class</label><select id="libraryClass"></select></div><div class="field"><label for="librarySubject">Subject</label><select id="librarySubject"></select></div></div>
+ <div class="actions"><button class="btn" id="loadQuestionLibrary" type="button">Load approved questions</button></div>
+ <div id="libraryStatus" class="status" aria-live="polite">Choose a class and subject to browse approved questions.</div><div id="questionLibraryList"></div></div>
+</section>
 <section id="guide" class="tab-panel"><div class="panel"><h2>ChatGPT assessment preparation template</h2><p>Copy this instruction into ChatGPT when preparing an assessment. Include the actual topics and learning indicators taught. ChatGPT must not invent official NaCCA references.</p><div class="actions"><button class="btn" id="copyPrompt" type="button">Copy ChatGPT instruction</button><button class="btn secondary" id="copyJson" type="button">Copy JSON format</button></div><div id="copyStatus" class="status"></div><pre class="code-sample" id="promptSample"></pre><pre class="code-sample" id="jsonSample"></pre></div></section>
 </main>
 <script>
 (()=>{'use strict';
 const URL='https://ffpxqqwtxfffmvmacweo.supabase.co',KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
 const $=id=>document.getElementById(id),db=window.supabase.createClient(URL,KEY);
-const state={user:null,profile:null,term:null,classes:[],subjects:[],classSubjects:[],plans:[],deliveries:[],packs:[],currentPack:null,deliveryById:new Map()};
+const state={user:null,profile:null,term:null,classes:[],subjects:[],classSubjects:[],plans:[],deliveries:[],packs:[],currentPack:null,deliveryById:new Map(),libraryQuestions:new Map()};
 const validTypes=['class_test','individual_test','group_work','project_work','examination'];
 const typeLabels={class_test:'Class test (Task 1)',individual_test:'Individual test (Task 2)',group_work:'Group work (Task 3)',project_work:'Project work (Task 4)',examination:'Examination'};
 const questionTypes=['multiple_choice','true_false','short_answer','written_response','image_based'];
@@ -98,6 +105,46 @@ function initFilters(){
  for(const id of ['lessonClass','packClass'])$(id).addEventListener('change',()=>{fillSubjectSelect(id==='lessonClass'?'lessonSubject':'packSubject');if(id==='lessonClass')renderLessons();else clearPreview()});
  fillSubjectSelect('lessonSubject');fillSubjectSelect('packSubject');
  $('lessonSubject').addEventListener('change',renderLessons);$('packSubject').addEventListener('change',clearPreview);
+ const libraryClasses=classOpts.map(x=>({...x}));
+ fillSelect('libraryClass',libraryClasses);
+ $('libraryClass').addEventListener('change',fillLibrarySubject);
+ $('librarySubject').addEventListener('change',()=>{$('questionLibraryList').innerHTML='';say('libraryStatus','Press Load approved questions to refresh the list.')});
+ fillLibrarySubject();
+ $('loadQuestionLibrary').addEventListener('click',loadQuestionLibrary);
+ $('questionLibraryList').addEventListener('click',e=>{const b=e.target.closest('[data-reuse-question]');if(b)reuseLibraryQuestion(b.dataset.reuseQuestion)});
+
+}
+function fillLibrarySubject(){
+ const classId=$('libraryClass').value;
+ const opts=state.classSubjects.filter(x=>x.class_id===classId).map(x=>({value:x.id,label:subjectName(x.subject_id)}));
+ fillSelect('librarySubject',opts);
+}
+async function loadQuestionLibrary(){
+ const classSubjectId=$('librarySubject').value;
+ if(!classSubjectId){say('libraryStatus','Select a class and subject.',true);return}
+ $('questionLibraryList').innerHTML='';say('libraryStatus','Loading approved questions…');
+ const {data,error}=await db.from('assessment_packs')
+  .select('id,title,assessment_type,status,assessment_date,assessment_questions(id,question_number,question_type,question_text,options,marks,marking_guide)')
+  .eq('class_subject_id',classSubjectId).eq('academic_term_id',state.term.id)
+  .in('status',['approved','scheduled','open','closed','completed','released','archived'])
+  .order('created_at',{ascending:false}).limit(40);
+ if(error){say('libraryStatus','Could not load approved questions: '+error.message,true);return}
+ const items=(data||[]).flatMap(pack=>(pack.assessment_questions||[]).map(q=>({...q,sourceTitle:pack.title,sourceType:pack.assessment_type})));
+ if(!items.length){say('libraryStatus','No approved questions found for this class and subject in the current term.');return}
+ state.libraryQuestions=new Map(items.map(q=>[q.id,q]));
+ $('questionLibraryList').innerHTML=items.map(q=>'<article class="question-card"><h3>'+esc(q.question_text)+'</h3><div class="lesson-meta">'+esc(q.sourceTitle)+' · '+esc(typeLabels[q.sourceType]||q.sourceType)+' · Question '+esc(q.question_number)+' · '+esc(q.marks)+' mark(s)</div>'+(q.options?.length?'<div class="lesson-meta">Options: '+esc(q.options.map(o=>typeof o==='string'?o:JSON.stringify(o)).join(' | '))+'</div>':'')+(q.marking_guide?'<div class="lesson-meta">Marking guide: '+esc(q.marking_guide)+'</div>':'')+'<div class="actions"><button class="btn secondary" type="button" data-reuse-question="'+esc(q.id)+'">Add to import draft</button></div></article>').join('');
+ say('libraryStatus',items.length+' approved question(s) loaded. Reused questions must be reviewed and linked to current taught lessons.');
+}
+function reuseLibraryQuestion(id){
+ const q=state.libraryQuestions.get(id);if(!q)return;
+ let pack;
+ try{pack=JSON.parse($('chatgptPack').value||'{}')}catch(e){say('libraryStatus','The import JSON has a syntax error. Correct it before reusing a question.',true);return}
+ if(!Array.isArray(pack.questions))pack.questions=[];
+ const nextNumber=pack.questions.reduce((m,x)=>Math.max(m,Number(x.number)||0),0)+1;
+ pack.questions.push({number:nextNumber,type:q.question_type,question:q.question_text,options:q.options||[],correctAnswer:null,marks:Number(q.marks),markingGuide:q.marking_guide||'',lessonTopics:[]});
+ $('chatgptPack').value=JSON.stringify(pack,null,2);
+ setTab('import');
+ say('importStatus','Question copied into the import draft. Add exact taught lesson topic(s), verify the answer and marking guide, then preview and link current lesson delivery records.');
 }
 function fillSubjectSelect(target){
  const classId=$(target==='lessonSubject'?'lessonClass':'packClass').value;
