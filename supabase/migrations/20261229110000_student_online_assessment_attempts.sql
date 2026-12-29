@@ -168,7 +168,6 @@ begin
   from public.assessment_student_access_codes
   where code_hash=p_code_hash
     and revoked_at is null
-    and used_at is null
     and expires_at > now()
   for update;
   if not found then raise exception 'Access code is invalid or expired'; end if;
