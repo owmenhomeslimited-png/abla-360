@@ -83,7 +83,7 @@ test('one-time pupil codes explain and enforce permitted retakes', () => {
   assert.ok(html.includes('Used codes remain recorded and cannot be reused'));
   assert.ok(pupilEdge.includes('used_at=is.null'));
   assert.ok(pupilEdge.includes("set revoked_at") || pupilEdge.includes('revoked_at'));
-  assert.ok(pupilEdge.includes('used_at=is.null,revoked_at=is.null'));
+  assert.ok(pupilEdge.includes('&used_at=is.null&revoked_at=is.null'));
   assert.ok(pupilMigration.includes('set used_at=now()'));
   assert.ok(pupilMigration.includes('v_attempt_number > v_pack.max_attempts'));
   assert.ok(pupilMigration.includes('unique (assessment_id, student_id, attempt_number)'));
