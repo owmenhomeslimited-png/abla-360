@@ -260,7 +260,7 @@ test('guardian result response is built only from the verified linked-child resu
   const handler=pupilEdge.slice(start,end);
   assert.ok(handler.includes('const childIds = [...new Set(children.map'));
   assert.ok(handler.includes('const childFilter = "(" + childIds.map(eq).join(",") + ")"'));
-  assert.ok(handler.includes('"&student_id=in." + childFilter'));
+  assert.ok(handler.includes('published_at&student_id=in." + childFilter'));
   assert.ok(handler.includes('const results = (selectedResults || []).flatMap'));
   assert.ok(handler.includes('const child = childById.get(row.student_id)'));
   assert.ok(handler.includes('if (!child || !classSubject || !term || finalScore === undefined) return []'));
