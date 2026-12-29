@@ -136,8 +136,332 @@ begin
   v_awarded_marks := 0;
   for v_item in select value from jsonb_array_elements(p_marks)
   loop
-    if coalesce(v_item->>'question_id','') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-       or coalesce(v_item->>'marks_awarded','') !~ '^[0-9]+(\.[0-9]{1,2})?$'
+    if coalesce(jsonb_typeof(v_item),'') <> 'object'
+       or coalesce(v_item->>'question_id','') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+      raise exception 'A question mark or feedback entry is invalid';
+    end if;
+    v_question_id := (v_item->>'question_id')::uuid;
+    v_mark := (v_item->>'marks_awarded')::numeric;
+    v_feedback := nullif(v_item->>'feedback','');
+    if not exists (
+      select 1 from public.assessment_questions q
+      where q.id=v_question_id and q.assessment_id=p_assessment_id
+        and v_mark >= 0 and v_mark <= q.marks
+    ) then
+      raise exception 'A question is outside this assessment or its mark exceeds the maximum';
+    end if;
+    v_awarded_marks := v_awarded_marks + v_mark;
+  end loop;
+
+  select coalesce(max(a.attempt_number),0)+1
+  into v_attempt_number
+  from public.student_assessment_attempts a
+  where a.assessment_id=p_assessment_id and a.student_id=p_student_id;
+  if v_attempt_number > 3 then
+    raise exception 'The permitted assessment attempts have been used';
+  end if;
+
+  insert into public.student_assessment_attempts(
+    assessment_id,student_id,access_code_id,session_token_hash,attempt_number,
+    status,started_at,expires_at,question_order,submitted_at,total_marks,
+    awarded_marks,marking_status,delivery_mode
+  )
+  select p_assessment_id,p_student_id,null,null,v_attempt_number,
+         'submitted',now(),now(),
+         coalesce(jsonb_agg(q.id order by q.sort_order,q.question_number),'[]'::jsonb),
+         now(),v_total_marks,v_awarded_marks,'marked','paper'
+  from public.assessment_questions q
+  where q.assessment_id=p_assessment_id
+  returning id into v_attempt_id;
+
+  for v_item in select value from jsonb_array_elements(p_marks)
+  loop
+    v_question_id := (v_item->>'question_id')::uuid;
+    v_mark := (v_item->>'marks_awarded')::numeric;
+    v_feedback := nullif(v_item->>'feedback','');
+    insert into public.student_assessment_answers(
+      attempt_id,question_id,answer,marks_awarded,teacher_feedback,marked_by,marked_at
+    ) values (
+      v_attempt_id,v_question_id,null,v_mark,v_feedback,p_marked_by,now()
+    );
+    insert into public.assessment_marking_events(
+      attempt_id,question_id,marks_awarded,feedback,marked_by
+    ) values (
+      v_attempt_id,v_question_id,v_mark,v_feedback,p_marked_by
+    );
+  end loop;
+
+  return jsonb_build_object(
+    'attempt_id',v_attempt_id,
+    'assessment_id',p_assessment_id,
+    'student_id',p_student_id,
+    'delivery_mode','paper',
+    'marking_status','marked',
+    'awarded_marks',v_awarded_marks,
+    'total_marks',v_total_marks,
+    'question_count',v_question_count,
+    'released',false
+  );
+end;
+$$;
+
+-- Paper answers are manually scored even where the corresponding online
+-- question type would normally be auto-marked. Online objective marks remain
+-- protected from manual overwrite.
+create or replace function public.record_student_assessment_mark(
+  p_attempt_id uuid,
+  p_question_id uuid,
+  p_marks_awarded numeric,
+  p_feedback text,
+  p_marked_by uuid
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_attempt public.student_assessment_attempts%rowtype;
+  v_question public.assessment_questions%rowtype;
+  v_answer_id uuid;
+  v_marked_count integer;
+  v_question_count integer;
+  v_awarded numeric(8,2);
+  v_status text;
+begin
+  if coalesce(auth.jwt()->>'role','') <> 'service_role' then
+    raise exception 'Service access required';
+  end if;
+  if p_marked_by is null or p_marks_awarded is null
+     or p_marks_awarded < 0 or p_feedback is not null and length(p_feedback)>2000 then
+    raise exception 'Invalid marking values';
+  end if;
+
+  select * into v_attempt
+  from public.student_assessment_attempts
+  where id=p_attempt_id
+  for update;
+  if not found or v_attempt.status not in ('submitted','auto_submitted')
+     or v_attempt.marking_status='released' then
+    raise exception 'Only unreleased submitted assessment attempts can be marked';
+  end if;
+
+  select * into v_question
+  from public.assessment_questions
+  where id=p_question_id and assessment_id=v_attempt.assessment_id;
+  if not found or (v_question.question_type in ('multiple_choice','true_false')
+                    and v_attempt.delivery_mode <> 'paper')
+     or p_marks_awarded > v_question.marks then
+    raise exception 'Question or mark allocation is invalid';
+  end if;
+
+  insert into public.student_assessment_answers(
+    attempt_id,question_id,marks_awarded,teacher_feedback,marked_by,marked_at
+  ) values (
+    p_attempt_id,p_question_id,p_marks_awarded,nullif(p_feedback,''),p_marked_by,now()
+  )
+  on conflict (attempt_id,question_id) do update
+    set marks_awarded=excluded.marks_awarded,
+        teacher_feedback=excluded.teacher_feedback,
+        marked_by=excluded.marked_by,
+        marked_at=excluded.marked_at
+  returning id into v_answer_id;
+
+  insert into public.assessment_marking_events(
+    attempt_id,question_id,marks_awarded,feedback,marked_by
+  ) values (p_attempt_id,p_question_id,p_marks_awarded,nullif(p_feedback,''),p_marked_by);
+
+  select count(*) filter (where a.marks_awarded is not null),
+         count(*),
+         coalesce(sum(a.marks_awarded),0)
+  into v_marked_count,v_question_count,v_awarded
+  from public.assessment_questions q
+  left join public.student_assessment_answers a
+    on a.question_id=q.id and a.attempt_id=p_attempt_id
+  where q.assessment_id=v_attempt.assessment_id;
+
+  v_status := case when v_marked_count=v_question_count then 'marked' else 'partially_marked' end;
+  update public.student_assessment_attempts
+  set awarded_marks=v_awarded,marking_status=v_status
+  where id=p_attempt_id;
+
+  return jsonb_build_object(
+    'marked_count',v_marked_count,
+    'question_count',v_question_count,
+    'awarded_marks',v_awarded,
+    'marking_status',v_status
+  );
+end;
+$$;
+
+revoke all on function public.create_paper_assessment_attempt(uuid,uuid,jsonb,uuid) from public, anon, authenticated;
+grant execute on function public.create_paper_assessment_attempt(uuid,uuid,jsonb,uuid) to service_role;
+revoke all on function public.record_student_assessment_mark(uuid,uuid,numeric,text,uuid) from public, anon, authenticated;
+grant execute on function public.record_student_assessment_mark(uuid,uuid,numeric,text,uuid) to service_role;
+
+       or coalesce(v_item->>'marks_awarded','') !~ '^[0-9]+(\.[0-9]{1,2})?
+      raise exception 'A question mark or feedback entry is invalid';
+    end if;
+    v_question_id := (v_item->>'question_id')::uuid;
+    v_mark := (v_item->>'marks_awarded')::numeric;
+    v_feedback := nullif(v_item->>'feedback','');
+    if not exists (
+      select 1 from public.assessment_questions q
+      where q.id=v_question_id and q.assessment_id=p_assessment_id
+        and v_mark >= 0 and v_mark <= q.marks
+    ) then
+      raise exception 'A question is outside this assessment or its mark exceeds the maximum';
+    end if;
+    v_awarded_marks := v_awarded_marks + v_mark;
+  end loop;
+
+  select coalesce(max(a.attempt_number),0)+1
+  into v_attempt_number
+  from public.student_assessment_attempts a
+  where a.assessment_id=p_assessment_id and a.student_id=p_student_id;
+  if v_attempt_number > 3 then
+    raise exception 'The permitted assessment attempts have been used';
+  end if;
+
+  insert into public.student_assessment_attempts(
+    assessment_id,student_id,access_code_id,session_token_hash,attempt_number,
+    status,started_at,expires_at,question_order,submitted_at,total_marks,
+    awarded_marks,marking_status,delivery_mode
+  )
+  select p_assessment_id,p_student_id,null,null,v_attempt_number,
+         'submitted',now(),now(),
+         coalesce(jsonb_agg(q.id order by q.sort_order,q.question_number),'[]'::jsonb),
+         now(),v_total_marks,v_awarded_marks,'marked','paper'
+  from public.assessment_questions q
+  where q.assessment_id=p_assessment_id
+  returning id into v_attempt_id;
+
+  for v_item in select value from jsonb_array_elements(p_marks)
+  loop
+    v_question_id := (v_item->>'question_id')::uuid;
+    v_mark := (v_item->>'marks_awarded')::numeric;
+    v_feedback := nullif(v_item->>'feedback','');
+    insert into public.student_assessment_answers(
+      attempt_id,question_id,answer,marks_awarded,teacher_feedback,marked_by,marked_at
+    ) values (
+      v_attempt_id,v_question_id,null,v_mark,v_feedback,p_marked_by,now()
+    );
+    insert into public.assessment_marking_events(
+      attempt_id,question_id,marks_awarded,feedback,marked_by
+    ) values (
+      v_attempt_id,v_question_id,v_mark,v_feedback,p_marked_by
+    );
+  end loop;
+
+  return jsonb_build_object(
+    'attempt_id',v_attempt_id,
+    'assessment_id',p_assessment_id,
+    'student_id',p_student_id,
+    'delivery_mode','paper',
+    'marking_status','marked',
+    'awarded_marks',v_awarded_marks,
+    'total_marks',v_total_marks,
+    'question_count',v_question_count,
+    'released',false
+  );
+end;
+$$;
+
+-- Paper answers are manually scored even where the corresponding online
+-- question type would normally be auto-marked. Online objective marks remain
+-- protected from manual overwrite.
+create or replace function public.record_student_assessment_mark(
+  p_attempt_id uuid,
+  p_question_id uuid,
+  p_marks_awarded numeric,
+  p_feedback text,
+  p_marked_by uuid
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_attempt public.student_assessment_attempts%rowtype;
+  v_question public.assessment_questions%rowtype;
+  v_answer_id uuid;
+  v_marked_count integer;
+  v_question_count integer;
+  v_awarded numeric(8,2);
+  v_status text;
+begin
+  if coalesce(auth.jwt()->>'role','') <> 'service_role' then
+    raise exception 'Service access required';
+  end if;
+  if p_marked_by is null or p_marks_awarded is null
+     or p_marks_awarded < 0 or p_feedback is not null and length(p_feedback)>2000 then
+    raise exception 'Invalid marking values';
+  end if;
+
+  select * into v_attempt
+  from public.student_assessment_attempts
+  where id=p_attempt_id
+  for update;
+  if not found or v_attempt.status not in ('submitted','auto_submitted')
+     or v_attempt.marking_status='released' then
+    raise exception 'Only unreleased submitted assessment attempts can be marked';
+  end if;
+
+  select * into v_question
+  from public.assessment_questions
+  where id=p_question_id and assessment_id=v_attempt.assessment_id;
+  if not found or (v_question.question_type in ('multiple_choice','true_false')
+                    and v_attempt.delivery_mode <> 'paper')
+     or p_marks_awarded > v_question.marks then
+    raise exception 'Question or mark allocation is invalid';
+  end if;
+
+  insert into public.student_assessment_answers(
+    attempt_id,question_id,marks_awarded,teacher_feedback,marked_by,marked_at
+  ) values (
+    p_attempt_id,p_question_id,p_marks_awarded,nullif(p_feedback,''),p_marked_by,now()
+  )
+  on conflict (attempt_id,question_id) do update
+    set marks_awarded=excluded.marks_awarded,
+        teacher_feedback=excluded.teacher_feedback,
+        marked_by=excluded.marked_by,
+        marked_at=excluded.marked_at
+  returning id into v_answer_id;
+
+  insert into public.assessment_marking_events(
+    attempt_id,question_id,marks_awarded,feedback,marked_by
+  ) values (p_attempt_id,p_question_id,p_marks_awarded,nullif(p_feedback,''),p_marked_by);
+
+  select count(*) filter (where a.marks_awarded is not null),
+         count(*),
+         coalesce(sum(a.marks_awarded),0)
+  into v_marked_count,v_question_count,v_awarded
+  from public.assessment_questions q
+  left join public.student_assessment_answers a
+    on a.question_id=q.id and a.attempt_id=p_attempt_id
+  where q.assessment_id=v_attempt.assessment_id;
+
+  v_status := case when v_marked_count=v_question_count then 'marked' else 'partially_marked' end;
+  update public.student_assessment_attempts
+  set awarded_marks=v_awarded,marking_status=v_status
+  where id=p_attempt_id;
+
+  return jsonb_build_object(
+    'marked_count',v_marked_count,
+    'question_count',v_question_count,
+    'awarded_marks',v_awarded,
+    'marking_status',v_status
+  );
+end;
+$$;
+
+revoke all on function public.create_paper_assessment_attempt(uuid,uuid,jsonb,uuid) from public, anon, authenticated;
+grant execute on function public.create_paper_assessment_attempt(uuid,uuid,jsonb,uuid) to service_role;
+revoke all on function public.record_student_assessment_mark(uuid,uuid,numeric,text,uuid) from public, anon, authenticated;
+grant execute on function public.record_student_assessment_mark(uuid,uuid,numeric,text,uuid) to service_role;
+
+       or (v_item ? 'feedback' and jsonb_typeof(v_item->'feedback') not in ('string','null'))
        or length(coalesce(v_item->>'feedback','')) > 2000 then
       raise exception 'A question mark or feedback entry is invalid';
     end if;
