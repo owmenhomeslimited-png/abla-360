@@ -140,7 +140,8 @@ test('pupil access codes have 64-bit random entropy and bounded redemption attem
   assert.ok(pupilEdge.includes('randomHex(8).toUpperCase()'));
   assert.ok(assessmentSecurity.includes('/^[0-9A-F]{16}$/'));
   assert.ok(pupilEdge.includes('normalizeAssessmentAccessCode'));
-  assert.ok(pupilEdge.includes('request_count') && pupilEdge.includes('>= 12'));
+  assert.ok(pupilEdge.includes('request_count') && pupilEdge.includes('maximum: 12'));
+  assert.ok(pupilEdge.includes('maximum: 200'));
   assert.ok(pupilHtml.includes('maxlength="20"'));
 });
 
