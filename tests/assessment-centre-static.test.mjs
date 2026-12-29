@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const html = readFileSync(new URL('../ABLA_360_Teaching_Assessment_SBA_Centre.html', import.meta.url), 'utf8');
+const migration = readFileSync(new URL('../supabase/migrations/20261229100000_create_teaching_assessment_sba_foundation.sql', import.meta.url), 'utf8');
 
 test('assessment centre inline JavaScript parses', () => {
   const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
@@ -35,4 +36,13 @@ test('pupil testing is not exposed before its secure attempt workflow exists', (
   assert.ok(!html.includes('student_assessment_attempts'));
   assert.ok(!html.includes('service_role'));
   assert.ok(!html.includes('OPENAI_API_KEY'));
+});
+
+test('database migration rejects missing taught-lesson links and protects linked coverage', () => {
+  assert.ok(migration.includes("coalesce(jsonb_typeof(v_question->'lesson_delivery_ids'),'') <> 'array'"));
+  assert.ok(migration.includes('before update of delivery_status, lesson_plan_id on public.lesson_delivery_records'));
+  assert.ok(migration.includes('new.lesson_plan_id is distinct from old.lesson_plan_id'));
+  assert.ok(migration.includes('security invoker'));
+  assert.ok(migration.includes('revoke all on function public.create_assessment_pack_from_chatgpt(jsonb) from public, anon'));
+  assert.ok(migration.includes('revoke all on function abla_private.guard_assessment_lesson_delivery() from public, anon, authenticated'));
 });
