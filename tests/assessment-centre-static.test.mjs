@@ -251,3 +251,25 @@ test('question library reuses approved questions only as reviewed import drafts'
   assert.ok(html.includes('Add to import draft'));
   assert.ok(html.includes('link current lesson delivery records'));
 });
+
+test('approved question library copies questions into reviewable import drafts only', () => {
+  assert.ok(html.includes('data-tab="library"'));
+  assert.ok(html.includes("assessment_questions(id,question_number,question_type,question_text,options,correct_answer,marks,marking_guide)"));
+  assert.ok(html.includes(".in('status',['approved','scheduled','open','closed','completed','released','archived'])"));
+  assert.ok(html.includes("function reuseLibraryQuestion(id)"));
+  assert.ok(html.includes("lessonTopics:[]"));
+  assert.ok(html.includes("q.question_type!=='image_based'"));
+  assert.ok(html.includes('link current lesson delivery records'));
+});
+
+test('curriculum coverage report is read-only and limited to approved assessment evidence', () => {
+  const start=html.indexOf('async function loadCoverageReport()');
+  const end=html.indexOf('function reuseLibraryQuestion(id)',start);
+  assert.ok(start>=0&&end>start);
+  const report=html.slice(start,end);
+  assert.ok(report.includes("assessment_question_lessons(lesson_delivery_id)"));
+  assert.ok(report.includes(".eq('academic_term_id',state.term.id)"));
+  assert.ok(report.includes(".in('status',['approved','scheduled','open','closed','completed','released','archived'])"));
+  assert.ok(!['.insert(','.upsert(','.update(','.delete('].some(method=>report.includes(method)));
+  assert.ok(report.includes('No records were changed.'));
+});
