@@ -1,6 +1,6 @@
 /** Pure validation helpers shared by the pupil assessment Edge Function and its tests. */
 export function normalizeAssessmentAccessCode(value: unknown): string | null {
-  const code = String(value ?? "").replace(/\\s+/g, "").toUpperCase();
+  const code = String(value ?? "").replace(/\s+/g, "").toUpperCase();
   return /^[0-9A-F]{16}$/.test(code) ? code : null;
 }
 
