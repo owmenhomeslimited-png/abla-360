@@ -170,3 +170,29 @@ test('SBA preview is read-only and reports existing official marks without overw
   assert.ok(html.includes('No official marks will be changed here.'));
   assert.ok(html.includes('function exportSbaPreview()'));
 });
+
+
+test('pupils can retrieve only their own result after leadership release', () => {
+  const start=pupilEdge.indexOf('if (mode === "get_result")');
+  const end=pupilEdge.indexOf('if (attempt.status !== "in_progress")',start);
+  assert.ok(start>=0&&end>start);
+  const handler=pupilEdge.slice(start,end);
+  assert.ok(handler.includes('attempt.marking_status !== "released"'));
+  assert.ok(handler.includes('attempt.released_at'));
+  assert.ok(handler.includes('student_assessment_answers'));
+  assert.ok(handler.includes('teacher_feedback'));
+  assert.ok(!handler.includes('correct_answer'));
+  assert.ok(pupilHtml.includes('id="viewResultButton"'));
+  assert.ok(pupilHtml.includes("api('get_result'"));
+  assert.ok(pupilHtml.includes('Your result is private'));
+});
+
+test('pupil session token is retained after submission for later result checking', () => {
+  const start=pupilHtml.indexOf('async function submit(auto=false)');
+  const end=pupilHtml.indexOf("$('codeForm').addEventListener",start);
+  assert.ok(start>=0&&end>start);
+  const submit=pupilHtml.slice(start,end);
+  assert.ok(!submit.includes('clearSession()'));
+  assert.ok(pupilHtml.includes("sessionStorage.setItem('abla_student_assessment_session'"));
+  assert.ok(pupilHtml.includes("clearSession();state.token=null"));
+});
