@@ -6,3 +6,6 @@ verify_jwt = true
 
 [functions.lesson-plan-ai]
 verify_jwt = true
+
+[functions.student-assessment]
+verify_jwt = false

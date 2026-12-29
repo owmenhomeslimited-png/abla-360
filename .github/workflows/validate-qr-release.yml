@@ -9,7 +9,9 @@ on:
       - "index.html"
       - "ABLA_360_Pupil_QR_Cards.html"
       - "ABLA_360_Academic_Performance_Report_Cards.html"
+      - "ABLA_360_Pupil_Assessment_Portal.html"
       - "supabase/functions/attendance-qr/**"
+      - "supabase/functions/student-assessment/**"
       - "supabase/migrations/**"
       - "supabase/config.toml"
       - ".github/workflows/validate-qr-release.yml"
@@ -28,6 +30,9 @@ jobs:
 
       - name: Type-check QR Edge Function
         run: deno check supabase/functions/attendance-qr/index.ts
+
+      - name: Type-check Student Assessment Edge Function
+        run: deno check supabase/functions/student-assessment/index.ts
 
       - name: Check inline browser JavaScript syntax
         run: |
@@ -54,12 +59,12 @@ jobs:
                       if "".join(self.parts).strip():
                           self.scripts.append("".join(self.parts))
                       self.capture = False
-          for filename in ["index.html", "ABLA_360_Pupil_QR_Cards.html", "ABLA_360_Academic_Performance_Report_Cards.html"]:
+          for filename in ["index.html", "ABLA_360_Pupil_QR_Cards.html", "ABLA_360_Academic_Performance_Report_Cards.html", "ABLA_360_Pupil_Assessment_Portal.html"]:
               parser = Scripts()
               parser.feed(Path(filename).read_text(encoding="utf-8"))
               for i, source in enumerate(parser.scripts, 1):
                   Path(f"/tmp/{Path(filename).stem}-{i}.js").write_text(source, encoding="utf-8")
           PY
-          for file in /tmp/index-*.js /tmp/ABLA_360_Pupil_QR_Cards-*.js /tmp/ABLA_360_Academic_Performance_Report_Cards-*.js; do
+          for file in /tmp/index-*.js /tmp/ABLA_360_Pupil_QR_Cards-*.js /tmp/ABLA_360_Academic_Performance_Report_Cards-*.js /tmp/ABLA_360_Pupil_Assessment_Portal-*.js; do
             [ -f "$file" ] && node --check "$file"
           done

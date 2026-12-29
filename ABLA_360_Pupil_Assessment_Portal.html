@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101b3d">
+<title>ABLA 360 · Pupil Assessment</title>
+<style>
+:root{color-scheme:light;--navy:#101b3d;--blue:#2563eb;--cyan:#06b6d4;--purple:#8b5cf6;--ink:#18243b;--muted:#64748b;--line:#dce4ef;--surface:#fff;--bg:#f4f7fc;--good:#137a53;--bad:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}header{background:var(--navy);color:#fff;padding:18px 16px}header .inner,main{width:min(900px,100% - 28px);margin:auto}.brand{font-weight:800;letter-spacing:.04em}.brand small{display:block;color:#c8d5f2;font-weight:500;letter-spacing:0}.brand-mark{display:inline-grid;place-items:center;width:38px;height:38px;margin-right:10px;border:2px solid #06b6d4;border-radius:50%;color:#67e8f9;font-weight:900}main{padding:24px 0 50px}.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;margin:0 0 18px;box-shadow:0 8px 26px #152a4a0a}h1{font-size:clamp(24px,5vw,34px);line-height:1.2;margin:0 0 8px}h2{font-size:21px;margin:0 0 10px}p{margin:6px 0 14px;color:var(--muted)}label{display:block;font-weight:700;margin:12px 0 6px}input[type=text],textarea{width:100%;padding:14px;border:1px solid #cbd5e1;border-radius:12px;font:inherit;font-size:18px;background:#fff;color:var(--ink)}input:focus,textarea:focus,button:focus-visible{outline:3px solid #06b6d455;outline-offset:2px}.btn{border:0;border-radius:12px;background:var(--blue);color:#fff;padding:13px 18px;font:700 15px inherit;cursor:pointer}.btn.secondary{background:#eaf0ff;color:#1d3d83}.btn.danger{background:#9f2d2d}.btn:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.status{min-height:24px;margin:12px 0 0;color:var(--muted)}.status.error{color:var(--bad)}.status.good{color:var(--good)}.hidden{display:none!important}.meta{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.chip{background:#eef3ff;color:#243e78;border-radius:999px;padding:6px 11px;font-size:13px;font-weight:700}.timer{font-variant-numeric:tabular-nums;font-size:20px;font-weight:800;color:var(--navy)}.question{border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}.question h3{margin:0 0 10px;font-size:17px}.qmarks{float:right;color:var(--muted);font-size:13px}.option{display:flex;align-items:flex-start;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;margin:8px 0;cursor:pointer}.option input{margin-top:5px;accent-color:var(--blue)}textarea{min-height:110px;resize:vertical}.progress{height:8px;background:#e7edf6;border-radius:99px;overflow:hidden;margin:12px 0}.progress>span{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));width:0}.foot{text-align:center;color:var(--muted);font-size:12px;padding:24px} .notice{background:#eff6ff;border-left:4px solid var(--cyan);padding:12px 14px;border-radius:8px;color:#244064;font-size:14px}.submitline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.question-nav{display:flex;gap:8px;flex-wrap:wrap}.question-nav button{min-width:40px;border:1px solid var(--line);border-radius:9px;padding:8px;background:#fff}.question-nav button.answered{background:#e8f7f2;border-color:#70c6a7}.question-nav button.current{outline:2px solid var(--blue)}
+@media(max-width:600px){.panel{padding:16px;border-radius:14px}.submitline{align-items:flex-start}.btn{width:100%}.actions .btn{flex:1}header{padding:14px 12px}}
+</style>
+</head>
+<body>
+<header><div class="inner"><div class="brand"><span class="brand-mark">A</span>ABLA 360 <small>Pupil Assessment Centre</small></div></div></header>
+<main>
+<section id="entry" class="panel">
+<h1>Welcome to your assessment</h1>
+<p>Enter the personal access code given to you by your teacher. Do not share your code with another pupil.</p>
+<div class="notice">Use your own assigned code. Your admission number is not your password. If you have a problem, raise your hand and ask your teacher.</div>
+<form id="codeForm">
+<label for="accessCode">Assessment access code</label>
+<input id="accessCode" type="text" inputmode="text" autocomplete="one-time-code" autocapitalize="characters" maxlength="20" placeholder="Enter your code" required>
+<div class="actions"><button class="btn" id="startButton" type="submit">Start assessment</button></div>
+</form>
+<div id="entryStatus" class="status" role="status" aria-live="polite"></div>
+</section>
+<section id="instructions" class="panel hidden">
+<h1 id="assessmentTitle">Assessment</h1>
+<p id="pupilGreeting">Your assessment is ready.</p>
+<div class="meta"><span class="chip" id="questionCount">Questions</span><span class="chip" id="durationLabel">Timed assessment</span><span class="chip">Answers save automatically</span><span class="chip timer" id="instructionCountdown">--:--</span></div>
+<div class="notice">Read each question carefully. You may move between questions. Your answers are saved as you work. When you submit, you cannot change them. Your teacher will review and release your result.</div>
+<div class="actions"><button class="btn" id="beginButton">Begin assessment</button></div>
+</section>
+<section id="test" class="hidden">
+<div class="panel">
+<div class="submitline"><div><h1 id="testTitle">Assessment</h1><div id="testMeta" class="meta"></div></div><div><div class="timer" id="countdown">--:--</div><small>Time remaining</small></div></div>
+<div class="progress"><span id="progressBar"></span></div>
+<div class="submitline"><span id="questionPosition">Question 1</span><span id="saveStatus" class="status" aria-live="polite">Ready</span></div>
+</div>
+<div id="questionHost"></div>
+<div class="panel">
+<div class="question-nav" id="questionNav" aria-label="Question navigation"></div>
+<div class="actions"><button class="btn secondary" id="previousButton" type="button">Previous</button><button class="btn secondary" id="nextButton" type="button">Next</button><button class="btn" id="submitButton" type="button">Submit assessment</button></div>
+</div>
+</section>
+<section id="complete" class="panel hidden">
+<h1>Assessment submitted</h1>
+<p id="completeMessage">Your answers have been saved and submitted.</p>
+<div class="notice">Your result is private and will appear here only after school leadership releases it. You can check again later using this same browser tab.</div>
+<div class="actions"><button class="btn secondary" id="viewResultButton" type="button">Check result</button><button class="btn secondary" id="finishSessionButton" type="button">Finish and clear this session</button></div>
+<div id="resultStatus" class="status" role="status" aria-live="polite"></div><div id="resultHost"></div>
+</section>
+<div class="foot">ABLA 360 · WE INSPIRE, WE LEARN, WE LINK</div>
+</main>
+<script>
+(function(){
+'use strict';
+const API='https://ffpxqqwtxfffmvmacweo.supabase.co/functions/v1/student-assessment';
+const KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
+const $=id=>document.getElementById(id);
+const state={token:null,attempt:null,questions:[],answers:{},index:0,expiresAt:null,timer:null,saveTimer:null,busy:false};
+function show(id){$(id).classList.remove('hidden')}
+function hide(id){$(id).classList.add('hidden')}
+function status(id,message,bad=false){$(id).textContent=message;$(id).className='status'+(bad?' error':'')}
+async function api(mode,payload={}){
+ const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY},body:JSON.stringify({mode,...payload})});
+ const data=await response.json().catch(()=>({error:'The server returned an unreadable response.'}));
+ if(!response.ok)throw new Error(data.error||'The assessment request could not be completed.');
+ return data;
+}
+function saveSession(){try{sessionStorage.setItem('abla_student_assessment_session',state.token||'')}catch(e){}}
+function clearSession(){try{sessionStorage.removeItem('abla_student_assessment_session')}catch(e){}}
+function safeText(tag,text,className){const el=document.createElement(tag);el.textContent=String(text??'');if(className)el.className=className;return el}
+function answerValue(question){return state.answers[question.id]??null}
+function hasAnswer(question){const a=answerValue(question);return a!==null&&a!==''}
+function updateProgress(){
+ const done=state.questions.filter(hasAnswer).length;
+ $('progressBar').style.width=(state.questions.length?done/state.questions.length*100:0)+'%';
+ $('questionPosition').textContent='Question '+(state.index+1)+' of '+state.questions.length+' · '+done+' answered';
+ $('questionNav').querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('current',i===state.index);b.classList.toggle('answered',hasAnswer(state.questions[i]));});
+ $('previousButton').disabled=state.index===0;$('nextButton').disabled=state.index>=state.questions.length-1;
+}
+async function saveAnswer(question){
+ if(!state.token||state.busy)return;
+ const answer=answerValue(question);
+ status('saveStatus','Saving…');
+ try{await api('save_answer',{session_token:state.token,question_id:question.id,answer});status('saveStatus','All changes saved');}
+ catch(e){status('saveStatus',e.message,true);}
+}
+function queueSave(question){
+ clearTimeout(state.saveTimer);
+ status('saveStatus','Saving…');
+ state.saveTimer=setTimeout(()=>saveAnswer(question),350);
+ updateProgress();
+}
+function renderQuestion(){
+ const q=state.questions[state.index];if(!q)return;
+ const host=$('questionHost');host.replaceChildren();
+ const card=document.createElement('article');card.className='panel question';
+ const heading=document.createElement('h3');
+ heading.append(safeText('span','Question '+(state.index+1)+'. '),safeText('span',q.marks+' mark(s)','qmarks'));
+ card.append(heading,safeText('p',q.question_text));
+ if(q.question_type==='multiple_choice'){
+  (Array.isArray(q.options)?q.options:[]).forEach((option,i)=>{
+   const label=document.createElement('label');label.className='option';
+   const radio=document.createElement('input');radio.type='radio';radio.name='answer-'+q.id;radio.value=String(option);radio.checked=String(answerValue(q)??'')===String(option);
+   radio.addEventListener('change',()=>{state.answers[q.id]=option;queueSave(q)});
+   label.append(radio,safeText('span',String(option)));card.append(label);
+  });
+ }else if(q.question_type==='true_false'){
+  ['True','False'].forEach(option=>{
+   const label=document.createElement('label');label.className='option';
+   const radio=document.createElement('input');radio.type='radio';radio.name='answer-'+q.id;radio.value=option;radio.checked=String(answerValue(q)??'')===option;
+   radio.addEventListener('change',()=>{state.answers[q.id]=option;queueSave(q)});
+   label.append(radio,safeText('span',option));card.append(label);
+  });
+ }else{
+  const area=document.createElement('textarea');area.maxLength=7000;area.placeholder='Type your answer here…';area.value=String(answerValue(q)??'');
+  area.addEventListener('input',()=>{state.answers[q.id]=area.value;queueSave(q)});
+  card.append(area);
+ }
+ host.append(card);updateProgress();
+}
+function buildNav(){
+ const nav=$('questionNav');nav.replaceChildren();
+ state.questions.forEach((q,i)=>{const b=safeText('button',String(i+1));b.type='button';b.setAttribute('aria-label','Go to question '+(i+1));b.addEventListener('click',()=>go(i));nav.append(b)});
+}
+function go(index){state.index=Math.max(0,Math.min(index,state.questions.length-1));renderQuestion()}
+function startTimer(){
+ clearInterval(state.timer);
+ const tick=()=>{
+  const left=Math.max(0,new Date(state.expiresAt).getTime()-Date.now());
+  const mins=Math.floor(left/60000),secs=Math.floor(left%60000/1000);
+  const label=String(mins).padStart(2,'0')+':'+String(secs).padStart(2,'0');$('countdown').textContent=label;if($('instructionCountdown'))$('instructionCountdown').textContent=label+' remaining';
+  if(left<=0){clearInterval(state.timer);submit(true)}
+ };
+ tick();state.timer=setInterval(tick,1000);
+}
+async function loadTest(){
+ const data=await api('load_test',{session_token:state.token});
+ if(data.submitted){clearInterval(state.timer);hide('entry');hide('instructions');hide('test');show('complete');$('completeMessage').textContent=data.message||'Your saved answers have been submitted.';return}
+ state.questions=data.questions||[];state.expiresAt=data.expires_at;state.assessmentTitle=data.assessment||state.assessmentTitle||'Assessment';
+ (data.answers||[]).forEach(a=>{state.answers[a.question_id]=a.answer});
+ if(!state.questions.length)throw new Error('No questions were found for this assessment.');
+ hide('entry');hide('instructions');show('test');
+ $('testTitle').textContent=state.assessmentTitle||'Assessment';
+ $('testMeta').replaceChildren(safeText('span',state.questions.length+' questions','chip'),safeText('span','Autosave enabled','chip'));
+ buildNav();renderQuestion();startTimer();
+}
+async function checkResult(){
+ if(!state.token)return;
+ $('viewResultButton').disabled=true;status('resultStatus','Checking whether your result has been released…');
+ try{
+  const data=await api('get_result',{session_token:state.token});
+  if(!data.released){status('resultStatus',data.message||'Your result has not been released yet. Please check again later.');return}
+  const host=$('resultHost');host.replaceChildren();
+  const summary=document.createElement('section');summary.className='panel';
+  summary.append(safeText('h2',data.assessment||'Assessment result'));
+  summary.append(safeText('p','Your score: '+Number(data.awarded_marks).toFixed(2)+' / '+Number(data.total_marks).toFixed(2)));
+  summary.append(safeText('p','Percentage: '+Number(data.percentage).toFixed(2)+'%'));
+  summary.append(safeText('p','Released: '+new Date(data.released_at).toLocaleString()));
+  host.append(summary);
+  for(const item of data.questions||[]){
+   const card=document.createElement('article');card.className='question';
+   card.append(safeText('h3','Question '+item.question_number+' · '+Number(item.marks_awarded??0).toFixed(2)+' / '+Number(item.maximum_marks).toFixed(2)));
+   card.append(safeText('p',item.question_text));
+   const answer=item.pupil_answer===null||item.pupil_answer===undefined?'No answer submitted':typeof item.pupil_answer==='string'?item.pupil_answer:JSON.stringify(item.pupil_answer);
+   card.append(safeText('p','Your answer: '+answer));
+   if(item.teacher_feedback)card.append(safeText('p','Teacher feedback: '+item.teacher_feedback));
+   host.append(card);
+  }
+  status('resultStatus','Your result has been released. Keep it private.');
+ }catch(e){status('resultStatus',e.message,true)}
+ finally{$('viewResultButton').disabled=false}
+}
+async function submit(auto=false){
+ if(state.busy)return;
+ const unanswered=state.questions.filter(q=>!hasAnswer(q)).length;
+ if(!auto&&!confirm(unanswered?'You have '+unanswered+' unanswered question(s). Submit anyway?':'Submit your assessment now? You cannot change answers afterwards.'))return;
+ state.busy=true;$('submitButton').disabled=true;
+ try{
+  if(state.saveTimer){clearTimeout(state.saveTimer);state.saveTimer=null}
+  if(!auto){for(const q of state.questions){if(hasAnswer(q))await api('save_answer',{session_token:state.token,question_id:q.id,answer:answerValue(q)})}}
+  await api('submit_test',{session_token:state.token});
+  clearInterval(state.timer);hide('test');show('complete');
+  $('completeMessage').textContent=auto?'Time ended. Your saved answers have been submitted.':'Your answers have been submitted successfully.';
+ }catch(e){status('saveStatus',e.message,true);$('submitButton').disabled=false;state.busy=false;}
+}
+$('codeForm').addEventListener('submit',async e=>{
+ e.preventDefault();$('startButton').disabled=true;status('entryStatus','Checking your access code…');
+ try{
+  const data=await api('redeem_code',{access_code:$('accessCode').value});
+  state.token=data.session_token;state.attempt=data.attempt_id;state.assessmentTitle=data.assessment;state.expiresAt=data.expires_at;saveSession();
+  hide('entry');show('instructions');$('assessmentTitle').textContent=data.assessment;
+  $('pupilGreeting').textContent='Your assessment is ready. The timer starts now.';startTimer();
+  $('durationLabel').textContent='Timed assessment';$('questionCount').textContent='Starting shortly';
+  $('beginButton').onclick=()=>loadTest().catch(err=>{status('entryStatus',err.message,true);hide('instructions');show('entry')});
+ }catch(err){status('entryStatus',err.message,true)}
+ finally{$('startButton').disabled=false}
+});
+$('previousButton').addEventListener('click',()=>go(state.index-1));
+$('nextButton').addEventListener('click',()=>go(state.index+1));
+$('submitButton').addEventListener('click',()=>submit(false));
+$('viewResultButton').addEventListener('click',checkResult);
+$('finishSessionButton').addEventListener('click',()=>{
+ clearSession();state.token=null;$('viewResultButton').disabled=true;$('finishSessionButton').disabled=true;
+ $('resultHost').replaceChildren();status('resultStatus','This assessment session has been cleared. You may now close the page.');
+});
+try{
+ const saved=sessionStorage.getItem('abla_student_assessment_session');
+ if(saved&&/^[0-9a-f]{64}$/i.test(saved)){state.token=saved;loadTest().catch(()=>{clearSession();show('entry')})}
+}catch(e){}
+})();
+</script>
+</body>
+</html>

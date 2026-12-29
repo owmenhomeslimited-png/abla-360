@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101b3d"><title>ABLA 360 — Teaching, Assessment & SBA Centre</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#101b3d;--blue:#2563eb;--cyan:#06b6d4;--purple:#8b5cf6;--orange:#f97316;--pink:#ec4899;--ink:#172235;--muted:#65758b;--line:#dfe6ef;--bg:#f4f7fb;--paper:#fff;--good:#16764c;--bad:#b42318}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,Arial,sans-serif}header{background:var(--navy);color:#fff;padding:14px clamp(14px,4vw,38px);display:flex;justify-content:space-between;gap:12px;align-items:center}header a{color:#dbeafe;text-decoration:none;font-weight:700}main{max-width:1240px;margin:auto;padding:20px 14px 60px}.hero{display:flex;justify-content:space-between;gap:12px;align-items:end;margin-bottom:15px}.hero h1{font-size:clamp(23px,4vw,32px);margin:3px 0}.eyebrow{font-size:10px;font-weight:850;letter-spacing:1.2px;color:var(--blue)}.muted,.sub{color:var(--muted)}.panel{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:15px;margin:12px 0}.panel h2{font-size:17px;margin:0 0 4px}.panel p{font-size:12px;color:var(--muted);margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{min-width:0}.field label{display:block;font-size:11px;font-weight:750;margin:0 0 5px}.field input,.field select,.field textarea,#auth input{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px 11px;background:#fff;color:var(--ink);font:inherit}.field textarea{min-height:78px;resize:vertical}.wide{grid-column:1/-1}.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:#fff;font:inherit;font-weight:750;cursor:pointer}.btn.secondary{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.good{background:var(--good)}.btn:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.notice{padding:11px 13px;background:#eef6ff;color:#25436d;border-radius:9px;font-size:12px;margin:10px 0}.status{font-size:12px;margin:10px 0;color:var(--muted)}.error{color:var(--bad)}.ok{color:var(--good)}.pill{display:inline-block;padding:3px 8px;border-radius:20px;background:#eaf0ff;color:#244783;font-size:10px;font-weight:800}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.tab{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 13px;font:inherit;font-weight:750;cursor:pointer}.tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}.tab-panel{display:none}.tab-panel.active{display:block}.lesson-card,.question-card,.assessment-card{border:1px solid var(--line);border-radius:10px;padding:12px;margin:9px 0;background:#fff}.lesson-card h3,.question-card h3{font-size:14px;margin:0 0 5px}.lesson-meta{font-size:11px;color:var(--muted)}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line);font-size:12px;vertical-align:top}th{font-size:10px;text-transform:uppercase;color:var(--muted)}.hidden{display:none!important}.checkrow{display:flex;gap:8px;align-items:flex-start;padding:6px 0;font-size:12px}.checkrow input{margin-top:3px}.summary{display:flex;gap:9px;flex-wrap:wrap}.summary span{background:#f1f5f9;border-radius:8px;padding:8px 10px;font-size:12px}.code-sample{background:#111827;color:#e5e7eb;border-radius:9px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.5 ui-monospace,monospace;max-height:280px;overflow:auto}#auth{max-width:430px;margin:55px auto;background:#fff;border:1px solid var(--line);border-radius:13px;padding:22px}#auth input{margin:5px 0 12px}.question-links{background:#f8fafc;border-radius:8px;padding:9px;margin-top:8px}.question-links label{font-size:11px;font-weight:800}.danger{color:var(--bad)}@media(max-width:680px){main{padding:14px 10px}.hero{display:block}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.panel{padding:12px}.actions .btn{flex:1 1 auto}.tabs{display:grid;grid-template-columns:1fr 1fr}.tab{font-size:12px}}
+</style></head><body>
+<header><strong>ABLA 360 · Teaching, Assessment & SBA Centre</strong><a href="./ABLA_360_Central_Dashboard.html">← Dashboard</a></header>
+<section id="auth" class="hidden"><div class="eyebrow">STAFF ACCESS</div><h2>Sign in to the assessment centre</h2><p class="muted">Access is limited to active ABLA teachers and school leadership.</p><form id="loginForm"><label>Email address</label><input id="email" type="email" required autocomplete="username"><label>Password</label><input id="password" type="password" required autocomplete="current-password"><button class="btn" style="width:100%">Sign in</button></form><div id="authStatus" class="status"></div></section>
+<main id="app" class="hidden"><div class="hero"><div><div class="eyebrow">ACADEMIC OPERATIONS</div><h1>Teaching, Assessment & SBA Centre</h1><div class="muted">Record lessons delivered, build assessments from taught content and organise SBA evidence.</div></div><div class="pill" id="termLabel">Loading current term…</div></div>
+<div class="panel"><div class="summary"><span id="staffLabel">Staff</span><span id="termSummary">Academic term</span><span>Manual + ChatGPT import · No API credits</span></div><div id="globalStatus" class="status" role="status"></div></div>
+<div class="tabs"><button class="tab active" data-tab="lessons">Lessons taught</button><button class="tab" data-tab="import">ChatGPT import</button><button class="tab" data-tab="saved">Assessment packs</button><button class="tab" data-tab="sba">SBA results preview</button><button class="tab" data-tab="library">Question library</button><button class="tab" data-tab="guide">ChatGPT template</button></div>
+<section id="lessons" class="tab-panel active">
+ <div class="panel"><h2>Lessons Taught Register</h2><p>Only lessons explicitly confirmed here count as taught for assessment coverage. A saved or approved plan alone is not proof of delivery.</p>
+ <div class="grid"><div class="field"><label for="lessonClass">Class</label><select id="lessonClass"></select></div><div class="field"><label for="lessonSubject">Subject</label><select id="lessonSubject"></select></div></div>
+ <div id="lessonList"><div class="notice">Loading lesson plans…</div></div></div>
+</section>
+<section id="import" class="tab-panel">
+ <div class="panel"><div class="eyebrow">CHATGPT PREPARATION WORKFLOW</div><h2>Import a ChatGPT assessment pack</h2><p>Prepare the questions in ChatGPT, paste the structured JSON pack below, preview it, link every question to lessons confirmed as taught, then save as a draft for teacher review.</p>
+ <div class="notice"><strong>Coverage rule:</strong> each question must be linked to at least one taught or partially taught lesson for the selected class, subject and term. Questions from untaught topics cannot be imported as valid coverage.</div>
+ <div class="grid"><div class="field"><label for="packClass">Class</label><select id="packClass"></select></div><div class="field"><label for="packSubject">Subject</label><select id="packSubject"></select></div></div>
+ <div class="field" style="margin-top:10px"><label for="chatgptPack">Paste the complete ChatGPT JSON assessment pack</label><textarea id="chatgptPack" rows="12" placeholder='Paste the JSON assessment pack generated by ChatGPT…'></textarea></div>
+ <div class="actions"><button class="btn" id="previewPack" type="button">Preview and check pack</button><button class="btn secondary" id="clearPack" type="button">Clear</button></div>
+ <div id="importStatus" class="status" aria-live="polite">No assessment pack loaded.</div><div id="packPreview" class="hidden"></div>
+ <div class="actions"><button class="btn good" id="savePack" type="button" disabled>Save assessment draft</button></div>
+ </div>
+</section>
+<section id="saved" class="tab-panel"><div class="panel"><h2>Assessment packs</h2><p>Drafts and submitted assessments for the current academic term. Official marks remain in the existing report-card workflow until reviewed and approved.</p><div id="assessmentList"><div class="notice">Loading assessment packs…</div></div><div id="reviewPanel" class="hidden"></div></div></section>
+<section id="sba" class="tab-panel">
+ <div class="panel"><div class="eyebrow">RELEASED ASSESSMENT EVIDENCE</div><h2>SBA aggregation & report-card preview</h2>
+ <p>Build a read-only preview from completed assessments whose results have been released by school leadership. For each assessment, the pupil's highest released attempt is used; the percentages from separate assessment packs are then averaged within each task.</p>
+ <div class="notice"><strong>Safe transfer rule.</strong> Previewing is read-only. A separate leadership-only action can create draft report-card marks for pupils with all five components and no existing subject record. It never updates or overwrites an existing record. Drafts still require normal review and approval.</div>
+ <div class="grid"><div class="field"><label for="sbaClass">Class</label><select id="sbaClass"></select></div><div class="field"><label for="sbaSubject">Subject</label><select id="sbaSubject"></select></div></div>
+ <div class="actions"><button class="btn" id="buildSbaPreview" type="button">Build results preview</button><button class="btn secondary" id="exportSbaPreview" type="button" disabled>Export CSV</button><button class="btn good hidden" id="transferSbaDrafts" type="button" disabled>Create draft report-card marks</button></div>
+ <div id="sbaPreviewStatus" class="status" aria-live="polite">Choose a class and subject, then build the preview.</div>
+ <div id="sbaPreviewSummary" class="summary"></div><div id="sbaPreviewTable" class="table-wrap"></div>
+ </div>
+</section>
+<section id="library" class="tab-panel">
+ <div class="panel"><div class="eyebrow">REUSABLE ASSESSMENT CONTENT</div><h2>Question library</h2>
+ <p>Browse questions from previously approved assessments for the selected class and subject. Reusing a question copies it into the ChatGPT import draft only. It does not copy old lesson links or create a live assessment. Review the wording, answer and marking guide, then link it to lessons actually taught this term.</p>
+ <div class="grid"><div class="field"><label for="libraryClass">Class</label><select id="libraryClass"></select></div><div class="field"><label for="librarySubject">Subject</label><select id="librarySubject"></select></div></div>
+ <div class="actions"><button class="btn" id="loadQuestionLibrary" type="button">Load approved questions</button></div>
+ <div id="libraryStatus" class="status" aria-live="polite">Choose a class and subject to browse approved questions.</div><div id="questionLibraryList"></div>
+ <div class="divider" style="border-top:1px solid var(--line);margin:18px 0"></div>
+ <h2>Curriculum coverage report</h2><p>Compare planned lessons with confirmed delivery and approved assessment-question links. This is a read-only teaching coverage report, not a pupil performance score.</p>
+ <div class="actions"><button class="btn secondary" id="loadCoverageReport" type="button">Generate coverage report</button></div>
+ <div id="coverageStatus" class="status" aria-live="polite">Select a class and subject, then generate the report.</div>
+ <div id="coverageSummary" class="summary"></div><div id="coverageTable" class="table-wrap"></div></div>
+</section>
+<section id="guide" class="tab-panel"><div class="panel"><h2>ChatGPT assessment preparation template</h2><p>Copy this instruction into ChatGPT when preparing an assessment. Include the actual topics and learning indicators taught. ChatGPT must not invent official NaCCA references.</p><div class="actions"><button class="btn" id="copyPrompt" type="button">Copy ChatGPT instruction</button><button class="btn secondary" id="copyJson" type="button">Copy JSON format</button></div><div id="copyStatus" class="status"></div><pre class="code-sample" id="promptSample"></pre><pre class="code-sample" id="jsonSample"></pre></div></section>
+</main>
+<script>
+(()=>{'use strict';
+const URL='https://ffpxqqwtxfffmvmacweo.supabase.co',KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
+const $=id=>document.getElementById(id),db=window.supabase.createClient(URL,KEY);
+const state={user:null,profile:null,term:null,classes:[],subjects:[],classSubjects:[],plans:[],deliveries:[],packs:[],currentPack:null,deliveryById:new Map(),libraryQuestions:new Map()};
+const validTypes=['class_test','individual_test','group_work','project_work','examination'];
+const typeLabels={class_test:'Class test (Task 1)',individual_test:'Individual test (Task 2)',group_work:'Group work (Task 3)',project_work:'Project work (Task 4)',examination:'Examination'};
+const questionTypes=['multiple_choice','true_false','short_answer','written_response','image_based'];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=v=>String(v??'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function say(id,msg,bad=false){$(id).textContent=msg;$(id).className='status'+(bad?' error':'')}
+function showAuth(msg){$('auth').classList.remove('hidden');$('app').classList.add('hidden');if(msg)say('authStatus',msg)}
+function showApp(){ $('auth').classList.add('hidden');$('app').classList.remove('hidden');$('staffLabel').textContent=state.profile.full_name+' · '+state.profile.role;$('termLabel').textContent=state.term.academic_year+' · '+state.term.term_name;$('termSummary').textContent=state.term.start_date+' to '+state.term.end_date;}
+function setTab(name){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active',p.id===name))}
+function className(id){return state.classes.find(x=>x.id===id)?.class_name||'Class'}
+function subjectName(id){return state.subjects.find(x=>x.id===id)?.subject_name||'Subject'}
+function deliveryFor(planId){return state.deliveries.find(x=>x.lesson_plan_id===planId)}
+function assignedSubjectIds(){return new Set(state.classSubjects.map(x=>x.id))}
+async function verify(){
+ const {data:{session},error}=await db.auth.getSession();if(error){showAuth(error.message);return}
+ if(!session){showAuth('Please sign in with your authorised staff account.');return}
+ state.user=session.user;
+ const p=await db.from('staff_profiles').select('id,user_id,full_name,role,is_active').eq('user_id',session.user.id).maybeSingle();
+ if(p.error||!p.data||!p.data.is_active||!['proprietor','administrator','teacher'].includes(p.data.role)){await db.auth.signOut();showAuth('Access denied. An active teacher or school leadership profile is required.');return}
+ state.profile=p.data;
+ const t=await db.from('academic_terms').select('id,academic_year,term_name,start_date,end_date').eq('is_current',true).eq('is_active',true).maybeSingle();
+ if(t.error||!t.data){showAuth('No current academic term is configured.');return}state.term=t.data;
+ const [c,s,cs]=await Promise.all([
+  db.from('academic_classes').select('id,class_name,education_stage,display_order,is_active').eq('is_active',true).order('display_order'),
+  db.from('curriculum_subjects').select('id,subject_name,is_active').eq('is_active',true).order('subject_name'),
+  db.from('class_subjects').select('id,class_id,subject_id,academic_year,is_active').eq('is_active',true)
+ ]);
+ if(c.error||s.error||cs.error){showAuth('Could not load academic classes and subjects. '+(c.error?.message||s.error?.message||cs.error?.message));return}
+ state.classes=c.data||[];state.subjects=s.data||[];
+ let allowed=cs.data||[];
+ if(state.profile.role==='teacher'){
+  const a=await db.from('academic_subject_teacher_assignments').select('class_subject_id').eq('staff_profile_id',state.profile.id).eq('academic_year',state.term.academic_year).eq('is_active',true);
+  if(a.error){showAuth('Could not verify teaching assignments: '+a.error.message);return}
+  const ids=new Set((a.data||[]).map(x=>x.class_subject_id));allowed=allowed.filter(x=>ids.has(x.id));
+ } else {allowed=allowed.filter(x=>!x.academic_year||x.academic_year===state.term.academic_year)}
+ state.classSubjects=allowed;
+ if(!state.classSubjects.length){showAuth('No active class/subject teaching assignments were found for this academic year.');return}
+ showApp();
+ const [plans,deliveries,packs]=await Promise.all([
+  db.from('lesson_plans').select('*').eq('academic_term_id',state.term.id).order('lesson_date',{ascending:false}),
+  db.from('lesson_delivery_records').select('*'),
+  db.from('assessment_packs').select('id,title,assessment_type,status,created_at,class_subject_id,created_by,opens_at,closes_at,duration_minutes,max_attempts,randomize_questions').eq('academic_term_id',state.term.id).order('created_at',{ascending:false})
+ ]);
+ if(plans.error||deliveries.error||packs.error){say('globalStatus','The assessment schema is not yet active on this database. No records have been changed. '+(plans.error?.message||deliveries.error?.message||packs.error?.message),true);return}
+ state.plans=plans.data||[];state.deliveries=deliveries.data||[];state.packs=packs.data||[];
+ state.deliveryById=new Map(state.deliveries.map(d=>[d.id,d]));
+ initFilters();initSbaPreview();renderLessons();renderPacks();setTab('lessons');say('globalStatus','Connected. Confirm lesson delivery before using those lessons for assessment coverage.');
+}
+function fillSelect(id,items,placeholder){$(id).innerHTML=(placeholder?'<option value="">'+esc(placeholder)+'</option>':'')+items.map(x=>'<option value="'+esc(x.value)+'">'+esc(x.label)+'</option>').join('')}
+function initFilters(){
+ const classIds=[...new Set(state.classSubjects.map(x=>x.class_id))];
+ const classOpts=classIds.map(id=>({value:id,label:className(id)}));
+ ['lessonClass','packClass'].forEach(id=>fillSelect(id,classOpts));
+ for(const id of ['lessonClass','packClass'])$(id).addEventListener('change',()=>{fillSubjectSelect(id==='lessonClass'?'lessonSubject':'packSubject');if(id==='lessonClass')renderLessons();else clearPreview()});
+ fillSubjectSelect('lessonSubject');fillSubjectSelect('packSubject');
+ $('lessonSubject').addEventListener('change',renderLessons);$('packSubject').addEventListener('change',clearPreview);
+ const libraryClasses=classOpts.map(x=>({...x}));
+ fillSelect('libraryClass',libraryClasses);
+ $('libraryClass').addEventListener('change',fillLibrarySubject);
+ $('librarySubject').addEventListener('change',()=>{$('questionLibraryList').innerHTML='';say('libraryStatus','Press Load approved questions to refresh the list.')});
+ fillLibrarySubject();
+ $('loadQuestionLibrary').addEventListener('click',loadQuestionLibrary);
+ $('loadCoverageReport').addEventListener('click',loadCoverageReport);
+ $('questionLibraryList').addEventListener('click',e=>{const b=e.target.closest('[data-reuse-question]');if(b)reuseLibraryQuestion(b.dataset.reuseQuestion)});
+
+}
+function fillLibrarySubject(){
+ const classId=$('libraryClass').value;
+ const opts=state.classSubjects.filter(x=>x.class_id===classId).map(x=>({value:x.id,label:subjectName(x.subject_id)}));
+ fillSelect('librarySubject',opts);
+}
+async function loadQuestionLibrary(){
+ const classSubjectId=$('librarySubject').value;
+ if(!classSubjectId){say('libraryStatus','Select a class and subject.',true);return}
+ $('questionLibraryList').innerHTML='';say('libraryStatus','Loading approved questions…');
+ const {data,error}=await db.from('assessment_packs')
+  .select('id,title,assessment_type,status,assessment_date,assessment_questions(id,question_number,question_type,question_text,options,correct_answer,marks,marking_guide)')
+  .eq('class_subject_id',classSubjectId).eq('academic_term_id',state.term.id)
+  .in('status',['approved','scheduled','open','closed','completed','released','archived'])
+  .order('created_at',{ascending:false}).limit(40);
+ if(error){say('libraryStatus','Could not load approved questions: '+error.message,true);return}
+ const items=(data||[]).flatMap(pack=>(pack.assessment_questions||[]).filter(q=>q.question_type!=='image_based').map(q=>({...q,sourceTitle:pack.title,sourceType:pack.assessment_type})));
+ if(!items.length){say('libraryStatus','No approved questions found for this class and subject in the current term.');return}
+ state.libraryQuestions=new Map(items.map(q=>[q.id,q]));
+ $('questionLibraryList').innerHTML=items.map(q=>'<article class="question-card"><h3>'+esc(q.question_text)+'</h3><div class="lesson-meta">'+esc(q.sourceTitle)+' · '+esc(typeLabels[q.sourceType]||q.sourceType)+' · Question '+esc(q.question_number)+' · '+esc(q.marks)+' mark(s)</div>'+(q.options?.length?'<div class="lesson-meta">Options: '+esc(q.options.map(o=>typeof o==='string'?o:JSON.stringify(o)).join(' | '))+'</div>':'')+(q.marking_guide?'<div class="lesson-meta">Marking guide: '+esc(q.marking_guide)+'</div>':'')+'<div class="actions"><button class="btn secondary" type="button" data-reuse-question="'+esc(q.id)+'">Add to import draft</button></div></article>').join('');
+ say('libraryStatus',items.length+' approved question(s) loaded. Reused questions must be reviewed and linked to current taught lessons.');
+}
+async function loadCoverageReport(){
+ const classSubjectId=$('librarySubject').value;
+ if(!classSubjectId){say('coverageStatus','Select a class and subject.',true);return}
+ const plans=state.plans.filter(p=>p.class_subject_id===classSubjectId);
+ const deliveries=new Map(state.deliveries.map(d=>[d.lesson_plan_id,d]));
+ say('coverageStatus','Calculating taught-topic coverage…');$('coverageTable').innerHTML='';$('coverageSummary').innerHTML='';
+ const {data,error}=await db.from('assessment_packs')
+  .select('id,status,assessment_questions(assessment_question_lessons(lesson_delivery_id))')
+  .eq('class_subject_id',classSubjectId).eq('academic_term_id',state.term.id)
+  .in('status',['approved','scheduled','open','closed','completed','released','archived']);
+ if(error){say('coverageStatus','Could not calculate assessment coverage: '+error.message,true);return}
+ const counts=new Map();
+ (data||[]).forEach(pack=>(pack.assessment_questions||[]).forEach(q=>(q.assessment_question_lessons||[]).forEach(link=>counts.set(link.lesson_delivery_id,(counts.get(link.lesson_delivery_id)||0)+1))));
+ const taught=plans.filter(p=>['taught','partially_taught'].includes(deliveries.get(p.id)?.delivery_status)).length;
+ const linked=plans.filter(p=>{const d=deliveries.get(p.id);return d&&counts.get(d.id)>0}).length;
+ const totalQuestions=[...counts.values()].reduce((a,b)=>a+b,0);
+ $('coverageSummary').innerHTML='<span>'+plans.length+' planned lessons</span><span>'+taught+' taught / partly taught</span><span>'+linked+' lessons assessed</span><span>'+totalQuestions+' approved question links</span>';
+ $('coverageTable').innerHTML='<table><thead><tr><th>Lesson / topic</th><th>Delivery</th><th>Approved question links</th><th>Coverage</th></tr></thead><tbody>'+plans.map(p=>{const d=deliveries.get(p.id),n=d?counts.get(d.id)||0:0,status=d?.delivery_status||'not recorded';return '<tr><td>'+esc(p.topic)+'<div class="lesson-meta">'+esc(p.lesson_date||'')+' · '+esc(p.strand||'')+'</div></td><td>'+esc(status.replaceAll('_',' '))+'</td><td>'+n+'</td><td>'+(n?'Assessed':'No approved question link')+'</td></tr>'}).join('')+'</tbody></table>';
+ say('coverageStatus','Coverage report generated from current-term lesson and approved assessment records. No records were changed.');
+}
+function reuseLibraryQuestion(id){
+ const q=state.libraryQuestions.get(id);if(!q)return;
+ let pack;
+ try{pack=JSON.parse($('chatgptPack').value||'{}')}catch(e){say('libraryStatus','The import JSON has a syntax error. Correct it before reusing a question.',true);return}
+ if(!Array.isArray(pack.questions))pack.questions=[];
+ const nextNumber=pack.questions.reduce((m,x)=>Math.max(m,Number(x.number)||0),0)+1;
+ pack.questions.push({number:nextNumber,type:q.question_type,question:q.question_text,options:q.options||[],correctAnswer:q.correct_answer??null,marks:Number(q.marks),markingGuide:q.marking_guide||'',lessonTopics:[]});
+ $('chatgptPack').value=JSON.stringify(pack,null,2);
+ setTab('import');
+ say('importStatus','Question copied into the import draft. Add exact taught lesson topic(s), verify the answer and marking guide, then preview and link current lesson delivery records.');
+}
+function fillSubjectSelect(target){
+ const classId=$(target==='lessonSubject'?'lessonClass':'packClass').value;
+ const opts=state.classSubjects.filter(x=>x.class_id===classId).map(x=>({value:x.id,label:subjectName(x.subject_id)}));
+ fillSelect(target,opts);
+}
+function renderLessons(){
+ const classId=$('lessonClass').value,subjectId=$('lessonSubject').value;
+ const rows=state.plans.filter(p=>p.class_id===classId&&p.class_subject_id===subjectId);
+ if(!rows.length){$('lessonList').innerHTML='<div class="notice">No saved lesson plans found for this class and subject in the current term.</div>';return}
+ $('lessonList').innerHTML=rows.map(p=>{
+  const d=deliveryFor(p.id),status=d?.delivery_status||'not_recorded';
+  return '<article class="lesson-card"><h3>'+esc(p.topic)+'</h3><div class="lesson-meta">'+esc(p.lesson_date||'Date not set')+' · Week '+esc(p.week_number||'—')+' · '+esc(p.status)+'</div><p class="muted">'+esc((p.strand||'')+(p.sub_strand?' / '+p.sub_strand:''))+' · '+esc(p.learning_indicator||'No indicator recorded')+'</p><div class="grid"><div class="field"><label>Delivery status</label><select data-delivery-state="'+p.id+'"><option value="taught" '+(status==='taught'?'selected':'')+'>Taught / completed</option><option value="partially_taught" '+(status==='partially_taught'?'selected':'')+'>Partially covered</option><option value="postponed" '+(status==='postponed'?'selected':'')+'>Postponed</option><option value="not_taught" '+(status==='not_taught'?'selected':'')+'>Not taught</option></select></div><div class="field"><label>Date delivered / recorded</label><input type="date" data-delivery-date="'+p.id+'" value="'+esc(d?.taught_on||p.lesson_date||'')+'"></div><div class="field wide"><label>Coverage notes (optional)</label><textarea data-delivery-note="'+p.id+'" rows="2">'+esc(d?.coverage_notes||'')+'</textarea></div></div><div class="actions"><button class="btn" data-save-delivery="'+p.id+'">'+(d?'Update delivery record':'Confirm lesson delivery')+'</button><span class="pill">'+(d?esc(status.replace('_',' ').toUpperCase()):'NOT CONFIRMED')+'</span></div></article>';
+ }).join('');
+ $('lessonList').querySelectorAll('[data-save-delivery]').forEach(b=>b.addEventListener('click',()=>saveDelivery(b.dataset.saveDelivery)));
+}
+async function saveDelivery(planId){
+ const status=document.querySelector('[data-delivery-state="'+planId+'"]').value,date=document.querySelector('[data-delivery-date="'+planId+'"]').value,note=document.querySelector('[data-delivery-note="'+planId+'"]').value.trim();
+ if(!date){say('globalStatus','Enter the actual date of delivery.',true);return}
+ const payload={lesson_plan_id:planId,delivery_status:status,taught_on:date,coverage_notes:note||null,recorded_by:state.user.id,updated_at:new Date().toISOString()};
+ const result=await db.from('lesson_delivery_records').upsert(payload,{onConflict:'lesson_plan_id'}).select().single();
+ if(result.error){say('globalStatus','Could not save lesson delivery: '+result.error.message,true);return}
+ const old=state.deliveries.findIndex(x=>x.lesson_plan_id===planId);if(old>=0)state.deliveries[old]=result.data;else state.deliveries.push(result.data);
+ renderLessons();say('globalStatus','Lesson delivery record saved. This lesson is '+status.replace('_',' ')+'.');
+}
+function clearPreview(){state.currentPack=null;$('packPreview').innerHTML='';$('packPreview').classList.add('hidden');$('savePack').disabled=true;say('importStatus','Paste a pack and select its class and subject.')}
+function stripFence(s){return String(s||'').trim().replace(/^\u0060\u0060\u0060(?:json)?\s*/i,'').replace(/\s*\u0060\u0060\u0060$/,'')}
+function validatePack(raw){
+ let p;try{p=JSON.parse(stripFence(raw))}catch(e){throw new Error('The pasted content is not valid JSON. Copy the JSON block only from ChatGPT.')}
+ if(!p||typeof p!=='object'||Array.isArray(p))throw new Error('The assessment pack must be a JSON object.');
+ const cs=state.classSubjects.find(x=>x.id===$('packSubject').value);
+ if(!cs||cs.class_id!==$('packClass').value)throw new Error('Select a valid assigned class and subject first.');
+ if(p.academicYear!==state.term.academic_year)throw new Error('Academic year must be '+state.term.academic_year+'.');
+ if(norm(p.term)!==norm(state.term.term_name))throw new Error('Term must be '+state.term.term_name+'.');
+ if(norm(p.class)!==norm(className(cs.class_id)))throw new Error('Class must be '+className(cs.class_id)+'.');
+ if(norm(p.subject)!==norm(subjectName(cs.subject_id)))throw new Error('Subject must be '+subjectName(cs.subject_id)+'.');
+ if(!p.title||String(p.title).trim().length>220)throw new Error('Assessment title is required and must be 220 characters or fewer.');
+ if(!validTypes.includes(p.assessmentType))throw new Error('assessmentType must be one of: '+validTypes.join(', ')+'.');
+ if(!Array.isArray(p.questions)||!p.questions.length||p.questions.length>150)throw new Error('Include between 1 and 150 questions.');
+ const qs=p.questions.map((q,i)=>{
+  if(!questionTypes.includes(q.type))throw new Error('Question '+(i+1)+': unsupported type '+q.type+'.');
+  if(!q.question||String(q.question).trim().length>10000)throw new Error('Question '+(i+1)+': question text is required.');
+  const marks=Number(q.marks);if(!Number.isFinite(marks)||marks<=0||marks>100)throw new Error('Question '+(i+1)+': marks must be greater than 0 and no more than 100.');
+  if(q.type==='multiple_choice'&&(!Array.isArray(q.options)||q.options.length<2))throw new Error('Question '+(i+1)+': multiple choice requires at least two options.');
+  if(['multiple_choice','true_false'].includes(q.type)&&(q.correctAnswer===undefined||q.correctAnswer===null||q.correctAnswer===''))throw new Error('Question '+(i+1)+': provide the correct answer for objective questions.');
+  if(!Number.isInteger(Number(q.number||i+1))||Number(q.number||i+1)<1)throw new Error('Question '+(i+1)+': question number must be a positive whole number.');
+  if(!Array.isArray(q.lessonTopics)||!q.lessonTopics.length)throw new Error('Question '+(i+1)+': add at least one lesson topic in lessonTopics.');
+  return {...q,number:Number(q.number)||i+1,marks,lessonTopics:q.lessonTopics.map(String)};
+ });
+ const numbers=qs.map(q=>q.number);
+ if(new Set(numbers).size!==numbers.length)throw new Error('Question numbers must be unique.');
+ const total=qs.reduce((n,q)=>n+q.marks,0);
+ const taskMax={class_test:15,individual_test:15,group_work:15,project_work:15,examination:50}[p.assessmentType];
+ if(total>taskMax)throw new Error('The total marks for '+typeLabels[p.assessmentType]+' cannot exceed '+taskMax+'. The current total is '+total+'.');
+ if(p.assessmentDate&&(p.assessmentDate<state.term.start_date||p.assessmentDate>state.term.end_date))throw new Error('Assessment date must fall within the active term.');
+ if(p.durationMinutes!==undefined&&(!Number.isInteger(Number(p.durationMinutes))||Number(p.durationMinutes)<1||Number(p.durationMinutes)>300))throw new Error('durationMinutes must be a whole number from 1 to 300.');
+ return {...p,questions:qs,totalMarks:total};
+}
+function eligibleLessons(){
+ const cs=state.classSubjects.find(x=>x.id===$('packSubject').value),classId=$('packClass').value;
+ return state.plans.filter(p=>p.class_id===classId&&p.class_subject_id===cs?.id).map(p=>({plan:p,delivery:deliveryFor(p.id)})).filter(x=>x.delivery&&['taught','partially_taught'].includes(x.delivery.delivery_status));
+}
+function renderPackPreview(p){
+ const lessons=eligibleLessons();
+ const qs=p.questions.map((q,i)=>{
+  const matched=lessons.filter(x=>q.lessonTopics.some(t=>norm(t)===norm(x.plan.topic)));
+  const checks=lessons.map(x=>'<label class="checkrow"><input type="checkbox" data-link-question="'+i+'" value="'+x.delivery.id+'" '+(matched.some(m=>m.delivery.id===x.delivery.id)?'checked':'')+'><span>'+esc(x.plan.topic)+' <small class="lesson-meta">('+esc(x.plan.lesson_date)+')</small></span></label>').join('');
+  return '<article class="question-card"><h3>Question '+(i+1)+' · '+esc(q.type.replace('_',' '))+' · '+q.marks+' mark(s)</h3><div>'+esc(q.question)+'</div>'+(Array.isArray(q.options)?'<ol>'+q.options.map(o=>'<li>'+esc(o)+'</li>').join('')+'</ol>':'')+'<div class="lesson-meta">Expected topic(s): '+esc(q.lessonTopics.join(', '))+'</div><div class="question-links"><label>Link this question to lesson(s) confirmed as taught</label>'+(checks||'<p class="danger">No taught lessons available for this class and subject. Confirm lesson delivery first.</p>')+'</div></article>';
+ }).join('');
+ $('packPreview').innerHTML='<div class="notice"><strong>'+esc(p.title)+'</strong><br>'+esc(className($('packClass').value))+' · '+esc(subjectName(state.classSubjects.find(x=>x.id===$('packSubject').value)?.subject_id))+' · '+esc(typeLabels[p.assessmentType])+'<br>'+p.questions.length+' questions · '+p.totalMarks+' total marks · '+(p.durationMinutes||'No')+' minutes</div>'+qs;
+ $('packPreview').classList.remove('hidden');
+ $('packPreview').querySelectorAll('input[data-link-question]').forEach(x=>x.addEventListener('change',checkPackLinks));
+ checkPackLinks();
+}
+function checkPackLinks(){
+ if(!state.currentPack)return;
+ const missing=state.currentPack.questions.map((q,i)=>i).filter(i=>!document.querySelectorAll('[data-link-question="'+i+'"]:checked').length);
+ const noLessons=eligibleLessons().length===0;
+ if(noLessons){say('importStatus','Cannot save: no taught lessons exist for this class and subject.',true);$('savePack').disabled=true}
+ else if(missing.length){say('importStatus','Select at least one taught lesson for question(s): '+missing.map(x=>x+1).join(', ')+'.',true);$('savePack').disabled=true}
+ else{say('importStatus','Pack validated. '+state.currentPack.questions.length+' questions · '+state.currentPack.totalMarks+' marks · every question linked to taught content.');$('savePack').disabled=false}
+}
+
+$('clearPack').addEventListener('click',()=>{$('chatgptPack').value='';clearPreview()});
+$('savePack').addEventListener('click',savePack);
+async function savePack(){
+ if(!state.currentPack||$('savePack').disabled)return;
+ const p=state.currentPack,cs=state.classSubjects.find(x=>x.id===$('packSubject').value);
+ const button=$('savePack');button.disabled=true;button.textContent='Saving draft…';
+ const payload={
+  academic_term_id:state.term.id,
+  class_subject_id:cs.id,
+  assessment_type:p.assessmentType,
+  title:p.title.trim(),
+  instructions:p.instructions||'',
+  assessment_date:p.assessmentDate||'',
+  duration_minutes:p.durationMinutes||'',
+  questions:p.questions.map((q,i)=>({
+   number:q.number||i+1,type:q.type,question:q.question,options:q.options||[],
+   correct_answer:q.correctAnswer===undefined?null:q.correctAnswer,
+   marks:q.marks,marking_guide:q.markingGuide||'',
+   image_storage_path:q.imageStoragePath||'',sort_order:i,
+   lesson_delivery_ids:[...document.querySelectorAll('[data-link-question="'+i+'"]:checked')].map(x=>x.value)
+  }))
+ };
+ const result=await db.rpc('create_assessment_pack_from_chatgpt',{p_payload:payload});
+ button.textContent='Save assessment draft';
+ if(result.error){say('importStatus','The assessment was not saved. '+result.error.message,true);checkPackLinks();return}
+ say('importStatus','Assessment draft saved successfully. All questions and taught-lesson links were saved together. It is not approved, published or open to pupils. Reference: '+result.data);
+ $('chatgptPack').value='';clearPreview();await loadPacks();
+}
+async function loadPacks(){
+ const r=await db.from('assessment_packs').select('id,title,assessment_type,status,created_at,class_subject_id,created_by,opens_at,closes_at,duration_minutes,max_attempts,randomize_questions').eq('academic_term_id',state.term.id).order('created_at',{ascending:false});
+ if(r.error){$('assessmentList').textContent='Could not load assessment packs: '+r.error.message;return}state.packs=r.data||[];renderPacks();
+}
+function renderPacks(){
+ if(!state.packs.length){$('assessmentList').innerHTML='<div class="notice">No assessment packs have been created for this term yet.</div>';return}
+ $('assessmentList').innerHTML='<div class="table-wrap"><table><thead><tr><th>Assessment</th><th>Class / Subject</th><th>Task</th><th>Status</th><th>Created</th><th>Action</th></tr></thead><tbody>'+state.packs.map(p=>{const cs=state.classSubjects.find(x=>x.id===p.class_subject_id);const own=p.created_by===state.user.id;const canSchedule=['proprietor','administrator'].includes(state.profile.role)&&p.status==='approved';const canIssue=['proprietor','administrator','teacher'].includes(state.profile.role)&&['scheduled','open'].includes(p.status);const action=(state.profile.role==='teacher'&&own&&['draft','returned'].includes(p.status)?'<button class="btn secondary" data-submit-pack="'+p.id+'">Submit for review</button>':'')+(canSchedule?'<button class="btn secondary" data-schedule-pack="'+p.id+'">Schedule online test</button>':'')+(canIssue?'<button class="btn secondary" data-issue-codes="'+p.id+'">Issue pupil codes</button>':'')+(['scheduled','open','closed','completed','released'].includes(p.status)?'<button class="btn secondary" data-mark-assessment="'+p.id+'">Mark submissions</button>':'')+'<button class="btn" data-review-pack="'+p.id+'">Review / View</button>';return '<tr><td><strong>'+esc(p.title)+'</strong></td><td>'+esc(className(cs?.class_id))+' / '+esc(subjectName(cs?.subject_id))+'</td><td>'+esc(typeLabels[p.assessment_type]||p.assessment_type)+'</td><td><span class="pill">'+esc(p.status.toUpperCase())+'</span></td><td>'+esc(new Date(p.created_at).toLocaleDateString('en-GB'))+'</td><td><div class="actions">'+action+'</div></td></tr>'}).join('')+'</tbody></table></div>';
+ $('assessmentList').querySelectorAll('[data-submit-pack]').forEach(b=>b.addEventListener('click',()=>changePackStatus(b.dataset.submitPack,'submitted')));
+ $('assessmentList').querySelectorAll('[data-review-pack]').forEach(b=>b.addEventListener('click',()=>reviewPack(b.dataset.reviewPack)));
+ $('assessmentList').querySelectorAll('[data-schedule-pack]').forEach(b=>b.addEventListener('click',()=>schedulePack(b.dataset.schedulePack)));
+ $('assessmentList').querySelectorAll('[data-issue-codes]').forEach(b=>b.addEventListener('click',()=>issuePupilCodes(b.dataset.issueCodes)));
+ $('assessmentList').querySelectorAll('[data-mark-assessment]').forEach(b=>b.addEventListener('click',()=>markAssessment(b.dataset.markAssessment)));
+}
+async function markAssessment(id){
+ const p=state.packs.find(x=>x.id===id);if(!p)return;
+ $('reviewPanel').innerHTML='<div class="panel"><h2>Loading pupil submissions…</h2><div id="markingStatus" class="status">Please wait.</div></div>';
+ $('reviewPanel').classList.remove('hidden');
+ const [questionsResult,attemptsResult]=await Promise.all([
+  db.from('assessment_questions').select('id,question_number,question_type,question_text,correct_answer,marking_guide,marks').eq('assessment_id',id).order('question_number'),
+  db.from('student_assessment_attempts').select('id,student_id,status,marking_status,attempt_number,started_at,submitted_at,auto_score,awarded_marks,total_marks,released_at').eq('assessment_id',id).in('status',['submitted','auto_submitted']).order('submitted_at',{ascending:true})
+ ]);
+ if(questionsResult.error||attemptsResult.error){$('reviewPanel').innerHTML='<div class="panel"><h2>Could not load submissions</h2><p class="status error">'+esc(questionsResult.error?.message||attemptsResult.error?.message)+'</p></div>';return}
+ const questions=questionsResult.data||[],attempts=attemptsResult.data||[];
+ if(!attempts.length){$('reviewPanel').innerHTML='<div class="panel"><div class="section-title"><h2>Pupil submissions</h2><button class="btn secondary" id="closeMarking">Close</button></div><div class="notice">No submitted pupil attempts have been received yet.</div></div>';$('closeMarking').addEventListener('click',()=>{$('reviewPanel').classList.add('hidden');$('reviewPanel').innerHTML=''});return}
+ const ids=attempts.map(a=>a.id),studentIds=[...new Set(attempts.map(a=>a.student_id))];
+ const [answersResult,studentsResult]=await Promise.all([
+  db.from('student_assessment_answers').select('id,attempt_id,question_id,answer,marks_awarded,teacher_feedback,saved_at').in('attempt_id',ids),
+  db.from('students').select('id,full_name,admission_number').in('id',studentIds)
+ ]);
+ if(answersResult.error){$('reviewPanel').innerHTML='<div class="panel"><h2>Could not load pupil answers</h2><p class="status error">'+esc(answersResult.error.message)+'</p></div>';return}
+ const answers=answersResult.data||[],students=studentsResult.data||[];
+ const canRelease=['proprietor','administrator'].includes(state.profile.role);
+ const cards=attempts.map(at=>{
+  const pupil=students.find(x=>x.id===at.student_id);
+  const pupilLabel=pupil?.full_name||'Pupil record '+at.student_id.slice(0,8);
+  const rows=questions.map(q=>{
+   const answer=answers.find(a=>a.attempt_id===at.id&&a.question_id===q.id);
+   const objective=['multiple_choice','true_false'].includes(q.question_type);
+   const response=answer?.answer===null||answer?.answer===undefined||answer?.answer===''?'No answer':typeof answer.answer==='object'?JSON.stringify(answer.answer):String(answer.answer);
+   const marked=answer?.marks_awarded!==null&&answer?.marks_awarded!==undefined;
+   const marking=objective
+    ?'<p><strong>Auto-marked:</strong> '+(marked?esc(answer.marks_awarded):'Pending')+' / '+esc(q.marks)+' · <strong>Correct answer:</strong> '+esc(typeof q.correct_answer==='object'?JSON.stringify(q.correct_answer):q.correct_answer||'Not set')+'</p>'
+    :'<label>Marks awarded (maximum '+esc(q.marks)+')</label><input type="number" min="0" max="'+esc(q.marks)+'" step="0.5" value="'+(marked?esc(answer.marks_awarded):'')+'" data-mark-input="'+at.id+'|'+q.id+'" '+(at.marking_status==='released'?'disabled':'')+'><label>Teacher feedback</label><textarea rows="2" data-feedback-input="'+at.id+'|'+q.id+'" '+(at.marking_status==='released'?'disabled':'')+'>'+esc(answer?.teacher_feedback||'')+'</textarea>'+(at.marking_status==='released'?'':'<button class="btn secondary" data-save-mark="'+at.id+'|'+q.id+'">Save mark</button>');
+   return '<article class="question-card"><h3>Question '+esc(q.question_number)+' · '+esc(q.question_type.replace('_',' '))+' · '+esc(q.marks)+' mark(s)</h3><p>'+esc(q.question_text)+'</p><p><strong>Pupil answer:</strong> '+esc(response)+'</p><p><strong>Marking guide:</strong> '+esc(q.marking_guide||'—')+'</p>'+marking+'</article>';
+  }).join('');
+  const result=at.awarded_marks===null||at.awarded_marks===undefined?'Pending':esc(at.awarded_marks)+' / '+esc(at.total_marks);
+  const release=canRelease&&at.marking_status==='marked'?'<button class="btn" data-release-result="'+at.id+'">Release result</button>':'';
+  return '<section class="panel"><div class="section-title"><div><h2>'+esc(pupilLabel)+'</h2><p>'+(pupil?.admission_number?'Admission '+esc(pupil.admission_number)+' · ':'')+'Attempt '+esc(at.attempt_number)+' · '+esc(at.status.replace('_',' '))+'</p></div><span class="pill">'+esc(at.marking_status.replace('_',' ').toUpperCase())+'</span></div><p><strong>Current marks:</strong> '+result+(at.released_at?' · Released '+esc(new Date(at.released_at).toLocaleString('en-GB')):'')+'</p>'+rows+'<div class="actions">'+release+'</div></section>';
+ }).join('');
+ $('reviewPanel').innerHTML='<div class="panel"><div class="section-title"><div><h2>Marking Centre · '+esc(p.title)+'</h2><p>'+attempts.length+' submitted attempt(s) · '+questions.length+' questions</p></div><button class="btn secondary" id="closeMarking">Close</button></div><div class="notice">Objective questions are marked automatically. Teachers mark written answers here. Only proprietor or administrator can release a completed result. A released result is locked against further marking.</div></div>'+cards;
+ $('closeMarking').addEventListener('click',()=>{$('reviewPanel').classList.add('hidden');$('reviewPanel').innerHTML=''});
+ $('reviewPanel').querySelectorAll('[data-save-mark]').forEach(button=>button.addEventListener('click',async()=>{
+  const [attemptId,questionId]=button.dataset.saveMark.split('|');
+  const key=attemptId+'|'+questionId;
+  const markValue=$('reviewPanel').querySelector('[data-mark-input="'+key+'"]').value.trim();
+  const feedback=$('reviewPanel').querySelector('[data-feedback-input="'+key+'"]').value;
+  if(markValue===''){say('globalStatus','Enter a mark before saving. Use zero only when the answer earns no marks.',true);return}
+  const mark=Number(markValue);
+  if(!Number.isFinite(mark)||mark<0){say('globalStatus','Enter a valid mark of zero or more.',true);return}
+  const {data:{session}}=await db.auth.getSession();if(!session){say('globalStatus','Please sign in again.',true);return}
+  button.disabled=true;button.textContent='Saving…';
+  const response=await fetch('https://ffpxqqwtxfffmvmacweo.supabase.co/functions/v1/student-assessment',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og','Authorization':'Bearer '+session.access_token},body:JSON.stringify({mode:'mark_answer',attempt_id:attemptId,question_id:questionId,marks_awarded:mark,feedback})});
+  const data=await response.json().catch(()=>({error:'The server returned an unreadable response.'}));
+  if(!response.ok){say('globalStatus',data.error||'The mark could not be saved.',true);button.disabled=false;button.textContent='Save mark';return}
+  say('globalStatus','Mark saved. '+data.marked_count+' of '+data.question_count+' questions marked.');
+  await markAssessment(id);
+ }));
+ $('reviewPanel').querySelectorAll('[data-release-result]').forEach(button=>button.addEventListener('click',async()=>{
+  if(!confirm('Release this pupil result? The pupil can view it in the assessment portal after release. The marks will be locked.'))return;
+  const {data:{session}}=await db.auth.getSession();if(!session){say('globalStatus','Please sign in again.',true);return}
+  button.disabled=true;
+  const response=await fetch('https://ffpxqqwtxfffmvmacweo.supabase.co/functions/v1/student-assessment',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og','Authorization':'Bearer '+session.access_token},body:JSON.stringify({mode:'release_result',attempt_id:button.dataset.releaseResult})});
+  const data=await response.json().catch(()=>({error:'The server returned an unreadable response.'}));
+  if(!response.ok){say('globalStatus',data.error||'The result could not be released.',true);button.disabled=false;return}
+  say('globalStatus','Result release recorded.');await markAssessment(id);
+ }));
+ $('reviewPanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function schedulePack(id){
+ const p=state.packs.find(x=>x.id===id);if(!p)return;
+ const defaultOpen=new Date(Date.now()+3600000).toISOString().slice(0,16);
+ const defaultClose=new Date(Date.now()+86400000).toISOString().slice(0,16);
+ $('reviewPanel').innerHTML='<div class="panel"><div class="section-title"><div><h2>Schedule online assessment</h2><p>'+esc(p.title)+'</p></div><button class="btn secondary" id="closeSchedule">Close</button></div><div class="notice">Only an approved assessment can be scheduled. Pupils cannot enter before the opening time or after the closing time. Each access code is for one pupil and one attempt.</div><form id="scheduleForm"><label for="opensAt">Opens</label><input id="opensAt" type="datetime-local" required value="'+defaultOpen+'"><label for="closesAt">Closes</label><input id="closesAt" type="datetime-local" required value="'+defaultClose+'"><label for="testDuration">Time allowed (minutes)</label><input id="testDuration" type="number" min="1" max="300" value="45" required><label for="maxAttempts">Maximum attempts per pupil</label><select id="maxAttempts"><option value="1">1 attempt</option><option value="2">2 attempts</option><option value="3">3 attempts</option></select><label><input id="randomizeQuestions" type="checkbox"> Randomise question order for each pupil</label><div class="actions"><button class="btn" type="submit">Save test schedule</button></div><div id="scheduleStatus" class="status"></div></form></div>';
+ $('reviewPanel').classList.remove('hidden');
+ $('closeSchedule').addEventListener('click',()=>{$('reviewPanel').classList.add('hidden');$('reviewPanel').innerHTML=''});
+ $('scheduleForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const opens=new Date($('opensAt').value),closes=new Date($('closesAt').value),duration=Number($('testDuration').value);
+  if(!Number.isFinite(opens.getTime())||!Number.isFinite(closes.getTime())||closes<=opens){say('scheduleStatus','Closing time must be later than opening time.',true);return}
+  if(!Number.isInteger(duration)||duration<1||duration>300){say('scheduleStatus','Time allowed must be between 1 and 300 minutes.',true);return}
+  say('scheduleStatus','Saving schedule…');
+  const result=await db.from('assessment_packs').update({status:'scheduled',opens_at:opens.toISOString(),closes_at:closes.toISOString(),duration_minutes:duration,max_attempts:Number($('maxAttempts').value),randomize_questions:$('randomizeQuestions').checked,updated_at:new Date().toISOString()}).eq('id',id).eq('status','approved').select('id').maybeSingle();
+  if(result.error||!result.data){say('scheduleStatus','Could not schedule this assessment: '+(result.error?.message||'It may no longer be approved.'),true);return}
+  say('scheduleStatus','Online assessment scheduled. You can now issue pupil access codes.');
+  await loadPacks();
+ });
+ $('reviewPanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function issuePupilCodes(id){
+ const p=state.packs.find(x=>x.id===id);if(!p)return;
+ $('reviewPanel').innerHTML='<div class="panel"><h2>Preparing pupil access codes…</h2><p>Codes are generated for active pupils in the assessment class.</p><div id="codeIssueStatus" class="status">Please wait.</div></div>';
+ $('reviewPanel').classList.remove('hidden');
+ try{
+  const {data:{session},error}=await db.auth.getSession();
+  if(error||!session)throw new Error('Please sign in again.');
+  const response=await fetch('https://ffpxqqwtxfffmvmacweo.supabase.co/functions/v1/student-assessment',{
+   method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og','Authorization':'Bearer '+session.access_token},
+   body:JSON.stringify({mode:'issue_codes',assessment_id:id})
+  });
+  const data=await response.json().catch(()=>({error:'The server returned an unreadable response.'}));
+  if(!response.ok)throw new Error(data.error||'Pupil access codes could not be issued.');
+  const rows=(data.codes||[]).map(x=>'<tr><td>'+esc(x.pupil)+'</td><td><code>'+esc(x.access_code)+'</code></td></tr>').join('');
+  $('reviewPanel').innerHTML='<div class="panel"><div class="section-title"><div><h2>Pupil access codes</h2><p>'+esc(data.assessment)+' · '+data.count+' active pupils</p></div><button class="btn secondary" id="closeCodes">Close</button></div><div class="notice"><strong>Keep these codes private.</strong> They are displayed once and are not stored in readable form. Reissuing codes will invalidate unused codes from this batch. Give each pupil only their own code.</div><div class="table-wrap"><table><thead><tr><th>Pupil</th><th>One-time access code</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="actions"><button class="btn" id="printCodes">Print access sheet</button><button class="btn secondary" id="copyCodes">Copy codes</button></div><p>Student portal: <a href="./ABLA_360_Pupil_Assessment_Portal.html" target="_blank" rel="noopener">Open pupil assessment portal</a></p></div>';
+  $('closeCodes').addEventListener('click',()=>{$('reviewPanel').classList.add('hidden');$('reviewPanel').innerHTML=''});
+  $('printCodes').addEventListener('click',()=>window.print());
+  $('copyCodes').addEventListener('click',async()=>{try{await navigator.clipboard.writeText((data.codes||[]).map(x=>x.pupil+' — '+x.access_code).join('\n'));say('globalStatus','Pupil access codes copied. Handle the list securely.')}catch(e){say('globalStatus','Copy is unavailable. Use the print sheet instead.',true)}});
+ }catch(e){$('reviewPanel').innerHTML='<div class="panel"><h2>Access codes not issued</h2><p class="status error">'+esc(e.message)+'</p><button class="btn secondary" id="closeCodeError">Close</button></div>';$('closeCodeError').addEventListener('click',()=>{$('reviewPanel').classList.add('hidden');$('reviewPanel').innerHTML=''})}
+ $('reviewPanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function changePackStatus(id,next){
+ const patch=next==='approved'?{status:'approved',approved_by:state.user.id,approved_at:new Date().toISOString(),updated_at:new Date().toISOString()}:{status:'submitted',updated_at:new Date().toISOString()};
+ let query=db.from('assessment_packs').update(patch).eq('id',id);
+ if(next==='submitted')query=query.eq('created_by',state.user.id).in('status',['draft','returned']);
+ else query=query.eq('status','submitted');
+ const r=await query.select('id').maybeSingle();
+ if(r.error||!r.data){say('globalStatus','Could not change assessment status: '+(r.error?.message||'No eligible draft was updated.'),true);return}
+ say('globalStatus',next==='submitted'?'Assessment submitted for leadership review.':'Assessment approved. It is still not open to pupils.');await loadPacks();
+}
+async function printPaperAssessment(id,includeKey=false){
+ const popup=window.open('','_blank');
+ if(!popup){say('globalStatus','Allow pop-ups for ABLA 360 to open the printable assessment.',true);return}
+ popup.document.write('<!doctype html><html><head><title>ABLA 360 assessment</title><style>@page{size:A4;margin:18mm}body{font:12pt/1.5 Arial,sans-serif;color:#111}h1{font-size:19pt;margin:0 0 4px}h2{font-size:14pt;margin:18px 0 6px}.meta{border:1px solid #777;padding:10px;margin:14px 0}.meta div{margin:3px 0}.question{break-inside:avoid;margin:15px 0;padding-bottom:8px;border-bottom:1px solid #ddd}.question p{margin:5px 0}.options{margin:7px 0 7px 22px}.answer{min-height:34px;border-bottom:1px solid #999;margin:8px 0}.lines div{height:27px;border-bottom:1px solid #aaa}.key{background:#f2f2f2;padding:8px;margin-top:8px}.small{font-size:9pt;color:#555}.warning{border:1px solid #a66;padding:8px;margin:10px 0}@media print{button{display:none}}</style></head><body><p>Preparing printable assessment…</p></body></html>');
+ popup.document.close();
+ try{
+  const [packResult,questionsResult]=await Promise.all([
+   db.from('assessment_packs').select('id,title,assessment_type,duration_minutes,class_subject_id,academic_term_id').eq('id',id).maybeSingle(),
+   db.from('assessment_questions').select('id,question_number,question_type,question_text,options,correct_answer,marks,marking_guide,sort_order').eq('assessment_id',id).order('sort_order')
+  ]);
+  if(packResult.error||questionsResult.error||!packResult.data)throw new Error(packResult.error?.message||questionsResult.error?.message||'Assessment could not be loaded.');
+  const pack=packResult.data,cs=state.classSubjects.find(x=>x.id===pack.class_subject_id);
+  const qs=questionsResult.data||[];
+  if(!qs.length)throw new Error('This assessment has no questions to print.');
+  const hasImages=qs.some(q=>q.question_type==='image_based');
+  const questions=qs.map((q,i)=>{
+   const options=Array.isArray(q.options)&&q.options.length?'<ol class="options">'+q.options.map(o=>'<li>'+esc(o)+'</li>').join('')+'</ol>':'';
+   const answer=includeKey?'<div class="key"><strong>Correct answer:</strong> '+esc(typeof q.correct_answer==='object'?JSON.stringify(q.correct_answer):q.correct_answer||'Teacher-marked')+'<br><strong>Marking guide:</strong> '+esc(q.marking_guide||'—')+'</div>':(q.question_type==='written_response'||q.question_type==='short_answer'?'<div class="lines">'+Array.from({length:Math.max(2,Math.min(8,Math.ceil(Number(q.marks)*1.5)))},()=>'<div></div>').join('')+'</div>':'<div class="answer">Answer: </div>');
+   const imageNote=q.question_type==='image_based'?'<div class="warning">IMAGE REQUIRED: this print layout does not embed an uploaded image. Attach the approved image separately before administering this paper.</div>':'';
+   return '<section class="question"><p><strong>'+(i+1)+'. '+esc(q.question_text)+'</strong> <span class="small">('+esc(q.marks)+' marks)</span></p>'+options+imageNote+answer+'</section>';
+  }).join('');
+  const html='<!doctype html><html><head><meta charset="utf-8"><title>'+esc(pack.title)+'</title><style>@page{size:A4;margin:18mm}body{font:12pt/1.5 Arial,sans-serif;color:#111}h1{font-size:19pt;margin:0 0 4px}h2{font-size:14pt;margin:18px 0 6px}.meta{border:1px solid #777;padding:10px;margin:14px 0}.meta div{margin:3px 0}.question{break-inside:avoid;margin:15px 0;padding-bottom:8px;border-bottom:1px solid #ddd}.question p{margin:5px 0}.options{margin:7px 0 7px 22px}.answer{min-height:34px;border-bottom:1px solid #999;margin:8px 0}.lines div{height:27px;border-bottom:1px solid #aaa}.key{background:#f2f2f2;padding:8px;margin-top:8px}.small{font-size:9pt;color:#555}.warning{border:1px solid #a66;padding:8px;margin:10px 0}.footer{margin-top:25px;border-top:1px solid #777;padding-top:8px;font-size:9pt}</style></head><body><h1>AMPONTUAH BEST LINK ACADEMY</h1><div>WE INSPIRE, WE LEARN, WE LINK</div><h2>'+esc(pack.title)+(includeKey?' · TEACHER MARKING KEY':'')+'</h2><div class="meta"><div><strong>Class:</strong> '+esc(className(cs?.class_id))+' &nbsp; <strong>Subject:</strong> '+esc(subjectName(cs?.subject_id))+'</div><div><strong>Academic term:</strong> '+esc(state.term.term_name)+' · '+esc(state.term.academic_year)+'</div><div><strong>Pupil name:</strong> ___________________________________ &nbsp; <strong>Admission No.:</strong> ______________</div><div><strong>Date:</strong> ____________________ &nbsp; <strong>Time allowed:</strong> '+esc(pack.duration_minutes||'—')+' minutes</div><div><strong>Total marks:</strong> '+qs.reduce((n,q)=>n+Number(q.marks||0),0)+'</div></div>'+(hasImages&&!includeKey?'<div class="warning"><strong>Teacher notice:</strong> one or more questions require images. The image files are not embedded in this printout; attach the approved images before giving the paper to pupils.</div>':'')+questions+'<div class="footer">'+(includeKey?'CONFIDENTIAL · TEACHER USE ONLY':'Check your answers before submitting. Best of luck.')+'</div></body></html>';
+  popup.document.open();popup.document.write(html);popup.document.close();popup.focus();popup.setTimeout(()=>popup.print(),350);
+  say('globalStatus',includeKey?'Teacher marking key opened for printing.':'Pupil assessment paper opened for printing.');
+ }catch(error){popup.close();say('globalStatus','Could not prepare the printable assessment: '+(error?.message||'unknown error'),true)}
+}
+async function reviewPack(id){
+ const p=state.packs.find(x=>x.id===id);if(!p)return;
+ const [q,links]=await Promise.all([
+  db.from('assessment_questions').select('*').eq('assessment_id',id).order('sort_order'),
+  db.from('assessment_question_lessons').select('assessment_question_id,lesson_delivery_id').in('assessment_question_id',(await db.from('assessment_questions').select('id').eq('assessment_id',id)).data?.map(x=>x.id)||[])
+ ]);
+ if(q.error||links.error){say('globalStatus','Could not load assessment review: '+(q.error?.message||links.error?.message),true);return}
+ const questionHtml=q.data.map((x,i)=>{
+  const linked=links.data.filter(l=>l.assessment_question_id===x.id).map(l=>{const d=state.deliveries.find(y=>y.id===l.lesson_delivery_id);const lp=state.plans.find(y=>y.id===d?.lesson_plan_id);return lp?.topic||'Taught lesson'}).join(', ');
+  return '<article class="question-card"><h3>Question '+(i+1)+' · '+esc(x.question_type.replace('_',' '))+' · '+x.marks+' mark(s)</h3><p>'+esc(x.question_text)+'</p>'+(Array.isArray(x.options)&&x.options.length?'<ol>'+x.options.map(o=>'<li>'+esc(o)+'</li>').join('')+'</ol>':'')+'<p><strong>Answer key:</strong> '+esc(typeof x.correct_answer==='object'?JSON.stringify(x.correct_answer):x.correct_answer||'Teacher-marked')+'</p><p><strong>Marking guide:</strong> '+esc(x.marking_guide||'—')+'</p><p class="lesson-meta"><strong>Taught lesson(s):</strong> '+esc(linked||'No linked lesson')+'</p></article>';
+ }).join('');
+ const canApprove=['proprietor','administrator'].includes(state.profile.role)&&p.status==='submitted';
+ $('reviewPanel').innerHTML='<div class="panel"><div class="section-title"><div><h2>'+esc(p.title)+'</h2><p>'+esc(typeLabels[p.assessment_type]||p.assessment_type)+' · '+q.data.length+' questions · '+q.data.reduce((n,x)=>n+Number(x.marks),0)+' marks</p></div><button class="btn secondary" id="closeReview">Close review</button></div><div class="notice">Staff-only review. Answer keys are not shown to pupils. Approval does not publish or start the assessment.</div><div class="actions"><button class="btn secondary" id="printPupilPaper">Print pupil paper</button><button class="btn secondary" id="printTeacherKey">Print teacher marking key</button></div>'+questionHtml+(canApprove?'<div class="actions"><button class="btn good" id="approvePack">Approve assessment pack</button></div>':'')+'</div>';
+ $('reviewPanel').classList.remove('hidden');$('closeReview').addEventListener('click',()=>{$('reviewPanel').classList.add('hidden');$('reviewPanel').innerHTML=''});
+ if(canApprove)$('approvePack').addEventListener('click',()=>changePackStatus(id,'approved'));
+ $('printPupilPaper').addEventListener('click',()=>printPaperAssessment(id,false));
+ $('printTeacherKey').addEventListener('click',()=>printPaperAssessment(id,true));
+ $('reviewPanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+const sbaPreviewState={rows:[],classId:null,classSubjectId:null};
+function initSbaPreview(){
+ const classIds=[...new Set(state.classSubjects.map(x=>x.class_id))];
+ fillSelect('sbaClass',classIds.map(id=>({value:id,label:className(id)})));
+ $('sbaClass').addEventListener('change',()=>{fillSbaPreviewSubjects();clearSbaPreview()});
+ $('sbaSubject').addEventListener('change',clearSbaPreview);
+ fillSbaPreviewSubjects();
+ $('buildSbaPreview').addEventListener('click',buildSbaPreview);
+ $('exportSbaPreview').addEventListener('click',exportSbaPreview);
+ $('transferSbaDrafts').addEventListener('click',transferSbaDraftMarks);
+ $('transferSbaDrafts').classList.toggle('hidden',!['proprietor','administrator'].includes(state.profile.role));
+}
+function fillSbaPreviewSubjects(){
+ const classId=$('sbaClass').value;
+ const options=state.classSubjects.filter(x=>x.class_id===classId).map(x=>({value:x.id,label:subjectName(x.subject_id)}));
+ fillSelect('sbaSubject',options);
+}
+function clearSbaPreview(){
+ sbaPreviewState.rows=[];$('sbaPreviewTable').innerHTML='';$('sbaPreviewSummary').innerHTML='';
+ $('exportSbaPreview').disabled=true;$('transferSbaDrafts').disabled=true;say('sbaPreviewStatus','Choose a class and subject, then build the preview.');
+}
+function average(values){return values.length?values.reduce((a,b)=>a+b,0)/values.length:null}
+function moneyMark(value){return value===null?'—':value.toFixed(2)}
+async function buildSbaPreview(){
+ const classId=$('sbaClass').value,subjectId=$('sbaSubject').value;
+ if(!classId||!subjectId){say('sbaPreviewStatus','Select both a class and a subject.',true);return}
+ $('buildSbaPreview').disabled=true;$('exportSbaPreview').disabled=true;
+ say('sbaPreviewStatus','Loading active pupils, released assessment results and existing marks…');
+ try{
+  const [pupils,attempts,existing]=await Promise.all([
+   db.from('students').select('id,admission_number,full_name').eq('academic_class_id',classId).eq('enrolment_status','Active').order('full_name'),
+   db.from('student_assessment_attempts').select('id,assessment_id,student_id,awarded_marks,total_marks,marking_status,released_at,assessment_packs!inner(id,title,assessment_type,class_subject_id,academic_term_id)').eq('marking_status','released').not('released_at','is',null).eq('assessment_packs.class_subject_id',subjectId).eq('assessment_packs.academic_term_id',state.term.id),
+   db.from('academic_subject_results').select('student_id,task_1_class_test,task_2_individual_test,task_3_group_work,task_4_project_work,exam_raw_mark,status').eq('academic_term_id',state.term.id).eq('class_subject_id',subjectId)
+  ]);
+  if(pupils.error||attempts.error||existing.error)throw new Error(pupils.error?.message||attempts.error?.message||existing.error?.message||'Could not load the preview data.');
+  const allowedTypes=new Set(['class_test','individual_test','group_work','project_work','examination']);
+  const bestByStudentPack=new Map();
+  for(const attempt of attempts.data||[]){
+   const pack=attempt.assessment_packs;
+   if(!pack||!allowedTypes.has(pack.assessment_type)||!attempt.released_at||attempt.marking_status!=='released')continue;
+   const total=Number(attempt.total_marks),awarded=Number(attempt.awarded_marks);
+   if(!Number.isFinite(total)||total<=0||!Number.isFinite(awarded)||awarded<0||awarded>total)continue;
+   const key=attempt.student_id+'|'+attempt.assessment_id,percent=awarded/total*100;
+   const old=bestByStudentPack.get(key);
+   if(!old||percent>old.percent)bestByStudentPack.set(key,{studentId:attempt.student_id,assessmentId:attempt.assessment_id,type:pack.assessment_type,title:pack.title,percent});
+  }
+  const byStudent=new Map();
+  for(const item of bestByStudentPack.values()){
+   if(!byStudent.has(item.studentId))byStudent.set(item.studentId,{class_test:[],individual_test:[],group_work:[],project_work:[],examination:[],packCount:0});
+   const target=byStudent.get(item.studentId);target[item.type].push(item.percent);target.packCount++;
+  }
+  const oldByStudent=new Map((existing.data||[]).map(x=>[x.student_id,x]));
+  const rows=(pupils.data||[]).map(p=>{
+   const scores=byStudent.get(p.id)||{class_test:[],individual_test:[],group_work:[],project_work:[],examination:[],packCount:0};
+   const t1=average(scores.class_test),t2=average(scores.individual_test),t3=average(scores.group_work),t4=average(scores.project_work),examPercent=average(scores.examination);
+   const tasks=[t1,t2,t3,t4].map(v=>v===null?null:v/100*15);
+   const rawSba=tasks.every(v=>v!==null)?tasks.reduce((a,b)=>a+b,0):null;
+   const scaledSba=rawSba===null?null:rawSba/60*50;
+   const exam50=examPercent===null?null:examPercent/2;
+   const final=scaledSba===null||exam50===null?null:scaledSba+exam50;
+   const old=oldByStudent.get(p.id);
+   const existingFields=old?[old.task_1_class_test,old.task_2_individual_test,old.task_3_group_work,old.task_4_project_work,old.exam_raw_mark]:[];
+   const hasExisting=!!old;
+   return {id:p.id,name:p.full_name,admission:p.admission_number||'',t1:tasks[0],t2:tasks[1],t3:tasks[2],t4:tasks[3],rawSba,scaledSba,examPercent,exam50,final,packCount:scores.packCount,existing:hasExisting?old.status||'Existing record':'No existing record',existingMarks:hasExisting?existingFields.map(v=>v===null||v===undefined?'':Number(v)) :null};
+  });
+  sbaPreviewState.rows=rows;sbaPreviewState.classId=classId;sbaPreviewState.classSubjectId=subjectId;
+  const complete=rows.filter(x=>x.final!==null).length,withEvidence=rows.filter(x=>x.packCount>0).length,existingMarksRows=rows.filter(x=>x.existingMarks).length,eligibleRows=rows.filter(x=>x.final!==null&&!x.existingMarks).length;
+  $('sbaPreviewSummary').innerHTML='<span><strong>'+rows.length+'</strong> active pupils</span><span><strong>'+withEvidence+'</strong> with released assessment evidence</span><span><strong>'+complete+'</strong> with all five components</span><span><strong>'+existingMarksRows+'</strong> with existing report-card marks</span><span><strong>'+eligibleRows+'</strong> eligible for new draft marks</span>';
+  $('sbaPreviewTable').innerHTML='<table><thead><tr><th>Pupil</th><th>Task 1 /15</th><th>Task 2 /15</th><th>Task 3 /15</th><th>Task 4 /15</th><th>SBA /60</th><th>SBA /50</th><th>Exam /50</th><th>Final /100</th><th>Released packs</th><th>Existing record</th></tr></thead><tbody>'+rows.map(r=>'<tr><td><strong>'+esc(r.name)+'</strong><br><span class="lesson-meta">'+esc(r.admission)+'</span></td><td>'+moneyMark(r.t1)+'</td><td>'+moneyMark(r.t2)+'</td><td>'+moneyMark(r.t3)+'</td><td>'+moneyMark(r.t4)+'</td><td>'+moneyMark(r.rawSba)+'</td><td>'+moneyMark(r.scaledSba)+'</td><td>'+moneyMark(r.exam50)+'</td><td><strong>'+moneyMark(r.final)+'</strong></td><td>'+r.packCount+'</td><td>'+esc(r.existing)+'</td></tr>').join('')+'</tbody></table><p class="lesson-meta">Task marks are the average percentage across released packs of that task, converted to /15. The highest released attempt per pack is used. Examination percentages are converted to /50. Existing marks are not changed.</p>';
+  $('exportSbaPreview').disabled=!rows.length;
+  $('transferSbaDrafts').disabled=!eligibleRows||!['proprietor','administrator'].includes(state.profile.role);
+  say('sbaPreviewStatus','Preview ready. No official marks have been changed.');
+ }catch(e){say('sbaPreviewStatus','Preview could not be built: '+e.message,true);sbaPreviewState.rows=[]}
+ finally{$('buildSbaPreview').disabled=false}
+}
+async function transferSbaDraftMarks(){
+ if(!['proprietor','administrator'].includes(state.profile.role)){say('sbaPreviewStatus','Only school leadership can create draft report-card marks.',true);return}
+ const eligible=sbaPreviewState.rows.filter(r=>r.final!==null&&!r.existingMarks);
+ if(!eligible.length){say('sbaPreviewStatus','There are no complete pupils without an existing subject record.',true);return}
+ const skipped=sbaPreviewState.rows.length-eligible.length;
+ const confirmed=confirm('Create '+eligible.length+' new draft report-card record(s) for '+subjectName(state.classSubjects.find(x=>x.id===sbaPreviewState.classSubjectId)?.subject_id)+'? '+skipped+' pupil(s) will be skipped because marks are incomplete or a record already exists. Existing records will never be updated.');
+ if(!confirmed)return;
+ const payload=eligible.map(r=>({
+  academic_term_id:state.term.id,
+  student_id:r.id,
+  class_subject_id:sbaPreviewState.classSubjectId,
+  task_1_class_test:Number(r.t1.toFixed(2)),
+  task_2_individual_test:Number(r.t2.toFixed(2)),
+  task_3_group_work:Number(r.t3.toFixed(2)),
+  task_4_project_work:Number(r.t4.toFixed(2)),
+  exam_raw_mark:Number(r.examPercent.toFixed(2)),
+  created_by:state.user.id,
+  status:'draft'
+ }));
+ $('transferSbaDrafts').disabled=true;say('sbaPreviewStatus','Creating new draft marks. Existing records are not being updated…');
+ let result;
+ try{result=await db.from('academic_subject_results').insert(payload).select('student_id')}
+ catch(error){$('transferSbaDrafts').disabled=false;say('sbaPreviewStatus','Draft transfer could not be completed: '+(error?.message||'network error')+'. No existing marks were overwritten.',true);return}
+ if(result.error){$('transferSbaDrafts').disabled=false;say('sbaPreviewStatus','Draft transfer failed safely: '+result.error.message+'. No existing marks were overwritten.',true);return}
+ await buildSbaPreview();
+ say('sbaPreviewStatus',result.data.length+' new draft report-card record(s) created. No existing record was changed; review the drafts in Academic Performance & Report Cards.');
+}
+function exportSbaPreview(){
+ if(!sbaPreviewState.rows.length)return;
+ const headers=['Pupil','Admission number','Task 1 /15','Task 2 /15','Task 3 /15','Task 4 /15','Raw SBA /60','Scaled SBA /50','Examination percentage /100','Examination /50','Final /100','Released assessment packs','Existing record'];
+ const csv=[headers,...sbaPreviewState.rows.map(r=>[r.name,r.admission,r.t1,r.t2,r.t3,r.t4,r.rawSba,r.scaledSba,r.examPercent,r.exam50,r.final,r.packCount,r.existing])].map(row=>row.map(v=>{const s=v===null||v===undefined?'':String(v);return '"'+s.replace(/"/g,'""')+'"'}).join(',')).join('\r\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=window.URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='ABLA-360-SBA-preview-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();window.URL.revokeObjectURL(url);
+ say('sbaPreviewStatus','CSV exported. The file is a review copy only; it has not been transferred to official marks.');
+}
+
+const prompt='You are preparing an assessment for Ampontuah Best Link Academy (ABLA), Ghana. Create an age-appropriate assessment strictly from the lessons and learning indicators supplied below. Do not add untaught topics. Do not invent official NaCCA codes or indicators; if a reference is missing, mark it for teacher verification. Use clear Ghanaian English and realistic local contexts. Balance recall, understanding and application. Give every question a positive mark allocation, answer key and marking guide. For every question, include lessonTopics using the exact lesson topic names supplied. Return ONLY valid JSON matching the ABLA 360 assessment pack format. The teacher will review the content before saving or releasing it. For SBA tasks, observe the task maximum of 15 marks; examination questions may use the teacher-specified total. Include model answers and rubrics for written/project questions where appropriate.';
+const jsonSample={academicYear:'2026/2027',term:'Second Term',class:'Class 4',subject:'English Language',title:'Assessment title',assessmentType:'class_test',assessmentDate:'2027-01-12',durationMinutes:30,instructions:'Read each question carefully.',questions:[{number:1,type:'multiple_choice',question:'Write the question here.',options:['Option A','Option B','Option C','Option D'],correctAnswer:'Option A',marks:1,markingGuide:'Award 1 mark for the correct answer.',lessonTopics:['Exact taught lesson topic']} ]};
+$('promptSample').textContent=prompt;$('jsonSample').textContent=JSON.stringify(jsonSample,null,2);
+$('copyPrompt').addEventListener('click',()=>copy(prompt));$('copyJson').addEventListener('click',()=>copy(JSON.stringify(jsonSample,null,2)));
+async function copy(v){try{await navigator.clipboard.writeText(v);say('copyStatus','Copied. Paste this into ChatGPT.')}catch(e){say('copyStatus','Copy is unavailable in this browser. Select and copy the text manually.',true)}}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+$('previewPack').addEventListener('click',()=>{try{state.currentPack=validatePack($('chatgptPack').value);renderPackPreview(state.currentPack)}catch(e){state.currentPack=null;$('packPreview').classList.add('hidden');$('savePack').disabled=true;say('importStatus',e.message,true)}});
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();say('authStatus','Signing in…');const r=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(r.error){say('authStatus',r.error.message,true);return}await verify()});
+db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')showAuth('You have signed out.');if(event==='SIGNED_IN')setTimeout(verify,0)});
+verify().catch(e=>showAuth(e.message));
+})();
+</script></body></html>
