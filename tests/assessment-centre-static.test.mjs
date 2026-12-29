@@ -196,3 +196,19 @@ test('pupil session token is retained after submission for later result checking
   assert.ok(pupilHtml.includes("sessionStorage.setItem('abla_student_assessment_session'"));
   assert.ok(pupilHtml.includes("clearSession();state.token=null"));
 });
+
+
+test('SBA draft transfer is leadership-only, insert-only and skips incomplete or existing records', () => {
+  assert.ok(html.includes('id="transferSbaDrafts"'));
+  const start=html.indexOf('async function transferSbaDraftMarks()');
+  const end=html.indexOf('function exportSbaPreview()',start);
+  assert.ok(start>=0&&end>start);
+  const transfer=html.slice(start,end);
+  assert.ok(transfer.includes("['proprietor','administrator'].includes(state.profile.role)"));
+  assert.ok(transfer.includes('r.final!==null&&!r.existingMarks'));
+  assert.ok(transfer.includes("db.from('academic_subject_results').insert(payload)"));
+  assert.ok(!transfer.includes('.upsert('));
+  assert.ok(!transfer.includes('.update('));
+  assert.ok(transfer.includes("status:'draft'"));
+  assert.ok(transfer.includes('Existing records will never be updated.'));
+});
