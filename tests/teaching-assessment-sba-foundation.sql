@@ -86,6 +86,21 @@ begin
     raise exception 'Assessment import RPC must exist and run as SECURITY INVOKER';
   end if;
 
+
+  if not exists (
+    select 1 from pg_trigger
+    where tgrelid='public.lesson_delivery_records'::regclass
+      and tgname='lesson_delivery_assessment_coverage_guard'
+      and not tgisinternal
+  ) then
+    raise exception 'Linked lesson delivery downgrade guard trigger is missing';
+  end if;
+
+  if has_function_privilege('authenticated','abla_private.guard_assessment_lesson_delivery()','execute')
+     or has_function_privilege('anon','abla_private.guard_assessment_lesson_delivery()','execute') then
+    raise exception 'Internal lesson delivery trigger function must not be directly executable by API roles';
+  end if;
+
   if has_function_privilege('anon','public.create_assessment_pack_from_chatgpt(jsonb)','execute')
      or not has_function_privilege('authenticated','public.create_assessment_pack_from_chatgpt(jsonb)','execute') then
     raise exception 'Assessment import RPC execute grants are not restricted to authenticated users';
