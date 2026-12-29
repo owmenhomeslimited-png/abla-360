@@ -105,6 +105,47 @@ Deno.serve(async (req: Request) => {
       return respond(req, 200, { assessment: pack.title, count: issued.length, codes: issued, warning: "Show or print these codes securely. They are displayed once and are not stored in readable form." });
     }
 
+
+    if (mode === "mark_answer" || mode === "release_result") {
+      const auth = req.headers.get("Authorization") || "";
+      if (!auth.startsWith("Bearer ")) return respond(req, 401, { error: "Please sign in as an ABLA staff member." });
+      const userResponse = await fetch(url + "/auth/v1/user", { headers: { apikey: anon, Authorization: auth } });
+      if (!userResponse.ok) return respond(req, 401, { error: "Your staff session is invalid or has expired." });
+      const user = await userResponse.json();
+      const profiles = await db("staff_profiles?select=id,role,is_active&user_id=eq." + eq(user.id) + "&limit=1");
+      const profile = profiles?.[0];
+      if (!profile?.is_active || !["proprietor", "administrator", "teacher"].includes(profile.role)) return respond(req, 403, { error: "An active teacher or school leader account is required." });
+      const attemptId = String(body?.attempt_id || "");
+      if (!/^[0-9a-f-]{36}$/i.test(attemptId)) return respond(req, 400, { error: "Choose a valid pupil assessment attempt." });
+      const attemptRows = await db("student_assessment_attempts?select=id,assessment_id,status,marking_status& id=eq.".replace("& ", "&") + eq(attemptId) + "&limit=1");
+      const attempt = attemptRows?.[0];
+      if (!attempt || !["submitted", "auto_submitted"].includes(attempt.status)) return respond(req, 409, { error: "Only submitted attempts can be marked or released." });
+      const packs = await db("assessment_packs?select=id,class_subject_id,academic_term_id&id=eq." + eq(attempt.assessment_id) + "&limit=1");
+      const pack = packs?.[0];
+      const terms = pack ? await db("academic_terms?select=academic_year&id=eq." + eq(pack.academic_term_id) + "&limit=1") : [];
+      if (!pack || !terms?.[0]) return respond(req, 409, { error: "The assessment teaching assignment could not be verified." });
+      if (profile.role === "teacher") {
+        const assignments = await db("academic_subject_teacher_assignments?select=id&class_subject_id=eq." + eq(pack.class_subject_id) + "&academic_year=eq." + eq(terms[0].academic_year) + "&staff_profile_id=eq." + eq(profile.id) + "&is_active=eq.true&limit=1");
+        if (!assignments?.length) return respond(req, 403, { error: "You are not assigned to this assessment class and subject." });
+      }
+      const rpc = mode === "mark_answer" ? "record_student_assessment_mark" : "release_student_assessment_result";
+      if (mode === "release_result" && !["proprietor", "administrator"].includes(profile.role)) return respond(req, 403, { error: "Only school leadership can release official assessment results." });
+      const rpcArgs = mode === "mark_answer" ? {
+        p_attempt_id: attemptId,
+        p_question_id: String(body?.question_id || ""),
+        p_marks_awarded: Number(body?.marks_awarded),
+        p_feedback: String(body?.feedback || "").slice(0, 2000),
+        p_marked_by: user.id,
+      } : { p_attempt_id: attemptId, p_released_by: user.id };
+      if (mode === "mark_answer" && (!/^[0-9a-f-]{36}$/i.test(rpcArgs.p_question_id) || !Number.isFinite(rpcArgs.p_marks_awarded))) return respond(req, 400, { error: "Enter a valid question and mark." });
+      const result = await fetch(url + "/rest/v1/rpc/" + rpc, { method: "POST", headers, body: JSON.stringify(rpcArgs) });
+      const raw = await result.text();
+      let data: any = null;
+      try { data = raw ? JSON.parse(raw) : null; } catch { data = null; }
+      if (!result.ok) return respond(req, 409, { error: mode === "mark_answer" ? "The mark could not be saved. Check the question maximum and submission status." : "The result cannot be released until all questions are marked." });
+      return respond(req, 200, data || { success: true });
+    }
+
     const fingerprintHash = await fingerprint(req, service);
     const limits = await db("assessment_portal_rate_limits?select=fingerprint_hash,window_started_at,request_count&fingerprint_hash=eq." + eq(fingerprintHash) + "&limit=1");
     const limit = limits?.[0];
@@ -215,10 +256,14 @@ Deno.serve(async (req: Request) => {
           const awarded = correct !== "" && correct === submitted ? Number(question.marks) : 0;
           autoScore += awarded;
           if (answerRow) await db("student_assessment_answers?id=eq." + eq(answerRow.id), "PATCH", { marks_awarded: awarded }, "return=minimal");
-        } else needsTeacher = true;
+          else await db("student_assessment_answers?on_conflict=attempt_id,question_id", "POST", { attempt_id: attempt.id, question_id: question.id, answer: null, marks_awarded: 0 }, "resolution=merge-duplicates,return=minimal");
+        } else {
+          needsTeacher = true;
+          if (!answerRow) await db("student_assessment_answers?on_conflict=attempt_id,question_id", "POST", { attempt_id: attempt.id, question_id: question.id, answer: null }, "resolution=merge-duplicates,return=minimal");
+        }
       }
       await db("student_assessment_attempts?id=eq." + eq(attempt.id), "PATCH", {
-        status: "submitted", submitted_at: now.toISOString(), auto_score: autoScore,
+        status: "submitted", submitted_at: now.toISOString(), auto_score: autoScore, awarded_marks: autoScore,
         total_marks: totalMarks, marking_status: needsTeacher ? "awaiting_teacher" : "marked",
       }, "return=minimal");
       return respond(req, 200, { submitted: true, message: "Your answers have been submitted. Your teacher will review and release your result." });
