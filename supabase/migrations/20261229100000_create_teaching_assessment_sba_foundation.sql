@@ -379,6 +379,16 @@ create policy assessment_question_lessons_teacher_delete
     )
   );
 
+-- Explicitly remove inherited PUBLIC/anon table privileges. RLS does not
+-- replace SQL grants, and restored Supabase defaults may otherwise expose
+-- these tables to API roles before row policies are evaluated.
+revoke all on table
+  public.lesson_delivery_records,
+  public.assessment_packs,
+  public.assessment_questions,
+  public.assessment_question_lessons
+from public, anon;
+
 -- One-transaction import: either the complete assessment pack and all lesson
 -- links are saved, or the transaction rolls back without leaving a partial pack.
 create or replace function public.create_assessment_pack_from_chatgpt(p_payload jsonb)
