@@ -4,6 +4,7 @@ on:
     paths:
       - 'ABLA_360_Teaching_Assessment_SBA_Centre.html'
       - 'ABLA_360_Pupil_Assessment_Portal.html'
+      - 'ABLA_360_Parent_Portal.html'
       - 'tests/assessment-centre-static.test.mjs'
       - 'supabase/migrations/20261229110000_student_online_assessment_attempts.sql'
       - 'supabase/migrations/20261229120000_assessment_marking_and_result_release.sql'
