@@ -105,7 +105,9 @@ jobs:
             if ! psql "$db_url" --single-transaction --set ON_ERROR_STOP=1 \
               --file "$GITHUB_WORKSPACE/supabase/migrations/$migration" \
               >/dev/null 2>"$work/migration.err"; then
-              echo "Assessment migration failed in disposable database: $migration; diagnostics withheld."
+              echo "Assessment migration failed in disposable database: $migration."
+              echo "Safe SQL diagnostics (error text only; no row data):"
+              grep -E "^(psql:.*ERROR:|ERROR:|DETAIL:|HINT:|LINE )" "$work/migration.err" | cut -c1-500 || true
               exit 1
             fi
             echo "Migration applied in disposable database: $migration"
