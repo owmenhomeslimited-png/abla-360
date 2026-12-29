@@ -140,6 +140,18 @@ test('teacher marking and result release are audited and permission-gated', () =
 
 
 
+test('staff paper-mark entry uses the protected endpoint and supports audited corrections', () => {
+  assert.ok(html.includes('data-paper-assessment'));
+  assert.ok(html.includes('async function recordPaperMarks'));
+  assert.ok(html.includes('mode:\'record_paper_marks\''));
+  assert.ok(html.includes('delivery_mode,attempt_number'));
+  assert.ok(html.includes("at.delivery_mode!=='paper'"));
+  assert.ok(html.includes('Paper script'));
+  assert.ok(html.includes('Save paper result'));
+  assert.ok(pupilEdge.includes('mode === "record_paper_marks"'));
+  assert.ok(pupilEdge.includes('academic_subject_teacher_assignments'));
+});
+
 test('paper assessment attempts use one source, validate every question mark and create audit events', () => {
   assert.ok(paperMigration.includes("delivery_mode text not null default 'online'"));
   assert.ok(paperMigration.includes('alter column access_code_id drop not null'));
