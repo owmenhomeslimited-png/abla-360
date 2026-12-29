@@ -75,6 +75,22 @@ begin
     raise exception 'Question-to-delivered-lesson links must be unique';
   end if;
 
+
+  if not exists (
+    select 1 from pg_proc p
+    join pg_namespace n on n.oid=p.pronamespace
+    where n.nspname='public'
+      and p.proname='create_assessment_pack_from_chatgpt'
+      and p.prosecdef is false
+  ) then
+    raise exception 'Assessment import RPC must exist and run as SECURITY INVOKER';
+  end if;
+
+  if has_function_privilege('anon','public.create_assessment_pack_from_chatgpt(jsonb)','execute')
+     or not has_function_privilege('authenticated','public.create_assessment_pack_from_chatgpt(jsonb)','execute') then
+    raise exception 'Assessment import RPC execute grants are not restricted to authenticated users';
+  end if;
+
   if has_table_privilege('anon','public.assessment_packs','select')
      or has_table_privilege('anon','public.assessment_questions','select')
      or has_table_privilege('anon','public.lesson_delivery_records','select') then
