@@ -15,7 +15,7 @@ create table if not exists public.assessment_student_access_codes (
   id uuid primary key default gen_random_uuid(),
   assessment_id uuid not null references public.assessment_packs(id) on delete cascade,
   student_id uuid not null references public.students(id) on delete restrict,
-  code_hash text not null unique check (code_hash ~ '^[0-9a-f]{64}
+  code_hash text not null unique check (code_hash ~ '^[0-9a-f]{64}$'),
   expires_at timestamptz not null,
   revoked_at timestamptz,
   used_at timestamptz,
@@ -31,7 +31,7 @@ create table if not exists public.student_assessment_attempts (
   assessment_id uuid not null references public.assessment_packs(id) on delete restrict,
   student_id uuid not null references public.students(id) on delete restrict,
   access_code_id uuid not null references public.assessment_student_access_codes(id) on delete restrict,
-  session_token_hash text not null unique check (session_token_hash ~ '^[0-9a-f]{64}
+  session_token_hash text not null unique check (session_token_hash ~ '^[0-9a-f]{64}$'),
   attempt_number smallint not null check (attempt_number between 1 and 3),
   status text not null default 'in_progress'
     check (status in ('in_progress','submitted','auto_submitted','voided')),
@@ -67,7 +67,7 @@ create index if not exists student_assessment_answers_attempt_idx
 
 -- Hashed client fingerprints only; raw IP addresses are never stored.
 create table if not exists public.assessment_portal_rate_limits (
-  fingerprint_hash text primary key check (fingerprint_hash ~ '^[0-9a-f]{64}
+  fingerprint_hash text primary key check (fingerprint_hash ~ '^[0-9a-f]{64}$'),
   window_started_at timestamptz not null,
   request_count integer not null default 1 check (request_count between 1 and 1000),
   updated_at timestamptz not null default now()
