@@ -11,6 +11,8 @@ const pupilMigration = readFileSync(new URL('../supabase/migrations/202612291100
 const markingMigration = readFileSync(new URL('../supabase/migrations/20261229120000_assessment_marking_and_result_release.sql', import.meta.url), 'utf8');
 const rateLimitMigration = readFileSync(new URL('../supabase/migrations/20261229130000_atomic_assessment_rate_limits.sql', import.meta.url), 'utf8');
 const paperMigration = readFileSync(new URL('../supabase/migrations/20261229140000_paper_assessment_attempts.sql', import.meta.url), 'utf8');
+const atomicCodeMigration = readFileSync(new URL('../supabase/migrations/20261229150000_atomic_assessment_access_code_issuance.sql', import.meta.url), 'utf8');
+const lifecycleSql = readFileSync(new URL('./student-online-assessment-security.sql', import.meta.url), 'utf8');
 const pupilEdge = readFileSync(new URL('../supabase/functions/student-assessment/index.ts', import.meta.url), 'utf8');
 const assessmentSecurity = readFileSync(new URL('../supabase/functions/_shared/assessment-security.ts', import.meta.url), 'utf8');
 
@@ -112,7 +114,7 @@ test('staff can schedule approved packs and issue pupil access codes', () => {
   assert.ok(html.includes('opens_at'));
 });
 
-test('configured online attempts can reuse a valid code, while reissue revokes all prior codes', () => {
+test('configured online attempts reuse a valid code and code reissue is atomic', () => {
   const claimStart=pupilMigration.indexOf('create or replace function public.claim_student_assessment_attempt');
   const claimEnd=pupilMigration.indexOf('$;',claimStart);
   assert.ok(claimStart>=0&&claimEnd>claimStart);
@@ -121,9 +123,18 @@ test('configured online attempts can reuse a valid code, while reissue revokes a
   assert.ok(!claim.includes('and used_at is null'));
   assert.ok(claim.includes('v_attempt_number > v_pack.max_attempts'));
   assert.ok(claim.includes('for update'));
-  assert.ok(pupilEdge.includes('&revoked_at=is.null", "PATCH", { revoked_at: now.toISOString() }'));
+  const issueStart=pupilEdge.indexOf('if (mode === "issue_codes")');
+  const issueEnd=pupilEdge.indexOf('if (mode === "record_paper_marks")',issueStart);
+  assert.ok(issueStart>=0&&issueEnd>issueStart);
+  const issue=pupilEdge.slice(issueStart,issueEnd);
+  assert.ok(issue.includes('/rpc/issue_assessment_access_codes'));
+  assert.ok(!issue.includes('"PATCH"'));
+  assert.ok(!issue.includes('assessment_student_access_codes?assessment_id='));
   assert.ok(pupilEdge.includes('&revoked_at=is.null&expires_at=gt.'));
-  assert.ok(!pupilEdge.includes('&revoked_at=is.null&used_at=is.null&limit=1'));
+  assert.ok(atomicCodeMigration.includes('for update'));
+  assert.ok(atomicCodeMigration.includes('set revoked_at=now()'));
+  assert.ok(atomicCodeMigration.includes('revoke all on function public.issue_assessment_access_codes'));
+  assert.ok(atomicCodeMigration.includes('grant execute on function public.issue_assessment_access_codes'));
 });
 
 
@@ -317,8 +328,11 @@ test('guardian result response is built only from the verified linked-child resu
   assert.ok(!handler.includes('const results = (allPublished || []).flatMap'));
   assert.ok(handler.indexOf('parent_portal_my_children') < handler.indexOf('const childIds ='));
   assert.ok(pupilEdge.includes('const dbAll = async (path: string, pageSize = 1000)'));
-  assert.ok(pupilEdge.includes('Range: range'));
-  assert.ok(pupilEdge.includes('if (page.length < pageSize) return rows'));
+  assert.ok(pupilEdge.includes('Range: `${offset}-${offset + pageSize - 1}`'));
+  assert.ok(pupilEdge.includes('response.headers.get("Content-Range")'));
+  assert.ok(pupilEdge.includes('const [rangePart, totalPart] = contentRange.split("/")'));
+  assert.ok(pupilEdge.includes('Number(rangeEnd) + 1 >= Number(totalPart)'));
+  assert.ok(pupilEdge.includes('page.length < pageSize'));
   assert.ok(handler.includes('const selectedResults = await dbAll('));
   assert.ok(handler.includes('const allPublished = await dbAll('));
   assert.ok(!handler.includes('&limit=5000'));
@@ -424,4 +438,16 @@ test('pupil rate limits protect shared networks and individual access codes sepa
   assert.ok(pupilEdge.includes('maximum: 200'));
   assert.ok(pupilEdge.includes('maximum: 12'));
   assert.ok(pupilEdge.includes('agent + "|" + scope'));
+});
+
+
+test('isolated SQL lifecycle covers submission, teacher marking, leadership release and post-release lock', () => {
+  assert.ok(lifecycleSql.includes('do $mark_release_lifecycle$'));
+  assert.ok(lifecycleSql.includes("set status='submitted'"));
+  assert.ok(lifecycleSql.includes('record_student_assessment_mark(v_attempt,v_written,1.5'));
+  assert.ok(lifecycleSql.includes('release_student_assessment_result(v_attempt,v_user)'));
+  assert.ok(lifecycleSql.includes('assessment_marking_events'));
+  assert.ok(lifecycleSql.includes('assessment_result_release_events'));
+  assert.ok(lifecycleSql.includes('A mark was unexpectedly changed after release'));
+  assert.ok(lifecycleSql.includes('$mark_release_lifecycle$;'));
 });

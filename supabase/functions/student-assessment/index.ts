@@ -60,16 +60,33 @@ Deno.serve(async (req: Request) => {
     }
     return data;
   };
-  // PostgREST applies a server row cap even when a larger limit is requested.
-  // Fetch every page so parent results and class positions are never silently
-  // calculated from only the first 5,000/10,000 records.
+  // PostgREST may enforce a row cap lower than the requested page size.
+  // Follow Content-Range totals rather than treating a short capped page as EOF.
   const dbAll = async (path: string, pageSize = 1000) => {
     const rows: any[] = [];
     for (let offset = 0; ; offset += pageSize) {
-      const page = await db(path, "GET", undefined, undefined, `${offset}-${offset + pageSize - 1}`);
+      const response = await fetch(url + "/rest/v1/" + path, {
+        method: "GET",
+        headers: { ...headers, Range: `${offset}-${offset + pageSize - 1}` },
+      });
+      const raw = await response.text();
+      let page: any = null;
+      try { page = raw ? JSON.parse(raw) : []; } catch { page = raw; }
+      if (!response.ok) {
+        console.error("Assessment data request failed", "GET", path.split("?")[0], response.status, String(raw).slice(0, 500));
+        throw new Error("The assessment service could not complete the request.");
+      }
       if (!Array.isArray(page)) throw new Error("The assessment service returned an invalid paged result.");
       rows.push(...page);
-      if (page.length < pageSize) return rows;
+      const contentRange = response.headers.get("Content-Range") || "";
+      const [rangePart, totalPart] = contentRange.split("/");
+      const rangeEnd = rangePart?.split("-")[1];
+      if (totalPart && totalPart !== "*" && rangeEnd !== undefined) {
+        if (Number(rangeEnd) + 1 >= Number(totalPart)) return rows;
+      } else if (page.length === 0 || page.length < pageSize) {
+        return rows;
+      }
+      if (page.length === 0) return rows;
     }
   };
   const now = new Date();
@@ -212,16 +229,27 @@ Deno.serve(async (req: Request) => {
       }
       const students = await db("students?select=id,full_name&academic_class_id=eq." + eq(classId) + "&enrolment_status=eq.Active&order=full_name.asc");
       if (!students?.length) return respond(req, 409, { error: "No active pupils were found in this class." });
-      await db("assessment_student_access_codes?assessment_id=eq." + eq(assessmentId) + "&revoked_at=is.null", "PATCH", { revoked_at: now.toISOString() }, "return=minimal");
+      // Generate every new code before making one atomic database call. The RPC
+      // revokes previous codes and inserts this complete replacement set together.
       const issued: Array<{ student_id: string; pupil: string; access_code: string }> = [];
+      const codeRows: Array<{ student_id: string; code_hash: string }> = [];
       for (const student of students) {
         const code = randomHex(8).toUpperCase();
-        const codeHash = await sha256(code);
-        await db("assessment_student_access_codes?on_conflict=code_hash", "POST", {
-          assessment_id: assessmentId, student_id: student.id, code_hash: codeHash,
-          expires_at: pack.closes_at, created_by: user.id,
-        }, "resolution=merge-duplicates,return=minimal");
+        codeRows.push({ student_id: student.id, code_hash: await sha256(code) });
         issued.push({ student_id: student.id, pupil: student.full_name, access_code: code });
+      }
+      const issuance = await fetch(url + "/rest/v1/rpc/issue_assessment_access_codes", {
+        method: "POST", headers,
+        body: JSON.stringify({
+          p_assessment_id: assessmentId,
+          p_created_by: user.id,
+          p_codes: codeRows,
+        }),
+      });
+      if (!issuance.ok) {
+        const raw = await issuance.text();
+        console.error("Atomic assessment code issuance failed", issuance.status, raw.slice(0, 500));
+        return respond(req, 409, { error: "Access codes were not replaced. The existing valid codes remain unchanged; please retry." });
       }
       return respond(req, 200, { assessment: pack.title, count: issued.length, codes: issued, warning: "Show or print these codes securely. They are displayed once and are not stored in readable form." });
     }
