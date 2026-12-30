@@ -15,13 +15,14 @@ declare
   v_class_id uuid;
   v_active_count integer;
   v_input_count integer;
+  v_distinct_count integer;
   v_inserted integer;
 begin
   if coalesce(auth.role(),'') <> 'service_role' then
     raise exception 'Service role required';
   end if;
   if p_assessment_id is null or p_created_by is null
-     or jsonb_typeof(p_codes) <> 'array'
+     or p_codes is null or jsonb_typeof(p_codes) <> 'array'
      or jsonb_array_length(p_codes) < 1
      or jsonb_array_length(p_codes) > 2000 then
     raise exception 'Invalid assessment access-code batch';
@@ -57,77 +58,23 @@ begin
   if exists (
     select 1
     from jsonb_to_recordset(p_codes) as x(student_id uuid,code_hash text)
-    where x.student_id is null or x.code_hash is null or x.code_hash !~ '^[0-9a-f]{64}
+    where x.student_id is null or x.code_hash is null
+       or x.code_hash !~ '^[0-9a-f]{64}$'
   ) then
     raise exception 'Invalid pupil or access-code hash';
   end if;
 
   select count(*),count(distinct x.student_id)
-  into v_input_count,v_inserted
+  into v_input_count,v_distinct_count
   from jsonb_to_recordset(p_codes) as x(student_id uuid,code_hash text);
-  if v_input_count <> v_inserted then
+  if v_input_count <> v_distinct_count then
     raise exception 'Duplicate pupil in access-code batch';
   end if;
 
   select count(*) into v_active_count
   from public.students s
   where s.academic_class_id=v_class_id and s.enrolment_status='Active';
-  if v_active_count <> v_input_count
-     or exists (
-       select 1
-       from public.students s
-       where s.academic_class_id=v_class_id and s.enrolment_status='Active'
-         and not exists (
-           select 1 from jsonb_to_recordset(p_codes) as x(student_id uuid,code_hash text)
-           where x.student_id=s.id
-         )
-     )
-     or exists (
-       select 1
-       from jsonb_to_recordset(p_codes) as x(student_id uuid,code_hash text)
-       where not exists (
-         select 1 from public.students s
-         where s.id=x.student_id and s.academic_class_id=v_class_id and s.enrolment_status='Active'
-       )
-     ) then
-    raise exception 'Access-code batch must contain every active pupil in the assessment class';
-  end if;
 
-  update public.assessment_student_access_codes
-  set revoked_at=now()
-  where assessment_id=p_assessment_id and revoked_at is null;
-
-  insert into public.assessment_student_access_codes(
-    assessment_id,student_id,code_hash,expires_at,created_by
-  )
-  select p_assessment_id,x.student_id,x.code_hash,v_pack.closes_at,p_created_by
-  from jsonb_to_recordset(p_codes) as x(student_id uuid,code_hash text);
-
-  get diagnostics v_inserted = row_count;
-  if v_inserted <> v_input_count then
-    raise exception 'Access-code batch was not completely inserted';
-  end if;
-  return v_inserted;
-end;
-$$;
-
-revoke all on function public.issue_assessment_access_codes(uuid,uuid,jsonb) from public, anon, authenticated;
-grant execute on function public.issue_assessment_access_codes(uuid,uuid,jsonb) to service_role;
-
-  ) then
-    raise exception 'Invalid pupil or access-code hash';
-  end if;
-
-  select count(*),count(distinct x.student_id)
-  into v_input_count,v_inserted
-  from jsonb_to_recordset(p_codes) as x(student_id uuid,code_hash text);
-  if v_input_count <> v_inserted then
-    raise exception 'Duplicate pupil in access-code batch';
-  end if;
-
-  select count(*) into v_active_count
-  from public.students s
-  where s.academic_class_id=v_class_id and s.enrolment_status='Active';
   if v_active_count <> v_input_count
      or exists (
        select 1
