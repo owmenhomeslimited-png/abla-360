@@ -53,6 +53,21 @@ Deno.serve(async (req: Request) => {
     return !error;
   };
 
+  if (payload.action === "history") {
+    if (!validUuid(payload.staff_id)) return reply(req,400, { error: "Select a valid staff account." });
+    const { data: target, error: targetError } = await admin.from("staff_profiles")
+      .select("id,full_name,role,is_active,created_at").eq("id", payload.staff_id).maybeSingle();
+    if (targetError || !target) return reply(req,404, { error: "Staff account not found." });
+    const { data: events, error: historyError } = await admin.from("audit_logs")
+      .select("action,created_at").eq("table_name", "staff_profiles")
+      .eq("record_id", target.id).order("created_at", { ascending: false }).limit(25);
+    if (historyError) return reply(req,500, { error: "Staff activity history could not be loaded." });
+    return reply(req,200, {
+      staff: { full_name: target.full_name, role: target.role, is_active: target.is_active, created_at: target.created_at },
+      events: (events || []).map((event) => ({ action: event.action, created_at: event.created_at })),
+    });
+  }
+
   if (payload.action === "list") {
     const { data, error } = await admin.from("staff_profiles")
       .select("id,user_id,full_name,role,is_active,created_at")
