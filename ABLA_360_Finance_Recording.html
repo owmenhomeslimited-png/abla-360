@@ -15,8 +15,7 @@ main{max-width:1180px;margin:25px auto;padding:0 16px 50px}.eyebrow{font-size:10
 <body>
 <header><div><strong>ABLA 360</strong><small>AMPONTUAH BEST LINK ACADEMY · FINANCE RECORDING</small></div><div class="row"><a href="./ABLA_360_Central_Dashboard.html">← Dashboard</a><span id="sessionLabel" style="font-size:11px;color:#d3deea">Secure workspace</span></div></header>
 <main>
-<section id="authPanel" class="panel auth hidden"><div class="eyebrow">Authorised finance access</div><h1>Sign in to record</h1><p class="muted">Use your existing ABLA 360 staff account. Only active proprietor, administrator and finance profiles can record transactions.</p>
-<form id="loginForm"><div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="password">Password</label><div class="abla-password-field"><input id="password" type="password" autocomplete="current-password" required><button type="button" class="abla-password-toggle" aria-label="Show password" aria-pressed="false" title="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div><div class="row" style="margin-top:14px"><button class="gold" id="loginButton" type="submit">Sign in</button></div></form><div id="authStatus" class="status" role="status"></div></section>
+<section id="authPanel" class="panel auth hidden"><div class="eyebrow">Secure staff session</div><h1>Access required</h1><p class="muted">Open the central ABLA 360 staff sign-in to continue.</p><div id="authStatus" class="status" role="status"></div></section>
 <section id="appPanel" class="hidden">
 <div class="eyebrow">Daily transaction capture · GHS</div><h1>Finance Recording</h1><p class="intro">Record genuine money received and school expenses. Each saved transaction is protected, audited and sent to the accounting event queue automatically.</p>
 <div class="panel"><div class="toolbar"><strong id="welcome">Authorised staff</strong><div class="row"><button class="secondary" id="refreshBtn" type="button">Refresh records</button><button class="secondary" id="signOutBtn" type="button">Sign out</button></div></div>
@@ -63,7 +62,7 @@ main{max-width:1180px;margin:25px auto;padding:0 16px 50px}.eyebrow{font-size:10
 <script>
 (function(){
 const URL='https://ffpxqqwtxfffmvmacweo.supabase.co',KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
-const db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id);
+let db=null;const $=id=>document.getElementById(id);
 let currentUser=null,assets=[],expenseAccounts=[],lastSavedReceipt=null,recordsRefreshInFlight=false;
 const allowed=['proprietor','administrator','finance'];
 const money=n=>'GHS '+Number(n).toFixed(2);
@@ -84,8 +83,7 @@ const html=`<!doctype html><html><head><meta charset="utf-8"><title>Receipt ${re
 <div class="row"><span class="label">Classification</span><strong>${receiptEscape(r.payment_purpose==='advance_school_fees'?'Advance school fees':'Unallocated parent payment')}</strong></div>
 <div class="note">This receipt confirms money received by the school. It is not proof that the amount has been allocated to a particular pupil or invoice. Keep this receipt for your records.</div>
 <div class="footer">Thank you. Inspiring Learning, Shaping Individuals.</div></main>
-<script>window.addEventListener('load',()=>setTimeout(()=>window.print(),250));<\/script><script src="./ABLA_360_SSO_Guard.js"></script>
-</body></html>`;
+<script>window.addEventListener('load',()=>setTimeout(()=>window.print(),250));<\/script></body></html>`;
 w.document.open();w.document.write(html);w.document.close();
 }
 function say(id,msg,kind){$(id).textContent=msg;$(id).className='status '+(kind||'');}
@@ -131,14 +129,13 @@ $('expenseForm').addEventListener('submit',async e=>{e.preventDefault();const bt
 const payload={expense_date:$('expenseDate').value,category:$('expenseCategory').value,description:$('expenseDescription').value.trim(),payee:$('payee').value.trim()||null,amount,payment_method:$('expenseMethod').value,transaction_reference:$('expenseReference').value.trim()||null,receipt_reference:$('receiptReference').value.trim()||null,recorded_by:currentUser.id,expense_account_id:$('expenseAccount').value,paid_from_account_id:$('paidFrom').value};
 const {error}=await db.from('school_expenses').insert(payload);if(error)throw error;$('expenseForm').reset();$('expenseDate').value=localDate();setMethodOptions('','paidFrom');say('expenseStatus','Expense saved. Accounting event capture was triggered by the database.','success');await refreshRecords();
 }catch(err){say('expenseStatus','Expense was not saved: '+(err.message||String(err)),'error');}finally{btn.disabled=false;}});
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('loginButton');b.disabled=true;say('authStatus','Signing in…');try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await verify(data.session);}catch(err){say('authStatus','Sign-in failed: '+(err.message||String(err)),'error');}finally{b.disabled=false;}});
-$('signOutBtn').addEventListener('click',async()=>{await db.auth.signOut();currentUser=null;$('appPanel').classList.add('hidden');$('authPanel').classList.remove('hidden');$('sessionLabel').textContent='Signed out';});
+
+$('signOutBtn').addEventListener('click',async()=>{await db.auth.signOut();window.location.href='./ABLA_360_Sign_In.html';});
 $('refreshBtn').addEventListener('click',async()=>{try{await refreshRecords();say('paymentStatus','Records refreshed.','success');}catch(err){say('paymentStatus','Refresh failed: '+err.message,'error');}});
 async function refreshDailyWhenVisible(){if(!currentUser||document.hidden)return;try{await refreshRecords();}catch(err){say('dailyBookkeepingStatus','Automatic refresh failed: '+(err.message||String(err)),'error');}}
 window.addEventListener('focus',refreshDailyWhenVisible);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDailyWhenVisible();});setInterval(refreshDailyWhenVisible,60000);
 $('receivedAt').value=localDateTime();$('expenseDate').value=localDate();
-db.auth.getSession().then(({data,error})=>{if(error)throw error;return verify(data.session);}).catch(err=>{ $('authPanel').classList.remove('hidden');say('authStatus','Unable to verify session: '+err.message,'error');});
-db.auth.onAuthStateChange((_event,session)=>{if(session)verify(session).catch(err=>say('authStatus','Authorisation error: '+err.message,'error'));});
+window.addEventListener('abla360:sso-ready',async event=>{db=window.abla360SsoClient;try{await verify({user:event.detail.user});}catch(err){$('authPanel').classList.remove('hidden');say('authStatus','Staff authorisation failed: '+(err.message||String(err)),'error');}});
 })();
 </script>
 
@@ -156,4 +153,5 @@ scan(document);document.addEventListener('click',e=>{const b=e.target.closest&&e
 })();
 </script>
 <script src="./offline.js"></script>
+<script src="./ABLA_360_SSO_Guard.js"></script>
 </body></html>
