@@ -19,9 +19,6 @@ function start(){
  client.auth.getSession().then(({data,error})=>{
   if(error||!data?.session)goToSignIn();
  }).catch(goToSignIn);
- client.auth.onAuthStateChange((event,session)=>{
-  if(event==='SIGNED_OUT'||!session)goToSignIn();
- });
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
