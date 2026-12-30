@@ -26,6 +26,7 @@ CREATE INDEX student_class_placements_student_history_idx
 
 ALTER TABLE public.student_class_placements ENABLE ROW LEVEL SECURITY;
 
+REVOKE ALL ON TABLE public.student_class_placements FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON public.student_class_placements TO authenticated;
 
 CREATE POLICY student_class_placements_staff_read
