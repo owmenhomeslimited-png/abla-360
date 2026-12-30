@@ -1,5 +1,5 @@
 name: ABLA 360 assessment migrations isolated rehearsal
-# Includes atomic access-code issuance and rollback-preservation rehearsal.
+# Includes atomic access-code issuance, rollback-preservation and latest parent-pagination regression coverage.
 
 on:
   pull_request:
