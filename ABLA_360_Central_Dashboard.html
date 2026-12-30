@@ -170,6 +170,16 @@ body{background:var(--bg);color:var(--ink)}
 @media(max-width:760px){.hero{min-height:225px;padding:22px 19px;background-position:58% center}.hero h1{font-size:27px}.metrics{gap:9px}.metric{padding:13px}.module-grid{grid-template-columns:1fr}.module{min-height:72px}.section-head{align-items:flex-start;flex-direction:column;gap:5px}}
 @media(prefers-reduced-motion:reduce){.metric,.module,.menu-toggle{transition:none}}
 
+
+/* Dashboard module finder */
+.module-finder{display:flex;align-items:center;gap:10px;margin:0 0 13px;padding:10px 12px;border:1px solid #dce5f1;border-radius:12px;background:#f8faff}
+.module-finder input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#1c2947;font:inherit;font-size:13px}
+.module-finder input::placeholder{color:#8794aa}
+.module-finder-count{flex:0 0 auto;color:#71809a;font-size:10px;font-weight:750}
+.module-empty{display:none;padding:18px;border:1px dashed #cbd5e1;border-radius:12px;color:#71809a;text-align:center;font-size:12px}
+.abla-nav-links .nav-search{margin:12px 2px 3px;padding:9px 10px;border:1px solid #34405a;border-radius:10px;background:#172137;color:#e5e7eb;width:calc(100% - 4px);font:inherit;font-size:12px}
+.abla-nav-links>a[hidden],.module[hidden]{display:none!important}
+@media(max-width:560px){.module-finder{padding:9px 10px}.module-finder input{font-size:12px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#10243a"><script src="./offline.js" defer></script>
@@ -298,6 +308,7 @@ body{background:var(--bg);color:var(--ink)}
  <div class="section-head"><div><h2>All school modules</h2><p>Your existing ABLA 360 workspaces remain available here.</p></div></div>
  <section class="content-grid">
   <div class="panel"><div class="panel-title"><h3>School management modules</h3><span>QUICK ACCESS</span></div>
+   <label class="module-finder"><span aria-hidden="true">⌕</span><input id="moduleSearch" type="search" autocomplete="off" placeholder="Find a module… e.g. attendance, fees, staff" aria-label="Search school modules"><span class="module-finder-count" id="moduleSearchCount">23 modules</span></label>
    <div class="module-grid">
     <a class="module" href="./ABLA_360_Staff_Management.html"><span class="module-icon">♙</span><span><strong>Staff Management</strong><small>Invite staff and manage authorised access</small></span><span class="module-arrow">›</span></a>
     <a class="module" href="./index.html"><span class="module-icon">🎓</span><span><strong>Student Registry</strong><small>Student profiles and school records</small></span><span class="module-arrow">›</span></a>
@@ -537,4 +548,30 @@ body{background:var(--bg);color:var(--ink)}
 })();
 </script>
 
+
+<script>
+(function(){
+ const input=document.getElementById('moduleSearch');
+ const count=document.getElementById('moduleSearchCount');
+ const grid=document.querySelector('.module-grid');
+ if(!input||!count||!grid)return;
+ const cards=Array.from(grid.querySelectorAll('.module'));
+ const empty=document.createElement('div');empty.className='module-empty';empty.textContent='No matching module. Try another keyword.';empty.setAttribute('role','status');grid.after(empty);
+ count.textContent=cards.length+' modules';
+ function filterModules(){
+  const query=input.value.trim().toLocaleLowerCase();let visible=0;
+  cards.forEach(card=>{const match=!query||card.textContent.toLocaleLowerCase().includes(query);card.hidden=!match;if(match)visible++;});
+  count.textContent=visible+' of '+cards.length+' modules';empty.style.display=visible?'none':'block';
+ }
+ input.addEventListener('input',filterModules);
+ const drawer=document.getElementById('abla-nav-links');
+ if(drawer){
+  const navInput=document.createElement('input');navInput.className='nav-search';navInput.type='search';navInput.placeholder='Search menu…';navInput.setAttribute('aria-label','Search navigation menu');
+  const head=drawer.querySelector('.abla-drawer-head');head.after(navInput);
+  const links=Array.from(drawer.querySelectorAll(':scope > a'));
+  navInput.addEventListener('input',()=>{const q=navInput.value.trim().toLocaleLowerCase();links.forEach(link=>{link.hidden=!!q&&!link.textContent.toLocaleLowerCase().includes(q);});});
+  drawer.addEventListener('transitionend',()=>{if(drawer.classList.contains('is-open'))navInput.focus();});
+ }
+})();
+</script>
 </body></html>
