@@ -23,6 +23,7 @@ main{width:min(100%,440px)}.brand{display:flex;align-items:center;gap:12px;margi
 <div class="field"><label for="email">Registered email address</label><input id="email" type="email" autocomplete="username" required placeholder="name@example.com"></div>
 <div class="field"><label for="password">Password</label><div class="password"><input id="password" type="password" autocomplete="current-password" required><button class="toggle" type="button" id="togglePassword" aria-label="Show password">◉</button></div></div>
 <button class="submit" id="submit" type="submit">Sign in to ABLA 360</button>
+<button type="button" id="forgotPassword" style="display:block;margin:13px auto 0;border:0;background:transparent;color:#554bd1;font:inherit;font-size:13px;font-weight:700;cursor:pointer">Forgot your password?</button>
 </form>
 <form id="recoveryForm" class="hidden">
 <div class="field"><label for="newPassword">New password</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" required></div>
@@ -64,6 +65,7 @@ async function routeSession(session){
  location.replace(returnTo);
  return true;
 }
+$('forgotPassword').addEventListener('click',async()=>{const email=$('email').value.trim();if(!email){say('Enter your registered email address first.','error');$('email').focus();return;}say('Requesting a secure password-reset email…');const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname+'?returnTo='+encodeURIComponent(returnTo)});if(error){say('Password-reset request failed: '+error.message,'error');return;}say('If the address belongs to an ABLA 360 staff account, a password-reset email has been requested. Check the inbox and spam/junk folder.','ok');});
 loginForm.addEventListener('submit',async e=>{
  e.preventDefault();submit.disabled=true;say('Signing in securely…');
  try{
