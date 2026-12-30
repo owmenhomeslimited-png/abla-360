@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#13253d">
+<title>ABLA 360 · Secure Sign-in</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#17263a;background:#f3f6fa;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at 12% 10%,#e2e8ff 0,transparent 34%),radial-gradient(circle at 90% 90%,#d9f4ef 0,transparent 32%),#f3f6fa}
+main{width:min(100%,440px)}.brand{display:flex;align-items:center;gap:12px;margin:0 0 20px}.mark{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#6256d9,#238caa);display:grid;place-items:center;color:white;font-size:20px;font-weight:800;box-shadow:0 8px 22px #334b8b30}.brand strong{display:block;font-size:19px;letter-spacing:.04em}.brand small{color:#64748b;font-size:11px;letter-spacing:.12em;font-weight:700}.panel{background:#fff;border:1px solid #e1e7ef;border-radius:22px;padding:28px;box-shadow:0 20px 60px #1c345014}.eyebrow{font-size:11px;letter-spacing:.14em;font-weight:800;color:#6256d9}.panel h1{font-size:26px;line-height:1.2;margin:9px 0}.intro{color:#64748b;font-size:14px;line-height:1.6;margin:0 0 22px}.field{margin:15px 0}.field label{display:block;font-size:12px;font-weight:750;margin:0 0 7px;color:#34445a}.field input{width:100%;height:48px;border:1px solid #cbd5e1;border-radius:11px;padding:0 13px;font:inherit;font-size:14px;color:#17263a;background:#fff}.field input:focus{outline:3px solid #6256d922;border-color:#6256d9}.password{position:relative}.password input{padding-right:54px}.toggle{position:absolute;right:6px;top:6px;height:36px;width:40px;border:0;border-radius:8px;background:#f1f5f9;color:#475569;cursor:pointer}.submit{width:100%;height:49px;border:0;border-radius:11px;background:linear-gradient(100deg,#554bd1,#187e9b);color:#fff;font:inherit;font-weight:800;cursor:pointer;margin-top:8px}.submit:disabled{opacity:.6;cursor:wait}.message{min-height:22px;margin:13px 0 0;font-size:13px;color:#475569;line-height:1.5}.message.error{color:#b42318}.message.ok{color:#067647}.help{border-top:1px solid #edf0f4;margin-top:20px;padding-top:16px;color:#64748b;font-size:12px;line-height:1.6}.help strong{color:#34445a}.foot{text-align:center;color:#7b8798;font-size:11px;margin:18px 0}.hidden{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<div class="brand"><div class="mark">A</div><div><strong>ABLA 360</strong><small>SCHOOL INTELLIGENCE &amp; MANAGEMENT SYSTEM</small></div></div>
+<section class="panel" aria-labelledby="title">
+<div class="eyebrow">ONE SECURE STAFF SIGN-IN</div>
+<h1 id="title">Welcome back</h1>
+<p class="intro">Sign in once to access the ABLA 360 modules authorised for your role. Your permissions remain controlled by the school.</p>
+<form id="loginForm">
+<div class="field"><label for="email">Registered email address</label><input id="email" type="email" autocomplete="username" required placeholder="name@example.com"></div>
+<div class="field"><label for="password">Password</label><div class="password"><input id="password" type="password" autocomplete="current-password" required><button class="toggle" type="button" id="togglePassword" aria-label="Show password">◉</button></div></div>
+<button class="submit" id="submit" type="submit">Sign in to ABLA 360</button>
+<button type="button" id="forgotPassword" style="display:block;margin:13px auto 0;border:0;background:transparent;color:#554bd1;font:inherit;font-size:13px;font-weight:700;cursor:pointer">Forgot your password?</button>
+</form>
+<form id="recoveryForm" class="hidden">
+<div class="field"><label for="newPassword">New password</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" required></div>
+<button class="submit" type="submit">Save new password</button>
+</form>
+<p id="message" class="message" role="status" aria-live="polite">Use the email address registered for your staff account.</p>
+<div class="help"><strong>Access protection</strong><br>Your account role determines which modules you can open. Never share your password or password-reset link. Parent Portal access remains on its separate parent-facing sign-in.</div>
+</section>
+<p class="foot">Ampontuah Best Link Academy · Inspiring Learning, Shaping Individuals</p>
+</main>
+<script>
+(function(){
+'use strict';
+const URL='https://ffpxqqwtxfffmvmacweo.supabase.co';
+const KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
+const $=id=>document.getElementById(id);
+const message=$('message'),loginForm=$('loginForm'),recoveryForm=$('recoveryForm'),submit=$('submit');
+const params=new URLSearchParams(location.search);
+const requested=params.get('returnTo')||'./ABLA_360_Central_Dashboard.html';
+function safeReturn(value){
+ try{
+  const u=new URL(value,location.origin);
+  if(u.origin!==location.origin)return './ABLA_360_Central_Dashboard.html';
+  if(!u.pathname.toLowerCase().endsWith('.html')||u.pathname.split('/').includes('..'))return './ABLA_360_Central_Dashboard.html';
+  if(/ABLA_360_Sign_In\.html$|ABLA_360_Parent_Portal\.html$/i.test(u.pathname))return './ABLA_360_Central_Dashboard.html';
+  return u.pathname+u.search+u.hash;
+ }catch(_){return './ABLA_360_Central_Dashboard.html';}
+}
+const returnTo=safeReturn(requested);
+const db=window.supabase.createClient(URL,KEY);
+function say(text,kind){message.textContent=text;message.className='message '+(kind||'');}
+async function routeSession(session){
+ if(!session)return false;
+ say('Checking your ABLA 360 staff access…');
+ const {data:p,error}=await db.from('staff_profiles').select('full_name,role,is_active').eq('user_id',session.user.id).maybeSingle();
+ if(error){say('We could not verify your staff profile. Please try again or contact the school administrator.','error');return false;}
+ if(!p||p.is_active!==true){say('This account does not have active staff access. Please contact the proprietor or authorised administrator.','error');return false;}
+ say('Welcome, '+(p.full_name||'staff member')+'. Opening your authorised workspace…','ok');
+ location.replace(returnTo);
+ return true;
+}
+$('forgotPassword').addEventListener('click',async()=>{const email=$('email').value.trim();if(!email){say('Enter your registered email address first.','error');$('email').focus();return;}say('Requesting a secure password-reset email…');const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname+'?returnTo='+encodeURIComponent(returnTo)});if(error){say('Password-reset request failed: '+error.message,'error');return;}say('If the address belongs to an ABLA 360 staff account, a password-reset email has been requested. Check the inbox and spam/junk folder.','ok');});
+loginForm.addEventListener('submit',async e=>{
+ e.preventDefault();submit.disabled=true;say('Signing in securely…');
+ try{
+  const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+  if(error)throw error;
+  const ok=await routeSession(data.session);
+  if(!ok){await db.auth.signOut();}
+ }catch(e){say('Sign-in failed: '+(e.message||String(e)),'error');}
+ finally{submit.disabled=false;}
+});
+$('togglePassword').addEventListener('click',()=>{const i=$('password');i.type=i.type==='password'?'text':'password';$('togglePassword').textContent=i.type==='password'?'◉':'◎';$('togglePassword').setAttribute('aria-label',i.type==='password'?'Show password':'Hide password');});
+recoveryForm.addEventListener('submit',async e=>{
+ e.preventDefault();const password=$('newPassword').value;
+ if(password.length<8){say('Use at least 8 characters.','error');return;}
+ const {error}=await db.auth.updateUser({password});
+ if(error){say('Password could not be updated: '+error.message,'error');return;}
+ say('Password updated. Please sign in with your new password.','ok');
+ await db.auth.signOut();recoveryForm.classList.add('hidden');loginForm.classList.remove('hidden');
+});
+db.auth.onAuthStateChange(async(event,session)=>{
+ if(event==='PASSWORD_RECOVERY'){loginForm.classList.add('hidden');recoveryForm.classList.remove('hidden');say('Create a new private password for your account.');}
+});
+(async()=>{
+ const {data,error}=await db.auth.getSession();
+ if(error){say('Could not check your current session: '+error.message,'error');return;}
+ if(data.session){await routeSession(data.session);}
+})();
+})();
+</script>
+</body>
+</html>
