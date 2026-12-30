@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10243a">
-<title>ABLA 360 — Student Registry</title>
+<title>ABLA 360 — Invoices</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--navy:#10243a;--navy2:#193a56;--gold:#d6b66f;--ink:#1b2938;--muted:#728092;--bg:#f4f6f9;--line:#e5eaf0;--white:#fff;--red:#b42318;--green:#19845a}
@@ -22,6 +22,32 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 9px
 @media(max-width:480px){.grid2,.grid3,.profilegrid{grid-template-columns:1fr}.birthdaylist{grid-template-columns:1fr}.cards{gap:8px}.card{padding:12px}.card .num{font-size:23px}.actions button{flex:1}.dialog{padding:15px;margin:4px auto}}
 </style>
 
+<style id="abla360-v2-finance-family">
+:root{--abla-blue:#2563eb;--abla-cyan:#06b6d4;--abla-violet:#8b5cf6;--abla-orange:#f97316;--abla-pink:#ec4899;--abla-ink:#17243b;--abla-muted:#64748b;--abla-surface:#fff;--abla-canvas:#f4f7fb}
+body{background:var(--abla-canvas);color:var(--abla-ink)}
+.brand{border-bottom:1px solid #e6edf5}
+.mark{box-shadow:0 8px 22px #2563eb20}
+.topline,.eyebrow{letter-spacing:.08em}
+.cards{gap:16px}
+.card,.panel,.notice,.table-wrap,.auth{border:1px solid #e6edf5;border-radius:18px;box-shadow:0 8px 26px #17243b0a}
+.card{transition:transform .18s ease,box-shadow .18s ease}
+.card:hover{transform:translateY(-2px);box-shadow:0 14px 30px #17243b12}
+.card:nth-child(4n+1){border-top:3px solid var(--abla-blue)}
+.card:nth-child(4n+2){border-top:3px solid var(--abla-cyan)}
+.card:nth-child(4n+3){border-top:3px solid var(--abla-violet)}
+.card:nth-child(4n){border-top:3px solid var(--abla-orange)}
+button,.button,a.button,input[type=submit]{border-radius:11px;transition:filter .15s ease,transform .15s ease}
+button:hover,.button:hover,a.button:hover,input[type=submit]:hover{filter:brightness(1.04);transform:translateY(-1px)}
+input,select,textarea{border-radius:10px;max-width:100%}
+input:focus,select:focus,textarea:focus{outline:3px solid #2563eb24;border-color:var(--abla-blue)}
+table{border-collapse:separate;border-spacing:0;width:100%}
+th{background:#f1f5fb;color:#34445b;font-weight:700}
+td,th{padding:12px 14px;border-bottom:1px solid #e9eef5}
+tr:last-child td{border-bottom:0}
+.status,.pill{border-radius:999px}
+@media(max-width:700px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card,.panel{border-radius:14px}td,th{padding:9px 10px;font-size:13px}.actions{gap:8px;flex-wrap:wrap}.actions button,.actions .button{min-height:42px}}
+@media(max-width:420px){.cards{grid-template-columns:1fr}.brand{gap:10px;flex-wrap:wrap}}
+</style>
 </head>
 <body>
 <nav id="abla360-global-nav" aria-label="ABLA 360 system navigation" style="position:sticky;top:0;z-index:9999;background:#101d35;color:#fff;padding:10px 12px;border-bottom:3px solid #d6b66f;font-family:Arial,sans-serif"><div style="max-width:1200px;margin:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><strong style="color:#f0cf79;margin-right:8px">ABLA 360</strong><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Central_Dashboard.html">Dashboard</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./index.html">Student Registry</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Attendance_Settings.html">Attendance Settings</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Daily_Teaching_Confirmation.html">Teaching Confirmation</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_School_Calendar.html">School Calendar</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Academic_Calendar.html">Academic Calendar</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Staff_Communications.html">Staff Communications</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Invoices_Integrated_Fixed.html">Invoices</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Family_Statements_Integrated.html">Family Statements</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Parent_Portal.html">Parent Portal</a></div></nav>
