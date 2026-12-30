@@ -125,6 +125,51 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.13),transpare
 @media(max-width:560px){.quick-actions-grid{gap:8px}.quick-action{padding:12px}.operation-row{padding:10px}.status-tag{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.quick-action{transition:none}}
 
+
+/* ABLA 360 approved vibrant visual refresh — preserves existing dashboard behaviour */
+:root{--navy:#101b3d;--navy2:#182c55;--gold:#d6b66f;--ink:#1c2947;--muted:#78849b;--bg:#f5f7fb;--line:#e8edf5;--blue:#2563eb;--cyan:#06b6d4;--purple:#8b5cf6;--orange:#f97316;--pink:#ec4899;--shadow:0 10px 28px rgba(16,27,61,.055)}
+body{background:var(--bg);color:var(--ink)}
+.topbar{background:rgba(255,255,255,.97);backdrop-filter:blur(12px);border-bottom-color:#e8edf5}
+.menu-toggle{border-radius:11px;color:var(--navy);transition:.18s}
+.menu-toggle:hover{background:#eef4ff;border-color:#cbdcff}
+.hero{min-height:245px;display:flex;align-items:center;border-radius:19px;padding:30px clamp(22px,4vw,42px);background-image:linear-gradient(90deg,rgba(16,27,61,.96) 0%,rgba(16,27,61,.83) 46%,rgba(16,27,61,.23) 100%),url('https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1800&q=85');background-position:center;background-size:cover;box-shadow:0 15px 36px rgba(16,27,61,.15)}
+.hero:after{border-color:rgba(255,255,255,.16);box-shadow:0 0 0 34px rgba(255,255,255,.035),0 0 0 72px rgba(255,255,255,.02)}
+.hero-content{max-width:670px}
+.hero h1{font-size:clamp(27px,4vw,39px);letter-spacing:-1px}
+.hero p{font-size:13px;line-height:1.65}
+.eyebrow{color:#8ce8f5}
+.meta-chip{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.2)}
+.section-head h2{color:#1c2947;font-size:19px;letter-spacing:-.35px}
+.section-head p{color:#78849b}
+.metrics{gap:12px}
+.metric{border:1px solid #e8edf5;border-radius:14px;box-shadow:var(--shadow);transition:transform .18s ease,box-shadow .18s ease;position:relative;overflow:hidden}
+.metric:hover{transform:translateY(-2px);box-shadow:0 13px 28px rgba(16,27,61,.09)}
+.metric:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--blue)}
+.metric:nth-child(2):before{background:var(--cyan)}.metric:nth-child(3):before{background:var(--purple)}.metric:nth-child(4):before{background:var(--orange)}.metric:nth-child(5):before{background:var(--pink)}
+.metric-icon{background:#edf3ff;color:var(--blue);border-radius:10px}
+.metric:nth-child(2) .metric-icon{background:#e8fbff;color:#0891b2}.metric:nth-child(3) .metric-icon{background:#f2edff;color:#7c3aed}.metric:nth-child(4) .metric-icon{background:#fff1e8;color:#ea580c}.metric:nth-child(5) .metric-icon{background:#ffeaf4;color:#db2777}
+.metric-value{color:#1c2947}
+.panel{border-color:#e8edf5;border-radius:15px;box-shadow:var(--shadow)}
+.panel-title h3{color:#1c2947}
+.module-grid{gap:11px}
+.module{background:#fff;border-color:#e8edf5;border-radius:13px;padding:14px;min-height:78px;align-items:center;box-shadow:0 3px 12px rgba(16,27,61,.025)}
+.module:hover{border-color:#c9d8ff;box-shadow:0 10px 22px rgba(37,99,235,.08)}
+.module-icon{border-radius:11px;background:#edf3ff;color:#2563eb;flex:0 0 40px;width:40px;height:40px}
+.module:nth-child(4n+2) .module-icon{background:#e7fbff;color:#0891b2}.module:nth-child(4n+3) .module-icon{background:#f2edff;color:#7c3aed}.module:nth-child(4n+4) .module-icon{background:#fff1e8;color:#ea580c}
+.module strong{color:#1c2947;font-size:12px}.module small{color:#78849b}
+.module-arrow{color:#8b5cf6}
+.quick-action,.quick-link{border-radius:11px}
+.status-tag{border-radius:20px}
+.connection-strip{border-radius:11px;border-color:#e2e9f3}
+.abla-nav-links{border-right:1px solid #e8edf5}
+.abla-drawer-head{background:#101b3d}
+.abla-drawer-mark{background:linear-gradient(135deg,#2563eb,#06b6d4,#8b5cf6)}
+.abla-drawer-section{color:#8b5cf6}
+.abla-nav-links a:hover{background:#eef4ff;color:#2458c5}
+.footer{color:#8a96aa}
+@media(max-width:760px){.hero{min-height:225px;padding:22px 19px;background-position:58% center}.hero h1{font-size:27px}.metrics{gap:9px}.metric{padding:13px}.module-grid{grid-template-columns:1fr}.module{min-height:72px}.section-head{align-items:flex-start;flex-direction:column;gap:5px}}
+@media(prefers-reduced-motion:reduce){.metric,.module,.menu-toggle{transition:none}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#10243a"><script src="./offline.js" defer></script>
@@ -147,6 +192,7 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.13),transpare
   <a href="./ABLA_360_Staff_Management.html"><span class="abla-link-icon">♙</span>Staff Management</a>
   <a href="./ABLA_360_Live_Desk_Manager.html"><span class="abla-link-icon">◉</span>Live Desk Manager</a>
   <div class="abla-drawer-section">ACADEMIC & SCHOOL</div>
+  <a href="./ABLA_360_School_Profile.html"><span class="abla-link-icon">✧</span>Our Identity &amp; Culture</a>
   <a href="./index.html"><span class="abla-link-icon">▣</span>Student Registry</a>
   <a href="./ABLA_360_Attendance_Settings.html"><span class="abla-link-icon">◷</span>Attendance Settings</a>
   <a href="./ABLA_360_Attendance_Discrepancy_Report.html"><span class="abla-link-icon">≋</span>Attendance Discrepancies</a>
@@ -242,6 +288,7 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.13),transpare
  <div class="section-head"><div><h2>Quick actions</h2><p>Go straight to the work that needs doing.</p></div></div>
  <section class="quick-actions-grid">
   <a class="quick-action" href="./index.html"><span>＋</span><strong>Register or find a pupil</strong><small>Student Registry</small></a>
+  <a class="quick-action" href="./ABLA_360_School_Profile.html"><span>✧</span><strong>Explore our school identity</strong><small>Vision, Mission, Values &amp; Pledge</small></a>
   <a class="quick-action" href="./ABLA_360_Gate_Attendance.html"><span>◷</span><strong>Record attendance</strong><small>Gate Attendance</small></a>
   <a class="quick-action" href="./ABLA_360_Finance_Recording.html"><span>₵</span><strong>Record a payment</strong><small>Finance Recording</small></a>
   <a class="quick-action" href="./ABLA_360_Staff_Communications.html"><span>✉</span><strong>Send an announcement</strong><small>Staff Communications</small></a>
@@ -253,6 +300,7 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.13),transpare
    <div class="module-grid">
     <a class="module" href="./ABLA_360_Staff_Management.html"><span class="module-icon">♙</span><span><strong>Staff Management</strong><small>Invite staff and manage authorised access</small></span><span class="module-arrow">›</span></a>
     <a class="module" href="./index.html"><span class="module-icon">🎓</span><span><strong>Student Registry</strong><small>Student profiles and school records</small></span><span class="module-arrow">›</span></a>
+    <a class="module" href="./ABLA_360_School_Profile.html"><span class="module-icon">✧</span><span><strong>Our Identity &amp; Culture</strong><small>Official vision, mission, values, motivation and school pledge</small></span><span class="module-arrow">›</span></a>
     <a class="module" href="./ABLA_360_Gate_Attendance.html"><span class="module-icon">◷</span><span><strong>Gate Attendance</strong><small>Pupil arrival, departure and attendance records</small></span><span class="module-arrow">›</span></a>
     <a class="module" href="./ABLA_360_Attendance_Settings.html"><span class="module-icon">⚙</span><span><strong>Attendance Settings</strong><small>Configure attendance operations</small></span><span class="module-arrow">›</span></a>
     <a class="module" href="./ABLA_360_Attendance_Discrepancy_Report.html"><span class="module-icon">≋</span><span><strong>Attendance Reconciliation</strong><small>Review gate and classroom attendance differences</small></span><span class="module-arrow">›</span></a>
