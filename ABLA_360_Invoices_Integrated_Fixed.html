@@ -26,17 +26,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 9px
 <body>
 <nav id="abla360-global-nav" aria-label="ABLA 360 system navigation" style="position:sticky;top:0;z-index:9999;background:#101d35;color:#fff;padding:10px 12px;border-bottom:3px solid #d6b66f;font-family:Arial,sans-serif"><div style="max-width:1200px;margin:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><strong style="color:#f0cf79;margin-right:8px">ABLA 360</strong><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Central_Dashboard.html">Dashboard</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./index.html">Student Registry</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Attendance_Settings.html">Attendance Settings</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Daily_Teaching_Confirmation.html">Teaching Confirmation</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_School_Calendar.html">School Calendar</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Academic_Calendar.html">Academic Calendar</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Staff_Communications.html">Staff Communications</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Invoices_Integrated_Fixed.html">Invoices</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Family_Statements_Integrated.html">Family Statements</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Parent_Portal.html">Parent Portal</a></div></nav>
 <header><div class="brand"><div class="mark">A</div><div><h1>ABLA 360</h1><p>WE INSPIRE, WE LEARN, WE LINK.</p></div></div></header>
-<section id="ablaAuth" style="max-width:520px;margin:24px auto;padding:18px;background:white;border:1px solid #e5eaf0;border-top:4px solid #d6b66f;border-radius:13px;box-shadow:0 8px 28px #10243a12">
- <h2 style="margin:0 0 6px;color:#10243a">Staff sign-in</h2>
- <p style="margin:0 0 14px;color:#728092;font-size:13px">Sign in with your authorised ABLA 360 staff account to open the Student Registry.</p>
- <form id="ablaAuthForm">
-  <div style="margin-bottom:10px"><label for="ablaAuthEmail">Email address</label><input id="ablaAuthEmail" type="email" autocomplete="username" required></div>
-  <div style="margin-bottom:12px"><label for="ablaAuthPassword">Password</label><input id="ablaAuthPassword" type="password" autocomplete="current-password" required></div>
-  <button type="submit" class="gold" style="width:100%">Sign in</button>
- </form>
- <p id="ablaAuthMessage" role="status" style="font-size:13px;margin:12px 0 0;color:#425466">Please sign in.</p>
- <button id="ablaSignOut" class="secondary" type="button" hidden>Sign out</button>
-</section>
+<section id="ablaAuth" style="max-width:520px;margin:24px auto;padding:18px;background:white;border:1px solid #e5eaf0;border-top:4px solid #d6b66f;border-radius:13px"><h2>Central staff sign-in required</h2><p>Continue through ABLA 360 central staff sign-in.</p><p id="ablaAuthMessage" role="status">Checking secure staff session…</p><button id="ablaSignOut" type="button" hidden>Sign out</button></section>
 <main id="ablaMain" hidden>
  <div class="topline"><div><div class="eyebrow">Student management · Phase 1</div><h2>Student Registry</h2></div><div class="actions"><button class="secondary" id="exportBtn">Export backup</button><button class="secondary" id="importBtn" disabled title="Cloud import will be enabled after migration safeguards are added">Import backup (temporarily unavailable)</button><button class="gold" id="addBtn">＋ Register student</button><input type="file" id="importFile" accept=".json,application/json" hidden></div></div>
  <div class="notice" id="cloudStatus"><b>Cloud status:</b> Checking authorised access and student records. Your earlier device records will be preserved separately and will not be uploaded automatically. Review the existing live cloud records before making changes. Do not add fictional test pupils, charges or payments to production.</div>
@@ -382,18 +372,17 @@ load();render();
   const password = document.getElementById('ablaAuthPassword');
   const message = document.getElementById('ablaAuthMessage');
   const signOut = document.getElementById('ablaSignOut');
-  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-  window.ablaSupabase = db;
+  let db = null;
+  window.ablaSupabase = null;
 
   function showSignedOut(text) {
     window.ablaStaffProfile = null;
     window.dispatchEvent(new Event('abla:staff-signed-out'));
     app.hidden = true;
-    form.hidden = false;
+    form.hidden = true;
     signOut.hidden = true;
     authBox.hidden = false;
-    message.textContent = text || 'Please sign in.';
-    password.value = '';
+    message.textContent = text || 'Please continue through central staff sign-in.';
   }
 
   async function verifySession(session) {
@@ -422,30 +411,16 @@ load();render();
     window.dispatchEvent(new Event('abla:staff-ready'));
   }
 
-  form.addEventListener('submit', async function (event) {
-    event.preventDefault();
-    message.textContent = 'Signing in...';
-    const { data, error } = await db.auth.signInWithPassword({
-      email: email.value.trim(), password: password.value
-    });
-    if (error) { message.textContent = 'Sign-in failed: ' + error.message; return; }
-    await verifySession(data.session);
+  window.addEventListener('abla360:sso-ready', async event => {
+    db = window.abla360SsoClient;
+    window.ablaSupabase = db;
+    try { await verifySession({user:event.detail.user}); }
+    catch (error) { showSignedOut('Staff verification failed: '+(error.message||String(error))); }
   });
-
   signOut.addEventListener('click', async function () {
-    message.textContent = 'Signing out...';
-    const { error } = await db.auth.signOut();
-    if (error) { message.textContent = 'Sign-out failed: ' + error.message; return; }
-    showSignedOut('You have signed out.');
-  });
-
-  db.auth.getSession().then(({ data, error }) => {
-    if (error) { showSignedOut('Could not check session: ' + error.message); return; }
-    verifySession(data.session);
-  });
-
-  db.auth.onAuthStateChange((event, session) => {
-    if (event === 'SIGNED_OUT') showSignedOut('You have signed out.');
+    const {error}=await db.auth.signOut();
+    if(error){message.textContent='Sign-out failed: '+error.message;return;}
+    window.location.href='./ABLA_360_Sign_In.html';
   });
 })();
 </script>
