@@ -37,8 +37,22 @@ td,th{border-bottom:1px solid #e7edf5}
 img{max-width:100%;height:auto}
 @media(max-width:720px){.card,.panel,.section,.lesson-card{border-radius:13px}button,.button,input[type=submit]{min-height:40px}table{display:block;max-width:100%;overflow-x:auto}}
 </style>
+<style id="abla-module-photo-style">
+.abla-module-photo{max-width:1320px;margin:18px auto 0;padding:0 18px}
+.abla-module-photo__frame{position:relative;isolation:isolate;min-height:230px;overflow:hidden;border-radius:22px;background:linear-gradient(115deg,#101b3d,#263d78 58%,#0e7490);box-shadow:0 16px 38px rgba(16,27,61,.16)}
+.abla-module-photo__frame>img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:center 38%;display:block}
+.abla-module-photo__frame:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(10,20,47,.88) 0%,rgba(10,20,47,.67) 42%,rgba(10,20,47,.12) 100%)}
+.abla-module-photo__copy{min-height:230px;max-width:760px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(22px,4vw,42px);color:#fff}
+.abla-module-photo__eyebrow{font-size:10px;font-weight:850;letter-spacing:1.6px;color:#a5f3fc;margin-bottom:9px}
+.abla-module-photo__copy h2{margin:0 0 9px;color:#fff;font-size:clamp(23px,3.5vw,34px);line-height:1.12;letter-spacing:-.5px;font-weight:850}
+.abla-module-photo__copy p{margin:0;max-width:580px;color:#e6edf9;font-size:14px;line-height:1.55}
+.abla-module-photo__credit{margin-top:13px;color:#d0d9eb;font-size:10px;opacity:.88}
+@media(max-width:640px){.abla-module-photo{padding:0 12px;margin-top:12px}.abla-module-photo__frame,.abla-module-photo__copy{min-height:205px}.abla-module-photo__frame{border-radius:16px}.abla-module-photo__frame:after{background:linear-gradient(90deg,rgba(10,20,47,.88),rgba(10,20,47,.58) 68%,rgba(10,20,47,.28))}.abla-module-photo__copy{padding:22px 19px}.abla-module-photo__copy p{font-size:12px}}
+</style>
 </head><body>
 <header><strong>ABLA 360 · Lesson Planning & Preparation</strong><a href="./ABLA_360_Central_Dashboard.html">← Dashboard</a></header>
+<section class="abla-module-photo" aria-label="LESSON PLANNING"><div class="abla-module-photo__frame"><img src="https://images.pexels.com/photos/5905840/pexels-photo-5905840.jpeg?cs=srgb&dl=pexels-katerina-holmes-5905840.jpg&fm=jpg" alt="Black female teacher thoughtfully preparing a lesson at her laptop in a classroom" width="1600" height="1000" loading="eager" fetchpriority="high" decoding="async"><div class="abla-module-photo__copy"><div class="abla-module-photo__eyebrow">LESSON PLANNING</div><h2>Plan with purpose. Teach with confidence.</h2><p>Prepare structured lessons, organise learning resources and keep classroom preparation on track.</p><div class="abla-module-photo__credit">Photography: Katerina Holmes · Pexels</div></div></div></section>
+
 <section id="auth" class="hidden"><div class="eyebrow">STAFF ACCESS</div><h2>Sign in to lesson planning</h2><p class="muted">Teachers prepare plans for their assigned classes. Leadership reviews submissions.</p><form id="loginForm"><label>Email address</label><input id="email" type="email" required autocomplete="username"><label>Password</label><div class="abla-password-field"><input id="password" type="password" required autocomplete="current-password"><button type="button" class="abla-password-toggle" aria-label="Show password" aria-pressed="false" title="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><button class="btn">Sign in</button></form><div id="authStatus" class="status"></div></section>
 <main id="app" class="hidden"><div class="hero"><div><div class="eyebrow">ACADEMIC OPERATIONS</div><h1>Lesson Planning Centre</h1><div class="muted">Prepare, submit and review structured lessons connected to ABLA's curriculum and timetable.</div></div><div class="context" id="termContext">Loading term…</div></div>
 <div class="panel no-print"><div class="section-title"><div><h2>My planning workspace</h2><p id="welcome">Loading…</p></div><span class="pill" id="rolePill">STAFF</span></div><div id="accessStatus" class="status"></div></div>
