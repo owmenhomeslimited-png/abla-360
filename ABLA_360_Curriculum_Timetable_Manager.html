@@ -8,6 +8,23 @@
 @media(max-width:700px){main{padding:18px 12px 45px}.hero{display:block}.context{display:inline-block;margin-top:10px}.grid{grid-template-columns:1fr}.panel{padding:14px}.row .field{flex-basis:100%}}
 @media print{body{background:#fff;color:#000}header,.hero,.tabs,.no-print,#auth{display:none!important}main{max-width:none;padding:0}.section{display:none!important}#timetable.section.active{display:block!important}.panel{border:0;padding:0;margin:0}.print-only{display:block}.timetable-grid table{min-width:0;font-size:10px}.timetable-grid th,.timetable-grid td{border:1px solid #aaa;padding:7px}.lesson{background:#f3f3f3!important;border-left:2px solid #444;break-inside:avoid}}
 #auth .abla-password-toggle,#auth .abla-universal-eye{width:38px!important;margin:0!important}.abla-password-field{display:flex;position:relative;align-items:center;width:100%}.abla-password-field>input{width:100%;padding-right:50px!important}.abla-password-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:38px;height:36px;padding:7px;display:grid;place-items:center;background:transparent;color:#526477;border:0;border-radius:7px;cursor:pointer;z-index:1}.abla-password-toggle:hover,.abla-password-toggle:focus-visible{background:#eef3f7;outline:2px solid #d6b66f}.abla-password-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}</style>
+<style id="abla360-v2-academic-attendance">
+:root{--abla-blue:#2563eb;--abla-cyan:#06b6d4;--abla-violet:#8b5cf6;--abla-orange:#f97316;--abla-pink:#ec4899;--abla-ink:#17243b;--abla-canvas:#f4f7fb}
+body{background:var(--abla-canvas);color:var(--abla-ink)}
+.card,.panel,.section,.metric,.stat-card,.module-card,.lesson-card,.report-card{border-radius:17px;box-shadow:0 8px 26px #17243b0a;border-color:#e5ebf4}
+.card:nth-child(4n+1),.metric:nth-child(4n+1){border-top:3px solid var(--abla-blue)}
+.card:nth-child(4n+2),.metric:nth-child(4n+2){border-top:3px solid var(--abla-cyan)}
+.card:nth-child(4n+3),.metric:nth-child(4n+3){border-top:3px solid var(--abla-violet)}
+.card:nth-child(4n),.metric:nth-child(4n){border-top:3px solid var(--abla-orange)}
+button,.button,input[type=submit]{border-radius:10px}
+input,select,textarea{border-radius:9px;max-width:100%}
+input:focus,select:focus,textarea:focus{outline:3px solid #2563eb24;border-color:var(--abla-blue)}
+table{width:100%;border-collapse:separate;border-spacing:0}
+th{background:#eff4fb;color:#34445b}
+td,th{border-bottom:1px solid #e7edf5}
+img{max-width:100%;height:auto}
+@media(max-width:720px){.card,.panel,.section,.lesson-card{border-radius:13px}button,.button,input[type=submit]{min-height:40px}table{display:block;max-width:100%;overflow-x:auto}}
+</style>
 </head><body>
 <header><strong>ABLA 360 · Curriculum & Timetable Management</strong><a href="./ABLA_360_Central_Dashboard.html">← Dashboard</a></header>
 <section id="auth" class="hidden"><div class="eyebrow">LEADERSHIP ACCESS</div><h2>Sign in to manage academics</h2><p class="muted">Only the proprietor and authorised administrators can configure the curriculum, teacher allocations and timetable.</p><form id="loginForm"><label>Email address</label><input id="email" type="email" required autocomplete="username"><label style="margin-top:12px">Password</label><div class="abla-password-field"><input id="password" type="password" required autocomplete="current-password"><button type="button" class="abla-password-toggle" aria-label="Show password" aria-pressed="false" title="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7S2 19 12 19s10-7 10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><button class="btn" type="submit">Sign in</button></form><div id="authStatus" class="status"></div></section>
