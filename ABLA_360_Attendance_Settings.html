@@ -49,12 +49,45 @@ button:disabled{opacity:.6;cursor:wait}
 .foot{margin-top:22px;text-align:center;font-size:10px;color:var(--muted)}
 @media(max-width:720px){main{margin:18px auto}.layout{grid-template-columns:1fr}.panel{padding:16px}}
 @media(max-width:460px){.grid{grid-template-columns:1fr}}
+
+/* ABLA 360 V2 Attendance Settings visual refresh — presentation only */
+:root{--navy:#101b3d;--navy2:#1d3470;--gold:#d6b66f;--ink:#17233d;--muted:#697891;--bg:#f4f7fc;--line:#e5eaf3;--blue:#2563eb;--cyan:#06b6d4;--violet:#8b5cf6;--orange:#f97316;--pink:#ec4899}
+body{background:linear-gradient(180deg,#f8faff 0,#f2f5fb 100%);color:var(--ink)}
+#abla360-global-nav{background:#101b3d!important;border:0!important;box-shadow:0 8px 24px #101b3d20;padding:11px 16px!important}
+#abla360-global-nav>div{max-width:1320px!important}
+#abla360-global-nav strong{color:#fff!important;font-size:16px}
+#abla360-global-nav a{border:1px solid #ffffff24!important;border-radius:10px!important;padding:9px 12px!important;font-size:12px;font-weight:700}
+#abla360-global-nav a:hover,#abla360-global-nav a[href="./ABLA_360_Attendance_Settings.html"]{background:#2563eb;border-color:#69a0ff!important}
+header.top{background:#fff;color:#17233d;border-bottom:1px solid #e7ebf3;padding:15px max(18px,calc((100% - 1320px)/2));box-shadow:0 3px 16px #1a2b4a08}
+header.top .brand h1{color:#101b3d;font-size:19px;font-weight:850}
+header.top .brand p{color:#74819a;font-weight:700}
+header.top .mark{border-color:#2563eb;color:#2563eb}
+main{max-width:1320px;margin:26px auto;padding:0 20px 48px}
+.hero{margin-bottom:20px}
+.eyebrow{color:#2563eb}
+.hero h1{color:#101b3d;font-size:clamp(28px,4vw,36px);font-weight:850;letter-spacing:-.6px}
+.hero p{color:#697891}
+.meta-chip{background:#edf2ff;border-color:#e0e8ff;color:#3658ad;border-radius:99px;padding:7px 11px}
+.panel{border:1px solid #e6ebf4;border-radius:17px;padding:20px;box-shadow:0 8px 26px #1a2b4a08}
+.panel h2{color:#17233d;font-size:20px;font-weight:800}
+.sub{color:#697891}
+.status{border-radius:12px;padding:12px 14px}
+input,select,textarea{border:1px solid #d9e2ef;border-radius:10px;padding:11px 12px}
+input:focus,select:focus,textarea:focus{outline:3px solid #2563eb20;border-color:#5890ff}
+label{color:#455674;font-weight:750}
+button{border-radius:11px;padding:11px 15px;background:#2563eb;box-shadow:0 4px 10px #2563eb1c}
+button.secondary,.secondary{background:#fff;color:#263653;border:1px solid #dfe6f1;box-shadow:none}
+button:hover{filter:brightness(1.04)}
+.fact{background:#f7f9fd;border:1px solid #e8edf5;border-radius:12px;padding:14px}
+.fact b{color:#17233d}
+@media(max-width:720px){main{padding:0 13px 36px}.panel{padding:16px}}
+
 </style>
 <link rel="manifest" href="./manifest.webmanifest"><script src="./offline.js" defer></script>
 
 </head>
 <body>
-<nav id="abla360-global-nav" aria-label="ABLA 360 system navigation" style="position:sticky;top:0;z-index:9999;background:#101d35;color:#fff;padding:10px 12px;border-bottom:3px solid #d6b66f;font-family:Arial,sans-serif"><div style="max-width:1200px;margin:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><strong style="color:#f0cf79;margin-right:8px">ABLA 360</strong><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Central_Dashboard.html">Dashboard</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./index.html">Student Registry</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Gate_Attendance.html">Gate Attendance</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Attendance_Settings.html">Attendance Settings</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Attendance_Discrepancy_Report.html">Attendance Discrepancies</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Classroom_Attendance.html">Classroom Attendance</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Daily_Teaching_Confirmation.html">Teaching Confirmation</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_School_Calendar.html">School Calendar</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Academic_Calendar.html">Academic Calendar</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Staff_Communications.html">Staff Communications</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Invoices_Integrated_Fixed.html">Invoices</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Family_Statements_Integrated.html">Family Statements</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Parent_Portal.html">Parent Portal</a></div></nav>
+<nav id="abla360-global-nav" aria-label="ABLA 360 system navigation" style="position:sticky;top:0;z-index:9999;background:#101d35;color:#fff;padding:10px 12px;border-bottom:3px solid #d6b66f;font-family:Arial,sans-serif"><div style="max-width:1200px;margin:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><strong style="color:#f0cf79;margin-right:8px">ABLA 360</strong><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Central_Dashboard.html">Dashboard</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./index.html">Student Registry</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_School_Profile.html">Our Identity &amp; Culture</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Gate_Attendance.html">Gate Attendance</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Attendance_Settings.html">Attendance Settings</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Attendance_Discrepancy_Report.html">Attendance Discrepancies</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Classroom_Attendance.html">Classroom Attendance</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Daily_Teaching_Confirmation.html">Teaching Confirmation</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_School_Calendar.html">School Calendar</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Academic_Calendar.html">Academic Calendar</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Staff_Communications.html">Staff Communications</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Invoices_Integrated_Fixed.html">Invoices</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Family_Statements_Integrated.html">Family Statements</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Parent_Portal.html">Parent Portal</a></div></nav>
 <header class="top"><div class="brand"><div class="mark">A</div><div><h1>ABLA 360</h1><p>AMPONTUAH BEST LINK ACADEMY · WE INSPIRE, WE LEARN, WE LINK.</p></div></div></header>
 
 <main>
