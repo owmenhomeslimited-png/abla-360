@@ -113,12 +113,15 @@ button:hover{transform:translateY(-1px);box-shadow:0 5px 13px rgba(25,43,69,.12)
 </main>
 <script>
 (async function startStaffManagement(){
-  function loadLibrary(src){return new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error("Library load failed"));document.head.appendChild(s);});}
+  const loginButton=document.getElementById("loginBtn"),loginStatus=document.getElementById("loginStatus");
+  if(loginButton)loginButton.disabled=true;
+  if(loginStatus){loginStatus.textContent="Connecting to the secure sign-in service…";loginStatus.className="status";}
+  function loadLibrary(src){return new Promise((resolve,reject)=>{const s=document.createElement("script");const timer=setTimeout(()=>{s.remove();reject(new Error("Sign-in library timed out"));},12000);s.src=src;s.onload=()=>{clearTimeout(timer);resolve();};s.onerror=()=>{clearTimeout(timer);reject(new Error("Sign-in library could not be downloaded"));};document.head.appendChild(s);});}
   try { await loadLibrary("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"); }
-  catch(firstError) { try { await loadLibrary("https://unpkg.com/@supabase/supabase-js@2"); } catch(secondError) { const el=document.getElementById("loginStatus");el.textContent="Sign-in service could not load. Please check your internet connection and reload.";el.className="status error";return; } }
-  if(!window.supabase){const el=document.getElementById("loginStatus");el.textContent="Sign-in service is unavailable. Please reload the page.";el.className="status error";return;}
+  catch(firstError) { try { await loadLibrary("https://unpkg.com/@supabase/supabase-js@2"); } catch(secondError) { if(loginStatus){loginStatus.textContent="The secure sign-in library could not load. Check your connection, then reload this page. If this continues, the preview needs a technical fix.";loginStatus.className="status error";}if(loginButton)loginButton.disabled=false;return; } }
+  if(!window.supabase){if(loginStatus){loginStatus.textContent="The secure sign-in service is unavailable. Reload the page or contact the ABLA 360 administrator.";loginStatus.className="status error";}if(loginButton)loginButton.disabled=false;return;}
 const URL="https://ffpxqqwtxfffmvmacweo.supabase.co",KEY="sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og";
-const sb=window.supabase.createClient(URL,KEY);
+const sb=window.supabase.createClient(URL,KEY);\nif(loginButton)loginButton.disabled=false;if(loginStatus){loginStatus.textContent="Secure sign-in service connected. Enter your registered email and password.";loginStatus.className="status";}
 const $=id=>document.getElementById(id);
 function status(id,msg,kind=""){const el=$(id);el.textContent=msg;el.className="status "+kind}
 function explainSignInError(error){
