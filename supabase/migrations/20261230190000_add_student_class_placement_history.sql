@@ -251,6 +251,8 @@ BEGIN
       class_name = v_class.class_name
   WHERE id = p_student_id;
 
+  PERFORM set_config('abla.allow_student_class_placement', 'off', true);
+
   INSERT INTO public.audit_logs (
     actor_id, action, table_name, record_id, details
   )
