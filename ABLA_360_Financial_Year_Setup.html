@@ -55,11 +55,11 @@ a{color:#8b6b25;font-weight:700;text-decoration:none}
 (function(){
  const URL='https://ffpxqqwtxfffmvmacweo.supabase.co';
  const KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
- const db=window.supabase.createClient(URL,KEY);
+ let db=null;
  const $=id=>document.getElementById(id);
  const authPanel=$('authPanel'), authorisedPanel=$('authorisedPanel'), status=$('status');
  function say(text,kind){status.textContent=text;status.className='status '+(kind||'');}
- function signedOut(text){authPanel.classList.remove('hidden');authorisedPanel.classList.add('hidden');$('password').value='';say(text||'Please sign in with an authorised account.');}
+ function signedOut(text){authPanel.classList.remove('hidden');authorisedPanel.classList.add('hidden');say(text||'Return to central staff sign-in.');}
  async function verify(session){
   if(!session){signedOut('Please sign in with your authorised ABLA 360 account.');return;}
   say('Verifying your staff role…');
@@ -72,12 +72,6 @@ a{color:#8b6b25;font-weight:700;text-decoration:none}
   $('signedInAs').textContent='Signed in as '+profile.full_name+' · '+profile.role;
   say('Authorised. The setup function is ready. No accounting records have been created yet.','success');
  }
- $('loginForm').addEventListener('submit',async e=>{
-  e.preventDefault();$('loginButton').disabled=true;say('Signing in…');
-  try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await verify(data.session);}
-  catch(err){say('Sign-in failed: '+(err.message||String(err)),'error');}
-  finally{$('loginButton').disabled=false;}
- });
  $('initialiseButton').addEventListener('click',async()=>{
   if(!confirm('Create FY2026 and its 12 monthly accounting periods now? This is a permanent accounting setup action.'))return;
   const btn=$('initialiseButton');btn.disabled=true;btn.textContent='Initialising…';$('result').classList.add('hidden');say('Requesting secure FY2026 setup…');
