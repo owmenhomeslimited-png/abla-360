@@ -300,7 +300,7 @@ function printLessonPlan(){
  window.requestAnimationFrame(()=>window.print());
 }
 async function verify(user){if(!user){$('auth').classList.remove('hidden');$('app').classList.add('hidden');return}const {data:p,error}=await db.from('staff_profiles').select('id,full_name,role,is_active').eq('user_id',user.id).maybeSingle();if(error||!p||!p.is_active||!['proprietor','administrator','teacher'].includes(p.role)){$('auth').classList.remove('hidden');$('app').classList.add('hidden');$('authStatus').textContent='An active teacher or leadership profile is required.';return}profile=p;$('auth').classList.add('hidden');$('app').classList.remove('hidden');await loadBase();await loadPlans();$('newPlan').click()}
-function start(){db=window.abla360SsoClient;window.addEventListener('abla360:sso-ready',event=>{db=window.abla360SsoClient;verify(event.detail.user).catch(e=>msg('accessStatus',e.message,true));});}
+function start(){db=window.abla360SsoClient;initTabs();window.addEventListener('abla360:sso-ready',event=>{db=window.abla360SsoClient;verify(event.detail.user).catch(e=>msg('accessStatus',e.message,true));});}
 start().catch(e=>msg('accessStatus',e.message,true));
 })();
 </script>
