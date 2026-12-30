@@ -144,4 +144,5 @@ db.auth.onAuthStateChange((_event,session)=>{if(session)verify(session).catch(e=
  new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1)scan(node);}))).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
+<script src="./ABLA_360_SSO_Guard.js"></script>
 </body></html>
