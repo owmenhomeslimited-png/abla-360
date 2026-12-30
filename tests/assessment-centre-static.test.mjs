@@ -12,6 +12,7 @@ const markingMigration = readFileSync(new URL('../supabase/migrations/2026122912
 const rateLimitMigration = readFileSync(new URL('../supabase/migrations/20261229130000_atomic_assessment_rate_limits.sql', import.meta.url), 'utf8');
 const paperMigration = readFileSync(new URL('../supabase/migrations/20261229140000_paper_assessment_attempts.sql', import.meta.url), 'utf8');
 const atomicCodeMigration = readFileSync(new URL('../supabase/migrations/20261229150000_atomic_assessment_access_code_issuance.sql', import.meta.url), 'utf8');
+const lifecycleSql = readFileSync(new URL('./student-online-assessment-security.sql', import.meta.url), 'utf8');
 const pupilEdge = readFileSync(new URL('../supabase/functions/student-assessment/index.ts', import.meta.url), 'utf8');
 const assessmentSecurity = readFileSync(new URL('../supabase/functions/_shared/assessment-security.ts', import.meta.url), 'utf8');
 
@@ -437,4 +438,16 @@ test('pupil rate limits protect shared networks and individual access codes sepa
   assert.ok(pupilEdge.includes('maximum: 200'));
   assert.ok(pupilEdge.includes('maximum: 12'));
   assert.ok(pupilEdge.includes('agent + "|" + scope'));
+});
+
+
+test('isolated SQL lifecycle covers submission, teacher marking, leadership release and post-release lock', () => {
+  assert.ok(lifecycleSql.includes('do $mark_release_lifecycle$'));
+  assert.ok(lifecycleSql.includes("set status='submitted'"));
+  assert.ok(lifecycleSql.includes('record_student_assessment_mark(v_attempt,v_written,1.5'));
+  assert.ok(lifecycleSql.includes('release_student_assessment_result(v_attempt,v_user)'));
+  assert.ok(lifecycleSql.includes('assessment_marking_events'));
+  assert.ok(lifecycleSql.includes('assessment_result_release_events'));
+  assert.ok(lifecycleSql.includes('A mark was unexpectedly changed after release'));
+  assert.ok(lifecycleSql.includes('$mark_release_lifecycle$;'));
 });
