@@ -26,7 +26,7 @@ button{cursor:pointer;border:0;border-radius:9px;padding:10px 15px;background:va
 <header class="top"><div class="brand"><div class="mark">A</div><div><h1>ABLA 360</h1><p>AMPONTUAH BEST LINK ACADEMY · WE INSPIRE, WE LEARN, WE LINK.</p></div></div></header>
 <main>
 <section class="hero"><div class="eyebrow">School operations · Daily pupil attendance</div><h2>Classroom Attendance</h2><p>Confirm each pupil's classroom attendance for today. Your assigned classes and active pupils are supplied by the secure attendance service. Gate arrival information is shown for comparison and is never overwritten by classroom confirmation.</p></section>
-<section id="authPanel" class="panel auth" hidden><h3>ABLA 360 sign-in required</h3><p class="sub">Sign in through the Student Registry, then return to this screen.</p><div class="status warn" id="authMessage">No active ABLA 360 session was found.</div><a href="./index.html">Open Student Registry sign-in</a></section>
+<section id="authPanel" class="panel auth" hidden><h3>ABLA 360 sign-in required</h3><p class="sub">Your secure ABLA 360 session is required. You will be redirected to the central staff sign-in.</p><div class="status warn" id="authMessage">No active ABLA 360 session was found.</div><a href="./ABLA_360_Sign_In.html">Open central staff sign-in</a></section>
 <section id="app" hidden>
 <div id="message" class="status">Checking your ABLA 360 access…</div>
 <section class="panel">
@@ -114,8 +114,8 @@ button{cursor:pointer;border:0;border-radius:9px;padding:10px 15px;background:va
   }catch(e){message(e?.message||'Could not save this classroom confirmation.','error');btn.disabled=false;btn.textContent='Save confirmation';}
  }
  $('refresh').addEventListener('click',load);$('search').addEventListener('input',render);$('clearSearch').addEventListener('click',()=>{$('search').value='';render();});
- db.auth.onAuthStateChange((_event,session)=>{if(!session){$('app').hidden=true;$('authPanel').hidden=false;$('authMessage').textContent='Your ABLA 360 session has ended. Sign in again to continue.';}});
- (async()=>{const {data,error}=await db.auth.getSession();if(error){$('authPanel').hidden=false;$('authMessage').textContent=error.message;return;}if(!data.session){$('authPanel').hidden=false;return;}$('app').hidden=false;await load();})();
+ db.auth.onAuthStateChange((_event,session)=>{if(!session){location.replace('./ABLA_360_Sign_In.html?returnTo='+encodeURIComponent(location.pathname+location.search));}});
+ (async()=>{const {data,error}=await db.auth.getSession();if(error){message('Could not verify your ABLA 360 session: '+error.message,'error');return;}if(!data.session){location.replace('./ABLA_360_Sign_In.html?returnTo='+encodeURIComponent(location.pathname+location.search));return;}$('app').hidden=false;await load();})();
 })();
 </script><script src="./ABLA_360_SSO_Guard.js"></script>
 </body></html>
