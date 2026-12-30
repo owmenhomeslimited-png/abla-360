@@ -58,12 +58,18 @@ Deno.serve(async (req: Request) => {
     const { data: target, error: targetError } = await admin.from("staff_profiles")
       .select("id,full_name,role,is_active,created_at").eq("id", payload.staff_id).maybeSingle();
     if (targetError || !target) return reply(req,404, { error: "Staff account not found." });
+    const { data: authResult, error: authLookupError } = await admin.auth.admin.getUserById(target.user_id);
+    if (authLookupError || !authResult?.user) return reply(req,404, { error: "The linked authentication account could not be found." });
     const { data: events, error: historyError } = await admin.from("audit_logs")
       .select("action,created_at").eq("table_name", "staff_profiles")
       .eq("record_id", target.id).order("created_at", { ascending: false }).limit(25);
     if (historyError) return reply(req,500, { error: "Staff activity history could not be loaded." });
     return reply(req,200, {
-      staff: { full_name: target.full_name, role: target.role, is_active: target.is_active, created_at: target.created_at },
+      staff: {
+        full_name: target.full_name, role: target.role, is_active: target.is_active,
+        created_at: target.created_at, email: authResult.user.email || "",
+        email_confirmed: !!authResult.user.email_confirmed_at,
+      },
       events: (events || []).map((event) => ({ action: event.action, created_at: event.created_at })),
     });
   }
