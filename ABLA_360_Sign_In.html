@@ -46,7 +46,7 @@ function safeReturn(value){
  try{
   const u=new URL(value,location.origin);
   if(u.origin!==location.origin)return './ABLA_360_Central_Dashboard.html';
-  if(!u.pathname.startsWith('/abla-360/'))return './ABLA_360_Central_Dashboard.html';
+  if(!u.pathname.toLowerCase().endsWith('.html')||u.pathname.split('/').includes('..'))return './ABLA_360_Central_Dashboard.html';
   if(/ABLA_360_Sign_In\.html$|ABLA_360_Parent_Portal\.html$/i.test(u.pathname))return './ABLA_360_Central_Dashboard.html';
   return u.pathname+u.search+u.hash;
  }catch(_){return './ABLA_360_Central_Dashboard.html';}
