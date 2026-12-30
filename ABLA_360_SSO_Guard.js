@@ -6,19 +6,38 @@ const file=(location.pathname.split('/').pop()||'').toLowerCase();
 if(file==='abla_360_sign_in.html'||file==='abla_360_parent_portal.html'||file.startsWith('attendance-qr-test')||file==='qr-encryption-key-generator.html')return;
 const URL='https://ffpxqqwtxfffmvmacweo.supabase.co';
 const KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
+let started=false;
+function showError(message){
+ let box=document.getElementById('abla-sso-runtime-error');
+ if(!box){box=document.createElement('div');box.id='abla-sso-runtime-error';box.setAttribute('role','alert');box.style.cssText='position:fixed;z-index:2147483000;left:12px;right:12px;top:12px;max-width:680px;margin:auto;padding:14px 16px;border:1px solid #e2a23a;border-radius:12px;background:#fff8e8;color:#53350b;box-shadow:0 8px 30px #0002;font:14px/1.45 system-ui';document.body.appendChild(box);}
+ box.textContent='ABLA 360 secure sign-in could not start: '+message+' Please refresh this page or return to the central sign-in page.';
+}
 function goToSignIn(){
  const returnTo=location.pathname+location.search+location.hash;
- const target='./ABLA_360_Sign_In.html?returnTo='+encodeURIComponent(returnTo);
- if(!location.pathname.toLowerCase().endsWith('/abla_360_sign_in.html'))location.replace(target);
+ const target=new URL('./ABLA_360_Sign_In.html',location.href);
+ target.searchParams.set('returnTo',returnTo);
+ if(!location.pathname.toLowerCase().endsWith('/abla_360_sign_in.html'))location.replace(target.href);
 }
 function start(){
- if(!window.supabase||typeof window.supabase.createClient!=='function')return;
+ if(started)return;started=true;
+ if(!window.supabase||typeof window.supabase.createClient!=='function'){showError('The authentication service library did not load.');return;}
  let client;
- try{client=window.supabase.createClient(URL,KEY);}catch(_){return;}
+ try{client=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});}
+ catch(e){showError('The authentication client could not be initialised.');return;}
  window.abla360SsoClient=client;
  client.auth.getSession().then(({data,error})=>{
-  if(error||!data?.session)goToSignIn();
- }).catch(goToSignIn);
+  if(error){showError('Your session could not be verified. '+(error.message||''));return;}
+  if(!data||!data.session){goToSignIn();return;}
+  window.dispatchEvent(new CustomEvent('abla360:sso-ready',{detail:{user:data.session.user}}));
+ }).catch(()=>showError('The session check failed. Check your connection and refresh.'));
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+function loadLibrary(){
+ if(window.supabase&&typeof window.supabase.createClient==='function'){start();return;}
+ const existing=document.querySelector('script[data-abla-supabase-loader]');
+ if(existing){existing.addEventListener('load',start,{once:true});existing.addEventListener('error',()=>showError('The authentication service library did not load.'),{once:true});return;}
+ const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';script.async=true;script.dataset.ablaSupabaseLoader='1';
+ script.onload=start;script.onerror=()=>showError('The authentication service library did not load.');
+ document.head.appendChild(script);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadLibrary,{once:true});else loadLibrary();
 })();
