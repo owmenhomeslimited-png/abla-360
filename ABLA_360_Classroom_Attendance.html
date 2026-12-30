@@ -117,4 +117,5 @@ button{cursor:pointer;border:0;border-radius:9px;padding:10px 15px;background:va
  db.auth.onAuthStateChange((_event,session)=>{if(!session){$('app').hidden=true;$('authPanel').hidden=false;$('authMessage').textContent='Your ABLA 360 session has ended. Sign in again to continue.';}});
  (async()=>{const {data,error}=await db.auth.getSession();if(error){$('authPanel').hidden=false;$('authMessage').textContent=error.message;return;}if(!data.session){$('authPanel').hidden=false;return;}$('app').hidden=false;await load();})();
 })();
-</script></body></html>
+</script><script src="./ABLA_360_SSO_Guard.js"></script>
+</body></html>
