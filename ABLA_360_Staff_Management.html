@@ -21,8 +21,31 @@ th{background:#eff4fb;color:#34445b}
 td,th{border-bottom:1px solid #e7edf5}
 @media(max-width:700px){.card,.panel,.section{border-radius:13px}button,.button,input[type=submit]{min-height:40px}table{display:block;max-width:100%;overflow-x:auto}}
 </style>
+
+<style id="abla-staff-visual-refresh">
+:root{--abla-blue:#2563eb;--abla-cyan:#06b6d4;--abla-violet:#8b5cf6;--abla-orange:#f97316;--abla-ink:#17243b;--abla-canvas:#f4f7fb}
+body{background:var(--abla-canvas);color:var(--abla-ink)}
+.staff-photo-hero{max-width:1320px;margin:18px auto 0;padding:0 18px}
+.staff-photo-frame{position:relative;isolation:isolate;min-height:250px;overflow:hidden;border-radius:22px;background:#17243b;box-shadow:0 16px 38px rgba(16,27,61,.14)}
+.staff-photo-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%;display:block;z-index:-2}
+.staff-photo-frame:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(10,20,47,.88) 0%,rgba(10,20,47,.66) 48%,rgba(10,20,47,.12) 100%)}
+.staff-photo-copy{min-height:250px;max-width:760px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(22px,4vw,42px);color:#fff}
+.staff-photo-copy .eyebrow{color:#a5f3fc}
+.staff-photo-copy h2{margin:7px 0 9px;color:#fff;font-size:clamp(24px,3.5vw,34px);line-height:1.12;letter-spacing:-.5px}
+.staff-photo-copy p{margin:0;max-width:580px;color:#e6edf9;font-size:14px;line-height:1.55}
+.staff-overview{grid-template-columns:repeat(4,minmax(0,1fr))}
+.staff-stat:nth-child(4n+1){border-top:3px solid var(--abla-blue)}
+.staff-stat:nth-child(4n+2){border-top:3px solid var(--abla-cyan)}
+.staff-stat:nth-child(4n+3){border-top:3px solid var(--abla-violet)}
+.staff-stat:nth-child(4n){border-top:3px solid var(--abla-orange)}
+.staff-onboarding,.staff-recovery-guide{box-shadow:0 8px 24px #17243b0a}
+@media(max-width:700px){.staff-photo-hero{padding:0 12px;margin-top:12px}.staff-photo-frame,.staff-photo-copy{min-height:215px}.staff-photo-frame{border-radius:16px}.staff-photo-frame:after{background:linear-gradient(90deg,rgba(10,20,47,.88),rgba(10,20,47,.64) 72%,rgba(10,20,47,.32))}.staff-photo-copy{padding:22px 19px}.staff-photo-copy p{font-size:12px}.staff-overview{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:380px){.staff-overview{grid-template-columns:1fr 1fr}.staff-stat strong{font-size:18px}}
+@media print{.staff-photo-hero{display:none!important}}
+</style>
 </head>
 <body><header class="top"><div class="brand"><span class="mark">A</span><span>ABLA 360 · STAFF MANAGEMENT</span></div><a href="./ABLA_360_Central_Dashboard.html">← Dashboard</a></header>
+<section class="staff-photo-hero" aria-label="Staff Management"><div class="staff-photo-frame"><img src="https://images.pexels.com/photos/5273648/pexels-photo-5273648.jpeg?cs=srgb&dl=pexels-gabby-k-5273648.jpg&fm=jpg" alt="Black professional reviewing work documents in a modern office" width="1600" height="1000" loading="eager" fetchpriority="high" decoding="async"><div class="staff-photo-copy"><div class="eyebrow">STAFF MANAGEMENT</div><h2>Support the people behind the progress.</h2><p>Manage staff records, responsibilities, invitations and secure access in one organised workspace.</p></div></div></section>
 <main><section class="hero"><div class="eyebrow">PROPRIETOR WORKSPACE</div><h1>Manage your school team</h1><p>Invite staff, assign responsibilities and control account access from one secure place.</p></section>
 <section id="recovery" class="card signin hidden"><h2 style="margin:0;color:var(--navy)">Set a new password</h2><p class="hint">Choose a strong password for your ABLA 360 account.</p><div class="field"><label>New password</label><div class="password-field"><input id="newPassword" type="password" autocomplete="new-password" minlength="8"><button type="button" class="password-toggle" data-password-toggle="newPassword" aria-label="Show password" aria-pressed="false" title="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div><button id="savePasswordBtn">Update password</button><div id="recoveryStatus" class="status"></div></section>
 <section id="signin" class="card signin"><h2 style="margin:0;color:var(--navy)">Proprietor sign-in</h2><p class="hint">Sign in with your authorised ABLA 360 proprietor account.</p><div class="field"><label>Email address</label><input id="loginEmail" type="email" autocomplete="username"></div><div class="field"><label>Password</label><div class="password-field"><input id="loginPassword" type="password" autocomplete="current-password" ><button type="button" class="password-toggle" data-password-toggle="loginPassword" aria-label="Show password" aria-pressed="false" title="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div><button id="loginBtn">Sign in securely</button><button type="button" id="resetAccessBtn" class="secondary" style="margin-top:10px;width:100%">Forgot password? Send a reset email</button><div id="loginStatus" class="status"></div><div class="hint" style="margin-top:12px">Enter your registered email address above. If the account is eligible, a reset email will be sent. Check your inbox and spam/junk folder. A password reset does not reactivate deactivated access.</div></section>
