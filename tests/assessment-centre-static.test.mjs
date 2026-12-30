@@ -329,7 +329,8 @@ test('guardian result response is built only from the verified linked-child resu
   assert.ok(pupilEdge.includes('const dbAll = async (path: string, pageSize = 1000)'));
   assert.ok(pupilEdge.includes('Range: `${offset}-${offset + pageSize - 1}`'));
   assert.ok(pupilEdge.includes('response.headers.get("Content-Range")'));
-  assert.ok(pupilEdge.includes('Number(match[2]) + 1 >= Number(match[3])'));
+  assert.ok(pupilEdge.includes('const [rangePart, totalPart] = contentRange.split("/")'));
+  assert.ok(pupilEdge.includes('Number(rangeEnd) + 1 >= Number(totalPart)'));
   assert.ok(pupilEdge.includes('page.length < pageSize'));
   assert.ok(handler.includes('const selectedResults = await dbAll('));
   assert.ok(handler.includes('const allPublished = await dbAll('));
