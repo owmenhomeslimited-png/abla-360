@@ -53,6 +53,40 @@ Deno.serve(async (req: Request) => {
     return !error;
   };
 
+  if (payload.action === "history") {
+    if (!validUuid(payload.staff_id)) return reply(req,400, { error: "Select a valid staff account." });
+    const { data: target, error: targetError } = await admin.from("staff_profiles")
+      .select("id,user_id,full_name,role,is_active,created_at").eq("id", payload.staff_id).maybeSingle();
+    if (targetError || !target) return reply(req,404, { error: "Staff account not found." });
+    const { data: authResult, error: authLookupError } = await admin.auth.admin.getUserById(target.user_id);
+    if (authLookupError || !authResult?.user) return reply(req,404, { error: "The linked authentication account could not be found." });
+    const { data: events, error: historyError } = await admin.from("audit_logs")
+      .select("action,created_at,details").eq("table_name", "staff_profiles")
+      .eq("record_id", target.id).order("created_at", { ascending: false }).limit(25);
+    if (historyError) return reply(req,500, { error: "Staff activity history could not be loaded." });
+    return reply(req,200, {
+      staff: {
+        full_name: target.full_name, role: target.role, is_active: target.is_active,
+        created_at: target.created_at, email: authResult.user.email || "",
+        email_confirmed: !!authResult.user.email_confirmed_at,
+      },
+      events: (events || []).map((event) => {
+        const d = event.details && typeof event.details === "object" ? event.details as Record<string, unknown> : {};
+        const allowedRoles = ["proprietor", "administrator", "teacher", "finance"];
+        return {
+          action: event.action,
+          created_at: event.created_at,
+          role_before: allowedRoles.includes(String(d.role_before)) ? d.role_before : null,
+          role_after: allowedRoles.includes(String(d.role_after)) ? d.role_after : null,
+          active_before: typeof d.is_active_before === "boolean" ? d.is_active_before : null,
+          active_after: typeof d.is_active_after === "boolean" ? d.is_active_after : null,
+          email_changed: d.email_changed === true,
+          changed_fields: Array.isArray(d.changed_fields) ? d.changed_fields.filter((v) => ["role", "is_active", "email"].includes(String(v))) : [],
+        };
+      }),
+    });
+  }
+
   if (payload.action === "list") {
     const { data, error } = await admin.from("staff_profiles")
       .select("id,user_id,full_name,role,is_active,created_at")
