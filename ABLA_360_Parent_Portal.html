@@ -90,7 +90,7 @@ input,textarea{border-radius:10px}
  'use strict';
  const SUPABASE_URL='https://ffpxqqwtxfffmvmacweo.supabase.co';
  const SUPABASE_PUBLISHABLE_KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
- const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:'abla360-parent-auth-token',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  const $=id=>document.getElementById(id);
  const authBox=$('parentAuth'), app=$('parentApp'), form=$('parentLoginForm'), loginButton=$('parentLoginButton');
  let busy=false, currentUserId=null, children=[], finances=[], invoices=[], receipts=[], announcements=[], threads=[], activeThreadId=null, conversationMessages=[], calendarEvents=[], financeDataQuarantined=false;
