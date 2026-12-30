@@ -82,4 +82,5 @@ main{max-width:1160px;margin:22px auto;padding:0 16px 40px}.hero{margin-bottom:1
  db.auth.onAuthStateChange((_e,s)=>{if(!s){$('app').hidden=true;$('authPanel').hidden=false;$('authMessage').textContent='Your ABLA 360 session has ended. Sign in again.';stopScanner('arrival');stopScanner('departure');}});
  (async()=>{const {data,error}=await db.auth.getSession();if(error){$('authPanel').hidden=false;$('authMessage').textContent=error.message;return;}if(!data.session){$('authPanel').hidden=false;return;}$('app').hidden=false;msg('Gate screen loaded. Verifying station access when an action is submitted.','good');await loadDepartures();})();
 })();
-</script></body></html>
+</script><script src="./ABLA_360_SSO_Guard.js"></script>
+</body></html>
