@@ -35,9 +35,23 @@ td,th{border-bottom:1px solid #e7edf5}
 img{max-width:100%;height:auto}
 @media(max-width:720px){.card,.panel,.section,.lesson-card{border-radius:13px}button,.button,input[type=submit]{min-height:40px}table{display:block;max-width:100%;overflow-x:auto}}
 </style>
+<style id="abla-module-photo-style">
+.abla-module-photo{max-width:1320px;margin:18px auto 0;padding:0 18px}
+.abla-module-photo__frame{position:relative;isolation:isolate;min-height:230px;overflow:hidden;border-radius:22px;background:linear-gradient(115deg,#101b3d,#263d78 58%,#0e7490);box-shadow:0 16px 38px rgba(16,27,61,.16)}
+.abla-module-photo__frame>img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:center 38%;display:block}
+.abla-module-photo__frame:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(10,20,47,.88) 0%,rgba(10,20,47,.67) 42%,rgba(10,20,47,.12) 100%)}
+.abla-module-photo__copy{min-height:230px;max-width:760px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(22px,4vw,42px);color:#fff}
+.abla-module-photo__eyebrow{font-size:10px;font-weight:850;letter-spacing:1.6px;color:#a5f3fc;margin-bottom:9px}
+.abla-module-photo__copy h2{margin:0 0 9px;color:#fff;font-size:clamp(23px,3.5vw,34px);line-height:1.12;letter-spacing:-.5px;font-weight:850}
+.abla-module-photo__copy p{margin:0;max-width:580px;color:#e6edf9;font-size:14px;line-height:1.55}
+.abla-module-photo__credit{margin-top:13px;color:#d0d9eb;font-size:10px;opacity:.88}
+@media(max-width:640px){.abla-module-photo{padding:0 12px;margin-top:12px}.abla-module-photo__frame,.abla-module-photo__copy{min-height:205px}.abla-module-photo__frame{border-radius:16px}.abla-module-photo__frame:after{background:linear-gradient(90deg,rgba(10,20,47,.88),rgba(10,20,47,.58) 68%,rgba(10,20,47,.28))}.abla-module-photo__copy{padding:22px 19px}.abla-module-photo__copy p{font-size:12px}}
+</style>
 </head><body>
 <nav aria-label="ABLA 360 system navigation"><div><strong>ABLA 360</strong><a href="./ABLA_360_Central_Dashboard.html">Dashboard</a><a href="./index.html">Student Registry</a><a href="./ABLA_360_Attendance_Settings.html">Attendance Settings</a><a href="./ABLA_360_Classroom_Attendance.html">Classroom Attendance</a><a href="./ABLA_360_Attendance_Discrepancy_Report.html">Attendance Discrepancies</a><a href="./ABLA_360_Staff_Communications.html">Staff Communications</a></div></nav>
 <header class="top"><div class="brand"><div class="mark">A</div><div><h1>ABLA 360</h1><p>AMPONTUAH BEST LINK ACADEMY · WE INSPIRE, WE LEARN, WE LINK.</p></div></div></header>
+<section class="abla-module-photo" aria-label="GATE ATTENDANCE"><div class="abla-module-photo__frame"><img src="https://images.pexels.com/photos/29598039/pexels-photo-29598039.jpeg?cs=srgb&dl=pexels-seyhmuskino-29598039.jpg&fm=jpg" alt="African mother and child at a school entrance reviewing school documents" width="1600" height="1000" loading="eager" fetchpriority="high" decoding="async"><div class="abla-module-photo__copy"><div class="abla-module-photo__eyebrow">GATE ATTENDANCE</div><h2>A safer, clearer school-day arrival.</h2><p>Support orderly arrival and departure checks with a clear gate attendance workflow.</p><div class="abla-module-photo__credit">Photography: Şeyhmus Kino · Pexels</div></div></div></section>
+
 <main>
 <section class="hero"><div class="eyebrow">School operations · Main School Gate</div><h2>Gate Attendance</h2><p>Record pupil arrival and departure using QR scanning or authorised manual entry. Gate actions update the same daily attendance record used by classroom teachers.</p></section>
 <section id="authPanel" class="panel auth" hidden><h3>ABLA 360 sign-in required</h3><p class="sub">Sign in through the Student Registry, then return to this screen.</p><div class="status warn" id="authMessage">No active ABLA 360 session was found.</div><a href="./index.html">Open Student Registry sign-in</a></section>
