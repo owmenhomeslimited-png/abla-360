@@ -3,7 +3,7 @@
 if(window.__ABLA360_SSO_GUARD__)return;
 window.__ABLA360_SSO_GUARD__=true;
 const file=(location.pathname.split('/').pop()||'').toLowerCase();
-if(file==='abla_360_sign_in.html'||file==='abla_360_parent_portal.html'||file.startsWith('attendance-qr-test')||file==='qr-encryption-key-generator.html')return;
+if(file==='abla_360_sign_in.html'||file==='abla_360_parent_portal.html'||file==='abla_360_central_dashboard.html'||file.startsWith('attendance-qr-test')||file==='qr-encryption-key-generator.html')return;
 const URL='https://ffpxqqwtxfffmvmacweo.supabase.co';
 const KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
 let started=false;
