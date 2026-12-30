@@ -1811,9 +1811,9 @@ window.addEventListener('abla:students-updated', event => {
  function message(text,ok){$('placementStatus').textContent=text;$('placementStatus').style.color=ok?'#176b42':'#a33a32'}
  function render(){
   const classMap=new Map(classes.map(c=>[c.id,c]));
-  $('placementStudent').innerHTML='<option value="">Choose an active pupil</option>'+pupils.map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.full_name)+' · '+escapeHtml(p.admission_number)+' · '+escapeHtml(p.class_name||'Class not set')+'</option>').join('');
+  $('placementStudent').innerHTML='<option value="">Choose an active pupil</option>'+pupils.filter(p=>p.enrolment_status==='Active').map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.full_name)+' · '+escapeHtml(p.admission_number)+' · '+escapeHtml(p.class_name||'Class not set')+'</option>').join('');
   $('placementClass').innerHTML='<option value="">Choose the new class</option>'+classes.map(c=>'<option value="'+escapeHtml(c.id)+'">'+escapeHtml(c.class_name)+'</option>').join('');
-  $('placementSummary').textContent=pupils.length+' active pupils · '+classes.length+' active classes';
+  $('placementSummary').textContent=pupils.filter(p=>p.enrolment_status==='Active').length+' active pupils · '+classes.length+' active classes';
   $('placementHistoryCount').textContent=history.length+' entries';
   const pupilMap=new Map(pupils.map(p=>[p.id,p]));
   const sorted=history.slice().sort((a,b)=>String(b.effective_from||'').localeCompare(String(a.effective_from||''))||String(b.created_at||'').localeCompare(String(a.created_at||'')));
@@ -1828,7 +1828,7 @@ window.addEventListener('abla:students-updated', event => {
   if(!db){busy=false;message('Cloud connection is not ready. Sign in again.',false);return}
   try{
    const results=await Promise.all([
-    db.from('students').select('id,full_name,admission_number,class_name,enrolment_status').eq('enrolment_status','Active').order('full_name'),
+    db.from('students').select('id,full_name,admission_number,class_name,enrolment_status').order('full_name'),
     db.from('academic_classes').select('id,class_name,display_order').eq('is_active',true).order('display_order'),
     db.from('student_class_placements').select('id,student_id,academic_class_id,effective_from,effective_until,reason,created_at').order('created_at',{ascending:false}).limit(500)
    ]);
