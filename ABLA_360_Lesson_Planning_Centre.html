@@ -20,6 +20,23 @@
 @media(max-width:760px){.teach-meta{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 10px}.teach-layout{display:block;padding:0 10px;margin-top:10px}.teach-nav{position:sticky;top:64px;z-index:4;display:flex;gap:4px;max-height:none;overflow-x:auto;white-space:nowrap;padding:7px;margin-bottom:10px}.teach-nav strong{display:none}.teach-nav button{display:inline-block;width:auto;flex:0 0 auto}.teach-section{padding:15px;margin-bottom:9px}.teach-top{padding:10px}.teach-top p{max-width:48vw}.teach-actions{padding:0 10px 20px}}
 @media(max-width:380px){.teach-meta{grid-template-columns:1fr 1fr;gap:7px}.teach-meta div{padding:8px}.teach-top .btn{padding:8px 10px}}
 </style>
+<style id="abla360-v2-academic-attendance">
+:root{--abla-blue:#2563eb;--abla-cyan:#06b6d4;--abla-violet:#8b5cf6;--abla-orange:#f97316;--abla-pink:#ec4899;--abla-ink:#17243b;--abla-canvas:#f4f7fb}
+body{background:var(--abla-canvas);color:var(--abla-ink)}
+.card,.panel,.section,.metric,.stat-card,.module-card,.lesson-card,.report-card{border-radius:17px;box-shadow:0 8px 26px #17243b0a;border-color:#e5ebf4}
+.card:nth-child(4n+1),.metric:nth-child(4n+1){border-top:3px solid var(--abla-blue)}
+.card:nth-child(4n+2),.metric:nth-child(4n+2){border-top:3px solid var(--abla-cyan)}
+.card:nth-child(4n+3),.metric:nth-child(4n+3){border-top:3px solid var(--abla-violet)}
+.card:nth-child(4n),.metric:nth-child(4n){border-top:3px solid var(--abla-orange)}
+button,.button,input[type=submit]{border-radius:10px}
+input,select,textarea{border-radius:9px;max-width:100%}
+input:focus,select:focus,textarea:focus{outline:3px solid #2563eb24;border-color:var(--abla-blue)}
+table{width:100%;border-collapse:separate;border-spacing:0}
+th{background:#eff4fb;color:#34445b}
+td,th{border-bottom:1px solid #e7edf5}
+img{max-width:100%;height:auto}
+@media(max-width:720px){.card,.panel,.section,.lesson-card{border-radius:13px}button,.button,input[type=submit]{min-height:40px}table{display:block;max-width:100%;overflow-x:auto}}
+</style>
 </head><body>
 <header><strong>ABLA 360 · Lesson Planning & Preparation</strong><a href="./ABLA_360_Central_Dashboard.html">← Dashboard</a></header>
 <section id="auth" class="hidden"><div class="eyebrow">STAFF ACCESS</div><h2>Sign in to lesson planning</h2><p class="muted">Teachers prepare plans for their assigned classes. Leadership reviews submissions.</p><form id="loginForm"><label>Email address</label><input id="email" type="email" required autocomplete="username"><label>Password</label><div class="abla-password-field"><input id="password" type="password" required autocomplete="current-password"><button type="button" class="abla-password-toggle" aria-label="Show password" aria-pressed="false" title="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><button class="btn">Sign in</button></form><div id="authStatus" class="status"></div></section>
