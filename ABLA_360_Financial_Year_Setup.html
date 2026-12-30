@@ -35,14 +35,7 @@ a{color:#8b6b25;font-weight:700;text-decoration:none}
    <li>Current period: December 2026</li>
    <li>Initial status: Open</li>
   </ul>
-  <div id="authPanel">
-   <h2 style="font-size:17px;color:var(--navy)">Staff sign-in</h2>
-   <p class="muted" style="font-size:12px">Sign in with your existing ABLA 360 proprietor or administrator account.</p>
-   <form id="loginForm">
-    <label for="email">Email address</label><input id="email" type="email" autocomplete="username" required>
-    <label for="password">Password</label><div class="abla-password-field"><input id="password" type="password" autocomplete="current-password" required><button type="button" class="abla-password-toggle" aria-label="Show password" aria-pressed="false" title="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><button class="gold" type="submit" id="loginButton">Sign in</button><a href="./ABLA_360_Central_Dashboard.html">Back to dashboard</a>
-   </form>
-  </div>
+  <div id="authPanel" class="notice">Checking your central ABLA 360 staff session…</div>
   <div id="authorisedPanel" class="hidden">
    <p id="signedInAs" class="muted" style="font-size:12px"></p>
    <div class="row"><button class="gold" type="button" id="initialiseButton">Initialise FY2026</button><button type="button" id="signOutButton">Sign out</button><a href="./ABLA_360_Central_Dashboard.html">Back to dashboard</a></div>
@@ -83,9 +76,8 @@ a{color:#8b6b25;font-weight:700;text-decoration:none}
   }catch(err){say('FY2026 setup was not completed: '+(err.message||String(err)),'error');}
   finally{btn.disabled=false;btn.textContent='Initialise FY2026';}
  });
- $('signOutButton').addEventListener('click',async()=>{const {error}=await db.auth.signOut();if(error){say('Sign-out failed: '+error.message,'error');return;}signedOut('You have signed out.');});
- db.auth.getSession().then(({data,error})=>{if(error){signedOut('Could not check your session: '+error.message);return;}verify(data.session);});
- db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT')signedOut('You have signed out.');});
+ $('signOutButton').addEventListener('click',async()=>{if(db)await db.auth.signOut();location.href='./ABLA_360_Sign_In.html';});
+ document.addEventListener('abla360:sso-ready',e=>{db=window.abla360SsoClient;if(!db||!e.detail?.user){signedOut('Central staff session unavailable. Return to staff sign-in.');return;}verify({user:e.detail.user});},{once:true});
 })();
 </script>
 
