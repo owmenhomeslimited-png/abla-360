@@ -1,6 +1,22 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ABLA 360 — Daily Fund Allocations</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>
 :root{--navy:#10243a;--gold:#d6b66f;--ink:#1b2938;--muted:#728092;--bg:#f4f6f9;--line:#e5eaf0}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui}header{background:var(--navy);color:white;padding:16px 4vw;border-bottom:4px solid var(--gold);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}header a{color:#f2dfb3}main{max-width:1050px;margin:24px auto;padding:0 16px 48px}h1{color:var(--navy)}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}.muted{color:var(--muted)}.notice{background:#fff8e8;border:1px solid #efdfb7;padding:12px;border-radius:9px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.field{min-width:0}label{display:block;font-size:12px;font-weight:700;margin:0 0 5px}input,select{width:100%;padding:11px;border:1px solid #cbd6df;border-radius:8px;font:inherit}button{border:0;border-radius:8px;padding:10px 14px;background:var(--navy);color:white;font-weight:700;cursor:pointer}button.gold{background:var(--gold);color:var(--ink)}button.secondary{background:#edf2f6;color:var(--navy)}button:disabled{opacity:.55;cursor:wait}.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.hidden{display:none!important}.status{white-space:pre-wrap;font-size:12px;margin-top:10px}.error{color:#b42318}.success{color:#19845a}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:560px;font-size:12px}td,th{padding:9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#f5f7fa}.auth{max-width:520px;margin:40px auto}@media(max-width:600px){.panel{padding:14px}}
 </style>
+<style id="abla360-v2-finance-ops">
+:root{--abla-blue:#2563eb;--abla-cyan:#06b6d4;--abla-violet:#8b5cf6;--abla-orange:#f97316;--abla-pink:#ec4899;--abla-ink:#17243b;--abla-canvas:#f4f7fb}
+body{background:var(--abla-canvas);color:var(--abla-ink)}
+.card,.panel,.section,.metric,.stat-card,.module-card{border-radius:17px;box-shadow:0 8px 26px #17243b0a;border-color:#e5ebf4}
+.card:nth-child(4n+1),.metric:nth-child(4n+1){border-top:3px solid var(--abla-blue)}
+.card:nth-child(4n+2),.metric:nth-child(4n+2){border-top:3px solid var(--abla-cyan)}
+.card:nth-child(4n+3),.metric:nth-child(4n+3){border-top:3px solid var(--abla-violet)}
+.card:nth-child(4n),.metric:nth-child(4n){border-top:3px solid var(--abla-orange)}
+button,.button,input[type=submit]{border-radius:10px}
+input,select,textarea{border-radius:9px;max-width:100%}
+input:focus,select:focus,textarea:focus{outline:3px solid #2563eb24;border-color:var(--abla-blue)}
+table{width:100%;border-collapse:separate;border-spacing:0}
+th{background:#eff4fb;color:#34445b}
+td,th{border-bottom:1px solid #e7edf5}
+@media(max-width:700px){.card,.panel,.section{border-radius:13px}button,.button,input[type=submit]{min-height:40px}table{display:block;max-width:100%;overflow-x:auto}}
+</style>
 </head><body><header><div><b>ABLA 360</b><div>DAILY DESIGNATED FUND ALLOCATIONS</div></div><a href="./ABLA_360_Fund_Configuration.html">← Fund configuration</a></header><main>
 <section id="auth" class="panel auth hidden"><h1>Authorised access</h1><p class="muted">Sign in with your ABLA 360 staff account.</p><form id="login"><div class="field"><label>Email</label><input id="email" type="email" required></div><div class="field"><label>Password</label><input id="password" type="password" required></div><p><button class="gold" id="loginBtn">Sign in</button></p></form><div id="authStatus" class="status"></div></section>
 <section id="app" class="hidden"><h1>Daily fund allocations</h1><p class="muted">Configure each fund's allocation from the combined pool, then record the daily totals. Posting creates a dated, protected allocation record.</p>
