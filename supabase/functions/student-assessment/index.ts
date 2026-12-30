@@ -60,16 +60,32 @@ Deno.serve(async (req: Request) => {
     }
     return data;
   };
-  // PostgREST applies a server row cap even when a larger limit is requested.
-  // Fetch every page so parent results and class positions are never silently
-  // calculated from only the first 5,000/10,000 records.
+  // PostgREST may enforce a row cap lower than the requested page size.
+  // Follow Content-Range totals rather than treating a short capped page as EOF.
   const dbAll = async (path: string, pageSize = 1000) => {
     const rows: any[] = [];
     for (let offset = 0; ; offset += pageSize) {
-      const page = await db(path, "GET", undefined, undefined, `${offset}-${offset + pageSize - 1}`);
+      const response = await fetch(url + "/rest/v1/" + path, {
+        method: "GET",
+        headers: { ...headers, Range: `${offset}-${offset + pageSize - 1}` },
+      });
+      const raw = await response.text();
+      let page: any = null;
+      try { page = raw ? JSON.parse(raw) : []; } catch { page = raw; }
+      if (!response.ok) {
+        console.error("Assessment data request failed", "GET", path.split("?")[0], response.status, String(raw).slice(0, 500));
+        throw new Error("The assessment service could not complete the request.");
+      }
       if (!Array.isArray(page)) throw new Error("The assessment service returned an invalid paged result.");
       rows.push(...page);
-      if (page.length < pageSize) return rows;
+      const contentRange = response.headers.get("Content-Range") || "";
+      const match = contentRange.match(/^(\\d+)-(\\d+)\\/(\\d+|\\*)$/);
+      if (match && match[3] !== "*") {
+        if (Number(match[2]) + 1 >= Number(match[3])) return rows;
+      } else if (page.length === 0 || page.length < pageSize) {
+        return rows;
+      }
+      if (page.length === 0) return rows;
     }
   };
   const now = new Date();
