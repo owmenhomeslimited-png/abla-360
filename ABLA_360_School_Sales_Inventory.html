@@ -90,4 +90,5 @@ $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$(
 db.auth.getSession().then(({data,error})=>{if(error)throw error;return verify(data.session);}).catch(e=>{ $('authPanel').classList.remove('hidden');msg('authStatus','Unable to verify session: '+e.message,'error');});
 db.auth.onAuthStateChange((_event,session)=>{if(session)verify(session).catch(e=>msg('authStatus','Authorisation error: '+e.message,'error'));});
 })();
-</script><script src="./offline.js"></script></body></html>
+</script><script src="./offline.js"></script><script src="./ABLA_360_SSO_Guard.js"></script>
+</body></html>
