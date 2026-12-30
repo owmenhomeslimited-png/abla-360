@@ -26,10 +26,7 @@ button{border:0;border-radius:9px;padding:10px 14px;background:#2563eb;color:#ff
 <header><div class="brand">ABLA 360 <small>LIVE DESK MESSAGE MANAGER</small></div><div class="actions"><a href="./ABLA_360_Central_Dashboard.html">← Back to dashboard</a><button id="signout" class="secondary hidden" type="button">Sign out</button></div></header>
 <main>
 <section class="intro"><h1>Live Desk Manager</h1><div class="muted">Manage permanent system messages and time-limited school messages displayed in the dashboard ticker.</div></section>
-<section id="loginPanel" class="panel">
-<h2>Management sign in</h2><div class="muted">Only active proprietors and administrators can manage Live Desk messages.</div>
-<form id="loginForm"><div class="grid"><div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="password">Password</label><div class="abla-password-field"><input id="password" type="password" autocomplete="current-password" required><button type="button" class="abla-password-toggle" aria-label="Show password" aria-pressed="false" title="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div></div><button type="submit">Sign in</button></form>
-</section>
+<section id="loginPanel" class="panel"><h2>Central staff sign-in required</h2><div class="muted">Only active proprietors and administrators can manage Live Desk messages.</div><p>Continue through ABLA 360 central staff sign-in.</p></section>
 <div id="app" class="hidden">
 <div id="status" class="status" role="status">Loading message registers…</div>
 <section class="panel">
@@ -59,7 +56,7 @@ button{border:0;border-radius:9px;padding:10px 14px;background:#2563eb;color:#ff
 (function(){
  const URL='https://ffpxqqwtxfffmvmacweo.supabase.co';
  const KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
- const db=window.supabase.createClient(URL,KEY);
+ let db=null;
  const $=id=>document.getElementById(id);
  let currentUser=null, systemRows=[], managementRows=[];
  const status=(message,type='')=>{$('status').textContent=message;$('status').className='status '+type;};
@@ -107,13 +104,12 @@ button{border:0;border-radius:9px;padding:10px 14px;background:#2563eb;color:#ff
  $('systemReset').addEventListener('click',()=>{$('systemForm').reset();$('systemId').value='';$('systemOrder').value='100';});
  $('managementReset').addEventListener('click',()=>{$('managementForm').reset();$('managementId').value='';$('startsAt').value=localInput(new Date());$('expiresAt').value=localInput(new Date(Date.now()+7*86400000));});
  async function authorise(session){if(!session){$('loginPanel').classList.remove('hidden');$('app').classList.add('hidden');return;}const {data:p,error}=await db.from('staff_profiles').select('role,is_active').eq('user_id',session.user.id).maybeSingle();if(error||!p||!p.is_active||!['proprietor','administrator'].includes(p.role)){status('Access denied. An active proprietor or administrator account is required.','error');await db.auth.signOut();return;}currentUser=session.user;$('loginPanel').classList.add('hidden');$('app').classList.remove('hidden');$('signout').classList.remove('hidden');await load();}
- $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){alert(error.message);return;}await authorise(data.session);});
- $('signout').addEventListener('click',async()=>{await db.auth.signOut();location.reload();});
- db.auth.getSession().then(({data})=>authorise(data.session));
- db.auth.onAuthStateChange((_event,session)=>{if(!session){currentUser=null;$('app').classList.add('hidden');$('loginPanel').classList.remove('hidden');$('signout').classList.add('hidden');}});
+ $('signout').addEventListener('click',async()=>{await db.auth.signOut();window.location.href='./ABLA_360_Sign_In.html';});
+ window.addEventListener('abla360:sso-ready',async event=>{db=window.abla360SsoClient;await authorise({user:event.detail.user});});
  $('startsAt').value=localInput(new Date());$('expiresAt').value=localInput(new Date(Date.now()+7*86400000));
 })();
 </script>
+
 
 <script id="abla-universal-password-visibility">
 (function(){'use strict';
