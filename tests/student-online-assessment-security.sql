@@ -284,3 +284,114 @@ $atomic_code_issue$;
 select 'PASS: atomic assessment access-code reissue and failure preservation' as result;
 rollback;
 
+
+
+-- Full submitted-attempt marking and leadership-release lifecycle.
+-- Uses disposable rows in the isolated restored database and rolls everything back.
+begin;
+do $mark_release_lifecycle$
+declare
+  v_user uuid;
+  v_term uuid;
+  v_class_subject uuid;
+  v_student uuid;
+  v_assessment uuid;
+  v_objective uuid;
+  v_written uuid;
+  v_code_hash text := repeat('f',64);
+  v_claim jsonb;
+  v_attempt uuid;
+  v_mark jsonb;
+  v_release jsonb;
+  v_status text;
+  v_awarded numeric;
+  v_events integer;
+begin
+  select id into v_user from auth.users order by created_at limit 1;
+  select id into v_term from public.academic_terms
+    where is_current and is_active order by start_date desc limit 1;
+  select cs.id,st.id into v_class_subject,v_student
+  from public.class_subjects cs
+  join public.academic_terms t on t.id=v_term
+  join public.students st on st.academic_class_id=cs.class_id
+  where cs.is_active and st.enrolment_status='Active'
+    and (cs.academic_year is null or cs.academic_year=t.academic_year)
+  order by cs.id,st.id limit 1;
+  if v_user is null or v_term is null or v_class_subject is null or v_student is null then
+    raise exception 'Mark/release fixture requires an active term, class subject, pupil and auth user';
+  end if;
+
+  insert into public.assessment_packs(
+    academic_term_id,class_subject_id,assessment_type,title,status,created_by,
+    opens_at,closes_at,max_attempts,randomize_questions,duration_minutes
+  ) values (
+    v_term,v_class_subject,'class_test','Disposable mark and release lifecycle','open',v_user,
+    now()-interval '1 minute',now()+interval '30 minutes',1,false,10
+  ) returning id into v_assessment;
+
+  insert into public.assessment_questions(
+    assessment_id,question_number,question_type,question_text,options,correct_answer,marks
+  ) values (
+    v_assessment,1,'multiple_choice','Objective lifecycle question',
+    '[{"label":"A","value":"A"},{"label":"B","value":"B"}]'::jsonb,'"A"'::jsonb,1
+  ) returning id into v_objective;
+
+  insert into public.assessment_questions(
+    assessment_id,question_number,question_type,question_text,marks,marking_guide
+  ) values (
+    v_assessment,2,'written_response','Written lifecycle question',2,'Award up to two marks.'
+  ) returning id into v_written;
+
+  insert into public.assessment_student_access_codes(
+    assessment_id,student_id,code_hash,expires_at,created_by
+  ) values (v_assessment,v_student,v_code_hash,now()+interval '30 minutes',v_user);
+
+  perform set_config('request.jwt.claims','{"role":"service_role"}',true);
+  v_claim := public.claim_student_assessment_attempt(
+    v_code_hash,repeat('9',64),array[v_objective,v_written]
+  );
+  v_attempt := (v_claim->>'attempt_id')::uuid;
+  if v_attempt is null then raise exception 'Attempt claim did not return an attempt id'; end if;
+
+  insert into public.student_assessment_answers(attempt_id,question_id,answer,marks_awarded)
+  values (v_attempt,v_objective,'"A"'::jsonb,1),
+         (v_attempt,v_written,'"A pupil written response"'::jsonb,null);
+
+  update public.student_assessment_attempts
+  set status='submitted',submitted_at=now(),auto_score=1,total_marks=3,
+      awarded_marks=1,marking_status='awaiting_teacher'
+  where id=v_attempt;
+
+  v_mark := public.record_student_assessment_mark(v_attempt,v_written,1.5,'Good explanation.',v_user);
+  if v_mark->>'marking_status'<>'marked' or (v_mark->>'awarded_marks')::numeric<>2.5 then
+    raise exception 'Written marking did not complete the attempt correctly: %',v_mark;
+  end if;
+
+  v_release := public.release_student_assessment_result(v_attempt,v_user);
+  if coalesce((v_release->>'released')::boolean,false) is not true then
+    raise exception 'Leadership release did not confirm success: %',v_release;
+  end if;
+
+  select marking_status,awarded_marks into v_status,v_awarded
+  from public.student_assessment_attempts where id=v_attempt;
+  if v_status<>'released' or v_awarded<>2.5 then
+    raise exception 'Released attempt state/score is incorrect: %, %',v_status,v_awarded;
+  end if;
+
+  select count(*) into v_events from public.assessment_marking_events where attempt_id=v_attempt;
+  if v_events<>1 then raise exception 'Expected one immutable marking event, got %',v_events; end if;
+  select count(*) into v_events from public.assessment_result_release_events where attempt_id=v_attempt;
+  if v_events<>1 then raise exception 'Expected one immutable result-release event, got %',v_events; end if;
+
+  begin
+    perform public.record_student_assessment_mark(v_attempt,v_written,2,'Late change',v_user);
+    raise exception 'A mark was unexpectedly changed after release';
+  exception when others then
+    if sqlerrm <> 'Only unreleased submitted assessment attempts can be marked' then raise; end if;
+  end;
+
+  raise notice 'PASS: objective score + teacher mark + leadership release + immutable audit lifecycle';
+end;
+$mark_release_lifecycle$;
+select 'PASS: submitted attempt marking and leadership result release lifecycle' as result;
+rollback;
