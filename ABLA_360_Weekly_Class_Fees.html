@@ -28,4 +28,5 @@ $('signOut').onclick=async()=>{await db.auth.signOut();user=null;$('app').classL
 $('login').onsubmit=async e=>{e.preventDefault();$('loginBtn').disabled=true;try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await verify(data.session);}catch(err){msg('authStatus','Sign-in failed: '+err.message,'error');}finally{$('loginBtn').disabled=false;}};
 db.auth.getSession().then(({data,error})=>{if(error)throw error;return verify(data.session);}).catch(err=>{$('auth').classList.remove('hidden');msg('authStatus','Unable to verify session: '+err.message,'error');});db.auth.onAuthStateChange((_e,s)=>{if(s)verify(s).catch(err=>msg('authStatus',err.message,'error'));});
 })();
-</script><script src="./offline.js"></script></body></html>
+</script><script src="./offline.js"></script><script src="./ABLA_360_SSO_Guard.js"></script>
+</body></html>
