@@ -492,7 +492,7 @@ window.addEventListener('abla:students-updated', event => {
   const password = document.getElementById('ablaAuthPassword');
   const message = document.getElementById('ablaAuthMessage');
   const signOut = document.getElementById('ablaSignOut');
-  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  let db = null;
   window.ablaSupabase = db;
 
   function showSignedOut(text) {
@@ -532,16 +532,6 @@ window.addEventListener('abla:students-updated', event => {
     window.dispatchEvent(new Event('abla:staff-ready'));
   }
 
-  form.addEventListener('submit', async function (event) {
-    event.preventDefault();
-    message.textContent = 'Signing in...';
-    const { data, error } = await db.auth.signInWithPassword({
-      email: email.value.trim(), password: password.value
-    });
-    if (error) { message.textContent = 'Sign-in failed: ' + error.message; return; }
-    await verifySession(data.session);
-  });
-
   signOut.addEventListener('click', async function () {
     message.textContent = 'Signing out...';
     const { error } = await db.auth.signOut();
@@ -549,13 +539,15 @@ window.addEventListener('abla:students-updated', event => {
     showSignedOut('You have signed out.');
   });
 
-  db.auth.getSession().then(({ data, error }) => {
-    if (error) { showSignedOut('Could not check session: ' + error.message); return; }
-    verifySession(data.session);
+  window.addEventListener('abla360:sso-ready', event => {
+    db = window.abla360SsoClient;
+    verifySession({user:event.detail.user});
   });
-
-  db.auth.onAuthStateChange((event, session) => {
-    if (event === 'SIGNED_OUT') showSignedOut('You have signed out.');
+  signOut.addEventListener('click', async function () {
+    message.textContent = 'Signing out...';
+    const { error } = await db.auth.signOut();
+    if (error) { message.textContent = 'Sign-out failed: ' + error.message; return; }
+    window.location.href = './ABLA_360_Sign_In.html';
   });
 })();
 </script>
