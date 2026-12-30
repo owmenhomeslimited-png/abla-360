@@ -79,9 +79,10 @@ Deno.serve(async (req: Request) => {
       if (!Array.isArray(page)) throw new Error("The assessment service returned an invalid paged result.");
       rows.push(...page);
       const contentRange = response.headers.get("Content-Range") || "";
-      const match = contentRange.match(/^(\\d+)-(\\d+)\\/(\\d+|\\*)$/);
-      if (match && match[3] !== "*") {
-        if (Number(match[2]) + 1 >= Number(match[3])) return rows;
+      const [rangePart, totalPart] = contentRange.split("/");
+      const rangeEnd = rangePart?.split("-")[1];
+      if (totalPart && totalPart !== "*" && rangeEnd !== undefined) {
+        if (Number(rangeEnd) + 1 >= Number(totalPart)) return rows;
       } else if (page.length === 0 || page.length < pageSize) {
         return rows;
       }
