@@ -327,8 +327,10 @@ test('guardian result response is built only from the verified linked-child resu
   assert.ok(!handler.includes('const results = (allPublished || []).flatMap'));
   assert.ok(handler.indexOf('parent_portal_my_children') < handler.indexOf('const childIds ='));
   assert.ok(pupilEdge.includes('const dbAll = async (path: string, pageSize = 1000)'));
-  assert.ok(pupilEdge.includes('Range: range'));
-  assert.ok(pupilEdge.includes('if (page.length < pageSize) return rows'));
+  assert.ok(pupilEdge.includes('Range: `${offset}-${offset + pageSize - 1}`'));
+  assert.ok(pupilEdge.includes('response.headers.get("Content-Range")'));
+  assert.ok(pupilEdge.includes('Number(match[2]) + 1 >= Number(match[3])'));
+  assert.ok(pupilEdge.includes('page.length < pageSize'));
   assert.ok(handler.includes('const selectedResults = await dbAll('));
   assert.ok(handler.includes('const allPublished = await dbAll('));
   assert.ok(!handler.includes('&limit=5000'));
