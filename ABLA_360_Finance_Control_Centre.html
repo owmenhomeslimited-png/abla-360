@@ -87,7 +87,7 @@ footer{color:#8995a2;font-size:10px;padding:12px 2px;display:flex;justify-conten
 (function(){
  const URL='https://ffpxqqwtxfffmvmacweo.supabase.co';
  const KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
- const db=window.supabase.createClient(URL,KEY);
+ let db=null;
  const $=id=>document.getElementById(id);
  const ghanaToday=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Accra',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  const asOfDateInput=$('asOfDate');
@@ -252,9 +252,8 @@ footer{color:#8995a2;font-size:10px;padding:12px 2px;display:flex;justify-conten
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshOverviewSafely();});
  $('loadBalanceButton').addEventListener('click',async()=>{try{await loadBalance();status('Balance Sheet refreshed.','success');}catch(err){status(err.message,'error');}});
 
- $('signOutButton').addEventListener('click',async()=>{const {error}=await db.auth.signOut();if(error){status('Sign-out failed: '+error.message,'error');return;}profile=null;showAuth('You have signed out.');});
- db.auth.getSession().then(({data,error})=>{if(error){showAuth(error.message);return;}verify(data.session);});
- db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){profile=null;showAuth('You have signed out.');}});
+ $('signOutButton').addEventListener('click',async()=>{const {error}=await db.auth.signOut();if(error){status('Sign-out failed: '+error.message,'error');return;}profile=null;location.href='./ABLA_360_Sign_In.html';});
+ window.addEventListener('abla360:sso-ready',event=>{db=window.abla360SsoClient;verify({user:event.detail.user}).catch(e=>showAuth(e.message));});
 })();
 </script>
 <script id="abla-universal-password-visibility">
