@@ -84,7 +84,8 @@ const html=`<!doctype html><html><head><meta charset="utf-8"><title>Receipt ${re
 <div class="row"><span class="label">Classification</span><strong>${receiptEscape(r.payment_purpose==='advance_school_fees'?'Advance school fees':'Unallocated parent payment')}</strong></div>
 <div class="note">This receipt confirms money received by the school. It is not proof that the amount has been allocated to a particular pupil or invoice. Keep this receipt for your records.</div>
 <div class="footer">Thank you. Inspiring Learning, Shaping Individuals.</div></main>
-<script>window.addEventListener('load',()=>setTimeout(()=>window.print(),250));<\/script></body></html>`;
+<script>window.addEventListener('load',()=>setTimeout(()=>window.print(),250));<\/script><script src="./ABLA_360_SSO_Guard.js"></script>
+</body></html>`;
 w.document.open();w.document.write(html);w.document.close();
 }
 function say(id,msg,kind){$(id).textContent=msg;$(id).className='status '+(kind||'');}
