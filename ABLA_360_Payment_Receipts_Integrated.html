@@ -428,15 +428,9 @@ load();render();
     window.dispatchEvent(new Event('abla:staff-ready'));
   }
 
-  signOut.addEventListener('click', async function () {
-    message.textContent = 'Signing out...';
-    const { error } = await db.auth.signOut();
-    if (error) { message.textContent = 'Sign-out failed: ' + error.message; return; }
-    showSignedOut('You have signed out.');
-  });
-
   window.addEventListener('abla360:sso-ready', event => {
     db = window.abla360SsoClient;
+    window.ablaSupabase = db;
     verifySession({user:event.detail.user});
   });
   signOut.addEventListener('click', async function () {
