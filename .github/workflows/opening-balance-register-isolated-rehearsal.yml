@@ -1,4 +1,7 @@
 name: ABLA 360 opening balance register isolated rehearsal
+concurrency:
+  group: abla-360-finance-isolated-database
+  cancel-in-progress: false
 
 on:
   pull_request:
@@ -6,6 +9,10 @@ on:
     paths:
       - 'supabase/migrations/20261227000500_opening_balance_register_foundation.sql'
       - 'tests/opening-balance-register.sql'
+      - 'supabase/migrations/20261228000100_support_advance_fee_payment_accounting.sql'
+      - 'tests/advance-fee-payment-accounting.sql'
+      - 'ABLA_360_Finance_Recording.html'
+      - 'ABLA_360_Invoices_Integrated_Fixed.html'
       - '.github/workflows/opening-balance-register-isolated-rehearsal.yml'
 
 permissions:
@@ -132,5 +139,28 @@ jobs:
             echo "- School records/assignments changed: **NONE**"
             echo "- Temporary plaintext and local stack: cleaned by runner"
           } >> "$GITHUB_STEP_SUMMARY"
+          if ! psql "$db_url" --set ON_ERROR_STOP=1 \
+            --file "$GITHUB_WORKSPACE/supabase/migrations/20261228000100_support_advance_fee_payment_accounting.sql" \
+            >/dev/null 2>"$work/advance-migration.err"; then
+            echo "Advance fee accounting migration failed in disposable database; safe SQL diagnostics follow."
+            sed -n "1,120p" "$work/advance-migration.err"
+            exit 1
+          fi
+
+          if ! psql "$db_url" --set ON_ERROR_STOP=1 \
+            --file "$GITHUB_WORKSPACE/tests/advance-fee-payment-accounting.sql" \
+            >/dev/null 2>"$work/advance-test.err"; then
+            echo "Advance fee accounting regression test failed; safe SQL diagnostics follow."
+            sed -n "1,160p" "$work/advance-test.err"
+            exit 1
+          fi
+
+          {
+            echo "- Advance-fee receipt and allocation migration: **PASS**"
+            echo "- Advance-fee liability mapping regression: **PASS**"
+            echo "- Expense processor availability regression: **PASS**"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Advance fee accounting isolated regression: PASS"
+
           echo "Accounting opening balance register isolated rehearsal: PASS"
           cat "$work/checks.txt"
