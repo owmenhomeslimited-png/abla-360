@@ -189,7 +189,7 @@ window.addEventListener('abla360:sso-ready',event=>{db=window.abla360SsoClient;v
   if(state.profile)return;
   if(!user){say('Please sign in through the central ABLA 360 staff sign-in.',true);return}
   state.user=user;
-  const p=await client.from('staff_profiles').select('id,full_name,role,is_active').eq('user_id',session.user.id).maybeSingle();
+  const p=await client.from('staff_profiles').select('id,full_name,role,is_active').eq('user_id',user.id).maybeSingle();
   if(p.error||!p.data||!p.data.is_active){say('Your active staff profile could not be verified.',true);return}
   state.profile=p.data;
   const t=await client.from('academic_terms').select('id,academic_year,term_name').eq('is_current',true).eq('is_active',true).maybeSingle();
