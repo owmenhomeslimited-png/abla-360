@@ -107,6 +107,24 @@ filter:drop-shadow(0 1px 3px #0008);pointer-events:none}
   <div class="card"><div class="label">UPCOMING BIRTHDAYS</div><div class="num" id="upcoming">0</div><div class="sub">Next 30 days</div></div>
  </section>
  <section class="panel"><div class="panelhead"><h3>Find a student</h3><span class="pill">Instant search</span></div><div class="searchrow"><input id="search" placeholder="Search name, admission number, class or parent phone…" autocomplete="off"><select id="classFilter" style="max-width:180px"><option value="">All classes</option><option>Crèche</option><option>Nursery 1</option><option>Nursery 2</option><option>KG 1</option><option>KG 2</option><option>Class 1</option><option>Class 2</option><option>Class 3</option><option>Class 4</option><option>Class 5</option><option>Class 6</option></select></div></section>
+ <section class="panel" id="classPlacementModule" hidden>
+  <div class="panelhead"><div><div class="eyebrow">Academic records · Leadership access</div><h3>Class Placement Centre</h3></div><span class="pill" id="placementSummary">Loading placement history…</span></div>
+  <p style="font-size:13px;color:#728092;margin:0 0 12px">Record a pupil's class move with its effective date. Previous placements are retained, and the pupil's current class is updated in the same database transaction. Class changes made through the ordinary pupil edit form are blocked.</p>
+  <form id="classPlacementForm">
+   <div class="grid2">
+    <div class="field"><label for="placementStudent">Active pupil *</label><select id="placementStudent" required><option value="">Loading pupils…</option></select></div>
+    <div class="field"><label for="placementClass">New class *</label><select id="placementClass" required><option value="">Loading classes…</option></select></div>
+    <div class="field"><label for="placementDate">Effective from *</label><input id="placementDate" type="date" required></div>
+    <div class="field"><label for="placementReason">Reason / note (optional)</label><input id="placementReason" maxlength="500" placeholder="e.g. Approved progression to the next class"></div>
+   </div>
+   <div class="notice">Record a placement on or after the date it takes effect. Future-dated scheduling is not enabled in this first release. Each confirmed move is audited.</div>
+   <div class="formactions"><button type="button" class="secondary" id="placementRefresh">Refresh records</button><button type="submit" class="gold" id="placementSave">Record class placement</button></div>
+   <p id="placementStatus" role="status" aria-live="polite" style="font-size:13px;margin:10px 0 0;color:#425466"></p>
+  </form>
+  <div class="panel" style="padding:12px;margin:14px 0 0"><div class="panelhead"><h3>Placement history</h3><span class="pill" id="placementHistoryCount">0 entries</span></div>
+   <div class="tablewrap"><table><thead><tr><th>Pupil</th><th>Class</th><th>Effective from</th><th>Effective until</th><th>Reason / note</th></tr></thead><tbody id="placementHistoryRows"><tr><td colspan="5" class="empty">Loading history…</td></tr></tbody></table></div>
+  </div>
+ </section>
  <section class="panel" id="familyLinkModule" hidden>
   <div class="panelhead"><div><div class="eyebrow">Family records · Leadership access</div><h3>Family Linking Centre</h3></div><span class="pill" id="familyLinkPupilCount">0 active pupils</span></div>
   <p style="font-size:13px;color:#728092;margin:0 0 12px">Connect existing families to pupils without re-registering children. You can link one guardian to several pupils, or add another guardian to a pupil. Existing pupil, fee and payment records are not edited.</p>
@@ -209,7 +227,7 @@ filter:drop-shadow(0 1px 3px #0008);pointer-events:none}
   <div class="field"><label for="fullName">Full name *</label><input id="fullName" required placeholder="Student's full name"></div>
   <div class="field"><label for="dob">Date of birth</label><input id="dob" type="date"></div>
   <div class="field"><label for="gender">Gender</label><select id="gender"><option value="">Select</option><option>Female</option><option>Male</option><option>Prefer not to say</option></select></div>
-  <div class="field"><label for="className">Current class *</label><select id="className" required><option value="">Select class</option><option>Crèche</option><option>Nursery 1</option><option>Nursery 2</option><option>KG 1</option><option>KG 2</option><option>Class 1</option><option>Class 2</option><option>Class 3</option><option>Class 4</option><option>Class 5</option><option>Class 6</option></select></div>
+  <div class="field"><label for="className">Current class *</label><select id="className" required><option value="">Select class</option><option>Crèche</option><option>Nursery 1</option><option>Nursery 2</option><option>KG 1</option><option>KG 2</option><option>Class 1</option><option>Class 2</option><option>Class 3</option><option>Class 4</option><option>Class 5</option><option>Class 6</option></select><small id="classPlacementEditHint" hidden style="color:#728092;margin-top:5px">Class changes are recorded in the Class Placement Centre so the pupil’s history is preserved.</small></div>
   <div class="field"><label for="admissionDate">Date admitted</label><input id="admissionDate" type="date"></div>
   <div class="field"><label for="status">Enrolment status</label><select id="status"><option>Active</option><option>Withdrawn</option><option>Graduated</option><option>Transferred</option></select></div>
  </div>
@@ -264,7 +282,7 @@ function render(){
  document.querySelectorAll('.viewBtn').forEach(btn=>btn.addEventListener('click',()=>showProfile(btn.dataset.id)));
 }
 const fields=['admission','fullName','dob','gender','className','admissionDate','status','motherName','motherPhone','motherPhone2','motherEmail','fatherName','fatherPhone','fatherPhone2','fatherEmail','parentAddress','interests','hobbies','talents','favourite','aspirations','learning','character','conduct','notes'];
-function openForm(s){editingId=s?s.id:null;$('studentForm').dataset.cloudId=s?.cloudId||'';$('studentForm').reset();$('formTitle').textContent=s?'Edit student record':'Register student';fields.forEach(k=>$(k).value=s?.[k]||'');const m=s?.mother||null,f=s?.father||null;$('motherExisting').value=m?.id||'';$('fatherExisting').value=f?.id||'';syncParentFields('mother');syncParentFields('father');$('parentAddress').value=m?.address||f?.address||'';$('parentAddress').disabled=Boolean(m&&f);$('formModal').classList.add('show')}
+function openForm(s){editingId=s?s.id:null;$('studentForm').dataset.cloudId=s?.cloudId||'';$('studentForm').reset();$('formTitle').textContent=s?'Edit student record':'Register student';fields.forEach(k=>$(k).value=s?.[k]||'');$('className').disabled=Boolean(s?.cloudId);$('classPlacementEditHint').hidden=!s?.cloudId;const m=s?.mother||null,f=s?.father||null;$('motherExisting').value=m?.id||'';$('fatherExisting').value=f?.id||'';syncParentFields('mother');syncParentFields('father');$('parentAddress').value=m?.address||f?.address||'';$('parentAddress').disabled=Boolean(m&&f);$('formModal').classList.add('show')}
 function syncParentFields(prefix){const isMother=prefix==='mother';const id=$(prefix+'Existing').value||'';const guardian=id?cloudGuardians.find(g=>String(g.id)===id):null;const fields=isMother?['Name','Phone','Phone2','Email']:['Name','Phone','Phone2','Email'];const map={Name:'full_name',Phone:'phone',Phone2:'alternative_phone',Email:'email'};fields.forEach(suffix=>{const field=$(prefix+suffix);if(!field)return;field.value=guardian?(guardian[map[suffix]]||''):'';field.disabled=Boolean(guardian);field.title=guardian?'Existing guardian details are protected here; update the guardian record through the authorised guardian workflow.':'';});const address=$('parentAddress');if(address)address.disabled=Boolean($('motherExisting').value&&$('fatherExisting').value);}
 $('motherExisting').addEventListener('change',()=>syncParentFields('mother'));
 $('fatherExisting').addEventListener('change',()=>syncParentFields('father'));
@@ -1780,6 +1798,73 @@ window.addEventListener('abla:students-updated', event => {
   button.innerHTML=reveal?eyeOff:eye;
  },true);
  new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1)scan(node);}))).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+<script>
+(function(){
+ const panel=document.getElementById('classPlacementModule');
+ if(!panel)return;
+ const $=id=>document.getElementById(id);
+ const escapeHtml=value=>String(value==null?'':value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+ let busy=false, pupils=[], classes=[], history=[];
+ function message(text,ok){$('placementStatus').textContent=text;$('placementStatus').style.color=ok?'#176b42':'#a33a32'}
+ function render(){
+  const classMap=new Map(classes.map(c=>[c.id,c]));
+  $('placementStudent').innerHTML='<option value="">Choose an active pupil</option>'+pupils.filter(p=>p.enrolment_status==='Active').map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.full_name)+' · '+escapeHtml(p.admission_number)+' · '+escapeHtml(p.class_name||'Class not set')+'</option>').join('');
+  $('placementClass').innerHTML='<option value="">Choose the new class</option>'+classes.map(c=>'<option value="'+escapeHtml(c.id)+'">'+escapeHtml(c.class_name)+'</option>').join('');
+  $('placementSummary').textContent=pupils.filter(p=>p.enrolment_status==='Active').length+' active pupils · '+classes.length+' active classes';
+  $('placementHistoryCount').textContent=history.length+' entries';
+  const pupilMap=new Map(pupils.map(p=>[p.id,p]));
+  const sorted=history.slice().sort((a,b)=>String(b.effective_from||'').localeCompare(String(a.effective_from||''))||String(b.created_at||'').localeCompare(String(a.created_at||'')));
+  $('placementHistoryRows').innerHTML=sorted.map(row=>{
+   const pupil=pupilMap.get(row.student_id),cls=classMap.get(row.academic_class_id);
+   return '<tr><td><strong>'+escapeHtml(pupil?.full_name||'Pupil record')+'</strong><br><span style="color:#728092">'+escapeHtml(pupil?.admission_number||'')+'</span></td><td>'+escapeHtml(cls?.class_name||'Class record')+'</td><td>'+(row.effective_from?escapeHtml(row.effective_from):'<span class="muted">Date not recorded</span>')+'</td><td>'+(row.effective_until?escapeHtml(row.effective_until):'<span class="pill active">Current</span>')+'</td><td>'+escapeHtml(row.reason||'—')+'</td></tr>';
+  }).join('')||'<tr><td colspan="5" class="empty">No placement history found.</td></tr>';
+ }
+ async function load(){
+  if(busy)return;busy=true;
+  const db=window.ablaSupabase;
+  if(!db){busy=false;message('Cloud connection is not ready. Sign in again.',false);return}
+  try{
+   const results=await Promise.all([
+    db.from('students').select('id,full_name,admission_number,class_name,enrolment_status').order('full_name'),
+    db.from('academic_classes').select('id,class_name,display_order').eq('is_active',true).order('display_order'),
+    db.from('student_class_placements').select('id,student_id,academic_class_id,effective_from,effective_until,reason,created_at').order('created_at',{ascending:false}).limit(500)
+   ]);
+   for(const result of results)if(result.error)throw result.error;
+   pupils=results[0].data||[];classes=results[1].data||[];history=results[2].data||[];
+   render();message('Connected. Class and placement records loaded from ABLA 360.',true);
+  }catch(error){message('Could not load class placement records: '+(error.message||String(error)),false)}
+  finally{busy=false}
+ }
+ function updateVisibility(){
+  const profile=window.ablaStaffProfile,allowed=!!(profile&&profile.is_active===true&&['proprietor','administrator'].includes(profile.role));
+  panel.hidden=!allowed;
+  if(allowed){$('placementDate').max=today();if(!$('placementDate').value)$('placementDate').value=today();load()}
+ }
+ $('classPlacementForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const profile=window.ablaStaffProfile,db=window.ablaSupabase;
+  if(!profile||profile.is_active!==true||!['proprietor','administrator'].includes(profile.role)){message('Only an active proprietor or administrator can record class placements.',false);return}
+  const studentId=$('placementStudent').value,classId=$('placementClass').value,effectiveFrom=$('placementDate').value,reason=$('placementReason').value.trim()||null;
+  if(!studentId||!classId||!effectiveFrom){message('Select a pupil, class and effective date.',false);return}
+  if(effectiveFrom>today()){message('Future-dated placements are not enabled. Record the move when it takes effect.',false);return}
+  const button=$('placementSave');button.disabled=true;button.textContent='Saving securely…';
+  try{
+   const result=await db.rpc('staff_record_student_class_placement',{p_student_id:studentId,p_academic_class_id:classId,p_effective_from:effectiveFrom,p_reason:reason});
+   if(result.error)throw result.error;
+   if(!result.data||result.data.success!==true)throw new Error('The database did not confirm the class placement.');
+   message(result.data.unchanged?'The pupil is already assigned to that class. No duplicate history entry was created.':'Class placement recorded. The previous class history was retained and the current pupil record was updated.',true);
+   $('placementReason').value='';await load();
+   window.dispatchEvent(new Event('abla:students-updated'));
+  }catch(error){message('Class placement was not saved: '+(error.message||String(error)),false)}
+  finally{button.disabled=false;button.textContent='Record class placement'}
+ });
+ $('placementRefresh').addEventListener('click',load);
+ window.addEventListener('abla:staff-ready',updateVisibility);
+ window.addEventListener('abla:staff-signed-out',()=>{panel.hidden=true;pupils=[];classes=[];history=[]});
+ if(window.ablaStaffProfile)updateVisibility();
 })();
 </script>
 </body></html>

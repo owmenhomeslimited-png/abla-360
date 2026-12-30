@@ -1,0 +1,52 @@
+name: Validate student class placement migration
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/migrations/20261230190000_add_student_class_placement_history.sql'
+      - 'tests/student-class-placement-*.sql'
+      - '.github/workflows/student-class-placement-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-postgres-validation:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: abla_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d abla_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: abla_test
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Create synthetic ABLA schema fixture
+        run: psql -v ON_ERROR_STOP=1 -f tests/student-class-placement-fixture.sql
+      - name: Apply proposed migration to disposable PostgreSQL
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261230190000_add_student_class_placement_history.sql
+      - name: Verify table, RLS and RPC security boundaries
+        run: psql -v ON_ERROR_STOP=1 -f tests/student-class-placement-security.sql
+      - name: Run rollback-only registration and class movement rehearsal
+        run: psql -v ON_ERROR_STOP=1 -f tests/student-class-placement-rehearsal.sql
