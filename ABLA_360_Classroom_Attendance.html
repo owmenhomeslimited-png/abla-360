@@ -44,7 +44,7 @@ button{cursor:pointer;border:0;border-radius:9px;padding:10px 15px;background:va
 (() => {
  const SUPABASE_URL='https://ffpxqqwtxfffmvmacweo.supabase.co';
  const SUPABASE_KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
- const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ let db=null;
  const $=id=>document.getElementById(id);
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const message=(s,k='')=>{const el=$('message');el.textContent=s;el.className='status'+(k?' '+k:'');};
@@ -84,8 +84,6 @@ button{cursor:pointer;border:0;border-radius:9px;padding:10px 15px;background:va
  async function load(){
   if(busy)return;busy=true;$('refresh').disabled=true;message('Loading your assigned class register…');
   try{
-   const {data:sessionData,error:sessionError}=await db.auth.getSession();if(sessionError)throw sessionError;
-   if(!sessionData.session){$('app').hidden=true;$('authPanel').hidden=false;return;}
    const {data,error}=await db.rpc('staff_class_attendance_roster_v1');if(error)throw error;
    rows=Array.isArray(data)?data:(data?[data]:[]);
    $('dateLabel').textContent='School date: '+new Date(todayGhana()+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -114,8 +112,7 @@ button{cursor:pointer;border:0;border-radius:9px;padding:10px 15px;background:va
   }catch(e){message(e?.message||'Could not save this classroom confirmation.','error');btn.disabled=false;btn.textContent='Save confirmation';}
  }
  $('refresh').addEventListener('click',load);$('search').addEventListener('input',render);$('clearSearch').addEventListener('click',()=>{$('search').value='';render();});
- db.auth.onAuthStateChange((_event,session)=>{if(!session){location.replace('./ABLA_360_Sign_In.html?returnTo='+encodeURIComponent(location.pathname+location.search));}});
- (async()=>{const {data,error}=await db.auth.getSession();if(error){message('Could not verify your ABLA 360 session: '+error.message,'error');return;}if(!data.session){location.replace('./ABLA_360_Sign_In.html?returnTo='+encodeURIComponent(location.pathname+location.search));return;}$('app').hidden=false;await load();})();
+ window.addEventListener('abla360:sso-ready',async()=>{db=window.abla360SsoClient;$('authPanel').hidden=true;$('app').hidden=false;await load();});
 })();
 </script><script src="./ABLA_360_SSO_Guard.js"></script>
 </body></html>
