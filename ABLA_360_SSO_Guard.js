@@ -37,6 +37,14 @@ function start(){
   });
   if(error)throw error;
   window.abla360SsoSubscription=data.subscription;
+  // Explicitly resolve the current session as a fallback. Some mobile browsers
+  // may not deliver INITIAL_SESSION promptly after a cross-page redirect.
+  client.auth.getSession().then(({data:sessionData,error:sessionError})=>{
+   if(sessionError)throw sessionError;
+   settle(sessionData?.session||null);
+  }).catch(sessionError=>{
+   if(!settled)showError('The secure session could not be read. '+(sessionError.message||''));
+  });
  }catch(e){if(timeoutId)clearTimeout(timeoutId);showError('The authentication client could not be initialised. '+(e.message||''));}
 }
 function loadLibrary(){
