@@ -305,8 +305,11 @@ body{background:radial-gradient(ellipse at 8% 0%,rgba(37,99,235,.07),transparent
 .module-photo.photo-teaching{background-position:0 100%}
 .module-photo.photo-finance{background-position:50% 100%}
 .module-photo.photo-parent{background-position:100% 100%}
-.module.has-photo>span:nth-child(2){flex:1;min-width:0}
+.module.has-photo>span:nth-child(3){flex:1;min-width:0}
 .module.has-photo .module-arrow{margin-left:0;flex:0 0 auto}
+.module.has-photo:focus-visible{outline:3px solid #06B6D4;outline-offset:3px}
+.module-photo{background-position:center;transition:filter .18s ease}
+.module.has-photo:hover .module-photo{filter:saturate(1.08) brightness(1.04)}
 @media(max-width:560px){.module.has-photo{min-height:88px;padding:9px}.module-photo{flex-basis:88px;width:88px;height:66px}}
 </style>
 </head>
