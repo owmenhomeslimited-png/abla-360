@@ -1197,6 +1197,17 @@ window.addEventListener('abla:students-updated', event => {
     try {
       const pupils = parseStudentCsv(sourceText);
       if (pupils.length > 200) throw new Error('This import is limited to 200 pupils at a time.');
+      const csvAdmissions = new Set();
+      const duplicateAdmissions = [];
+      for (const pupil of pupils) {
+        const admission = String(pupil.admission || '').trim().toUpperCase();
+        if (csvAdmissions.has(admission)) duplicateAdmissions.push(admission);
+        else csvAdmissions.add(admission);
+      }
+      if (duplicateAdmissions.length) {
+        throw new Error('Import stopped before any changes. The CSV contains duplicate admission number(s): ' +
+          [...new Set(duplicateAdmissions)].join(', ') + '. Please correct the file and try again.');
+      }
       const db = window.ablaSupabase;
       const existingResult = await db.from('students')
         .select('id,admission_number,full_name,class_name')
