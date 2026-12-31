@@ -520,6 +520,7 @@ window.addEventListener('abla:students-updated', event => {
       return;
     }
     window.ablaStaffProfile = { user_id: session.user.id, full_name: profile.full_name, role: profile.role, is_active: profile.is_active };
+    authBox.hidden = true;
     form.hidden = true;
     signOut.hidden = false;
     message.textContent = 'Signed in: ' + profile.full_name + ' · Role: ' + profile.role;
