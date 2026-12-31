@@ -128,6 +128,7 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.13),transpare
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#10243a"><script src="./offline.js" defer></script>
+<style id="abla-sso-dashboard-gate">body{visibility:hidden}</style>
 </head>
 <body>
 <header class="topbar">
@@ -487,5 +488,6 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.13),transpare
 })();
 </script>
 
+<script>window.addEventListener("abla360:sso-ready",()=>{document.body.style.visibility="visible";document.getElementById("abla-sso-dashboard-gate")?.remove();},{once:true});</script>
 <script src="./ABLA_360_SSO_Guard.js"></script>
 </body></html>
