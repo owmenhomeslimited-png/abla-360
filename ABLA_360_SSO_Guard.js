@@ -21,6 +21,7 @@ function goToSignIn(){
  if(!location.pathname.toLowerCase().endsWith('/abla_360_sign_in.html'))location.replace(target.href);
 }
 const IDLE_LIMIT_MS=15*60*1000;
+const LAST_ACTIVITY_KEY='abla360_staff_last_activity';
 let idleTimer=null,signingOut=false;
 function signInPage(reason){
  const target=new URL('./ABLA_360_Sign_In.html',location.href);
@@ -31,6 +32,7 @@ async function signOut(reason){
  if(signingOut)return;
  signingOut=true;
  if(idleTimer)clearTimeout(idleTimer);
+ try{localStorage.removeItem(LAST_ACTIVITY_KEY);}catch(e){}
  try{if(client)await client.auth.signOut({scope:'local'});}catch(e){}
  signInPage(reason||'manual');
 }
@@ -38,8 +40,16 @@ window.abla360SignOut=signOut;
 function resetIdleTimer(){
  if(!client||!settled||signingOut)return;
  if(idleTimer)clearTimeout(idleTimer);
+ try{localStorage.setItem(LAST_ACTIVITY_KEY,String(Date.now()));}catch(e){}
  idleTimer=setTimeout(()=>signOut('idle'),IDLE_LIMIT_MS);
 }
+window.addEventListener('storage',event=>{
+ if(event.key===LAST_ACTIVITY_KEY&&event.newValue&&client&&settled&&!signingOut){
+  if(idleTimer)clearTimeout(idleTimer);
+  const age=Date.now()-Number(event.newValue);
+  idleTimer=setTimeout(()=>signOut('idle'),Math.max(0,IDLE_LIMIT_MS-age));
+ }
+});
 ['pointerdown','keydown','touchstart','scroll','click'].forEach(type=>{
  document.addEventListener(type,resetIdleTimer,{passive:true,capture:true});
 });
@@ -47,6 +57,9 @@ function settle(session){
  if(settled)return;settled=true;
  if(timeoutId)clearTimeout(timeoutId);
  if(!session){goToSignIn();return;}
+ let lastActivity=0;
+ try{lastActivity=Number(localStorage.getItem(LAST_ACTIVITY_KEY)||0);}catch(e){}
+ if(lastActivity&&Date.now()-lastActivity>=IDLE_LIMIT_MS){signOut('idle');return;}
  window.dispatchEvent(new CustomEvent('abla360:sso-ready',{detail:{user:session.user}}));
  resetIdleTimer();
 }
