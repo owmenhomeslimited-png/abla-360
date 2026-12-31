@@ -60,14 +60,10 @@ button{border:0;border-radius:8px;padding:11px 15px;font:700 14px system-ui;curs
 <header class="no-print"><h1>Pupil QR Identity Cards</h1><p>Secure credential retrieval · Print-ready pupil cards</p></header>
 <main>
  <section id="authPanel" class="panel no-print">
-  <h2 style="margin:0 0 5px;color:var(--navy)">Leadership sign-in</h2>
-  <p class="muted" style="margin:0 0 14px">Only an active proprietor or administrator can prepare and print pupil QR cards.</p>
-  <form id="authForm">
-   <label for="email">Staff email</label><input id="email" type="email" autocomplete="username" required>
-   <label for="password">Password</label><div class="abla-password-field"><input id="password" type="password" autocomplete="current-password" required><button type="button" class="abla-password-toggle" aria-label="Show password" aria-pressed="false" title="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
-   <button class="gold" type="submit" style="width:100%">Sign in</button>
-  </form>
-  <div id="authMessage" class="status">Please sign in with your authorised ABLA 360 account.</div>
+  <h2 style="margin:0 0 5px;color:var(--navy)">Central staff sign-in</h2>
+  <p class="muted" style="margin:0 0 14px">Sign in once through ABLA 360. Only active proprietors and administrators can prepare and print pupil QR cards.</p>
+  <div id="authMessage" class="status">Waiting for your central staff session…</div>
+  <a href="./ABLA_360_Sign_In.html">Open ABLA 360 staff sign-in</a>
  </section>
  <section id="appPanel" class="panel" hidden>
   <div class="no-print">
@@ -87,37 +83,30 @@ button{border:0;border-radius:8px;padding:11px 15px;font:700 14px system-ui;curs
 (function(){
  const SUPABASE_URL='https://ffpxqqwtxfffmvmacweo.supabase.co';
  const SUPABASE_PUBLISHABLE_KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
- const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+ let db=null;
+ let initialised=false;
  const $=id=>document.getElementById(id);
  let staffProfile=null;
  function signedOut(message){
   staffProfile=null;$('authPanel').hidden=false;$('appPanel').hidden=true;
-  $('authMessage').textContent=message||'Please sign in.';
+  $('authMessage').textContent=message||'Please sign in through central ABLA 360 staff sign-in.';
  }
- async function verifySession(session){
-  if(!session){signedOut('Please sign in with an authorised staff account.');return;}
-  const {data:profile,error}=await db.from('staff_profiles').select('full_name,role,is_active').eq('user_id',session.user.id).maybeSingle();
-  if(error){await db.auth.signOut();signedOut('Staff verification failed: '+error.message);return;}
+ async function verifyUser(user){
+  if(initialised||!user)return;initialised=true;db=window.abla360SsoClient;
+  if(!db){initialised=false;signedOut('Central staff sign-in is unavailable. Please return to the staff sign-in page.');return;}
+  const {data:profile,error}=await db.from('staff_profiles').select('full_name,role,is_active').eq('user_id',user.id).maybeSingle();
+  if(error){initialised=false;signedOut('Staff verification failed: '+error.message);return;}
   if(!profile||profile.is_active!==true||!['proprietor','administrator'].includes(profile.role)){
-   await db.auth.signOut();signedOut('Access denied. Only active school leadership can prepare QR cards.');return;
+   initialised=false;signedOut('Access denied. Only active school leadership can prepare QR cards.');return;
   }
   staffProfile=profile;$('authPanel').hidden=true;$('appPanel').hidden=false;
   $('status').textContent='Signed in as '+profile.full_name+'. Ready to prepare cards.';
  }
- $('authForm').addEventListener('submit',async e=>{
-  e.preventDefault();$('authMessage').textContent='Signing in…';
-  const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
-  if(error){$('authMessage').textContent='Sign-in failed: '+error.message;return;}
-  await verifySession(data.session);
- });
  $('signOutBtn').addEventListener('click',async()=>{
-  await db.auth.signOut();signedOut('You have signed out.');
+  if(db)await db.auth.signOut();
+  signedOut('You have signed out.');
  });
- db.auth.getSession().then(({data,error})=>{
-  if(error){signedOut('Could not check the staff session: '+error.message);return;}
-  verifySession(data.session);
- });
- db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT')signedOut('You have signed out.');});
+ window.addEventListener('abla360:sso-ready',event=>verifyUser(event.detail.user).catch(e=>{initialised=false;signedOut('Staff verification failed: '+(e?.message||'Unknown error'));}));
  function addText(parent,tag,className,value){
   const node=document.createElement(tag);if(className)node.className=className;
   node.textContent=value??'';parent.appendChild(node);return node;
