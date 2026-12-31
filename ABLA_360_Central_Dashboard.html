@@ -355,6 +355,30 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(37,99,235,.07),transparen
 .module.has-photo{background:linear-gradient(135deg,#fff 0%,#FBFCFF 100%)}
 .module.has-photo:hover .module-photo{filter:saturate(1.12) brightness(1.04)}
 @media(prefers-reduced-motion:reduce){.metric,.live-dot,.abla-ticker-track,.abla-ticker-tag:before,.module,.quick-action,.module-photo{animation:none!important;transition:none!important}}
+
+/* Strong, visible dashboard refresh: ensure legacy dark-theme module rules cannot win. */
+main{max-width:1440px;margin:0 auto;padding:clamp(16px,3vw,32px)}
+.section-head{align-items:center}
+.section-head h2{letter-spacing:-.025em}
+.metrics{gap:14px}
+.metric{background:#fff!important;border:1px solid #E4E9F2!important;border-top:4px solid #2563EB!important;border-radius:17px!important;box-shadow:0 10px 28px rgba(16,27,61,.07)!important}
+.metric:nth-child(2){border-top-color:#06B6D4!important}
+.metric:nth-child(3){border-top-color:#8B5CF6!important}
+.metric:nth-child(4){border-top-color:#F97316!important}
+.panel{background:#fff!important;border:1px solid #E4E9F2!important;border-radius:18px!important;box-shadow:0 10px 28px rgba(16,27,61,.07)!important}
+.module{background:#fff!important;border:1px solid #E4E9F2!important;border-left:4px solid #2563EB!important;border-radius:15px!important;box-shadow:0 5px 16px rgba(16,27,61,.045)!important}
+.module:nth-child(4n+2){border-left-color:#06B6D4!important}
+.module:nth-child(4n+3){border-left-color:#8B5CF6!important}
+.module:nth-child(4n){border-left-color:#F97316!important}
+.module strong{color:#101B3D!important}
+.module small{color:#66758B!important}
+.quick-link{background:#F8FAFF!important;border:1px solid #E4E9F2!important;border-radius:13px!important}
+.metric-value{color:#101B3D!important}
+.metric-label{color:#52627A!important}
+.topbar{background:#101B3D!important}
+.hero{background:linear-gradient(115deg,#101B3D 0%,#1D4ED8 52%,#7C3AED 100%)!important}
+.hero .eyebrow{color:#67E8F9!important}
+.subtle-link{font-weight:800;color:#2563EB!important}
 </style>
 
 </head>
