@@ -29,7 +29,7 @@ function start(){
   if(error){showError('Your session could not be verified. '+(error.message||''));return;}
   if(!data||!data.session){goToSignIn();return;}
   window.dispatchEvent(new CustomEvent('abla360:sso-ready',{detail:{user:data.session.user}}));
- }).catch(()=>showError('The session check failed. Check your connection and refresh.'));
+ }).catch(error=>{console.error('[ABLA 360 SSO] Session check rejected:',error);const detail=error&&error.message?error.message+' ':'';showError('The session check failed. '+detail+'Check your connection and refresh.');});
 }
 function loadLibrary(){
  if(window.supabase&&typeof window.supabase.createClient==='function'){start();return;}
