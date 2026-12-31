@@ -4,7 +4,7 @@ if(window.__ABLA360_SSO_GUARD__)return;
 window.__ABLA360_SSO_GUARD__=true;
 const file=(location.pathname.split('/').pop()||'').toLowerCase();
 if(file==='abla_360_sign_in.html'||file==='abla_360_parent_portal.html'||file==='abla_360_central_dashboard.html'||file.startsWith('attendance-qr-test')||file==='qr-encryption-key-generator.html')return;
-const URL='https://ffpxqqwtxfffmvmacweo.supabase.co';
+const SUPABASE_URL='https://ffpxqqwtxfffmvmacweo.supabase.co';
 const KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
 const STORAGE_KEY='sb-ffpxqqwtxfffmvmacweo-auth-token';
 let started=false,settled=false,client=null,timeoutId=null;
@@ -29,7 +29,7 @@ function start(){
  if(started)return;started=true;
  if(!window.supabase||typeof window.supabase.createClient!=='function'){showError('The authentication service library did not load.');return;}
  try{
-  client=window.abla360SsoClient||window.supabase.createClient(URL,KEY,{auth:{storageKey:STORAGE_KEY,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  client=window.abla360SsoClient||window.supabase.createClient(SUPABASE_URL,KEY,{auth:{storageKey:STORAGE_KEY,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   window.abla360SsoClient=client;
   timeoutId=setTimeout(()=>{if(!settled)showError('The secure session check timed out after 15 seconds. Check your connection, then refresh.');},15000);
   const {data,error}=client.auth.onAuthStateChange((event,session)=>{
