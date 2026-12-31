@@ -11,6 +11,7 @@ let started=false,settled=false,client=null,timeoutId=null;
 function showError(message){
  let box=document.getElementById('abla-sso-runtime-error');
  if(!box){box=document.createElement('div');box.id='abla-sso-runtime-error';box.setAttribute('role','alert');box.style.cssText='position:fixed;z-index:2147483000;left:12px;right:12px;top:12px;max-width:680px;margin:auto;padding:14px 16px;border:1px solid #e2a23a;border-radius:12px;background:#fff8e8;color:#53350b;box-shadow:0 8px 30px #0002;font:14px/1.45 system-ui';document.body.appendChild(box);}
+ document.getElementById('abla-sso-dashboard-gate')?.remove();document.body.style.visibility='visible';
  box.textContent='ABLA 360 secure sign-in could not start: '+message+' Please refresh this page or return to the central sign-in page.';
 }
 function goToSignIn(){
