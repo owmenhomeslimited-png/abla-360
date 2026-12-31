@@ -20,11 +20,35 @@ function goToSignIn(){
  target.searchParams.set('returnTo',returnTo);
  if(!location.pathname.toLowerCase().endsWith('/abla_360_sign_in.html'))location.replace(target.href);
 }
+const IDLE_LIMIT_MS=15*60*1000;
+let idleTimer=null,signingOut=false;
+function signInPage(reason){
+ const target=new URL('./ABLA_360_Sign_In.html',location.href);
+ if(reason)target.searchParams.set('reason',reason);
+ location.replace(target.href);
+}
+async function signOut(reason){
+ if(signingOut)return;
+ signingOut=true;
+ if(idleTimer)clearTimeout(idleTimer);
+ try{if(client)await client.auth.signOut({scope:'local'});}catch(e){}
+ signInPage(reason||'manual');
+}
+window.abla360SignOut=signOut;
+function resetIdleTimer(){
+ if(!client||!settled||signingOut)return;
+ if(idleTimer)clearTimeout(idleTimer);
+ idleTimer=setTimeout(()=>signOut('idle'),IDLE_LIMIT_MS);
+}
+['pointerdown','keydown','touchstart','scroll','click'].forEach(type=>{
+ document.addEventListener(type,resetIdleTimer,{passive:true,capture:true});
+});
 function settle(session){
  if(settled)return;settled=true;
  if(timeoutId)clearTimeout(timeoutId);
  if(!session){goToSignIn();return;}
  window.dispatchEvent(new CustomEvent('abla360:sso-ready',{detail:{user:session.user}}));
+ resetIdleTimer();
 }
 function start(){
  if(started)return;started=true;
