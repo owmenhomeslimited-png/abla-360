@@ -1500,6 +1500,7 @@ window.addEventListener('abla:students-updated', event => {
 
     photoButtons.forEach(button => { if (button) { button.disabled = true; button.textContent = 'Uploading…'; } });
     let newPhotoPath = null;
+    let databaseReferenceSaved = false;
     try {
       // Read the current reference before uploading so the old object is only
       // removed after the replacement is safely uploaded and linked to the pupil.
@@ -1518,8 +1519,10 @@ window.addEventListener('abla:students-updated', event => {
       const signed = await db.storage.from('student-photos').createSignedUrl(path,3600);
       if (signed.error) throw signed.error;
 
-      const saved = await db.from('students').update({photo_path:path}).eq('id',pupil.cloudId);
+      const saved = await db.from('students').update({photo_path:path}).eq('id',pupil.cloudId).select('id').maybeSingle();
       if (saved.error) throw saved.error;
+      if (!saved.data) throw new Error('The pupil photo reference was not updated. Check your access and try again.');
+      databaseReferenceSaved = true;
 
       window.ablaStudentPhotoUrls = window.ablaStudentPhotoUrls || {};
       window.ablaStudentPhotoUrls[pupil.id] = signed.data.signedUrl;
@@ -1545,7 +1548,7 @@ window.addEventListener('abla:students-updated', event => {
     } catch (error) {
       // If the database update did not complete, clean up the newly uploaded
       // object and leave the previous database reference/file untouched.
-      if (newPhotoPath) {
+      if (newPhotoPath && !databaseReferenceSaved) {
         await db.storage.from('student-photos').remove([newPhotoPath]).catch(() => {});
       }
       if (status) status.textContent = 'Photograph could not be saved. Please try again.';
