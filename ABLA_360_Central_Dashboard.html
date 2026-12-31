@@ -32,7 +32,7 @@ main{max-width:1260px;margin:auto;padding:30px clamp(16px,4vw,48px) 56px}
 :root{--navy:#111827;--navy2:#1f2937;--gold:#7c3aed;--gold2:#a78bfa;--ink:#e5e7eb;--muted:#9ca3af;--bg:#0b1020;--line:#293247;--white:#151d30;--green:#34d399;--shadow:0 14px 38px rgba(0,0,0,.22)}
 body{background:radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.13),transparent 34%),radial-gradient(ellipse at 88% 12%,rgba(124,58,237,.13),transparent 30%),var(--bg);color:var(--ink)}
 .topbar{background:rgba(17,24,39,.92);border-color:#293247;backdrop-filter:blur(14px)}
-.brand-mark,.abla-drawer-mark,.abla-footer-mark{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff}
+.brand-wordmark{gap:5px;align-items:flex-start;flex-direction:column}.brand-wordmark .brand-name{font-size:18px;letter-spacing:1.2px}.brand-wordmark .brand-sub{font-size:8px;letter-spacing:1.1px;color:#a5b4fc}.abla-drawer-brand{padding-left:3px}.abla-drawer-footer{padding-left:10px}
 .brand-name,.section-head h2,.panel-title h3,.metric-value,.module strong,.quick-link strong{color:#f3f4f6}
 .school-pill,.menu-toggle{background:#151d30;color:#c4b5fd;border-color:#34405a}
 .hero{background:linear-gradient(115deg,#172554 0%,#312e81 54%,#164e63 100%);box-shadow:0 18px 55px rgba(37,99,235,.18)}
@@ -170,14 +170,14 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.13),transpare
 <header class="topbar">
  <div class="top-left">
   <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="abla-nav-links">☰</button>
-  <div class="brand"><img src="./assets/abla360-logo.svg?v=20261223-approved" alt="ABLA 360 — School Intelligence &amp; Management System" style="display:block;width:min(250px,48vw);height:auto;max-height:54px;object-fit:contain"></div>
+  <div class="brand brand-wordmark"><span class="brand-name">ABLA 360</span><span class="brand-sub">SCHOOL COMMAND CENTRE</span></div>
  </div>
  <div class="top-right"><span class="school-pill">AMPONTUAH BEST LINK ACADEMY</span><span id="today-date"></span><button id="abla360-signout" type="button" class="abla-signout-btn">Sign out</button></div>
 </header>
 <nav id="abla360-global-nav" aria-label="ABLA 360 navigation">
  <div class="abla-nav-backdrop" id="abla-nav-backdrop"></div>
  <aside class="abla-nav-links" id="abla-nav-links" aria-label="Main menu">
-  <div class="abla-drawer-head"><div class="abla-drawer-brand"><span class="abla-drawer-mark">A</span><span><strong>ABLA 360</strong><small>School workspace</small></span></div><button class="abla-nav-close" type="button" aria-label="Close menu">×</button></div>
+  <div class="abla-drawer-head"><div class="abla-drawer-brand"><span><strong>ABLA 360</strong><small>School workspace</small></span></div><button class="abla-nav-close" type="button" aria-label="Close menu">×</button></div>
   <div class="abla-drawer-section">OVERVIEW</div>
   <a href="./ABLA_360_Central_Dashboard.html"><span class="abla-link-icon">⌂</span>Dashboard</a>
   <div class="abla-drawer-section">LEADERSHIP</div>
@@ -208,7 +208,7 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.13),transpare
   <a href="./ABLA_360_School_Sales_Inventory.html"><span class="abla-link-icon">▣</span>School Sales &amp; Inventory</a>
   <a href="./ABLA_360_Financial_Year_Setup.html"><span class="abla-link-icon">₵</span>Financial Year Setup</a>
   <a href="./ABLA_360_Finance_Control_Centre.html"><span class="abla-link-icon">▤</span>Finance Control Centre</a>
-  <div class="abla-drawer-footer"><span class="abla-footer-mark">A</span><span><strong>Ampontuah Best Link Academy</strong><small>We Inspire, We Learn, We Link</small></span></div>
+  <div class="abla-drawer-footer"><span><strong>Ampontuah Best Link Academy</strong><small>We Inspire, We Learn, We Link</small></span></div>
  </aside>
 </nav>
 <main>
