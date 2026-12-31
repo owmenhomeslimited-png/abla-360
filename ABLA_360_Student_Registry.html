@@ -1499,26 +1499,55 @@ window.addEventListener('abla:students-updated', event => {
     let extension = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
 
     photoButtons.forEach(button => { if (button) { button.disabled = true; button.textContent = 'Uploading…'; } });
+    let newPhotoPath = null;
     try {
-      // Do not decode or re-render camera images in the browser.
-      // Android devices with limited memory can terminate the page during bitmap processing.
-      // Upload the captured file directly; gallery behaviour remains unchanged.
-      const path = pupil.cloudId + '/profile.' + extension;
+      // Read the current reference before uploading so the old object is only
+      // removed after the replacement is safely uploaded and linked to the pupil.
+      const current = await db.from('students').select('photo_path').eq('id',pupil.cloudId).maybeSingle();
+      if (current.error) throw current.error;
+      const previousPhotoPath = current.data?.photo_path || null;
+
+      // Use a unique object name for every replacement. This avoids overwriting
+      // the existing photo before the database points to the new one.
+      const path = pupil.cloudId + '/profile-' + Date.now() + '.' + extension;
+      newPhotoPath = path;
       if (status) status.textContent = 'Uploading the photograph securely…';
-      const upload = await db.storage.from('student-photos').upload(path,uploadFile,{upsert:true,contentType:uploadType,cacheControl:'3600'});
+      const upload = await db.storage.from('student-photos').upload(path,uploadFile,{contentType:uploadType,cacheControl:'3600'});
       if (upload.error) throw upload.error;
-      const saved = await db.from('students').update({photo_path:path}).eq('id',pupil.cloudId);
-      if (saved.error) throw saved.error;
+
       const signed = await db.storage.from('student-photos').createSignedUrl(path,3600);
       if (signed.error) throw signed.error;
+
+      const saved = await db.from('students').update({photo_path:path}).eq('id',pupil.cloudId);
+      if (saved.error) throw saved.error;
+
       window.ablaStudentPhotoUrls = window.ablaStudentPhotoUrls || {};
       window.ablaStudentPhotoUrls[pupil.id] = signed.data.signedUrl;
       pupil.photo_path = path;
       const preview = $('studentPhotoPreview');
       if (preview) preview.outerHTML = '<img id="studentPhotoPreview" class="profile-photo" src="' + signed.data.signedUrl + '" alt="Pupil photograph">';
-      if (status) status.textContent = 'Photograph saved successfully.';
-      setStatus('Pupil photograph uploaded and its database reference saved.',true);
+
+      // Delete only this pupil's previous object, and only after the new
+      // reference has been saved successfully. Never remove another path.
+      if (previousPhotoPath && previousPhotoPath !== path && previousPhotoPath.startsWith(pupil.cloudId + '/')) {
+        const removed = await db.storage.from('student-photos').remove([previousPhotoPath]);
+        if (removed.error) {
+          if (status) status.textContent = 'New photograph saved. The previous file could not be cleaned up; please report this message.';
+          setStatus('Pupil photograph saved, but an older file may remain in private storage.',false);
+        } else {
+          if (status) status.textContent = 'Photograph saved successfully. Previous photograph replaced.';
+          setStatus('Pupil photograph uploaded, linked and previous file cleaned up.',true);
+        }
+      } else {
+        if (status) status.textContent = 'Photograph saved successfully.';
+        setStatus('Pupil photograph uploaded and its database reference saved.',true);
+      }
     } catch (error) {
+      // If the database update did not complete, clean up the newly uploaded
+      // object and leave the previous database reference/file untouched.
+      if (newPhotoPath) {
+        await db.storage.from('student-photos').remove([newPhotoPath]).catch(() => {});
+      }
       if (status) status.textContent = 'Photograph could not be saved. Please try again.';
       alert('Photo upload failed: ' + (error.message || String(error)));
     } finally {
