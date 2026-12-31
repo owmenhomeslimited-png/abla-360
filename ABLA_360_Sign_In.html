@@ -51,6 +51,31 @@ body{margin:0;min-height:100vh;padding:24px;background:linear-gradient(135deg,#f
 @media(max-width:760px){body{display:block;padding:0;background:#f4f6fb}.shell{display:flex;flex-direction:column;min-height:100vh;width:100%;border:0;border-radius:0;box-shadow:none}.visual{min-height:245px;height:245px}.visual-content{padding:22px 24px}.brand img{width:48px;height:48px;border-radius:14px}.brand strong{font-size:19px}.brand small{font-size:8px}.hero-copy{margin:18px 0 0}.hero-copy h2{font-size:27px;margin:12px 0 7px}.hero-copy p{font-size:12px;line-height:1.5;max-width:360px}.kicker{font-size:8px;padding:6px 9px}.hero-foot{display:none}.login-side{padding:32px 24px 26px;align-items:flex-start}.panel h1{font-size:30px}.intro{margin-bottom:22px}.foot{margin-top:20px}}
 @media(max-width:380px){.visual{height:220px;min-height:220px}.hero-copy h2{font-size:24px}.login-side{padding:26px 19px}.panel h1{font-size:27px}}
 </style>
+<style id="abla360-device-responsive">
+/* Responsive sign-in refinement for tablet and compact phones */
+html,body{width:100%;max-width:100%;overflow-x:clip}
+.shell{width:min(1120px,100%);min-width:0}
+.visual,.login-side,.login-wrap{min-width:0;max-width:100%}
+@media(min-width:761px) and (max-width:980px){
+ body{padding:16px}
+ .shell{grid-template-columns:minmax(0,1fr) minmax(0,.95fr);min-height:600px;border-radius:22px}
+ .visual{min-height:600px}
+ .visual-content{padding:clamp(22px,3vw,34px)}
+ .login-side{padding:clamp(22px,3vw,38px)}
+ .hero-copy h2{font-size:clamp(30px,4vw,42px)}
+}
+@media(max-width:560px){
+ .visual{height:clamp(210px,58vw,245px);min-height:clamp(210px,58vw,245px)}
+ .visual-content{padding:18px 18px}
+ .brand img{width:44px;height:44px}
+ .login-side{padding:26px 18px 24px}
+ .login-wrap{width:100%}
+ .field input,.submit{min-height:52px}
+ .toggle{min-height:40px;min-width:42px}
+ .help{align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
 </head>
 <body>
 <main class="shell">
