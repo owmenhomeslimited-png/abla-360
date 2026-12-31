@@ -7,23 +7,72 @@
 <title>ABLA 360 · Secure Sign-in</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#17263a;background:#f3f6fa;font-synthesis:none}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at 12% 10%,#e2e8ff 0,transparent 34%),radial-gradient(circle at 90% 90%,#d9f4ef 0,transparent 32%),#f3f6fa}
-main{width:min(100%,440px)}.brand{display:flex;align-items:center;gap:12px;margin:0 0 20px}.mark{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#6256d9,#238caa);display:grid;place-items:center;color:white;font-size:20px;font-weight:800;box-shadow:0 8px 22px #334b8b30}.brand strong{display:block;font-size:19px;letter-spacing:.04em}.brand small{color:#64748b;font-size:11px;letter-spacing:.12em;font-weight:700}.panel{background:#fff;border:1px solid #e1e7ef;border-radius:22px;padding:28px;box-shadow:0 20px 60px #1c345014}.eyebrow{font-size:11px;letter-spacing:.14em;font-weight:800;color:#6256d9}.panel h1{font-size:26px;line-height:1.2;margin:9px 0}.intro{color:#64748b;font-size:14px;line-height:1.6;margin:0 0 22px}.field{margin:15px 0}.field label{display:block;font-size:12px;font-weight:750;margin:0 0 7px;color:#34445a}.field input{width:100%;height:48px;border:1px solid #cbd5e1;border-radius:11px;padding:0 13px;font:inherit;font-size:14px;color:#17263a;background:#fff}.field input:focus{outline:3px solid #6256d922;border-color:#6256d9}.password{position:relative}.password input{padding-right:54px}.toggle{position:absolute;right:6px;top:6px;height:36px;width:40px;border:0;border-radius:8px;background:#f1f5f9;color:#475569;cursor:pointer}.submit{width:100%;height:49px;border:0;border-radius:11px;background:linear-gradient(100deg,#554bd1,#187e9b);color:#fff;font:inherit;font-weight:800;cursor:pointer;margin-top:8px}.submit:disabled{opacity:.6;cursor:wait}.message{min-height:22px;margin:13px 0 0;font-size:13px;color:#475569;line-height:1.5}.message.error{color:#b42318}.message.ok{color:#067647}.help{border-top:1px solid #edf0f4;margin-top:20px;padding-top:16px;color:#64748b;font-size:12px;line-height:1.6}.help strong{color:#34445a}.foot{text-align:center;color:#7b8798;font-size:11px;margin:18px 0}.hidden{display:none!important}
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#17263a;background:#f4f6fb;font-synthesis:none}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:24px;background:linear-gradient(135deg,#f3f5fb 0%,#eef6f5 100%);display:grid;place-items:center}
+.shell{width:min(1120px,100%);min-height:650px;display:grid;grid-template-columns:1.04fr .96fr;background:#fff;border:1px solid #e6eaf1;border-radius:30px;overflow:hidden;box-shadow:0 28px 90px #162a4518}
+.visual{position:relative;min-height:650px;overflow:hidden;background:#142b4b url('./file_000000007a3081f484553802f0bd6907.webp') center/cover no-repeat;color:#fff}
+.visual:before{content:"";position:absolute;inset:0;background:linear-gradient(155deg,#102a4dd9 0%,#102a4d88 48%,#142b4be8 100%)}
+.visual-content{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:42px}
+.brand{display:flex;align-items:center;gap:14px;position:relative;z-index:1}
+.brand img{width:64px;height:64px;object-fit:contain;background:#fff;border-radius:18px;padding:8px;box-shadow:0 8px 28px #07182d55}
+.brand strong{display:block;font-size:23px;letter-spacing:.07em;color:#fff}
+.brand small{display:block;margin-top:5px;color:#d7e5f7;font-size:10px;letter-spacing:.16em;font-weight:750}
+.hero-copy{position:relative;z-index:1;max-width:480px;margin:60px 0}
+.kicker{display:inline-flex;align-items:center;gap:8px;border:1px solid #ffffff55;background:#ffffff17;padding:8px 12px;border-radius:30px;font-size:10px;letter-spacing:.16em;font-weight:800}
+.kicker:before{content:"";width:7px;height:7px;border-radius:50%;background:#69e0c0;box-shadow:0 0 0 4px #69e0c033}
+.hero-copy h2{font-size:clamp(34px,4vw,52px);line-height:1.06;letter-spacing:-.045em;margin:22px 0 16px}
+.hero-copy p{font-size:15px;line-height:1.75;color:#e0eaf6;max-width:410px;margin:0}
+.hero-foot{position:relative;z-index:1;color:#d6e3f2;font-size:12px;line-height:1.6}
+.hero-foot strong{display:block;color:#fff;font-size:14px;margin-bottom:4px}
+.login-side{display:flex;align-items:center;justify-content:center;padding:54px clamp(28px,5vw,72px)}
+.login-wrap{width:100%;max-width:410px}
+.login-brand-mobile{display:none}
+.eyebrow{font-size:10px;letter-spacing:.16em;font-weight:850;color:#6256d9}
+.panel h1{font-size:34px;line-height:1.12;letter-spacing:-.04em;margin:12px 0 10px;color:#14243a}
+.intro{color:#64748b;font-size:14px;line-height:1.7;margin:0 0 28px}
+.field{margin:18px 0}
+.field label{display:block;font-size:12px;font-weight:750;margin:0 0 8px;color:#34445a}
+.field input{width:100%;height:54px;border:1px solid #d8dfeb;border-radius:13px;padding:0 15px;font:inherit;font-size:14px;color:#17263a;background:#fbfcfe;transition:border-color .2s,box-shadow .2s}
+.field input:focus{outline:none;border-color:#655bd9;box-shadow:0 0 0 4px #655bd91c;background:#fff}
+.password{position:relative}.password input{padding-right:58px}
+.toggle{position:absolute;right:7px;top:7px;height:40px;width:42px;border:0;border-radius:10px;background:#eef1f8;color:#4e5b70;cursor:pointer;display:grid;place-items:center}
+.toggle:hover{background:#e3e8f3}.toggle svg{width:19px;height:19px}
+.submit{width:100%;min-height:54px;border:0;border-radius:13px;background:linear-gradient(105deg,#5c50d5,#167f9b);color:#fff;font:inherit;font-weight:800;cursor:pointer;margin-top:12px;box-shadow:0 10px 22px #3c5fb52b;transition:transform .18s,box-shadow .18s}
+.submit:hover{transform:translateY(-1px);box-shadow:0 14px 26px #3c5fb536}.submit:disabled{opacity:.6;cursor:wait;transform:none}
+.forgot{display:block;margin:15px auto 0;border:0;background:transparent;color:#5b52ca;font:inherit;font-size:13px;font-weight:750;cursor:pointer}
+.message{min-height:22px;margin:20px 0 0;padding:11px 13px;border-radius:11px;background:#f3f6fa;font-size:12px;color:#526176;line-height:1.55}
+.message.error{color:#a52b27;background:#fff1ef}.message.ok{color:#087451;background:#eaf8f2}
+.help{display:flex;gap:12px;border:1px solid #e7eaf1;background:#f8f9fc;border-radius:14px;margin-top:22px;padding:15px;color:#68768a;font-size:11px;line-height:1.65}
+.help-icon{flex:0 0 28px;width:28px;height:28px;border-radius:9px;background:#e9e7ff;color:#5b50cf;display:grid;place-items:center;font-weight:900;font-size:14px}
+.help strong{display:block;color:#34445a;font-size:12px;margin-bottom:3px}
+.foot{text-align:center;color:#8792a3;font-size:11px;margin:22px 0 0}
+.hidden{display:none!important}
+@media(max-width:760px){body{display:block;padding:0;background:#f4f6fb}.shell{display:flex;flex-direction:column;min-height:100vh;width:100%;border:0;border-radius:0;box-shadow:none}.visual{min-height:245px;height:245px}.visual-content{padding:22px 24px}.brand img{width:48px;height:48px;border-radius:14px}.brand strong{font-size:19px}.brand small{font-size:8px}.hero-copy{margin:18px 0 0}.hero-copy h2{font-size:27px;margin:12px 0 7px}.hero-copy p{font-size:12px;line-height:1.5;max-width:360px}.kicker{font-size:8px;padding:6px 9px}.hero-foot{display:none}.login-side{padding:32px 24px 26px;align-items:flex-start}.panel h1{font-size:30px}.intro{margin-bottom:22px}.foot{margin-top:20px}}
+@media(max-width:380px){.visual{height:220px;min-height:220px}.hero-copy h2{font-size:24px}.login-side{padding:26px 19px}.panel h1{font-size:27px}}
 </style>
 </head>
 <body>
-<main>
-<div class="brand"><div class="mark">A</div><div><strong>ABLA 360</strong><small>SCHOOL INTELLIGENCE &amp; MANAGEMENT SYSTEM</small></div></div>
+<main class="shell">
+<section class="visual" aria-label="ABLA 360 school identity">
+<div class="visual-content">
+<div class="brand"><img src="./assets/abla360-logo.svg" alt="ABLA 360 logo"><div><strong>ABLA 360</strong><small>SCHOOL INTELLIGENCE &amp; MANAGEMENT SYSTEM</small></div></div>
+<div class="hero-copy"><span class="kicker">ONE SECURE STAFF SIGN-IN</span><h2>Welcome to your school command centre.</h2><p>One secure sign-in for the tools, records and insights that keep Ampontuah Best Link Academy moving forward.</p></div>
+<div class="hero-foot"><strong>WE INSPIRE, WE LEARN, WE LINK.</strong>Inspiring Learning, Shaping Individuals</div>
+</div>
+</section>
+<section class="login-side">
+<div class="login-wrap">
+<div class="login-brand-mobile"><strong>ABLA 360</strong></div>
 <section class="panel" aria-labelledby="title">
-<div class="eyebrow">ONE SECURE STAFF SIGN-IN</div>
+<div class="eyebrow">STAFF ACCESS</div>
 <h1 id="title">Welcome back</h1>
 <p class="intro">Sign in once to access the ABLA 360 modules authorised for your role. Your permissions remain controlled by the school.</p>
 <form id="loginForm">
 <div class="field"><label for="email">Registered email address</label><input id="email" type="email" autocomplete="username" required placeholder="name@example.com"></div>
-<div class="field"><label for="password">Password</label><div class="password"><input id="password" type="password" autocomplete="current-password" required><button class="toggle" type="button" id="togglePassword" aria-label="Show password">◉</button></div></div>
+<div class="field"><label for="password">Password</label><div class="password"><input id="password" type="password" autocomplete="current-password" required><button class="toggle" type="button" id="togglePassword" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
 <button class="submit" id="submit" type="submit">Sign in to ABLA 360</button>
-<button type="button" id="forgotPassword" style="display:block;margin:13px auto 0;border:0;background:transparent;color:#554bd1;font:inherit;font-size:13px;font-weight:700;cursor:pointer">Forgot your password?</button>
+<button type="button" id="forgotPassword" class="forgot">Forgot your password?</button>
 </form>
 <form id="recoveryForm" class="hidden">
 <div class="field"><label for="newPassword">New password</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" required></div>
@@ -33,6 +82,8 @@ main{width:min(100%,440px)}.brand{display:flex;align-items:center;gap:12px;margi
 <div class="help"><strong>Access protection</strong><br>Your account role determines which modules you can open. Never share your password or password-reset link. Parent Portal access remains on its separate parent-facing sign-in.</div>
 </section>
 <p class="foot">Ampontuah Best Link Academy · Inspiring Learning, Shaping Individuals</p>
+</div>
+</section>
 </main>
 <script>
 (function(){
@@ -79,7 +130,7 @@ loginForm.addEventListener('submit',async e=>{
  }catch(e){say('Sign-in failed: '+(e.message||String(e)),'error');}
  finally{submit.disabled=false;}
 });
-$('togglePassword').addEventListener('click',()=>{const i=$('password');i.type=i.type==='password'?'text':'password';$('togglePassword').textContent=i.type==='password'?'◉':'◎';$('togglePassword').setAttribute('aria-label',i.type==='password'?'Show password':'Hide password');});
+$('togglePassword').addEventListener('click',()=>{const i=$('password');i.type=i.type==='password'?'text':'password';$('togglePassword').innerHTML=i.type==='password'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.6 10.6 0 0 0 4-.8"/></svg>';$('togglePassword').setAttribute('aria-label',i.type==='password'?'Show password':'Hide password');});
 recoveryForm.addEventListener('submit',async e=>{
  e.preventDefault();const password=$('newPassword').value;
  if(password.length<8){say('Use at least 8 characters.','error');return;}
