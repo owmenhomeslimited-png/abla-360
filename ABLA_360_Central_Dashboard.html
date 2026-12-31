@@ -164,7 +164,61 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.13),transpare
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#10243a"><script src="./offline.js" defer></script>
-<style id="abla-sso-dashboard-gate">body{visibility:hidden}</style>
+<style id="abla-sso-dashboard-gate">body{visibility:hidden}
+/* ABLA 360 approved ANi-inspired palette */
+:root{
+ --navy:#101B3D;--navy2:#172957;--gold:#2563EB;--gold2:#06B6D4;
+ --ink:#F8FAFC;--muted:#AAB6CC;--bg:#0B1430;--line:#29395E;
+ --white:#142143;--green:#06B6D4;--abla-blue:#2563EB;--abla-cyan:#06B6D4;
+ --abla-purple:#8B5CF6;--abla-orange:#F97316;--abla-pink:#EC4899;
+ --shadow:0 14px 38px rgba(3,9,28,.25)
+}
+body{background:radial-gradient(ellipse at 10% 0%,rgba(37,99,235,.22),transparent 34%),radial-gradient(ellipse at 88% 10%,rgba(139,92,246,.18),transparent 32%),var(--bg);color:var(--ink)}
+.topbar{background:rgba(16,27,61,.96);border-color:var(--line)}
+.brand-name,.section-head h2,.panel-title h3,.metric-value,.module strong,.quick-link strong{color:#F8FAFC}
+.brand-wordmark .brand-sub{color:#67E8F9}
+.school-pill,.menu-toggle{background:#172957;color:#BAE6FD;border-color:#344875}
+.hero,.hero-showcase{background:linear-gradient(115deg,#101B3D 0%,#1D3F85 55%,#4C2C91 100%)}
+.hero:after{border-color:rgba(6,182,212,.28);box-shadow:0 0 0 34px rgba(6,182,212,.05),0 0 0 72px rgba(236,72,153,.035)}
+.eyebrow{color:#67E8F9}
+.hero p,.hero-meta{color:#E0E7FF}
+.live-dot,.connection-dot.is-online{background:#06B6D4;box-shadow:0 0 10px rgba(6,182,212,.5)}
+.metric,.panel{background:rgba(20,33,67,.94);border-color:var(--line)}
+.metric-icon,.module-icon,.quick-icon,.operation-symbol{background:#20345F;color:#93C5FD}
+.metric:nth-child(1) .metric-icon{background:rgba(6,182,212,.16);color:#67E8F9}
+.metric:nth-child(2) .metric-icon{background:rgba(139,92,246,.2);color:#C4B5FD}
+.metric:nth-child(3) .metric-icon{background:rgba(37,99,235,.2);color:#93C5FD}
+.metric:nth-child(4) .metric-icon{background:rgba(249,115,22,.18);color:#FDBA74}
+.module,.quick-link,.operation-row,.attention-item,.schedule-item{background:#17274D;border-color:#30436D}
+.module:hover,.quick-action:hover,.operation-row:hover{border-color:#8B5CF6;box-shadow:0 10px 26px rgba(139,92,246,.16)}
+.module:nth-child(4n+1) .module-icon{background:rgba(6,182,212,.16);color:#67E8F9}
+.module:nth-child(4n+2) .module-icon{background:rgba(139,92,246,.2);color:#C4B5FD}
+.module:nth-child(4n+3) .module-icon{background:rgba(37,99,235,.2);color:#93C5FD}
+.module:nth-child(4n) .module-icon{background:rgba(249,115,22,.18);color:#FDBA74}
+.quick-action:nth-child(4n+1)>span{background:rgba(6,182,212,.16);color:#67E8F9}
+.quick-action:nth-child(4n+2)>span{background:rgba(139,92,246,.2);color:#C4B5FD}
+.quick-action:nth-child(4n+3)>span{background:rgba(37,99,235,.2);color:#93C5FD}
+.quick-action:nth-child(4n)>span{background:rgba(249,115,22,.18);color:#FDBA74}
+.abla-ticker-tag{background:linear-gradient(135deg,#2563EB,#8B5CF6)}
+.abla-ticker-tag:before{background:#06B6D4;box-shadow:0 0 12px #06B6D4}
+.abla-motion-ticker{border-color:#344875;background:linear-gradient(90deg,#172957,#17274D 55%,#35246B)}
+.abla-ticker-track span{color:#E0E7FF}.abla-ticker-track b{color:#67E8F9}
+.notice{background:rgba(249,115,22,.1);border-color:rgba(249,115,22,.38);color:#FED7AA}
+.subtle-link,.panel-action a{color:#67E8F9}
+.abla-nav-links{background:#101B3D}
+.abla-nav-links>a:hover,.abla-nav-links>a:focus-visible{background:#20345F}
+.abla-link-icon{background:#20345F;color:#67E8F9}
+.abla-nav-close{background:#20345F;color:#F8FAFC}
+.status-tag,.attention-mark{color:#FDBA74}
+.attention-mark{background:#F97316}
+.schedule-date{background:rgba(139,92,246,.2);color:#DDD6FE}
+.connection-strip{background:#142143;border-color:#30436D}
+.connection-state{color:#F8FAFC}
+.connection-detail,.metric-label,.metric-note,.section-head p,.top-right,.panel-title span,.module small,.quick-link small,.footer{color:#AAB6CC}
+.term-summary{background:#17274D;border-color:#30436D}
+.abla-signout-btn{border-color:rgba(236,72,153,.55);background:#3B1D46;color:#FBCFE8}
+.abla-signout-btn:hover{background:#54245F}
+</style>
 </head>
 <body>
 <header class="topbar">
