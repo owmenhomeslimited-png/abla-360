@@ -62,7 +62,8 @@ button{cursor:pointer;border:0;border-radius:9px;padding:10px 15px;background:va
 (() => {
  const SUPABASE_URL='https://ffpxqqwtxfffmvmacweo.supabase.co';
  const KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
- const db=window.supabase.createClient(SUPABASE_URL,KEY);
+ let db=null;
+ let started=false;
  const $=id=>document.getElementById(id);
  const message=(s,k='')=>{const el=$('message');el.textContent=s;el.className='status'+(k?' '+k:'');};
  const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
@@ -113,20 +114,20 @@ button{cursor:pointer;border:0;border-radius:9px;padding:10px 15px;background:va
    message(m.includes('Only active proprietors')?'Access denied. Sign in with an active proprietor or administrator account.':'Could not load report: '+m,'error');
   }finally{$('runBtn').disabled=false;}
  }
- async function init(){
-  setToday();
+ async function init(user){
+  if(started||!user)return;started=true;setToday();db=window.abla360SsoClient;
+  if(!db){started=false;$('authPanel').hidden=false;$('authMessage').textContent='Central staff sign-in is unavailable. Return to the ABLA 360 sign-in page.';return;}
   try{
-   const {data,error}=await db.auth.getSession();if(error)throw error;
-   if(!data.session){$('authPanel').hidden=false;return;}
-   $('reportApp').hidden=false;
-   await run();
-  }catch(e){$('authPanel').hidden=false;$('authMessage').textContent=e?.message||'Could not check your sign-in session.';}
+   const {data:profile,error}=await db.from('staff_profiles').select('role,is_active').eq('user_id',user.id).maybeSingle();
+   if(error)throw error;
+   if(!profile||profile.is_active!==true||!['proprietor','administrator'].includes(profile.role))throw new Error('Access denied. Only active proprietors and administrators can view this report.');
+   $('authPanel').hidden=true;$('reportApp').hidden=false;await run();
+  }catch(e){started=false;$('authPanel').hidden=false;$('authMessage').textContent=e?.message||'Could not verify staff access.';}
  }
  $('runBtn').addEventListener('click',run);
  $('todayBtn').addEventListener('click',()=>{setToday();run();});
  $('exportBtn').addEventListener('click',csv);
- db.auth.onAuthStateChange((_event,session)=>{if(!session){$('reportApp').hidden=true;$('authPanel').hidden=false;$('authMessage').textContent='Your ABLA 360 session has ended. Sign in again to continue.';}});
- init();
+ window.addEventListener('abla360:sso-ready',event=>init(event.detail.user));
 })();
 </script>
 <script src="./ABLA_360_SSO_Guard.js"></script>
