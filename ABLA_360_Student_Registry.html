@@ -74,6 +74,66 @@ filter:drop-shadow(0 1px 3px #0008);pointer-events:none}
 @media(max-width:480px){#studentCameraModal .camera-dialog{margin:2px auto;padding:12px;border-radius:18px}#studentCameraModal .camera-stage{max-height:56vh}#studentCameraModal #studentCameraLiveActions button{font-size:11px}}
 </style>
 <link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#10243a"><script src="./offline.js" defer></script>
+<style id="abla360-device-responsive">
+/* Responsive layout foundation for laptop, tablet and phone */
+html{width:100%;max-width:100%;overflow-x:clip}
+body{width:100%;max-width:100%;overflow-x:clip}
+header{width:100%;max-width:100%;padding-left:clamp(14px,calc((100% - 1180px)/2),max(18px,calc((100% - 1180px)/2)));padding-right:clamp(14px,calc((100% - 1180px)/2),max(18px,calc((100% - 1180px)/2)))}
+main{width:100%;min-width:0}
+main *{min-width:0}
+img,svg,video,canvas{max-width:100%}
+.panel,.card,.dialog,.birthday{min-width:0}
+.tablewrap{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.tablewrap table{min-width:640px}
+.searchrow{min-width:0}
+.searchrow input{min-width:min(220px,100%)}
+input,select,textarea{min-width:0;max-width:100%}
+button,.button{min-height:44px;touch-action:manipulation}
+@media(max-width:900px){
+ main{max-width:100%;padding-left:18px;padding-right:18px}
+ header{padding:16px 18px}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grid3{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .birthdaylist{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .panel{padding:14px}
+ .dialog{max-width:min(760px,100%)}
+}
+@media(max-width:600px){
+ header{padding:14px}
+ .brand{gap:9px;min-width:0}
+ .brand h1{font-size:17px;line-height:1.2}
+ .brand p{font-size:11px}
+ .mark{flex:0 0 38px;width:38px;height:38px}
+ main{margin:14px auto 0;padding:0 12px 28px}
+ .topline{align-items:flex-start;gap:10px}
+ .topline h2{font-size:21px}
+ .actions{width:100%;gap:7px}
+ .actions button,.actions .button{flex:1 1 auto;min-width:calc(50% - 7px);padding:10px 9px;font-size:13px}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .card{padding:11px}
+ .card .num{font-size:23px}
+ .panel{padding:12px;border-radius:12px}
+ .panelhead{align-items:flex-start}
+ .searchrow{width:100%}
+ .searchrow input{flex:1 1 100%;min-width:0}
+ .grid2,.grid3,.profilegrid{grid-template-columns:minmax(0,1fr)}
+ .birthdaylist{grid-template-columns:minmax(0,1fr)}
+ .formactions{justify-content:stretch}
+ .formactions button{flex:1}
+ .dialog{width:100%;margin:4px auto;padding:14px}
+ .dialoghead h2{font-size:19px}
+ .tablewrap{margin-right:0}
+ .tablewrap table{min-width:620px}
+ .profile-photo,.photo-placeholder{width:120px;height:140px}
+}
+@media(max-width:360px){
+ .cards{grid-template-columns:minmax(0,1fr)}
+ .actions button,.actions .button{min-width:100%}
+ .camera-heading{gap:7px}
+ #studentCameraModal .camera-dialog{width:100%;max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
 </head>
 <body>
 <div class="abla-module-return" style="background:#f7f9fc;padding:9px 16px;border-bottom:1px solid #dbe3ec;font:600 14px/1.4 system-ui,sans-serif"><a href="./ABLA_360_Central_Dashboard.html" style="color:#23456b;text-decoration:none">← Back to Dashboard</a></div>
