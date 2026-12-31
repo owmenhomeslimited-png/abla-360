@@ -43,6 +43,9 @@ const $=id=>document.getElementById(id);
 const message=$('message'),loginForm=$('loginForm'),recoveryForm=$('recoveryForm'),submit=$('submit');
 const params=new URLSearchParams(location.search);
 const requested=params.get('returnTo')||'./ABLA_360_Central_Dashboard.html';
+const reason=params.get('reason');
+if(reason==='manual')say('You have signed out. Enter your staff email and password to sign in again.','ok');
+else if(reason==='idle')say('You were signed out after 15 minutes of inactivity. Please sign in again.','ok');
 function safeReturn(value){
  try{
   const u=new URL(value,location.origin);
