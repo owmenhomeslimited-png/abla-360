@@ -53,7 +53,7 @@ function safeReturn(value){
  }catch(_){return './ABLA_360_Central_Dashboard.html';}
 }
 const returnTo=safeReturn(requested);
-const db=window.supabase.createClient(URL,KEY);
+const db=window.supabase.createClient(URL,KEY,{auth:{storageKey:'sb-ffpxqqwtxfffmvmacweo-auth-token',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 function say(text,kind){message.textContent=text;message.className='message '+(kind||'');}
 async function routeSession(session){
  if(!session)return false;
