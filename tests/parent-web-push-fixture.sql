@@ -14,7 +14,8 @@ CREATE TABLE public.students (
   enrolment_status text NOT NULL
 );
 CREATE TABLE public.guardian_accounts (
-  guardian_id uuid NOT NULL REFERENCES public.guardians(id),
+  guardian_id uuid NOT NULL UNIQUE REFERENCES public.guardians(id),
+  user_id uuid NOT NULL UNIQUE REFERENCES auth.users(id),
   is_active boolean NOT NULL DEFAULT true
 );
 CREATE TABLE public.student_guardians (
