@@ -50,3 +50,5 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f tests/parent-web-push-security.sql
       - name: Run rollback-only queue and eligibility rehearsal
         run: psql -v ON_ERROR_STOP=1 -f tests/parent-web-push-rehearsal.sql
+      - name: Verify concurrent workers use SKIP LOCKED
+        run: bash tests/parent-web-push-concurrency.sh
