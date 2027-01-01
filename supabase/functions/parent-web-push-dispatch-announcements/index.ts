@@ -23,6 +23,23 @@ function constantTimeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
+async function updateClaimedDelivery(
+  admin: ReturnType<typeof createClient>,
+  item: Record<string, unknown>,
+  patch: Record<string, unknown>,
+): Promise<boolean> {
+  const { data, error } = await admin
+    .from("guardian_web_push_deliveries")
+    .update({ ...patch, claim_token: null })
+    .eq("id", String(item.id))
+    .eq("claim_token", String(item.claim_token || ""))
+    .select("id")
+    .maybeSingle();
+  // A missing row means another worker reclaimed this lease. A stale worker
+  // must never overwrite the newer worker's delivery state.
+  return !error && !!data;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json(405, { error: "Method not allowed." });
@@ -68,16 +85,12 @@ Deno.serve(async (req: Request) => {
       .eq("id", item.announcement_id)
       .maybeSingle();
     if (announcementError) {
-      await admin.from("guardian_web_push_deliveries")
-        .update({ ...parentPushRetryState(Number(item.attempts || 0)), last_error: "Could not verify announcement publication status." })
-        .eq("id", item.id);
+      await updateClaimedDelivery(admin, item, { ...parentPushRetryState(Number(item.attempts || 0)), last_error: "Could not verify announcement publication status." });
       result.failed++;
       continue;
     }
     if (!announcement || announcement.status !== "published") {
-      await admin.from("guardian_web_push_deliveries")
-        .update({ status: "cancelled", processed_at: new Date().toISOString(), processing_started_at: null, last_error: "Announcement is no longer published." })
-        .eq("id", item.id);
+      await updateClaimedDelivery(admin, item, { status: "cancelled", processed_at: new Date().toISOString(), processing_started_at: null, last_error: "Announcement is no longer published." });
       result.cancelled++;
       continue;
     }
@@ -93,23 +106,17 @@ Deno.serve(async (req: Request) => {
         .eq("guardian_id", item.guardian_id)
         .maybeSingle();
       if (recipientError) {
-        await admin.from("guardian_web_push_deliveries")
-          .update({ ...parentPushRetryState(Number(item.attempts || 0)), last_error: "Could not verify the current announcement recipient list." })
-          .eq("id", item.id);
+        await updateClaimedDelivery(admin, item, { ...parentPushRetryState(Number(item.attempts || 0)), last_error: "Could not verify the current announcement recipient list." });
         result.failed++;
         continue;
       }
       if (!recipient) {
-        await admin.from("guardian_web_push_deliveries")
-          .update({ status: "cancelled", processed_at: new Date().toISOString(), processing_started_at: null, last_error: "Parent is no longer an announcement recipient." })
-          .eq("id", item.id);
+        await updateClaimedDelivery(admin, item, { status: "cancelled", processed_at: new Date().toISOString(), processing_started_at: null, last_error: "Parent is no longer an announcement recipient." });
         result.cancelled++;
         continue;
       }
     } else if (announcement.audience !== "all_parents") {
-      await admin.from("guardian_web_push_deliveries")
-        .update({ status: "cancelled", processed_at: new Date().toISOString(), processing_started_at: null, last_error: "Announcement audience is not eligible for parent push." })
-        .eq("id", item.id);
+      await updateClaimedDelivery(admin, item, { status: "cancelled", processed_at: new Date().toISOString(), processing_started_at: null, last_error: "Announcement audience is not eligible for parent push." });
       result.cancelled++;
       continue;
     }
@@ -122,16 +129,12 @@ Deno.serve(async (req: Request) => {
       .limit(1)
       .maybeSingle();
     if (accountError) {
-      await admin.from("guardian_web_push_deliveries")
-        .update({ ...parentPushRetryState(Number(item.attempts || 0)), last_error: "Could not verify the parent account." })
-        .eq("id", item.id);
+      await updateClaimedDelivery(admin, item, { ...parentPushRetryState(Number(item.attempts || 0)), last_error: "Could not verify the parent account." });
       result.failed++;
       continue;
     }
     if (!account) {
-      await admin.from("guardian_web_push_deliveries")
-        .update({ status: "cancelled", processed_at: new Date().toISOString(), processing_started_at: null, last_error: "Parent account is inactive." })
-        .eq("id", item.id);
+      await updateClaimedDelivery(admin, item, { status: "cancelled", processed_at: new Date().toISOString(), processing_started_at: null, last_error: "Parent account is inactive." });
       result.cancelled++;
       continue;
     }
@@ -141,12 +144,7 @@ Deno.serve(async (req: Request) => {
       .select("student_id, students!inner(admission_number, full_name, enrolment_status)")
       .eq("guardian_id", item.guardian_id);
     if (linksError) {
-      await admin.from("guardian_web_push_deliveries")
-        .update({
-          ...parentPushRetryState(Number(item.attempts || 0)),
-          last_error: "Could not verify current pupil enrolment.",
-        })
-        .eq("id", item.id);
+      await updateClaimedDelivery(admin, item, { ...parentPushRetryState(Number(item.attempts || 0)), last_error: "Could not verify current pupil enrolment." });
       result.failed++;
       continue;
     }
@@ -163,9 +161,7 @@ Deno.serve(async (req: Request) => {
         .update({ revoked_at: new Date().toISOString(), updated_at: new Date().toISOString() })
         .eq("guardian_id", item.guardian_id)
         .is("revoked_at", null);
-      await admin.from("guardian_web_push_deliveries")
-        .update({ status: "cancelled", processed_at: new Date().toISOString(), processing_started_at: null, last_error: "No active linked pupils." })
-        .eq("id", item.id);
+      await updateClaimedDelivery(admin, item, { status: "cancelled", processed_at: new Date().toISOString(), processing_started_at: null, last_error: "No active linked pupils." });
       result.cancelled++;
       continue;
     }
@@ -176,19 +172,12 @@ Deno.serve(async (req: Request) => {
       .eq("guardian_id", item.guardian_id)
       .is("revoked_at", null);
     if (subscriptionsError) {
-      await admin.from("guardian_web_push_deliveries")
-        .update({
-          ...parentPushRetryState(Number(item.attempts || 0)),
-          last_error: "Could not load parent devices.",
-        })
-        .eq("id", item.id);
+      await updateClaimedDelivery(admin, item, { ...parentPushRetryState(Number(item.attempts || 0)), last_error: "Could not load parent devices." });
       result.failed++;
       continue;
     }
     if (!subscriptions?.length) {
-      await admin.from("guardian_web_push_deliveries")
-        .update({ status: "no_device", processing_started_at: null, processed_at: new Date().toISOString(), last_error: null })
-        .eq("id", item.id);
+      await updateClaimedDelivery(admin, item, { status: "no_device", processing_started_at: null, processed_at: new Date().toISOString(), last_error: null });
       result.no_device++;
       continue;
     }
@@ -230,31 +219,17 @@ Deno.serve(async (req: Request) => {
       if (failed > 0) {
         // At-least-once retry: successful devices may receive the same tagged
         // notification again. The service worker uses a stable tag and renotify=false.
-        await admin.from("guardian_web_push_deliveries")
-          .update({
-            ...parentPushRetryState(Number(item.attempts || 0)),
-            last_error: sent + " device(s) accepted; " + failed + " device(s) failed. Retrying the guardian delivery.",
-          })
-          .eq("id", item.id);
+        await updateClaimedDelivery(admin, item, { ...parentPushRetryState(Number(item.attempts || 0)), last_error: sent + " device(s) accepted; " + failed + " device(s) failed. Retrying the guardian delivery." });
         result.failed++;
       } else {
-        await admin.from("guardian_web_push_deliveries")
-          .update({ status: "sent", processing_started_at: null, processed_at: new Date().toISOString(), last_error: null })
-          .eq("id", item.id);
+        await updateClaimedDelivery(admin, item, { status: "sent", processing_started_at: null, processed_at: new Date().toISOString(), last_error: null });
         result.sent++;
       }
     } else if (failed > 0) {
-      await admin.from("guardian_web_push_deliveries")
-        .update({
-          ...parentPushRetryState(Number(item.attempts || 0)),
-          last_error: "All active device deliveries failed.",
-        })
-        .eq("id", item.id);
+      await updateClaimedDelivery(admin, item, { ...parentPushRetryState(Number(item.attempts || 0)), last_error: "All active device deliveries failed." });
       result.failed++;
     } else {
-      await admin.from("guardian_web_push_deliveries")
-        .update({ status: "no_device", processing_started_at: null, processed_at: new Date().toISOString(), last_error: null })
-        .eq("id", item.id);
+      await updateClaimedDelivery(admin, item, { status: "no_device", processing_started_at: null, processed_at: new Date().toISOString(), last_error: null });
       result.no_device++;
     }
   }
