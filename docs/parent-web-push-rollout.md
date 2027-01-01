@@ -33,3 +33,6 @@ The live database reports 46 migrations through 20261228205135. The current `mai
 - If all linked pupils are withdrawn, it revokes the guardian's active push subscriptions. If a sibling remains active, delivery remains enabled.
 - Push content is deliberately generic; detailed school, financial and academic information stays inside the authenticated Parent Portal.
 - HTTP 404/410 endpoints are revoked. Other delivery failures are counted but need a persistent retry/audit queue before production rollout.
+
+## Current live Edge Function inventory
+The live Supabase project currently has three active Edge Functions: `staff-management`, `lesson-plan-ai`, and `attendance-qr`. No parent push subscription or sender function is deployed. Do not replace or modify those existing functions as part of this rollout.
