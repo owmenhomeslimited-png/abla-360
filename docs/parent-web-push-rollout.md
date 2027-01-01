@@ -143,25 +143,74 @@ The catalog pass also found a substantial application trigger set and several pr
 
 These figures are a read-only inventory, not a schema dump and not proof that a clean database can yet be reconstructed. In particular, Supabase-managed schemas and event triggers must be distinguished from application-owned objects before any clean-room baseline is prepared. No data, schema, migration history, secrets or project settings were changed.
 
-## Authoritative export route identified — Supabase CLI
+## Authoritative schema recovery — Supabase CLI v3 guidance
 
-The current Supabase documentation identifies a supported route to obtain a reviewed schema source from the live project without applying DDL:
+Supabase's current CLI documentation and changelog confirm that CLI v3 changes database-command defaults: database commands target the local stack unless an explicit `--remote` target is supplied. Hosted changes now require confirmation in supported commands. Therefore, never run an ambiguous `db dump`, `db pull`, `db push`, or migration command during recovery.
 
-1. On a trusted developer workstation with Supabase CLI and Docker installed, authenticate and link the existing project, or use the remote database connection string with the CLI's `--remote` option.
-2. Run the CLI schema dump to a new, empty local output file/directory. The documented command is `supabase db dump --remote="<CONNECTION_STRING>" -f schema.sql`. It uses the Supabase-aware pg_dump wrapper, which filters managed/internal schemas; do not substitute raw `pg_dump` as a blind full-project export.
-3. Also capture the role-only output separately with `supabase db dump --remote="<CONNECTION_STRING>" -f roles.sql --role-only`. Treat role definitions as sensitive and review before sharing or committing.
-4. The newer declarative schema export is another candidate: `supabase db schema declarative generate --remote=<project-ref-or-connection-url>`. It writes schema files by schema plus cluster-level objects, including default-privilege overlays. Use a clean temporary worktree/output location and do not overwrite existing tracked schema files.
-5. Preserve the original export as an immutable, access-restricted evidence artifact. Review the output for application-owned objects omitted by Supabase's managed-schema filtering and separately inventory project settings, Edge Functions, Auth configuration, Storage configuration, Realtime publication membership, Vault/cron settings, and custom policies/triggers attached to managed schemas.
-6. Rebuild only in a disposable local Postgres/Supabase environment or an approved non-production project. Compare object inventories and run application tests before proposing any baseline commit.
+### Read-only schema export route
 
-Important limitations from the Supabase documentation:
-- `supabase db dump` excludes Supabase-managed schemas such as auth/storage and extension-created schemas by design. It is not, by itself, a complete export of all platform configuration or every custom object attached to managed schemas.
-- A schema dump is not a data dump. Do not export production user data for this recovery task; schema and role metadata are the current scope.
-- Role-only output and connection strings must not be placed in Git history, PR comments, logs or chat. Never paste database passwords or service-role secrets into the repository.
-- The declarative generator is useful for a repeatable schema representation, but it is not a recovered historical migration sequence. It must be compared with the live catalogue and tested on a clean database before it can become a new baseline.
-- Supabase docs: [CLI db dump](https://supabase.com/docs/reference/cli/supabase-db-dump), [declarative schema generate](https://supabase.com/docs/reference/cli/supabase-db-schema-declarative-generate), [platform schema backup/restore guidance](https://supabase.com/docs/guides/self-hosting/restore-from-platform).
+On a trusted developer workstation with an up-to-date Supabase CLI, Docker and authorised database access:
 
-The connected Supabase tools can inspect and query the database but do not expose a raw schema-file download/export operation in this session. Therefore, the CLI export must be run from a trusted workstation or another controlled environment with Docker and an authorised database connection. No database password or connection string has been requested or copied into this repository. No export has yet been run, and no production data has been downloaded.
+```bash
+supabase --version
+supabase db dump --remote="$ABLA_DB_URL" -f ./recovery/live-schema.sql
+```
+
+- This is a schema-only export by default: do not add `--data-only`.
+- The CLI uses a Supabase-aware pg_dump wrapper and excludes Supabase-managed/internal schemas and extension-created schemas. Do not substitute raw `pg_dump` as a blind full-project export.
+- Keep the export outside the repository initially. Make it read-only evidence, preserve the original, and restrict access because schema definitions can reveal internal application design.
+- Do not run `supabase db pull` as a shortcut here. Depending on migration history and CLI diff engine, it can create a baseline migration and update the remote migration history after confirmation. That is not the task at this stage.
+- CLI v3 database commands are local by default; include the explicit `--remote="$ABLA_DB_URL"` target for the intended project and verify the printed target before proceeding.
+
+### Managed-schema customisations need separate review
+
+The ordinary dump intentionally skips managed schemas such as `auth` and `storage`. Supabase's newer pg-delta declarative workflow can track selected customisations on managed tables (for example, custom RLS policies and triggers on auth/storage tables whose trigger functions live outside those schemas), but it does not capture every object created inside a managed schema. Do not restore a full managed-schema dump into a new Supabase project.
+
+As a separate inspection artefact only, an authorised operator can generate:
+
+```bash
+supabase db dump --remote="$ABLA_DB_URL" --schema auth,storage -f ./recovery/auth-storage-inspection.sql
+```
+
+This file is for extracting and reviewing application-owned policies and triggers; it is not a restore script. Compare those definitions with the managed-schema inventory and retain only application-owned customisations in a reviewed, separately ordered migration. Realtime schema is platform-managed and locked down; inspect supported policy/customisation state without attempting to recreate its platform objects.
+
+### Declarative schema export option
+
+For a CLI/project configuration that supports pg-delta, the current documented command is:
+
+```bash
+supabase db schema declarative generate --remote="$ABLA_DB_URL"
+```
+
+Use a clean temporary worktree or explicit output location; do not overwrite tracked schema files. The generator writes per-object schema files and cluster-level objects, but it is not a recovered historical migration sequence. The docs warn that some object classes are not tracked (including casts, operators, operator classes/families, text-search objects, statistics objects, languages, transforms and parameter ACLs); review warnings and any custom objects manually. Confirm the project's configured diff engine and CLI compatibility before choosing this route.
+
+### Separate platform configuration inventory
+
+The database export is not the entire Supabase project. Separately record, without exposing secret values:
+- Auth providers, redirect URLs, email/SMTP and password/security settings.
+- Storage buckets, bucket policies and object metadata/configuration (not production file contents for this task).
+- Realtime publication membership and any supported custom policies.
+- Cron job definitions and Vault secret *names/metadata*; never export decrypted secret values into this recovery artefact.
+- Edge Function names, source revisions and JWT verification settings.
+- Extensions and versions, database version, project region, Data API exposure/default privileges, network restrictions, backup/retention settings and other relevant project settings.
+- Custom triggers and RLS policies on managed tables, and any custom functions/indexes in managed schemas that the normal dump omits.
+
+### Restore and compare
+
+1. Restore only the reviewed schema into a disposable local Supabase/Postgres environment or approved non-production project. Do not import production data.
+2. Reconcile roles and default privileges carefully. Supabase documents that target-project defaults may grant more access than the source; inspect and explicitly align grants before relying on a restore.
+3. Compare the restored catalogue against the live inventory: tables/columns, constraints, indexes, sequences and state, functions and owners, triggers, policies, views and security-invoker settings, grants/default privileges, extensions, publications and custom managed-schema objects.
+4. Run application SQL/Edge Function tests and a full migration rehearsal against the restored schema.
+5. Only after a complete reviewed baseline exists should we decide how to represent it in repository history. Do not repair or rewrite the live migration register as part of this read-only recovery step.
+
+Important boundaries:
+- A schema-only dump is not a data dump; production user data is explicitly out of scope.
+- Role-only dumps can expose role names and authentication metadata. Keep them restricted and never commit them. Do not export passwords, connection strings, JWT secrets, service-role keys or decrypted Vault secrets into Git, PR comments, logs or chat.
+- A schema dump does not recover the original historical SQL migration files.
+- The connected Supabase tools available in this session support catalogue queries and migration inspection but do not expose a raw schema-file download/export operation. The CLI export therefore still requires a trusted workstation or controlled runner with Docker and an authorised connection.
+- No export has yet been run, and no production data or schema has been changed.
+
+References: [CLI v3 migration guide](https://supabase.com/docs/guides/local-development/cli/migrating-to-v3), [CLI db dump](https://supabase.com/docs/reference/cli/supabase-db-dump), [declarative schema workflow and caveats](https://supabase.com/docs/guides/local-development/declarative-database-schemas), [restore from platform](https://supabase.com/docs/guides/self-hosting/restore-from-platform), [Supabase CLI v3 changelog](https://supabase.com/changelog/supabase-cli-v3).
 
 ## Queue lease and dispatcher batch safety
 
