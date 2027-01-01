@@ -23,8 +23,10 @@ function constantTimeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
+type AdminClient = ReturnType<typeof createClient<any>>;
+
 async function updateClaimedDelivery(
-  admin: ReturnType<typeof createClient>,
+  admin: AdminClient,
   item: Record<string, unknown>,
   patch: Record<string, unknown>,
 ): Promise<boolean> {
