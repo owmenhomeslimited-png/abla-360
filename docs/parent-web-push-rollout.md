@@ -87,7 +87,7 @@ The staged migration now handles the two audiences separately:
 - `selected_parents`: an additional AFTER INSERT / relevant UPDATE trigger on `announcement_recipients` enqueues each selected guardian after the recipient row exists. The announcement trigger also handles selected recipients already present when an announcement transitions into published status.
 - Both paths use the unique announcement/guardian key with `ON CONFLICT DO NOTHING`, preserving idempotency. The dispatcher still revalidates the current recipient list and pupil/account eligibility immediately before sending.
 
-This was found by reading the live publishing function definition and comparing its write order with the staged trigger. It has been corrected in source but has not been executed against a disposable database. Integration validation must explicitly cover both audiences, selected-recipient insert order, removed recipients, recipient changes, inactive guardians and withdrawn pupils before activation.
+This was found by reading the live publishing function definition and comparing its write order with the staged trigger. The correction is now exercised by the PostgreSQL 17 synthetic-fixture CI rehearsal, which covers both audiences, selected-recipient insert order and updates/removals, inactive guardians, active and withdrawn pupil eligibility, and draft-to-published transitions. The rehearsal is not a full restore of the production schema; that remains a separate release gate.
 
 
 ## Queue worker lease fencing
