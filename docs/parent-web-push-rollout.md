@@ -16,7 +16,7 @@
 - Parents must explicitly opt in using the in-portal button; disabling notifications records an opt-out and revokes the endpoint.
 
 ## Live database blocker
-The live database reports 46 migrations through 20261228205135. The current `main` branch contains 11 migration files. The central-SSO development branch contains 31 migration files, but comparing exact version/name pairs shows only 11 matches: 35 live migration records have no matching source file in that branch, while 20 branch migration files are not present in the live history. This is a genuine migration-history divergence, not a simple missing-file count. Do not apply the staged migration until the complete baseline has been reconciled and the exact live schema reviewed. Do not reset or recreate the production database.
+The live database reports 46 applied migrations through 20261228205135. The current `main` branch contains 30 migration files; this parent-push feature branch contains 31, including the one staged push migration. Comparing exact version/name pairs against the feature branch shows 11 matches, 35 live records without an exact source file, and 20 branch files not present in live history. One of those 20 is the new, unapplied push migration; the other 19 are pre-existing repository files absent by exact version/name. Some mismatches may have semantic counterparts, but none should be treated as reconciled without comparing original SQL and live effects. Do not apply the staged migration until the complete baseline has been reconciled and the exact live schema reviewed. Do not reset or recreate the production database.
 
 ## Remaining before activation
 1. Reconcile migration baseline and review RLS/grants in a staging database.
