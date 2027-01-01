@@ -46,9 +46,11 @@ Deno.serve(async (req: Request) => {
   try { input = await req.json(); } catch { return json(400, { error: "Invalid request." }); }
   const guardianId = String(input.guardian_id || "");
   const category = String(input.category || "");
-  if (!/^[0-9a-f-]{36}$/i.test(guardianId) ||
-      !["announcement", "message", "attendance", "finance", "academic"].includes(category)) {
-    return json(400, { error: "A valid parent and notification category are required." });
+  // This legacy internal sender is restricted to announcements only.
+  // Private messages, attendance, finance and academic notifications are not
+  // part of the approved Parent Portal push scope.
+  if (!/^[0-9a-f-]{36}$/i.test(guardianId) || category !== "announcement") {
+    return json(400, { error: "Only school announcement notifications are supported." });
   }
 
   const admin = createClient(supabaseUrl, serviceKey, {
