@@ -68,8 +68,12 @@ create table if not exists public.guardian_web_push_deliveries (
 );
 
 create index if not exists guardian_web_push_deliveries_queue_idx
-  on public.guardian_web_push_deliveries (created_at, id)
+  on public.guardian_web_push_deliveries (next_attempt_at, created_at, id)
   where status = 'queued';
+
+create index if not exists guardian_web_push_deliveries_processing_idx
+  on public.guardian_web_push_deliveries (processing_started_at, id)
+  where status = 'processing';
 
 alter table public.guardian_web_push_deliveries enable row level security;
 revoke all on table public.guardian_web_push_deliveries from anon, authenticated;
