@@ -60,6 +60,7 @@ create table if not exists public.guardian_web_push_deliveries (
   attempts integer not null default 0 check (attempts >= 0),
   next_attempt_at timestamptz not null default now(),
   processing_started_at timestamptz,
+  claim_token uuid,
   last_error text,
   created_at timestamptz not null default now(),
   processed_at timestamptz,
@@ -180,6 +181,7 @@ begin
   update public.guardian_web_push_deliveries
   set status = 'failed',
       processing_started_at = null,
+      claim_token = null,
       processed_at = now(),
       last_error = 'Maximum attempts reached after abandoned processing claim.'
   where status = 'processing'
@@ -203,6 +205,7 @@ begin
   set status = 'processing',
       attempts = d.attempts + 1,
       processing_started_at = now(),
+      claim_token = gen_random_uuid(),
       last_error = case
         when d.status = 'processing' then 'Recovered abandoned processing claim.'
         else null
