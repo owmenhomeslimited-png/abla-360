@@ -58,6 +58,8 @@ create table if not exists public.guardian_web_push_deliveries (
   status text not null default 'queued'
     check (status in ('queued','processing','sent','no_device','cancelled','failed')),
   attempts integer not null default 0 check (attempts >= 0),
+  next_attempt_at timestamptz not null default now(),
+  processing_started_at timestamptz,
   last_error text,
   created_at timestamptz not null default now(),
   processed_at timestamptz,
@@ -114,3 +116,40 @@ drop trigger if exists trg_enqueue_parent_announcement_web_push on public.school
 create trigger trg_enqueue_parent_announcement_web_push
 after insert or update of status on public.school_announcements
 for each row execute function public.enqueue_parent_announcement_web_push();
+
+
+-- Atomically claim work, reclaim abandoned processing rows, and apply bounded
+-- retry scheduling. The dispatcher is the only intended caller.
+create or replace function public.claim_parent_web_push_deliveries(p_batch_size integer default 20)
+returns setof public.guardian_web_push_deliveries
+language sql
+security definer
+set search_path = ''
+as $function$
+  with candidates as (
+    select d.id
+    from public.guardian_web_push_deliveries d
+    where (
+      (d.status = 'queued' and d.next_attempt_at <= now())
+      or (d.status = 'processing' and d.processing_started_at < now() - interval '5 minutes')
+    )
+      and d.attempts < 5
+    order by d.next_attempt_at, d.created_at, d.id
+    for update skip locked
+    limit greatest(1, least(coalesce(p_batch_size, 20), 50))
+  )
+  update public.guardian_web_push_deliveries d
+  set status = 'processing',
+      attempts = d.attempts + 1,
+      processing_started_at = now(),
+      last_error = case
+        when d.status = 'processing' then 'Recovered abandoned processing claim.'
+        else null
+      end
+  from candidates c
+  where d.id = c.id
+  returning d.*;
+$function$;
+
+revoke all on function public.claim_parent_web_push_deliveries(integer) from public, anon, authenticated;
+grant execute on function public.claim_parent_web_push_deliveries(integer) to service_role;
