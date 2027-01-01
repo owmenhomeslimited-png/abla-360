@@ -294,3 +294,8 @@ Do not mark either browser platform accepted until the real Parent Web Push func
 - Added queue indexes for due queued deliveries and abandoned processing-lease scans, with migration security checks for both indexes.
 - Corrected the PostgreSQL regex escaping after the regression fixture exposed a false failure; the corrected migration passed the isolated PostgreSQL 17 rehearsal on commit `2af9058dfcdf2877f7cbfd6b351be31915c98c45`.
 - Latest CI on the current source head is tracked in PR #238. These changes remain staged source only; no production migration, function, secret or scheduler was activated.
+
+
+## Published announcement audience edits
+
+A final workflow review identified that an announcement editor may change the audience after publication. The original publication trigger only watched status transitions, so a published announcement changed from selected parents to all parents could leave newly eligible guardians out of the outbox. The trigger now also watches audience changes and re-runs idempotent eligibility enqueueing whenever a published announcement's audience changes. The dispatcher continues to re-check selected-recipient membership immediately before sending, so stale queued recipients are cancelled. The PostgreSQL rehearsal now covers a published selected-parent announcement changing to all parents and asserts that the newly eligible guardian is queued.
