@@ -65,7 +65,7 @@ The live Supabase project currently has three active Edge Functions: `staff-mana
 - Transient database or all-device delivery failures are rescheduled with bounded exponential backoff, up to five attempts. Exhausted abandoned work is marked failed for review.
 - The dispatcher rechecks the current selected-parent recipient list immediately before sending.
 - These changes remain staged source and have not been applied to the live database. The migration and queue primitives have since passed the isolated PostgreSQL 17 synthetic-fixture CI rehearsal; this does not constitute a full restore of the live ABLA schema.
-- A trusted scheduler, alerting, manual retry/review workflow, and automated tests for concurrent claims and partial device delivery remain release requirements.
+- A trusted scheduler, alerting and manual retry/review workflow remain release requirements. The isolated concurrency script now checks both `SKIP LOCKED` behaviour and that two available deliveries are acquired by separate one-row claims rather than pre-leased as a sequential batch.
 
 
 ## Partial device delivery and retry semantics
