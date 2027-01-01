@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
+import { parentPushRetryState } from "../_shared/parent-push-retry.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "https://owmenhomeslimited-png.github.io",
@@ -66,7 +67,14 @@ Deno.serve(async (req: Request) => {
       .select("id, status, audience")
       .eq("id", item.announcement_id)
       .maybeSingle();
-    if (announcementError || !announcement || announcement.status !== "published") {
+    if (announcementError) {
+      await admin.from("guardian_web_push_deliveries")
+        .update({ ...parentPushRetryState(Number(item.attempts || 0)), last_error: "Could not verify announcement publication status." })
+        .eq("id", item.id);
+      result.failed++;
+      continue;
+    }
+    if (!announcement || announcement.status !== "published") {
       await admin.from("guardian_web_push_deliveries")
         .update({ status: "cancelled", processed_at: new Date().toISOString(), processing_started_at: null, last_error: "Announcement is no longer published." })
         .eq("id", item.id);
@@ -86,7 +94,7 @@ Deno.serve(async (req: Request) => {
         .maybeSingle();
       if (recipientError) {
         await admin.from("guardian_web_push_deliveries")
-          .update({ status: "failed", processing_started_at: null, last_error: "Could not verify the current announcement recipient list." })
+          .update({ ...parentPushRetryState(Number(item.attempts || 0)), last_error: "Could not verify the current announcement recipient list." })
           .eq("id", item.id);
         result.failed++;
         continue;
@@ -113,7 +121,14 @@ Deno.serve(async (req: Request) => {
       .eq("is_active", true)
       .limit(1)
       .maybeSingle();
-    if (accountError || !account) {
+    if (accountError) {
+      await admin.from("guardian_web_push_deliveries")
+        .update({ ...parentPushRetryState(Number(item.attempts || 0)), last_error: "Could not verify the parent account." })
+        .eq("id", item.id);
+      result.failed++;
+      continue;
+    }
+    if (!account) {
       await admin.from("guardian_web_push_deliveries")
         .update({ status: "cancelled", processed_at: new Date().toISOString(), processing_started_at: null, last_error: "Parent account is inactive." })
         .eq("id", item.id);
@@ -128,9 +143,7 @@ Deno.serve(async (req: Request) => {
     if (linksError) {
       await admin.from("guardian_web_push_deliveries")
         .update({
-          status: Number(item.attempts || 0) < 5 ? "queued" : "failed",
-          processing_started_at: null,
-          next_attempt_at: new Date(Date.now() + Math.min(60, 2 ** Number(item.attempts || 1)) * 60_000).toISOString(),
+          ...parentPushRetryState(Number(item.attempts || 0)),
           last_error: "Could not verify current pupil enrolment.",
         })
         .eq("id", item.id);
@@ -216,16 +229,26 @@ Deno.serve(async (req: Request) => {
 
     result.expired_devices += expired;
     if (sent > 0) {
-      await admin.from("guardian_web_push_deliveries")
-        .update({ status: "sent", processing_started_at: null, processed_at: new Date().toISOString(), last_error: failed ? failed + " device(s) failed." : null })
-        .eq("id", item.id);
-      result.sent++;
+      if (failed > 0) {
+        // At-least-once retry: successful devices may receive the same tagged
+        // notification again. The service worker uses a stable tag and renotify=false.
+        await admin.from("guardian_web_push_deliveries")
+          .update({
+            ...parentPushRetryState(Number(item.attempts || 0)),
+            last_error: sent + " device(s) accepted; " + failed + " device(s) failed. Retrying the guardian delivery.",
+          })
+          .eq("id", item.id);
+        result.failed++;
+      } else {
+        await admin.from("guardian_web_push_deliveries")
+          .update({ status: "sent", processing_started_at: null, processed_at: new Date().toISOString(), last_error: null })
+          .eq("id", item.id);
+        result.sent++;
+      }
     } else if (failed > 0) {
       await admin.from("guardian_web_push_deliveries")
         .update({
-          status: Number(item.attempts || 0) < 5 ? "queued" : "failed",
-          processing_started_at: null,
-          next_attempt_at: new Date(Date.now() + Math.min(60, 2 ** Number(item.attempts || 1)) * 60_000).toISOString(),
+          ...parentPushRetryState(Number(item.attempts || 0)),
           last_error: "All active device deliveries failed.",
         })
         .eq("id", item.id);
