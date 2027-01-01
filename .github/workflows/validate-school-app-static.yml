@@ -263,7 +263,7 @@ jobs:
             ['selected-parent membership rechecked', /announcement_recipients[\s\S]*\.eq\("guardian_id", item\.guardian_id\)/],
             ['inactive guardian excluded', /\.eq\("is_active", true\)/],
             ['active linked pupil required', /enrolment_status[\s\S]*=== "active"/],
-            ['test/demo/sample pupil excluded', /\btest\|demo\|sample\b/i],
+            ['test/demo/sample pupil excluded', /\b(test|demo|sample)\b/i],
             ['withdrawn-only guardian subscriptions revoked', /if \(!hasActiveChild\)[\s\S]*revoked_at[\s\S]*status: "cancelled"/]
           ];
           let failed = false;
