@@ -243,3 +243,45 @@ References: [CLI v3 migration guide](https://supabase.com/docs/guides/local-deve
 - Client-provided subscription endpoints are validated before storage: HTTPS only, no embedded credentials, non-default port or fragment, and hostname must match an approved browser push service domain (FCM, Mozilla, Apple or Windows).
 - Both the internal sender and announcement dispatcher repeat this validation against every stored endpoint immediately before making an outbound request. Unexpected stored endpoints are revoked and skipped, providing defence in depth against legacy or incorrectly inserted rows.
 - Unit tests cover accepted provider hosts and common URL/host spoofing cases. A static CI assertion now also verifies that subscription, sender and dispatcher all call the shared validator. This does not replace real provider acceptance tests.
+
+
+## Regression evidence and per-device subscription semantics — 1 January 2027
+
+- Added a two-session PostgreSQL regression to tests/parent-web-push-concurrency.sh: two different parent identities race to insert the same unique push endpoint. The first transaction holds the insert uncommitted while the second reaches the unique constraint. The test requires one accepted owner, one rejected claimant, and exactly one row retaining the original user/guardian ownership.
+- Added synthetic multi-device database coverage: same-owner refresh updates only the matching endpoint; reviving a previously revoked endpoint is scoped to its owner; opting out one endpoint leaves the same parent's other endpoint active.
+- The Parent Portal control is intentionally **per device**, not a global account-wide switch. Each browser/PWA installation has its own push endpoint. A parent must turn notifications off separately on each device where they were enabled. Server opt-out revokes only the endpoint supplied by that device.
+- These tests run against the disposable PostgreSQL 17 CI fixture. They exercise the database ownership and endpoint-scoping sequence; they do not replace a staging HTTP test of the Edge Function.
+
+## Manual browser acceptance matrix — pending staging
+
+Do not mark either browser platform accepted until the real Parent Web Push functions and VAPID public key are configured in an approved staging environment.
+
+### Android — current Chrome
+
+1. Open the HTTPS staging Parent Portal in current Chrome. Confirm the page is a secure context and sw.js registers successfully with the application-root scope.
+2. Sign in as a synthetic parent with one active linked pupil. Confirm the notification control is available.
+3. Tap **Enable phone notifications**. Confirm Chrome's permission prompt is initiated from that tap, approve it, and verify a push subscription is saved for that parent/device.
+4. Reload the portal and confirm the same device is recognised as enabled; refreshing must not create a duplicate endpoint or transfer ownership.
+5. Send a staging-only generic announcement. Confirm a notification appears and tapping it opens the Parent Portal, not an untrusted payload URL.
+6. Repeat on a second Android device/browser profile for the same parent. Confirm two distinct endpoints exist. Opt out on device A and verify device B remains active; then opt out on B and verify both are revoked.
+7. Repeat with permission denied. The UI must explain how to re-enable notifications in browser settings and must not claim that subscription succeeded.
+
+### iPhone/iPad — installed Safari PWA
+
+1. Use a supported iOS/iPadOS version with Web Push support. Open the HTTPS staging Parent Portal in Safari, choose **Share → Add to Home Screen**, then launch the installed app from its home-screen icon.
+2. Confirm the app runs in standalone mode. The portal must explain that enabling push from a normal Safari tab is not supported by this flow.
+3. Tap **Enable phone notifications** in the installed app and grant the system permission. Confirm the Apple Web Push endpoint is stored against the correct parent and device.
+4. Send a staging-only generic announcement while the installed app is not foregrounded. Confirm the notification appears and opens the Parent Portal when tapped.
+5. Repeat opt-out and re-enable. Verify endpoint revocation and owner-scoped refresh, then repeat on a second installed device if available.
+
+### Evidence to record
+
+- Device model and OS version; browser name and exact version.
+- Whether the portal is installed/standalone; secure-context and service-worker registration result.
+- Permission state before and after the user action.
+- Subscription endpoint host only (never record the full endpoint or encryption keys in logs/screenshots).
+- Staging request outcome, server consent-audit outcome, push-service acceptance and notification-click result.
+- Multi-device endpoint counts before and after each device-specific opt-out.
+- Any browser console/service-worker errors, with tokens, full endpoints and personal data redacted.
+
+**Current status:** browser/device acceptance has not been run. There is no approved staging deployment with the staged migration, Edge Functions, VAPID keys and trusted dispatcher configured. Production remains out of scope.
