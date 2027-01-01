@@ -178,9 +178,7 @@ Deno.serve(async (req: Request) => {
     if (subscriptionsError) {
       await admin.from("guardian_web_push_deliveries")
         .update({
-          status: Number(item.attempts || 0) < 5 ? "queued" : "failed",
-          processing_started_at: null,
-          next_attempt_at: new Date(Date.now() + Math.min(60, 2 ** Number(item.attempts || 1)) * 60_000).toISOString(),
+          ...parentPushRetryState(Number(item.attempts || 0)),
           last_error: "Could not load parent devices.",
         })
         .eq("id", item.id);
