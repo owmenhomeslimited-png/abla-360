@@ -17,3 +17,35 @@ export function parentPushDeliveryOutcome(
   if (delivered > 0) return transientFailures > 0 ? "retry" : "sent";
   return transientFailures > 0 ? "retry" : "no_device";
 }
+
+const APPROVED_PUSH_HOSTS = [
+  "fcm.googleapis.com",
+  "push.services.mozilla.com",
+  "web.push.apple.com",
+  "notify.windows.com",
+];
+
+/**
+ * Browser push endpoints are supplied by the client, so restrict them to
+ * known browser push-service domains before the server makes an outbound
+ * request. This prevents an authenticated caller using the sender as an
+ * arbitrary HTTPS/SSRF proxy.
+ */
+export function isApprovedParentPushEndpoint(value: string): boolean {
+  try {
+    const endpoint = new URL(value);
+    if (
+      endpoint.protocol !== "https:" ||
+      endpoint.username !== "" ||
+      endpoint.password !== "" ||
+      endpoint.port !== "" ||
+      endpoint.hash !== ""
+    ) return false;
+    const hostname = endpoint.hostname.toLowerCase();
+    return APPROVED_PUSH_HOSTS.some((domain) =>
+      hostname === domain || hostname.endsWith("." + domain)
+    );
+  } catch {
+    return false;
+  }
+}
