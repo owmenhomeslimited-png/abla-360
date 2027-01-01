@@ -62,11 +62,11 @@ INSERT INTO public.guardian_web_push_deliveries(announcement_id,guardian_id,id) 
  ('$announcement_three','$guardian_two','$delivery_three');
 SQL
 
-first_claim=$(psql -At -v ON_ERROR_STOP=1 -c \\
+first_claim=$(psql -At -v ON_ERROR_STOP=1 -c \
   "SELECT id FROM public.claim_parent_web_push_deliveries(1);")
-second_claim=$(psql -At -v ON_ERROR_STOP=1 -c \\
+second_claim=$(psql -At -v ON_ERROR_STOP=1 -c \
   "SELECT id FROM public.claim_parent_web_push_deliveries(1);")
-third_claim=$(psql -At -v ON_ERROR_STOP=1 -c \\
+third_claim=$(psql -At -v ON_ERROR_STOP=1 -c \
   "SELECT id FROM public.claim_parent_web_push_deliveries(1);")
 
 if [[ -z "$first_claim" || -z "$second_claim" || "$first_claim" == "$second_claim" || -n "$third_claim" ]]; then
