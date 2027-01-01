@@ -235,14 +235,20 @@ document.addEventListener('click',function(event){
    setStatus('Phone notifications are not supported by this browser. You can still read messages inside the Parent Portal.',true);
    return;
   }
-  if(Notification.permission==='denied'){
-   button.disabled=true;
-   setStatus('Notifications are blocked in your browser settings. Allow notifications for ABLA 360 in your phone settings to enable them.',true);
-   return;
-  }
   try{
+   // Check for an existing device subscription before handling denied
+   // permission. A parent must still be able to revoke a previously saved
+   // endpoint from this device if browser permission was later blocked.
    const reg=await registration();
    const sub=await reg.pushManager.getSubscription();
+   if(Notification.permission==='denied'){
+    button.disabled=!sub;
+    button.textContent=sub?'Turn off phone notifications':'Enable phone notifications';
+    setStatus(sub
+     ?'Notifications are blocked in browser settings. You can still turn off this device here.'
+     :'Notifications are blocked in your browser settings. Allow them in your phone settings before enabling school updates.',true);
+    return;
+   }
    button.disabled=false;
    button.textContent=sub?'Turn off phone notifications':'Enable phone notifications';
    setStatus(sub?'Phone notifications are enabled on this device.':'Notifications are currently off on this device. Enable them to receive school updates.',false);
