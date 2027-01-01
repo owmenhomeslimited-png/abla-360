@@ -113,3 +113,8 @@ Do not repeat the same branch-tip/path-history search as though it were new evid
 A new read-only Supabase inventory confirms 46 applied migration records, ending at `20261228205135`, and no Supabase development branches. The feature branch contains 30 pre-existing repository migrations plus this staged Parent Web Push migration. The current exact version/name comparison remains 11 matches, 35 live entries without exact source files, and 20 repository files not present by exact version in live history (including this unapplied push migration). The existing 25–28 December audit documents remain the historical evidence; this is a fresh count, not a claim that the missing SQL has been recovered.
 
 The live extension inventory reports these installed extensions: `pg_stat_statements` 1.11, `supabase_vault` 0.3.2, `pgcrypto` 1.3, `plpgsql` 1.0 and `uuid-ossp` 1.1. These are useful inputs for a complete baseline, but do not close the remaining gaps around custom types, sequence state/ownership, default privileges, materialized views, event triggers, publications and project configuration. All checks were read-only; no production database objects or records were changed.
+
+
+## Multi-device delivery outcome tests
+
+A shared delivery-outcome helper is used by both the announcement dispatcher and the internal sender. Unit tests now cover provider responses 404/410 as expired endpoints, transient/unknown failures as retryable, partial success plus a failed device as an at-least-once retry, all-device failures, expired-only subscriptions and invalid counters. These tests verify the classification and queue outcome decisions; they do not simulate the external push service, prove provider acceptance, or replace Android/iOS browser acceptance testing.
