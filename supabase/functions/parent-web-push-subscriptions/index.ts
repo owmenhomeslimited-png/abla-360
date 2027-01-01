@@ -40,7 +40,8 @@ Deno.serve(async (req: Request) => {
   if (childrenError || !Array.isArray(children)) return json(403, { error: "Your active parent access could not be verified." });
   const activeChildren = children.filter((child: Record<string, unknown>) => {
     const label = String(child.admission_number || "") + " " + String(child.full_name || "");
-    return !/\b(test|demo|sample)\b/i.test(label);
+    const enrolmentStatus = String(child.enrolment_status || "").trim().toLowerCase();
+    return enrolmentStatus === "active" && !/\b(test|demo|sample)\b/i.test(label);
   });
   if (activeChildren.length === 0) return json(403, { error: "Notifications are available only while at least one linked child is actively enrolled." });
 
