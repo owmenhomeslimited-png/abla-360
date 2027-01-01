@@ -4,7 +4,7 @@
 - Parent Portal installation foundation and service-worker notification display/click handling are already merged.
 - The main service worker displays fixed, generic lock-screen content and opens only the Parent Portal.
 - This branch stages subscription management, consent auditing, a durable announcement outbox, and authenticated server-side dispatch.
-- The dispatcher and sender are source-code only: no Parent Web Push Edge Function is deployed, no migration is applied, and no VAPID/internal secret or production delivery is configured.
+- The subscription function and announcement dispatcher are staged source code only: no Parent Web Push Edge Function is deployed, no migration is applied, and no VAPID/internal secret or production delivery is configured.
 
 ## Security and account lifecycle
 - The browser never writes push endpoints or encryption keys directly to public tables.
@@ -120,7 +120,7 @@ The live extension inventory reports these installed extensions: `pg_stat_statem
 
 ## Multi-device delivery outcome tests
 
-A shared delivery-outcome helper is used by both the announcement dispatcher and the internal sender. Unit tests now cover provider responses 404/410 as expired endpoints, transient/unknown failures as retryable, partial success plus a failed device as an at-least-once retry, all-device failures, expired-only subscriptions and invalid counters. These tests verify the classification and queue outcome decisions; they do not simulate the external push service, prove provider acceptance, or replace Android/iOS browser acceptance testing.
+The announcement dispatcher uses the shared delivery-outcome helper. Unit tests now cover provider responses 404/410 as expired endpoints, transient/unknown failures as retryable, partial success plus a failed device as an at-least-once retry, all-device failures, expired-only subscriptions and invalid counters. These tests verify the classification and queue outcome decisions; they do not simulate the external push service, prove provider acceptance, or replace Android/iOS browser acceptance testing.
 
 ## Expanded live schema inventory — 1 January 2027
 
@@ -241,8 +241,8 @@ References: [CLI v3 migration guide](https://supabase.com/docs/guides/local-deve
 ## Push endpoint destination controls
 
 - Client-provided subscription endpoints are validated before storage: HTTPS only, no embedded credentials, non-default port or fragment, and hostname must match an approved browser push service domain (FCM, Mozilla, Apple or Windows).
-- Both the internal sender and announcement dispatcher repeat this validation against every stored endpoint immediately before making an outbound request. Unexpected stored endpoints are revoked and skipped, providing defence in depth against legacy or incorrectly inserted rows.
-- Unit tests cover accepted provider hosts and common URL/host spoofing cases. A static CI assertion now also verifies that subscription, sender and dispatcher all call the shared validator. This does not replace real provider acceptance tests.
+- The announcement dispatcher repeats this validation against every stored endpoint immediately before making an outbound request. Unexpected stored endpoints are revoked and skipped, providing defence in depth against legacy or incorrectly inserted rows.
+- Unit tests cover accepted provider hosts and common URL/host spoofing cases. Static CI assertions verify that subscription and dispatcher both call the shared validator. This does not replace real provider acceptance tests.
 
 
 ## Regression evidence and per-device subscription semantics — 1 January 2027
