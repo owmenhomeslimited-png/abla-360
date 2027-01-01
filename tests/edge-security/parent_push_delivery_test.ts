@@ -45,3 +45,37 @@ Deno.test("zero or invalid counters fail closed to no_device", () => {
     throw new Error("Invalid counters must not claim success");
   }
 });
+
+import { isApprovedParentPushEndpoint } from "../../supabase/functions/_shared/parent-push-delivery.ts";
+
+Deno.test("only approved browser push service HTTPS endpoints are accepted", () => {
+  const accepted = [
+    "https://fcm.googleapis.com/fcm/send/example",
+    "https://updates.push.services.mozilla.com/wpush/v2/example",
+    "https://web.push.apple.com/example",
+    "https://sub.notify.windows.com/example",
+  ];
+  for (const endpoint of accepted) {
+    if (!isApprovedParentPushEndpoint(endpoint)) {
+      throw new Error("Expected approved push endpoint: " + endpoint);
+    }
+  }
+});
+
+Deno.test("arbitrary HTTPS hosts and URL tricks are rejected as push endpoints", () => {
+  const rejected = [
+    "https://example.com/push",
+    "https://127.0.0.1/admin",
+    "https://localhost/",
+    "http://fcm.googleapis.com/send",
+    "https://fcm.googleapis.com.evil.example/send",
+    "https://fcm.googleapis.com@evil.example/send",
+    "https://fcm.googleapis.com:8443/send",
+    "https://user@fcm.googleapis.com/send",
+  ];
+  for (const endpoint of rejected) {
+    if (isApprovedParentPushEndpoint(endpoint)) {
+      throw new Error("Unexpectedly accepted untrusted push endpoint: " + endpoint);
+    }
+  }
+});
