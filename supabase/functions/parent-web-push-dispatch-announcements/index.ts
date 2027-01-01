@@ -64,8 +64,11 @@ Deno.serve(async (req: Request) => {
 
   let input: Record<string, unknown> = {};
   try { input = await req.json(); } catch { return json(400, { error: "Invalid request." }); }
-  const requested = Number(input.batch_size || 20);
-  const batchSize = Number.isFinite(requested) ? Math.max(1, Math.min(50, Math.floor(requested))) : 20;
+  // Claim one guardian at a time. A batch claim starts every lease before
+  // sequential processing; later rows could otherwise expire while waiting
+  // behind slow provider requests and be reclaimed by another worker.
+  // Concurrent invocations still scale safely through SKIP LOCKED.
+  const batchSize = 1;
 
   const admin = createClient(supabaseUrl, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
