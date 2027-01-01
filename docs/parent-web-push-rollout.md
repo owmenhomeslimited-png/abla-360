@@ -163,6 +163,13 @@ Important limitations from the Supabase documentation:
 
 The connected Supabase tools can inspect and query the database but do not expose a raw schema-file download/export operation in this session. Therefore, the CLI export must be run from a trusted workstation or another controlled environment with Docker and an authorised database connection. No database password or connection string has been requested or copied into this repository. No export has yet been run, and no production data has been downloaded.
 
+## Queue lease and dispatcher batch safety
+
+- The dispatcher deliberately claims one guardian delivery per invocation rather than claiming a large batch and processing it sequentially. This prevents later rows in a batch from consuming their five-minute processing lease while waiting behind earlier provider requests.
+- Concurrent dispatcher invocations can still process different guardians in parallel because the database claim function uses row-level locking with `SKIP LOCKED` and per-claim fencing tokens.
+- The five-minute lease remains a crash-recovery threshold, not a heartbeat. Keep individual Edge Function execution bounded and verify provider timeout behaviour during staging; if a future implementation processes multiple deliveries per invocation, it must add lease renewal or a safely bounded parallel worker model before increasing the claim size.
+- This reduces the identified queued-batch expiry window; it does not provide exactly-once external delivery. A provider may accept a push immediately before a worker crashes, so a later retry can still produce a duplicate.
+
 ## Push endpoint destination controls
 
 - Client-provided subscription endpoints are validated before storage: HTTPS only, no embedded credentials, non-default port or fragment, and hostname must match an approved browser push service domain (FCM, Mozilla, Apple or Windows).
