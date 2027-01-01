@@ -97,6 +97,7 @@ input,textarea{border-radius:10px}
  const SUPABASE_URL='https://ffpxqqwtxfffmvmacweo.supabase.co';
  const SUPABASE_PUBLISHABLE_KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+ window.ablaParentPushInvoke=(action,extra)=>db.functions.invoke('parent-web-push-subscriptions',{body:{action,...(extra||{})}});
  const $=id=>document.getElementById(id);
  const authBox=$('parentAuth'), app=$('parentApp'), form=$('parentLoginForm'), loginButton=$('parentLoginButton');
  let busy=false, currentUserId=null, children=[], finances=[], invoices=[], receipts=[], announcements=[], threads=[], activeThreadId=null, conversationMessages=[], calendarEvents=[], financeDataQuarantined=false;
@@ -251,7 +252,8 @@ document.addEventListener('click',function(event){
   }
  }
  async function invoke(action,extra){
-  const {data,error}=await db.functions.invoke('parent-web-push-subscriptions',{body:{action,...(extra||{})}});
+  if(typeof window.ablaParentPushInvoke!=='function')throw new Error('The Parent Portal session is not ready. Please refresh and sign in again.');
+  const {data,error}=await window.ablaParentPushInvoke(action,extra);
   if(error)throw error;
   if(!data||data.error)throw new Error(data?.error||'The notification request could not be completed.');
   return data;
