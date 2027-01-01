@@ -50,7 +50,7 @@ INSERT INTO public.announcement_recipients(announcement_id,guardian_id) VALUES
  ('40000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000002'),
  ('40000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000003'),
  ('40000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000004');
-DO $$
+DO $
 BEGIN
  IF (SELECT count(*) FROM public.guardian_web_push_deliveries
      WHERE announcement_id='40000000-0000-4000-8000-000000000002') <> 1
@@ -59,7 +59,32 @@ BEGIN
      WHERE announcement_id='40000000-0000-4000-8000-000000000002'
        AND guardian_id='10000000-0000-4000-8000-000000000001')
  THEN RAISE EXCEPTION 'Selected active parent was not queued'; END IF;
-END $$;
+END $;
+
+-- Changing a selected recipient enqueues the newly eligible parent. The old
+-- queued row remains durable; the dispatcher must cancel it after rechecking
+-- current membership immediately before sending.
+UPDATE public.announcement_recipients
+SET guardian_id='10000000-0000-4000-8000-000000000005'
+WHERE announcement_id='40000000-0000-4000-8000-000000000002'
+  AND guardian_id='10000000-0000-4000-8000-000000000001';
+DO $
+BEGIN
+ IF NOT EXISTS (SELECT 1 FROM public.guardian_web_push_deliveries
+     WHERE announcement_id='40000000-0000-4000-8000-000000000002'
+       AND guardian_id='10000000-0000-4000-8000-000000000005')
+ THEN RAISE EXCEPTION 'Updated selected recipient was not queued'; END IF;
+END $;
+DELETE FROM public.announcement_recipients
+WHERE announcement_id='40000000-0000-4000-8000-000000000002'
+  AND guardian_id='10000000-0000-4000-8000-000000000005';
+DO $
+BEGIN
+ IF NOT EXISTS (SELECT 1 FROM public.guardian_web_push_deliveries
+     WHERE announcement_id='40000000-0000-4000-8000-000000000002'
+       AND guardian_id='10000000-0000-4000-8000-000000000005')
+ THEN RAISE EXCEPTION 'Expected durable queue row for dispatcher membership recheck'; END IF;
+END $;
 
 -- An announcement published as draft queues only when status changes to published.
 INSERT INTO public.school_announcements(id,status,audience) VALUES
