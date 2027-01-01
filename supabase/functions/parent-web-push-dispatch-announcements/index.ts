@@ -43,6 +43,18 @@ async function updateClaimedDelivery(
   return !error && !!data;
 }
 
+async function revokeDeviceSubscription(
+  admin: AdminClient,
+  subscriptionId: string,
+): Promise<boolean> {
+  const { error } = await admin
+    .from("guardian_web_push_subscriptions")
+    .update({ revoked_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+    .eq("id", subscriptionId)
+    .is("revoked_at", null);
+  return !error;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json(405, { error: "Method not allowed." });
@@ -162,10 +174,18 @@ Deno.serve(async (req: Request) => {
         !/\b(test|demo|sample)\b/i.test(label);
     });
     if (!hasActiveChild) {
-      await admin.from("guardian_web_push_subscriptions")
+      const { error: revokeError } = await admin.from("guardian_web_push_subscriptions")
         .update({ revoked_at: new Date().toISOString(), updated_at: new Date().toISOString() })
         .eq("guardian_id", item.guardian_id)
         .is("revoked_at", null);
+      if (revokeError) {
+        await updateClaimedDelivery(admin, item, {
+          ...parentPushRetryState(Number(item.attempts || 0)),
+          last_error: "No active linked pupils; device revocation could not be confirmed.",
+        });
+        result.failed++;
+        continue;
+      }
       await updateClaimedDelivery(admin, item, { status: "cancelled", processed_at: new Date().toISOString(), processing_started_at: null, last_error: "No active linked pupils." });
       result.cancelled++;
       continue;
@@ -202,10 +222,8 @@ Deno.serve(async (req: Request) => {
     let failed = 0;
     for (const device of subscriptions) {
       if (!isApprovedParentPushEndpoint(String(device.endpoint || ""))) {
-        await admin.from("guardian_web_push_subscriptions")
-          .update({ revoked_at: new Date().toISOString(), updated_at: new Date().toISOString() })
-          .eq("id", device.id);
-        expired++;
+        if (await revokeDeviceSubscription(admin, String(device.id))) expired++;
+        else failed++;
         continue;
       }
       try {
@@ -217,10 +235,8 @@ Deno.serve(async (req: Request) => {
       } catch (error) {
         const statusCode = Number((error as { statusCode?: number })?.statusCode || 0);
         if (classifyParentPushError(statusCode) === "expired") {
-          await admin.from("guardian_web_push_subscriptions")
-            .update({ revoked_at: new Date().toISOString(), updated_at: new Date().toISOString() })
-            .eq("id", device.id);
-          expired++;
+          if (await revokeDeviceSubscription(admin, String(device.id))) expired++;
+          else failed++;
         } else {
           failed++;
         }
