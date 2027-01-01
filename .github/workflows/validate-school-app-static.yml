@@ -251,3 +251,28 @@ jobs:
           if (failed) process.exit(1);
           console.log('Parent push queue lease fencing safeguards are present.');
           NODE
+
+      - name: Verify parent push send-time eligibility rechecks
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const source = fs.readFileSync('supabase/functions/parent-web-push-dispatch-announcements/index.ts', 'utf8');
+          const required = [
+            ['announcement still published', /announcement\.status !== "published"/],
+            ['selected-parent membership rechecked', /announcement_recipients[\s\S]*\.eq\("guardian_id", item\.guardian_id\)/],
+            ['inactive guardian excluded', /\.eq\("is_active", true\)/],
+            ['active linked pupil required', /enrolment_status[\s\S]*=== "active"/],
+            ['test/demo/sample pupil excluded', /\btest\|demo\|sample\b/i],
+            ['withdrawn-only guardian subscriptions revoked', /if \(!hasActiveChild\)[\s\S]*revoked_at[\s\S]*status: "cancelled"/]
+          ];
+          let failed = false;
+          for (const [label, pattern] of required) {
+            if (!pattern.test(source)) {
+              console.error('Missing ' + label);
+              failed = true;
+            }
+          }
+          if (failed) process.exit(1);
+          console.log('Parent push dispatch eligibility rechecks are present.');
+          NODE
