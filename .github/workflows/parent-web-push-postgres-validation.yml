@@ -6,6 +6,7 @@ on:
     paths:
       - 'supabase/migrations/20270101000100_create_parent_web_push_subscriptions.sql'
       - 'tests/parent-web-push-*.sql'
+      - 'tests/parent-web-push-*.sh'
       - '.github/workflows/parent-web-push-postgres-validation.yml'
   workflow_dispatch:
 
