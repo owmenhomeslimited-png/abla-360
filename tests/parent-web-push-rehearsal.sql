@@ -37,7 +37,7 @@ INSERT INTO public.student_guardians(student_id,guardian_id) VALUES
 -- including a parent who also has a withdrawn sibling. Other guardians are excluded.
 INSERT INTO public.school_announcements(id,status,audience) VALUES
  ('40000000-0000-4000-8000-000000000001','published','all_parents');
-DO $$$
+DO $$
 BEGIN
  IF (SELECT count(*) FROM public.guardian_web_push_deliveries
      WHERE announcement_id='40000000-0000-4000-8000-000000000001') <> 2
@@ -57,7 +57,7 @@ INSERT INTO public.announcement_recipients(announcement_id,guardian_id) VALUES
  ('40000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000002'),
  ('40000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000003'),
  ('40000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000004');
-DO $$$
+DO $$
 BEGIN
  IF (SELECT count(*) FROM public.guardian_web_push_deliveries
      WHERE announcement_id='40000000-0000-4000-8000-000000000002') <> 1
@@ -75,7 +75,7 @@ UPDATE public.announcement_recipients
 SET guardian_id='10000000-0000-4000-8000-000000000005'
 WHERE announcement_id='40000000-0000-4000-8000-000000000002'
   AND guardian_id='10000000-0000-4000-8000-000000000001';
-DO $$$
+DO $$
 BEGIN
  IF NOT EXISTS (SELECT 1 FROM public.guardian_web_push_deliveries
      WHERE announcement_id='40000000-0000-4000-8000-000000000002'
@@ -85,7 +85,7 @@ END $$;
 DELETE FROM public.announcement_recipients
 WHERE announcement_id='40000000-0000-4000-8000-000000000002'
   AND guardian_id='10000000-0000-4000-8000-000000000005';
-DO $$$
+DO $$
 BEGIN
  IF NOT EXISTS (SELECT 1 FROM public.guardian_web_push_deliveries
      WHERE announcement_id='40000000-0000-4000-8000-000000000002'
@@ -98,7 +98,7 @@ INSERT INTO public.school_announcements(id,status,audience) VALUES
  ('40000000-0000-4000-8000-000000000003','draft','all_parents');
 UPDATE public.school_announcements SET status='published'
 WHERE id='40000000-0000-4000-8000-000000000003';
-DO $$$
+DO $$
 BEGIN
  IF (SELECT count(*) FROM public.guardian_web_push_deliveries
      WHERE announcement_id='40000000-0000-4000-8000-000000000003') <> 2
@@ -126,7 +126,7 @@ BEGIN
 END $$;
 
 -- Claim creates a fresh lease token; recovery rotates it and increments attempts.
-DO $$$
+DO $$
 DECLARE first_token uuid; second_token uuid; delivery_id uuid;
 BEGIN
  SELECT id,claim_token INTO delivery_id,first_token
@@ -170,7 +170,7 @@ INSERT INTO public.guardian_web_push_deliveries(
  'processing',5,now()-interval '6 minutes',gen_random_uuid()
 );
 SELECT * FROM public.claim_parent_web_push_deliveries(20);
-DO $$$
+DO $$
 BEGIN
  IF NOT EXISTS (SELECT 1 FROM public.guardian_web_push_deliveries
   WHERE announcement_id='40000000-0000-4000-8000-000000000004'
