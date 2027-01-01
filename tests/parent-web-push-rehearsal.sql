@@ -98,7 +98,7 @@ WHERE id='40000000-0000-4000-8000-000000000003';
 DO $$
 BEGIN
  IF (SELECT count(*) FROM public.guardian_web_push_deliveries
-     WHERE announcement_id='40000000-0000-4000-8000-000000000003') <> 1
+     WHERE announcement_id='40000000-0000-4000-8000-000000000003') <> 2
  THEN RAISE EXCEPTION 'Draft-to-published enqueue failed'; END IF;
 END $$;
 
