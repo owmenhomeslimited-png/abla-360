@@ -129,10 +129,9 @@ Deno.serve(async (req: Request) => {
 
     const { data: account, error: accountError } = await admin
       .from("guardian_accounts")
-      .select("guardian_id")
+      .select("guardian_id,user_id")
       .eq("guardian_id", item.guardian_id)
       .eq("is_active", true)
-      .limit(1)
       .maybeSingle();
     if (accountError) {
       await updateClaimedDelivery(admin, item, { ...parentPushRetryState(Number(item.attempts || 0)), last_error: "Could not verify the parent account." });
@@ -174,8 +173,9 @@ Deno.serve(async (req: Request) => {
 
     const { data: subscriptions, error: subscriptionsError } = await admin
       .from("guardian_web_push_subscriptions")
-      .select("id, endpoint, p256dh, auth")
+      .select("id, user_id, endpoint, p256dh, auth")
       .eq("guardian_id", item.guardian_id)
+      .eq("user_id", account.user_id)
       .is("revoked_at", null);
     if (subscriptionsError) {
       await updateClaimedDelivery(admin, item, { ...parentPushRetryState(Number(item.attempts || 0)), last_error: "Could not load parent devices." });
