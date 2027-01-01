@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { isApprovedParentPushEndpoint } from "../_shared/parent-push-delivery.ts";
+import { isApprovedParentPushEndpoint, isValidParentPushSubscription } from "../_shared/parent-push-delivery.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -73,7 +73,7 @@ Deno.serve(async (req: Request) => {
     const endpoint = String(subscription?.endpoint || "");
     const p256dh = String(keys?.p256dh || "");
     const auth = String(keys?.auth || "");
-    if (!isApprovedParentPushEndpoint(endpoint) || p256dh.length < 16 || auth.length < 8) {
+    if (!isValidParentPushSubscription(endpoint, p256dh, auth)) {
       return json(400, { error: "The browser returned an invalid push subscription." });
     }
     const subscriptionRecord = {
@@ -147,7 +147,7 @@ Deno.serve(async (req: Request) => {
 
   if (action === "unsubscribe") {
     const endpoint = String(input.endpoint || "");
-    if (!endpoint.startsWith("https://")) return json(400, { error: "Invalid subscription endpoint." });
+    if (endpoint.length > 2048 || !isApprovedParentPushEndpoint(endpoint)) return json(400, { error: "Invalid subscription endpoint." });
     const { error } = await admin.from("guardian_web_push_subscriptions")
       .update({ revoked_at: new Date().toISOString(), updated_at: new Date().toISOString() })
       .eq("endpoint", endpoint).eq("user_id", user.id).is("revoked_at", null);
