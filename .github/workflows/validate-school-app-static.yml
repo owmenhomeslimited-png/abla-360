@@ -11,6 +11,10 @@ on:
       - '**/*.webmanifest'
       - 'assets/**'
       - 'scripts/**/*.mjs'
+      - 'supabase/functions/**/*.ts'
+      - 'supabase/migrations/**/*.sql'
+      - 'tests/**/*.ts'
+      - 'docs/parent-web-push-rollout.md'
       - '.github/workflows/validate-school-app-static.yml'
   workflow_dispatch:
 
@@ -196,4 +200,29 @@ jobs:
           }
           if (failed) process.exit(1);
           console.log('Parent push lock-screen privacy safeguards are present.');
+          NODE
+
+      - name: Verify parent announcement recipient queue ordering
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const sql = fs.readFileSync('supabase/migrations/20270101000100_create_parent_web_push_subscriptions.sql', 'utf8');
+          const required = [
+            ['all-parent publication enqueue', /if new\.audience = 'all_parents' then/],
+            ['selected-parent publication requeue', /elsif new\.audience = 'selected_parents' then/],
+            ['selected recipient enqueue function', /create or replace function public\.enqueue_selected_parent_announcement_web_push\(\)/],
+            ['selected recipient insert trigger', /after insert or update of announcement_id, guardian_id on public\.announcement_recipients/],
+            ['published selected announcement guard', /a\.status = 'published'[\s\S]*a\.audience = 'selected_parents'/],
+            ['idempotent delivery insert', /on conflict \(announcement_id, guardian_id\) do nothing/]
+          ];
+          let failed = false;
+          for (const [label, pattern] of required) {
+            if (!pattern.test(sql)) {
+              console.error('Missing ' + label);
+              failed = true;
+            }
+          }
+          if (failed) process.exit(1);
+          console.log('Parent announcement queue ordering safeguards are present.');
           NODE
