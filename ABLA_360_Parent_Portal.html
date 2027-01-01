@@ -74,6 +74,12 @@ input,textarea{border-radius:10px}
   <div class="stat"><small>TOTAL PAID</small><strong id="familyPaid">GHS0.00</strong><span>Net payments after recorded reversals</span></div>
   <div class="stat"><small>FAMILY BALANCE</small><strong id="familyBalance">GHS0.00</strong><span>Current outstanding balance</span></div>
  </div>
+ <section class="panel" id="parentPushPanel" aria-labelledby="parentPushTitle">
+  <div class="panelhead"><h3 id="parentPushTitle">Phone notifications</h3><span class="pill">Optional · Free</span></div>
+  <p class="section-note">Receive optional notifications when the school publishes an announcement, even when the Parent Portal is closed. You can turn notifications off at any time.</p>
+  <div class="actions"><button type="button" class="gold" id="parentPushToggle">Enable phone notifications</button></div>
+  <p id="parentPushStatus" class="status" role="status" aria-live="polite">Notifications are optional and require your permission.</p>
+ </section>
  <section class="panel"><div class="panelhead"><h3>My children</h3><span class="pill" id="childCount">0 linked children</span></div><p class="section-note">Only children linked to your verified guardian account are shown here.</p><div id="childrenGrid" class="childgrid"><div class="empty">Loading your children…</div></div></section>
  <section class="panel" id="parentCalendarPanel"><div class="panelhead"><h3>School calendar</h3><span class="pill" id="calendarCount">0 upcoming events</span></div><p class="section-note">Approved school dates and events published for parents. Internal staff and financial activities are not shown.</p><div id="parentCalendarList" class="calendar-list"><div class="empty">Loading school calendar…</div></div></section>
  <section class="panel"><div class="panelhead"><h3>Family fee summary</h3><span class="pill">Live account balances</span></div><div class="tablewrap"><table><thead><tr><th>Child</th><th>Admission number</th><th>Class</th><th class="amount">Charges</th><th class="amount">Paid</th><th class="amount">Balance</th></tr></thead><tbody id="financialRows"><tr><td colspan="6" class="empty">Loading family balances…</td></tr></tbody></table></div></section>
@@ -91,6 +97,7 @@ input,textarea{border-radius:10px}
  const SUPABASE_URL='https://ffpxqqwtxfffmvmacweo.supabase.co';
  const SUPABASE_PUBLISHABLE_KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:'abla360-parent-auth-token',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ window.ablaParentPushInvoke=(action,extra)=>db.functions.invoke('parent-web-push-subscriptions',{body:{action,...(extra||{})}});
  const $=id=>document.getElementById(id);
  const authBox=$('parentAuth'), app=$('parentApp'), form=$('parentLoginForm'), loginButton=$('parentLoginButton');
  let busy=false, currentUserId=null, children=[], finances=[], invoices=[], receipts=[], announcements=[], threads=[], activeThreadId=null, conversationMessages=[], calendarEvents=[], financeDataQuarantined=false;
@@ -165,9 +172,9 @@ input,textarea{border-radius:10px}
    ]);
    const labels=['Family financial summary','Invoices','Payment receipts','School announcements','Private messages'];
    results.forEach((r,i)=>{if(r.error)throw new Error(labels[i]+': '+r.error.message)});
-   const linkedChildIds=new Set(children.map(x=>x.student_id));const rawInvoices=results[1].data||[],rawReceipts=results[2].data||[];financeDataQuarantined=hasTestLinkedChildren||rawInvoices.some(isTestInvoice)||rawReceipts.some(isTestReceipt);finances=(results[0].data||[]).filter(x=>linkedChildIds.has(x.student_id));invoices=rawInvoices.filter(x=>linkedChildIds.has(x.student_id)&&!isTestInvoice(x));receipts=rawReceipts.filter(x=>!isTestReceipt(x));announcements=results[3].data||[];threads=results[4].data||[];activeThreadId=null;conversationMessages=[];
+   const linkedChildIds=new Set(children.map(x=>x.student_id));const rawInvoices=results[1].data||[],rawReceipts=results[2].data||[];financeDataQuarantined=hasTestLinkedChildren||rawInvoices.some(isTestInvoice)||rawReceipts.some(isTestReceipt);finances=(results[0].data||[]).filter(x=>linkedChildIds.has(x.student_id));invoices=rawInvoices.filter(x=>linkedChildIds.has(x.student_id)&&!isTestInvoice(x));receipts=rawReceipts.filter(x=>!isTestReceipt(x));announcements=(results[3].data||[]).filter(a=>!isTestLabel(a.title)&&!isTestLabel(a.body));threads=results[4].data||[];activeThreadId=null;conversationMessages=[];
    $('welcomeTitle').textContent='Welcome to your family account';$('welcomeSub').textContent='Secure parent access · '+children.length+' linked '+(children.length===1?'child':'children');
-   renderChildren();renderFinances();renderInvoices();renderReceipts();renderAnnouncements();renderThreads();await loadParentCalendar();authBox.classList.add('hidden');app.classList.remove('hidden');status('Signed in securely.',false);portalStatus(hasTestLinkedChildren?'Test pupil records were excluded from this family view. Financial totals are withheld until the school verifies all linked charges and receipts.':'Your family information, school communications and parent calendar were refreshed from ABLA 360.',false);
+   renderChildren();renderFinances();renderInvoices();renderReceipts();renderAnnouncements();renderThreads();await loadParentCalendar();authBox.classList.add('hidden');app.classList.remove('hidden');if(window.refreshParentPushUI)window.refreshParentPushUI();status('Signed in securely.',false);portalStatus(hasTestLinkedChildren?'Test pupil records were excluded from this family view. Financial totals are withheld until the school verifies all linked charges and receipts.':'Your family information, school communications and parent calendar were refreshed from ABLA 360.',false);
   }catch(e){clearPortal();status('Your parent portal could not be loaded: '+(e.message||String(e)),true);}finally{busy=false;}}
  form.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;loginButton.disabled=true;status('Signing in securely…',false);try{const {data,error}=await db.auth.signInWithPassword({email:$('parentEmail').value.trim(),password:$('parentPassword').value});if(error)throw error;$('parentPassword').value='';await loadPortal(data.user);}catch(e){status('Sign-in failed: '+(e.message||String(e)),true);}finally{loginButton.disabled=false;}});
  $('parentSignOut').addEventListener('click',async()=>{const {error}=await db.auth.signOut();if(error){portalStatus('Sign-out failed: '+error.message,true);return;}clearPortal();authBox.classList.remove('hidden');status('You have signed out.',false);});
@@ -178,6 +185,105 @@ input,textarea{border-radius:10px}
   w.style.setProperty('position','relative','important');w.style.setProperty('display','flex','important');w.style.setProperty('align-items','center','important');w.style.setProperty('width','100%','important');i.style.setProperty('width','100%','important');i.style.setProperty('padding-right','52px','important');b.style.setProperty('position','absolute','important');b.style.setProperty('right','5px','important');b.style.setProperty('left','auto','important');b.style.setProperty('top','50%','important');b.style.setProperty('bottom','auto','important');b.style.setProperty('transform','translateY(-50%)','important');b.style.setProperty('width','40px','important');b.style.setProperty('min-width','40px','important');b.style.setProperty('max-width','40px','important');b.style.setProperty('height','38px','important');b.style.setProperty('min-height','38px','important');b.style.setProperty('margin','0','important');b.style.setProperty('padding','7px','important');b.style.setProperty('display','grid','important');b.style.setProperty('place-items','center','important');b.style.setProperty('z-index','10','important');b.setAttribute('aria-label','Show password');b.setAttribute('aria-pressed','false');b.title='Show password';i.dataset.ablaUniversalPrepared='1';}function scan(n){if(n.matches&&n.matches('input[type="password"]'))prep(n);if(n.querySelectorAll)n.querySelectorAll('input[type="password"]').forEach(prep);}scan(document);document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button.abla-universal-eye');if(!b)return;const i=b.parentElement.querySelector('input');if(!i)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();const show=i.type==='password';i.type=show?'text':'password';b.setAttribute('aria-label',show?'Hide password':'Show password');b.setAttribute('aria-pressed',String(show));b.title=show?'Hide password':'Show password';b.innerHTML=show?off:eye;},true);new MutationObserver(rs=>rs.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1)scan(n);}))).observe(document.documentElement,{childList:true,subtree:true});})();
 <\/script>
 
+<script>
+(function(){
+ 'use strict';
+ const button=document.getElementById('parentPushToggle');
+ const status=document.getElementById('parentPushStatus');
+ if(!button||!status)return;
+ let busy=false;
+ const b64ToBytes=value=>{
+  const padding='='.repeat((4-value.length%4)%4);
+  const base64=(value+padding).replace(/-/g,'+').replace(/_/g,'/');
+  const raw=atob(base64),bytes=new Uint8Array(raw.length);
+  for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+  return bytes;
+ };
+ const setStatus=(message,error)=>{
+  status.textContent=message;
+  status.className='status'+(error?' error':'');
+ };
+ async function registration(){
+  if(!('serviceWorker' in navigator))throw new Error('This browser does not support phone notifications.');
+  return await navigator.serviceWorker.ready;
+ }
+ async function refresh(){
+  if(!window.isSecureContext||!('Notification' in window)||!('PushManager' in window)){
+   button.disabled=true;
+   setStatus('Phone notifications are not supported by this browser. You can still read messages inside the Parent Portal.',true);
+   return;
+  }
+  try{
+   // Check for an existing device subscription before handling denied
+   // permission. A parent must still be able to revoke a previously saved
+   // endpoint from this device if browser permission was later blocked.
+   const reg=await registration();
+   const sub=await reg.pushManager.getSubscription();
+   if(Notification.permission==='denied'){
+    button.disabled=!sub;
+    button.textContent=sub?'Turn off phone notifications':'Enable phone notifications';
+    setStatus(sub
+     ?'Notifications are blocked in browser settings. You can still turn off this device here.'
+     :'Notifications are blocked in your browser settings. Allow them in your phone settings before enabling school updates.',true);
+    return;
+   }
+   button.disabled=false;
+   button.textContent=sub?'Turn off phone notifications':'Enable phone notifications';
+   setStatus(sub?'Phone notifications are enabled on this device.':'Notifications are currently off on this device. Enable them to receive school updates.',false);
+  }catch(_){
+   button.disabled=true;
+   setStatus('The ABLA 360 notification service is not ready on this device yet.',true);
+  }
+ }
+ async function invoke(action,extra){
+  if(typeof window.ablaParentPushInvoke!=='function')throw new Error('The Parent Portal session is not ready. Please refresh and sign in again.');
+  const {data,error}=await window.ablaParentPushInvoke(action,extra);
+  if(error)throw error;
+  if(!data||data.error)throw new Error(data?.error||'The notification request could not be completed.');
+  return data;
+ }
+ button.addEventListener('click',async()=>{
+  if(busy)return;
+  busy=true;button.disabled=true;
+  try{
+   const ua=navigator.userAgent||'';
+   const ios=/iphone|ipad|ipod/i.test(ua);
+   const installed=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+   if(ios&&!installed)throw new Error('On iPhone, first install ABLA 360 using Safari → Share → Add to Home Screen, then open the installed app and enable notifications.');
+   // Request permission directly inside the click's user-activation window.
+   // Do this before awaiting service-worker readiness or any network request.
+   const permissionPromise=Notification.permission==='default'
+    ? Notification.requestPermission()
+    : Promise.resolve(Notification.permission);
+   const reg=await registration();
+   const existing=await reg.pushManager.getSubscription();
+   if(existing){
+    await invoke('unsubscribe',{endpoint:existing.endpoint});
+    await existing.unsubscribe();
+    setStatus('Phone notifications have been turned off for this device.',false);
+   }else{
+    const permission=await permissionPromise;
+    if(permission!=='granted')throw new Error('Notification permission was not granted. You can enable it later in your phone settings.');
+    const config=await invoke('config');
+    const subscription=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToBytes(config.publicKey)});
+    try{
+     await invoke('subscribe',{subscription:subscription.toJSON()});
+    }catch(error){
+     await subscription.unsubscribe();
+     throw error;
+    }
+    setStatus('Phone notifications are enabled. You can turn them off here at any time.',false);
+   }
+  }catch(error){
+   setStatus(error?.message||'Could not update phone notifications. Please try again.',true);
+  }finally{
+   busy=false;
+   await refresh();
+  }
+ });
+ window.refreshParentPushUI=refresh;
+})();
+</script>
 </body></html>`;const w=window.open('','_blank');if(!w){portalStatus('Please allow pop-ups to open or print your receipt.',true);return;}w.document.open();w.document.write(html);w.document.close();}
  $('receiptRows').addEventListener('click',e=>{const b=e.target.closest('[data-open-receipt]');if(b){const r=receipts[Number(b.dataset.openReceipt)];if(r)printReceipt(r);}});
  db.auth.getSession().then(({data,error})=>{if(error){status('Could not check your sign-in session: '+error.message,true);return;}if(data.session)loadPortal(data.session.user);});
