@@ -36,6 +36,20 @@ main{max-width:1320px;margin:0 auto;padding:24px clamp(14px,3vw,34px) 56px}
  <div class="calendar-layout"><div class="calendar-shell"><div class="calendar-toolbar"><button id="prevMonth" class="light" type="button" aria-label="Previous month">‹</button><strong id="monthLabel">Loading calendar…</strong><button id="nextMonth" class="light" type="button" aria-label="Next month">›</button></div><div class="calendar-weekdays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div><div id="calendarDays" class="calendar-days"><div class="empty-note">Loading events…</div></div></div>
  <aside class="event-side"><h3 id="activityHeading">Upcoming activities</h3><div id="upcomingEvents" class="muted">Loading approved events…</div></aside></div>
 </section>
+<section class="panel"><div class="between"><div><h2>School event planner</h2><p class="muted">Create school activities, meetings, examinations and deadlines. Events remain drafts until leadership approves them.</p></div><span class="pill">Event management</span></div>
+<div class="setup-grid">
+ <div class="setup-card"><h3>Add a school event</h3><p>Set the event details and choose whether approved information should appear in the Parent Portal.</p>
+ <div class="field"><label for="eventTitle">Event title</label><input id="eventTitle" maxlength="160" placeholder="e.g. Second Term PTA Meeting" required></div>
+ <div class="field"><label for="eventCategory">Category</label><select id="eventCategory"><option value="academic">Academic</option><option value="examination">Examination</option><option value="school_activity">School activity</option><option value="staff_meeting">Staff meeting</option><option value="financial_deadline">Financial deadline</option><option value="holiday">Holiday</option><option value="parent_meeting">Parent meeting</option><option value="other">Other</option></select></div>
+ <div class="grid"><div class="field"><label for="eventStart">Start</label><input id="eventStart" type="datetime-local" required></div><div class="field"><label for="eventEnd">End</label><input id="eventEnd" type="datetime-local" required></div></div>
+ <label class="inline-check"><input id="eventAllDay" type="checkbox"> All-day event</label>
+ <div class="field"><label for="eventVenue">Venue</label><input id="eventVenue" maxlength="160" placeholder="e.g. School compound"></div>
+ <div class="field"><label for="eventDescription">Description</label><textarea id="eventDescription" maxlength="1200" rows="3" placeholder="Add useful details for staff and families"></textarea></div>
+ <label class="inline-check"><input id="eventParentVisible" type="checkbox"> Show to parents after approval</label>
+ <div class="actions"><button id="saveEvent" type="button">Save event draft</button></div><div id="eventMsg" class="message">New events are saved as drafts and are not shown to parents until approved.</div></div>
+ <div class="setup-card"><h3>Manage school events</h3><p>Review drafts and approved activities. Only approved events appear in the calendar and parent view.</p><div id="eventManager" class="muted">Loading events…</div></div>
+</div>
+</section>
 <section class="panel"><div class="between"><div><h2>Prepare school days</h2><p class="muted">Create missing dates for a term. Weekdays are prepared as instructional days and Saturdays/Sundays as weekends. Existing holidays, examinations and other dates are never overwritten.</p></div><span class="pill current">Safe setup</span></div>
  <div class="setup-grid">
   <div class="setup-card"><h3>Generate a term calendar</h3><p>Prepare all missing dates between the selected term's start and end dates.</p><select id="termForDays" aria-label="Select academic term"><option value="">Select an academic term</option></select><div class="actions"><button id="prepareDays" type="button">Prepare missing school days</button></div><div id="daySetupMsg" class="message">This action only adds dates that do not already exist.</div></div>
@@ -57,7 +71,7 @@ async function load(){
  $('terms').textContent='Loading academic terms…';
  const [termResult,eventResult,dayResult]=await Promise.all([
   db.from('academic_terms').select('id,academic_year,term_name,sequence_number,start_date,end_date,is_current,is_active').order('start_date').order('sequence_number'),
-  db.from('school_calendar_events').select('id,title,event_category,starts_at,ends_at,all_day,venue,status').eq('status','approved').order('starts_at',{ascending:true}).limit(200),
+  db.from('school_calendar_events').select('id,title,description,event_category,starts_at,ends_at,all_day,venue,is_parent_visible,status,created_by').order('starts_at',{ascending:true}).limit(200),
   db.from('school_calendar_days').select('calendar_date,day_type,planned_instructional,description,academic_term_id').order('calendar_date',{ascending:true}).limit(500)
  ]);
  if(termResult.error){$('terms').textContent='Could not load terms: '+termResult.error.message;return}
@@ -73,6 +87,8 @@ async function load(){
  $('plannedDays').textContent=String(schoolDays.filter(d=>d.planned_instructional).length);
  $('holidayCount').textContent=String(schoolDays.filter(d=>d.day_type==='public_holiday').length);
  $('activityHeading').textContent='Upcoming activities'+(eventResult.error?'':' · '+events.filter(e=>new Date(e.starts_at)>=new Date(new Date().setHours(0,0,0,0))).length);
+ $('eventManager').innerHTML=eventResult.error?'<div class="empty-note">Could not load events: '+esc(eventResult.error.message)+'</div>':(events.length?events.map(e=>'<div class="event-row"><strong>'+esc(e.title)+'</strong><small>'+esc(e.event_category.replaceAll('_',' '))+' · '+new Date(e.starts_at).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' · '+esc(e.status)+(e.is_parent_visible?' · Parent view':' · Staff only')+'</small><div class="actions" style="margin-top:7px">'+(e.status!=='approved'?'<button class="light" data-event-approve="'+e.id+'">Approve</button>':'')+(e.status!=='cancelled'?'<button class="light" data-event-cancel="'+e.id+'">Cancel</button>':'')+'</div></div>').join(''):'<div class="empty-note">No school events have been created yet.</div>');
+
  if(!rows.length){$('terms').innerHTML='<div class="empty-note">No academic terms configured yet. Add your first term above to begin building the school year.</div>';}
  else {
   const groups={};rows.forEach(t=>(groups[t.academic_year]??=[]).push(t));
@@ -85,7 +101,7 @@ function renderCalendar(){
  const year=viewDate.getFullYear(),month=viewDate.getMonth(),first=new Date(year,month,1),last=new Date(year,month+1,0);
  $('monthLabel').textContent=first.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
  const start=new Date(year,month,1-first.getDay());const today=dateKey(new Date());const byDay={},dayMap={},termMarkers={};
- events.forEach(e=>{const d=new Date(e.starts_at);const k=dateKey(d);(byDay[k]??=[]).push(e)});
+ events.filter(e=>e.status==='approved').forEach(e=>{const d=new Date(e.starts_at);const k=dateKey(d);(byDay[k]??=[]).push(e)});
  schoolDays.forEach(d=>{dayMap[d.calendar_date]=d});
  rows.forEach(t=>{(termMarkers[t.start_date]??=[]).push('Term starts · '+t.term_name);(termMarkers[t.end_date]??=[]).push('Term ends · '+t.term_name)});
  const dayNames={instructional:'School day',examination:'Examination',school_activity:'School activity',public_holiday:'Public holiday',vacation:'Vacation',school_closure:'School closed',other:'Other day'};
@@ -96,9 +112,30 @@ function renderCalendar(){
   cells.push('<div class="calendar-day'+(outside?' outside':'')+(key===today?' today':'')+(isWeekend?' weekend':'')+'"><span class="day-number">'+d.getDate()+'</span>'+dayBadge+termBadge+dayEvents.slice(0,2).map(e=>'<span class="day-event" title="'+esc(e.title)+'">'+esc(e.title)+'</span>').join('')+(dayEvents.length>2?'<span class="day-event more">+'+(dayEvents.length-2)+' more</span>':'')+'</div>');
  }
  $('calendarDays').innerHTML=cells.join('');
- const upcoming=events.filter(e=>new Date(e.starts_at)>=new Date(new Date().setHours(0,0,0,0))).slice(0,6);
+ const upcoming=events.filter(e=>e.status==='approved'&&new Date(e.starts_at)>=new Date(new Date().setHours(0,0,0,0))).slice(0,6);
  $('upcomingEvents').innerHTML=upcoming.length?upcoming.map(e=>'<div class="event-row"><strong>'+esc(e.title)+'</strong><small>'+new Date(e.starts_at).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:e.all_day?undefined:'2-digit',minute:e.all_day?undefined:'2-digit'})+(e.venue?' · '+esc(e.venue):'')+'</small></div>').join(''):'<div class="empty-note">No approved upcoming activities.</div>';
 }
+
+$('eventAllDay').addEventListener('change',()=>{const all=$('eventAllDay').checked;$('eventStart').type=all?'date':'datetime-local';$('eventEnd').type=all?'date':'datetime-local'});
+$('saveEvent').addEventListener('click',async()=>{
+ if(!leader())return msg('eventMsg','Your session is not authorised. Sign in again.',false);
+ const title=$('eventTitle').value.trim(),category=$('eventCategory').value,start=$('eventStart').value,end=$('eventEnd').value,allDay=$('eventAllDay').checked;
+ if(!title||!start||!end)return msg('eventMsg','Enter an event title, start and end.',false);
+ const startAt=new Date(start),endAt=new Date(end);
+ if(Number.isNaN(startAt.getTime())||Number.isNaN(endAt.getTime())||endAt<startAt)return msg('eventMsg','Check the event dates. The end cannot be before the start.',false);
+ const payload={title,event_category:category,starts_at:startAt.toISOString(),ends_at:endAt.toISOString(),all_day:allDay,venue:$('eventVenue').value.trim()||null,description:$('eventDescription').value.trim()||null,is_parent_visible:$('eventParentVisible').checked,status:'draft',created_by:staff.user_id};
+ $('saveEvent').disabled=true;const {error}=await db.from('school_calendar_events').insert(payload);$('saveEvent').disabled=false;
+ if(error)return msg('eventMsg','Event draft not saved: '+error.message,false);
+ $('eventTitle').value='';$('eventVenue').value='';$('eventDescription').value='';$('eventParentVisible').checked=false;
+ msg('eventMsg','Event draft saved. Approve it from Manage school events when it is ready to publish.',true);await load();
+});
+$('eventManager').addEventListener('click',async e=>{
+ const approve=e.target.closest('[data-event-approve]'),cancel=e.target.closest('[data-event-cancel]');
+ if(!leader())return msg('eventMsg','Your session is not authorised. Sign in again.',false);
+ if(approve){const item=events.find(x=>x.id===approve.dataset.eventApprove);if(!item||!confirm('Approve "'+item.title+'" and publish it to the school calendar?'))return;approve.disabled=true;const {error}=await db.from('school_calendar_events').update({status:'approved',approved_by:staff.user_id,approved_at:new Date().toISOString(),updated_by:staff.user_id,updated_at:new Date().toISOString()}).eq('id',item.id);if(error)msg('eventMsg','Could not approve event: '+error.message,false);else msg('eventMsg','Event approved and published.',true);await load();return}
+ if(cancel){const item=events.find(x=>x.id===cancel.dataset.eventCancel);if(!item||!confirm('Cancel "'+item.title+'"?'))return;cancel.disabled=true;const {error}=await db.from('school_calendar_events').update({status:'cancelled',approved_by:null,approved_at:null,updated_by:staff.user_id,updated_at:new Date().toISOString()}).eq('id',item.id);if(error)msg('eventMsg','Could not cancel event: '+error.message,false);else msg('eventMsg','Event cancelled.',true);await load()}
+});
+
 $('prevMonth').addEventListener('click',()=>{viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth()-1,1);renderCalendar()});
 $('nextMonth').addEventListener('click',()=>{viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth()+1,1);renderCalendar()});
 $('prepareDays').addEventListener('click',async()=>{
