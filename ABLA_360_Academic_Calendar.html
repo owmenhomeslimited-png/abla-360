@@ -101,7 +101,7 @@ function renderCalendar(){
  const year=viewDate.getFullYear(),month=viewDate.getMonth(),first=new Date(year,month,1),last=new Date(year,month+1,0);
  $('monthLabel').textContent=first.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
  const start=new Date(year,month,1-first.getDay());const today=dateKey(new Date());const byDay={},dayMap={},termMarkers={};
- events.filter(e=>e.status==='approved').forEach(e=>{const d=new Date(e.starts_at);const k=dateKey(d);(byDay[k]??=[]).push(e)});
+ events.filter(e=>e.status==='approved').forEach(e=>{const firstDay=new Date(e.starts_at),lastDay=new Date(e.ends_at||e.starts_at);firstDay.setHours(0,0,0,0);lastDay.setHours(0,0,0,0);for(const d=new Date(firstDay);d<=lastDay;d.setDate(d.getDate()+1)){const k=dateKey(d);(byDay[k]??=[]).push(e)}});
  schoolDays.forEach(d=>{dayMap[d.calendar_date]=d});
  rows.forEach(t=>{(termMarkers[t.start_date]??=[]).push('Term starts · '+t.term_name);(termMarkers[t.end_date]??=[]).push('Term ends · '+t.term_name)});
  const dayNames={instructional:'School day',examination:'Examination',school_activity:'School activity',public_holiday:'Public holiday',vacation:'Vacation',school_closure:'School closed',other:'Other day'};
