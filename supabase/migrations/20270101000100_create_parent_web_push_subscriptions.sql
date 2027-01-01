@@ -122,10 +122,22 @@ for each row execute function public.enqueue_parent_announcement_web_push();
 -- retry scheduling. The dispatcher is the only intended caller.
 create or replace function public.claim_parent_web_push_deliveries(p_batch_size integer default 20)
 returns setof public.guardian_web_push_deliveries
-language sql
+language plpgsql
 security definer
 set search_path = ''
 as $function$
+begin
+  -- A crashed worker gets five attempts at most; retire exhausted stale claims.
+  update public.guardian_web_push_deliveries
+  set status = 'failed',
+      processing_started_at = null,
+      processed_at = now(),
+      last_error = 'Maximum attempts reached after abandoned processing claim.'
+  where status = 'processing'
+    and processing_started_at < now() - interval '5 minutes'
+    and attempts >= 5;
+
+  return query
   with candidates as (
     select d.id
     from public.guardian_web_push_deliveries d
@@ -149,6 +161,7 @@ as $function$
   from candidates c
   where d.id = c.id
   returning d.*;
+end;
 $function$;
 
 revoke all on function public.claim_parent_web_push_deliveries(integer) from public, anon, authenticated;
