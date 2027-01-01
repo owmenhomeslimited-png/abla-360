@@ -21,7 +21,15 @@ The live database reports 46 migrations through 20261228205135. The current `mai
 ## Remaining before activation
 1. Reconcile migration baseline and review RLS/grants in a staging database.
 2. Configure VAPID public/private keys and subject securely in Supabase Edge Function secrets.
-3. Add and deploy the notification sender, with active-child checks, generic payloads, retry handling and delivery audit.
+3. Configure `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, and a high-entropy `PARENT_PUSH_INTERNAL_TOKEN` as Edge Function secrets; then deploy the staged sender. The sender rechecks active linked pupils before every send, uses generic lock-screen content, and revokes expired endpoints. Add retry/delivery audit handling.
 4. Wire authorised announcement, private-message, attendance and verified finance events to the sender.
 5. Test Android Chrome and installed iOS Safari PWA on real devices, including permission denial, opt-out, expired subscriptions and withdrawn-child cases.
 6. Deploy to staging and verify before any production release.
+
+## Staged sender behaviour
+- The sender accepts only a guardian ID and an allow-listed notification category from a trusted server-side caller.
+- It authenticates using a dedicated high-entropy internal token stored as a Supabase Edge Function secret; no token is included in browser code.
+- It rechecks the active guardian account and at least one linked pupil with `enrolment_status = Active` immediately before delivery.
+- If all linked pupils are withdrawn, it revokes the guardian's active push subscriptions. If a sibling remains active, delivery remains enabled.
+- Push content is deliberately generic; detailed school, financial and academic information stays inside the authenticated Parent Portal.
+- HTTP 404/410 endpoints are revoked. Other delivery failures are counted but need a persistent retry/audit queue before production rollout.
