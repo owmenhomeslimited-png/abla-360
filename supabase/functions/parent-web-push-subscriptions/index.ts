@@ -76,16 +76,7 @@ Deno.serve(async (req: Request) => {
     if (!isApprovedParentPushEndpoint(endpoint) || p256dh.length < 16 || auth.length < 8) {
       return json(400, { error: "The browser returned an invalid push subscription." });
     }
-    const { data: existingEndpoint, error: endpointLookupError } = await admin
-      .from("guardian_web_push_subscriptions")
-      .select("user_id, guardian_id")
-      .eq("endpoint", endpoint)
-      .maybeSingle();
-    if (endpointLookupError) return json(500, { error: "The device subscription could not be checked." });
-    if (existingEndpoint && (existingEndpoint.user_id !== user.id || existingEndpoint.guardian_id !== guardianId)) {
-      return json(409, { error: "This device subscription is already linked to another parent account." });
-    }
-    const { error } = await admin.from("guardian_web_push_subscriptions").upsert({
+    const subscriptionRecord = {
       guardian_id: guardianId,
       user_id: user.id,
       endpoint,
@@ -96,8 +87,51 @@ Deno.serve(async (req: Request) => {
       last_seen_at: new Date().toISOString(),
       revoked_at: null,
       updated_at: new Date().toISOString(),
-    }, { onConflict: "endpoint" });
-    if (error) return json(500, { error: "The notification subscription could not be saved." });
+    };
+
+    // Insert without updating on conflict. A separate read followed by a
+    // normal upsert is vulnerable to two parent accounts racing to claim the
+    // same endpoint: both can pass the ownership check and the later upsert
+    // can transfer the endpoint. ignoreDuplicates makes the unique constraint
+    // the atomic ownership gate; only the existing owner may refresh its row.
+    const { data: insertedEndpoint, error: insertError } = await admin
+      .from("guardian_web_push_subscriptions")
+      .upsert(subscriptionRecord, { onConflict: "endpoint", ignoreDuplicates: true })
+      .select("user_id, guardian_id")
+      .maybeSingle();
+    if (insertError) return json(500, { error: "The notification subscription could not be saved." });
+
+    if (!insertedEndpoint) {
+      const { data: existingEndpoint, error: endpointLookupError } = await admin
+        .from("guardian_web_push_subscriptions")
+        .select("user_id, guardian_id")
+        .eq("endpoint", endpoint)
+        .maybeSingle();
+      if (endpointLookupError) return json(500, { error: "The device subscription could not be checked." });
+      if (!existingEndpoint || existingEndpoint.user_id !== user.id || existingEndpoint.guardian_id !== guardianId) {
+        return json(409, { error: "This device subscription is already linked to another parent account." });
+      }
+
+      const { data: refreshedEndpoint, error: refreshError } = await admin
+        .from("guardian_web_push_subscriptions")
+        .update({
+          p256dh,
+          auth,
+          user_agent: userAgent,
+          consented_at: subscriptionRecord.consented_at,
+          last_seen_at: subscriptionRecord.last_seen_at,
+          revoked_at: null,
+          updated_at: subscriptionRecord.updated_at,
+        })
+        .eq("endpoint", endpoint)
+        .eq("user_id", user.id)
+        .eq("guardian_id", guardianId)
+        .select("id")
+        .maybeSingle();
+      if (refreshError || !refreshedEndpoint) {
+        return json(409, { error: "The device subscription ownership changed; please retry." });
+      }
+    }
     const { error: consentError } = await admin.from("guardian_web_push_consent_events").insert({
       guardian_id: guardianId, user_id: user.id, action: "enabled",
       method: "parent_portal_button", user_agent: userAgent,
