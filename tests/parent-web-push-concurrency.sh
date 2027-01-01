@@ -181,3 +181,105 @@ END
 SQL
 
 echo "PASS: competing parent subscribe requests cannot transfer endpoint ownership."
+
+
+# Regression: one parent may refresh two independently registered devices.
+# Refreshing a known endpoint is owner-scoped, and opting out on one device
+# must not revoke the parent's other active device.
+device_b_endpoint='https://fcm.googleapis.com/fcm/send/second-device'
+psql -v ON_ERROR_STOP=1 <<SQL
+INSERT INTO public.guardian_web_push_subscriptions
+  (guardian_id,user_id,endpoint,p256dh,auth)
+VALUES
+  ('$guardian_a','$owner_a','$device_b_endpoint',
+   'synthetic-device-b-p256dh-123456','synthetic-device-b-auth-123456');
+DO \$multi_device\$
+DECLARE
+  inserted_count integer;
+  changed_count integer;
+  active_count integer;
+  revoked_count integer;
+BEGIN
+  -- Same-owner refresh of device A: ON CONFLICT does not overwrite the row;
+  -- the subsequent update is constrained by endpoint + user + guardian.
+  INSERT INTO public.guardian_web_push_subscriptions
+    (guardian_id,user_id,endpoint,p256dh,auth)
+  VALUES
+    ('$guardian_a','$owner_a','$shared_endpoint',
+     'synthetic-refresh-p256dh-123456','synthetic-refresh-auth-123456')
+  ON CONFLICT (endpoint) DO NOTHING;
+  GET DIAGNOSTICS inserted_count = ROW_COUNT;
+  IF inserted_count <> 0 THEN
+    RAISE EXCEPTION 'Expected existing device A endpoint during refresh';
+  END IF;
+
+  UPDATE public.guardian_web_push_subscriptions
+  SET p256dh='synthetic-refreshed-device-a-p256dh',
+      auth='synthetic-refreshed-device-a-auth',
+      revoked_at=null,
+      updated_at=now()
+  WHERE endpoint='$shared_endpoint'
+    AND user_id='$owner_a'::uuid
+    AND guardian_id='$guardian_a'::uuid;
+  GET DIAGNOSTICS changed_count = ROW_COUNT;
+  IF changed_count <> 1 THEN
+    RAISE EXCEPTION 'Same-owner device refresh did not update exactly one endpoint';
+  END IF;
+
+  -- Opt out device A only. Device B must remain active.
+  UPDATE public.guardian_web_push_subscriptions
+  SET revoked_at=now(),updated_at=now()
+  WHERE endpoint='$shared_endpoint'
+    AND user_id='$owner_a'::uuid
+    AND revoked_at is null;
+  GET DIAGNOSTICS changed_count = ROW_COUNT;
+  IF changed_count <> 1 THEN
+    RAISE EXCEPTION 'Device A opt-out did not revoke exactly one endpoint';
+  END IF;
+
+  SELECT count(*) INTO active_count
+  FROM public.guardian_web_push_subscriptions
+  WHERE user_id='$owner_a'::uuid AND revoked_at is null;
+  SELECT count(*) INTO revoked_count
+  FROM public.guardian_web_push_subscriptions
+  WHERE user_id='$owner_a'::uuid AND revoked_at is not null;
+  IF active_count <> 1 OR revoked_count <> 1 THEN
+    RAISE EXCEPTION 'Per-device opt-out affected the wrong number of devices';
+  END IF;
+
+  -- Re-enabling device A via same-owner refresh restores only A.
+  UPDATE public.guardian_web_push_subscriptions
+  SET revoked_at=null,updated_at=now()
+  WHERE endpoint='$shared_endpoint'
+    AND user_id='$owner_a'::uuid
+    AND guardian_id='$guardian_a'::uuid;
+  GET DIAGNOSTICS changed_count = ROW_COUNT;
+  IF changed_count <> 1 THEN
+    RAISE EXCEPTION 'Same-owner re-subscription did not restore device A';
+  END IF;
+
+  -- Opt out device B; device A remains active.
+  UPDATE public.guardian_web_push_subscriptions
+  SET revoked_at=now(),updated_at=now()
+  WHERE endpoint='$device_b_endpoint'
+    AND user_id='$owner_a'::uuid
+    AND revoked_at is null;
+  GET DIAGNOSTICS changed_count = ROW_COUNT;
+  IF changed_count <> 1 THEN
+    RAISE EXCEPTION 'Device B opt-out did not revoke exactly one endpoint';
+  END IF;
+
+  SELECT count(*) INTO active_count
+  FROM public.guardian_web_push_subscriptions
+  WHERE user_id='$owner_a'::uuid AND revoked_at is null;
+  IF active_count <> 1 OR NOT EXISTS (
+    SELECT 1 FROM public.guardian_web_push_subscriptions
+    WHERE endpoint='$shared_endpoint' AND user_id='$owner_a'::uuid AND revoked_at is null
+  ) THEN
+    RAISE EXCEPTION 'Opting out device B incorrectly disabled device A';
+  END IF;
+END
+\$multi_device\$;
+SQL
+
+echo "PASS: owner refresh and opt-out remain scoped to each registered device."
