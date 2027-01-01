@@ -86,3 +86,10 @@ The staged migration now handles the two audiences separately:
 - Both paths use the unique announcement/guardian key with `ON CONFLICT DO NOTHING`, preserving idempotency. The dispatcher still revalidates the current recipient list and pupil/account eligibility immediately before sending.
 
 This was found by reading the live publishing function definition and comparing its write order with the staged trigger. It has been corrected in source but has not been executed against a disposable database. Integration validation must explicitly cover both audiences, selected-recipient insert order, removed recipients, recipient changes, inactive guardians and withdrawn pupils before activation.
+
+
+## Queue worker lease fencing
+
+The queue claim RPC now assigns a fresh UUID `claim_token` every time a delivery is claimed or reclaimed. The dispatcher includes that token in every delivery-state update and clears it when the claim is completed, retried or cancelled. If a slow worker continues after its five-minute claim is reclaimed, its stale token cannot overwrite the newer worker's database state. This fences stale database writes; it does not make external push delivery exactly-once, because a push request already accepted by a provider cannot be recalled. A reclaimed worker may still cause a duplicate external send in a long-running overlap, so lease duration and actual send latency remain integration-test concerns.
+
+Static CI checks now verify that the token column, claim-time token rotation, exhausted-claim cleanup and token-guarded dispatcher updates are present. Real concurrent-worker tests against PostgreSQL are still required before activation.
