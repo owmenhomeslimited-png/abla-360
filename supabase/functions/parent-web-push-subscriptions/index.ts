@@ -1,0 +1,112 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Content-Type": "application/json",
+};
+
+const json = (status: number, body: Record<string, unknown>) =>
+  new Response(JSON.stringify(body), { status, headers: corsHeaders });
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return json(405, { error: "Method not allowed." });
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const vapidPublicKey = Deno.env.get("VAPID_PUBLIC_KEY");
+  if (!supabaseUrl || !anonKey || !serviceKey || !vapidPublicKey) {
+    return json(503, { error: "Parent notifications are not configured yet." });
+  }
+
+  const authorization = req.headers.get("Authorization") || "";
+  if (!authorization.startsWith("Bearer ")) return json(401, { error: "Sign in is required." });
+
+  const userClient = createClient(supabaseUrl, anonKey, {
+    global: { headers: { Authorization: authorization } },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: authData, error: authError } = await userClient.auth.getUser();
+  const user = authData?.user;
+  if (authError || !user) return json(401, { error: "Your parent session is no longer valid." });
+
+  // Reuse the secured Parent Portal RPC: a parent must still have at least one
+  // linked, active pupil. A withdrawn child does not disable a sibling's access.
+  const { data: children, error: childrenError } = await userClient.rpc("parent_portal_my_children");
+  if (childrenError || !Array.isArray(children)) return json(403, { error: "Your active parent access could not be verified." });
+  const activeChildren = children.filter((child: Record<string, unknown>) => {
+    const label = String(child.admission_number || "") + " " + String(child.full_name || "");
+    return !/\b(test|demo|sample)\b/i.test(label);
+  });
+  if (activeChildren.length === 0) return json(403, { error: "Notifications are available only while at least one linked child is actively enrolled." });
+
+  const admin = createClient(supabaseUrl, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: accounts, error: accountError } = await admin
+    .from("guardian_accounts")
+    .select("guardian_id")
+    .eq("user_id", user.id)
+    .eq("is_active", true)
+    .limit(2);
+  if (accountError || !accounts || accounts.length !== 1) {
+    return json(403, { error: "Your parent account link could not be verified by the school." });
+  }
+  const guardianId = accounts[0].guardian_id as string;
+
+  let input: Record<string, unknown>;
+  try { input = await req.json(); } catch { return json(400, { error: "Invalid request body." }); }
+  const action = String(input.action || "");
+
+  if (action === "config") return json(200, { publicKey: vapidPublicKey });
+
+  const userAgent = (req.headers.get("User-Agent") || "").slice(0, 500);
+  if (action === "subscribe") {
+    const subscription = input.subscription as Record<string, unknown> | undefined;
+    const keys = subscription?.keys as Record<string, unknown> | undefined;
+    const endpoint = String(subscription?.endpoint || "");
+    const p256dh = String(keys?.p256dh || "");
+    const auth = String(keys?.auth || "");
+    if (!endpoint.startsWith("https://") || p256dh.length < 16 || auth.length < 8) {
+      return json(400, { error: "The browser returned an invalid push subscription." });
+    }
+    const { error } = await admin.from("guardian_web_push_subscriptions").upsert({
+      guardian_id: guardianId,
+      user_id: user.id,
+      endpoint,
+      p256dh,
+      auth,
+      user_agent: userAgent,
+      consented_at: new Date().toISOString(),
+      last_seen_at: new Date().toISOString(),
+      revoked_at: null,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: "endpoint" });
+    if (error) return json(500, { error: "The notification subscription could not be saved." });
+    await admin.from("guardian_web_push_consent_events").insert({
+      guardian_id: guardianId, user_id: user.id, action: "enabled",
+      method: "parent_portal_button", user_agent: userAgent,
+    });
+    return json(200, { ok: true, enabled: true });
+  }
+
+  if (action === "unsubscribe") {
+    const endpoint = String(input.endpoint || "");
+    if (!endpoint.startsWith("https://")) return json(400, { error: "Invalid subscription endpoint." });
+    const { error } = await admin.from("guardian_web_push_subscriptions")
+      .update({ revoked_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+      .eq("endpoint", endpoint).eq("user_id", user.id).is("revoked_at", null);
+    if (error) return json(500, { error: "The notification subscription could not be disabled." });
+    await admin.from("guardian_web_push_consent_events").insert({
+      guardian_id: guardianId, user_id: user.id, action: "disabled",
+      method: "parent_portal_button", user_agent: userAgent,
+    });
+    return json(200, { ok: true, enabled: false });
+  }
+
+  return json(400, { error: "Unsupported notification action." });
+});
