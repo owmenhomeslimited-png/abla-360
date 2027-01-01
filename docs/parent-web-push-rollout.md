@@ -2,18 +2,19 @@
 
 ## Current position
 - Parent Portal installation foundation and service-worker notification display/click handling are already merged.
-- The main service worker is at cache version v17 and displays generic lock-screen content.
-- This branch stages the subscription-management schema and authenticated Edge Function.
-- No live database migration, VAPID secret, or production notification delivery is activated by this branch.
+- The main service worker displays fixed, generic lock-screen content and opens only the Parent Portal.
+- This branch stages subscription management, consent auditing, a durable announcement outbox, and authenticated server-side dispatch.
+- The dispatcher and sender are source-code only: no Parent Web Push Edge Function is deployed, no migration is applied, and no VAPID/internal secret or production delivery is configured.
 
 ## Security and account lifecycle
 - The browser never writes push endpoints or encryption keys directly to public tables.
-- The Edge Function verifies the caller's Supabase session, then calls the secured `parent_portal_my_children` RPC.
+- The subscription Edge Function verifies the caller's Supabase session, then calls the secured `parent_portal_my_children` RPC and confirms exactly one active guardian-account link.
 - Subscription is refused if no non-test linked pupil is active.
 - A parent with one withdrawn child and another active child retains access and notification eligibility.
-- When all linked children are withdrawn, the Parent Portal's existing child check blocks subscription changes; the future sender must repeat this active-child check before every delivery and retire stale subscriptions.
-- Push payloads must remain generic on the lock screen. Detailed attendance, financial, or academic information stays behind Parent Portal sign-in.
-- Parents must explicitly opt in using the in-portal button; disabling notifications records an opt-out and revokes the endpoint.
+- Before dispatch, the server rechecks announcement publication/audience, current selected recipients, active guardian account and at least one active non-test linked pupil. If no active linked pupil remains, it revokes the guardian's active push subscriptions and cancels the queued delivery.
+- Push payloads and service-worker lock-screen content remain generic. Detailed attendance, financial, academic and announcement information stays behind Parent Portal sign-in.
+- Parents must explicitly opt in using the in-portal button; disabling notifications revokes the endpoint and records an opt-out audit event.
+- Only school-announcement notifications are currently connected. Private messages, attendance, finance and academic notification dispatchers are not implemented.
 
 ## Live database blocker
 The live database reports 46 applied migrations through 20261228205135. The current `main` branch contains 30 migration files; this parent-push feature branch contains 31, including the one staged push migration. Comparing exact version/name pairs against the feature branch shows 11 matches, 35 live records without an exact source file, and 20 branch files not present in live history. One of those 20 is the new, unapplied push migration; the other 19 are pre-existing repository files absent by exact version/name. Some mismatches may have semantic counterparts, but none should be treated as reconciled without comparing original SQL and live effects. Do not apply the staged migration until the complete baseline has been reconciled and the exact live schema reviewed. Do not reset or recreate the production database.
