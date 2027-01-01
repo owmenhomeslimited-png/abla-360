@@ -235,16 +235,15 @@ jobs:
           const sql = fs.readFileSync('supabase/migrations/20270101000100_create_parent_web_push_subscriptions.sql', 'utf8');
           const dispatcher = fs.readFileSync('supabase/functions/parent-web-push-dispatch-announcements/index.ts', 'utf8');
           const required = [
-            ['claim token column', /claim_token uuid/],
-            ['fresh token on each claim', /claim_token = gen_random_uuid\\(\\)/],
-            ['clear token on abandoned exhausted claim', /claim_token = null/],
-            ['dispatcher fences state updates', /\\.eq\\("claim_token", String\\(item\\.claim_token \\|\\| ""\\)\\)/],
-            ['dispatcher clears token after completion', /\\.update\\(\\{ \\.\\.\\.patch, claim_token: null \\}\\)/]
+            ['claim token column', sql.includes('claim_token uuid')],
+            ['fresh token on each claim', sql.includes('claim_token = gen_random_uuid()')],
+            ['clear token on abandoned exhausted claim', sql.includes('claim_token = null')],
+            ['dispatcher fences state updates', dispatcher.includes('.eq("claim_token", String(item.claim_token || ""))')],
+            ['dispatcher clears token after completion', dispatcher.includes('.update({ ...patch, claim_token: null })')]
           ];
           let failed = false;
-          for (const [label, pattern] of required) {
-            const source = label.startsWith('dispatcher') ? dispatcher : sql;
-            if (!pattern.test(source)) {
+          for (const [label, present] of required) {
+            if (!present) {
               console.error('Missing ' + label);
               failed = true;
             }
