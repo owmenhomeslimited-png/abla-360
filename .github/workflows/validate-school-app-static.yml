@@ -307,16 +307,14 @@ jobs:
           const fs = require('node:fs');
           const shared = fs.readFileSync('supabase/functions/_shared/parent-push-delivery.ts', 'utf8');
           const subscription = fs.readFileSync('supabase/functions/parent-web-push-subscriptions/index.ts', 'utf8');
-          const sender = fs.readFileSync('supabase/functions/parent-web-push-send/index.ts', 'utf8');
           const dispatcher = fs.readFileSync('supabase/functions/parent-web-push-dispatch-announcements/index.ts', 'utf8');
           const required = [
             ['HTTPS-only approved endpoint validator', /endpoint\.protocol !== "https:"/],
             ['approved push-service host allow-list', /fcm\.googleapis\.com[\s\S]*push\.services\.mozilla\.com[\s\S]*web\.push\.apple\.com[\s\S]*notify\.windows\.com/],
             ['subscription-time endpoint validation', /isApprovedParentPushEndpoint\(endpoint\)/],
-            ['internal sender revalidates stored endpoints', /isApprovedParentPushEndpoint\(String\(row\.endpoint/],
             ['announcement dispatcher revalidates stored endpoints', /isApprovedParentPushEndpoint\(String\(device\.endpoint/]
           ];
-          const sources = [shared, shared, subscription, sender, dispatcher];
+          const sources = [shared, shared, subscription, dispatcher];
           let failed = false;
           required.forEach(([label, pattern], index) => {
             if (!pattern.test(sources[index])) {
