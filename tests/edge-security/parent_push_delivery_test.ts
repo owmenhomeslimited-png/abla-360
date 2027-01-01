@@ -1,6 +1,7 @@
 import {
   classifyParentPushError,
   parentPushDeliveryOutcome,
+  isValidParentPushSubscription,
 } from "../../supabase/functions/_shared/parent-push-delivery.ts";
 
 Deno.test("404 and 410 endpoints are classified as expired", () => {
@@ -76,6 +77,35 @@ Deno.test("arbitrary HTTPS hosts and URL tricks are rejected as push endpoints",
   for (const endpoint of rejected) {
     if (isApprovedParentPushEndpoint(endpoint)) {
       throw new Error("Unexpectedly accepted untrusted push endpoint: " + endpoint);
+    }
+  }
+});
+
+
+Deno.test("valid push subscription endpoints and base64url keys are accepted", () => {
+  if (!isValidParentPushSubscription(
+    "https://fcm.googleapis.com/fcm/send/example",
+    "B".repeat(87),
+    "C".repeat(22),
+  )) throw new Error("Expected a valid browser push subscription");
+});
+
+Deno.test("oversized endpoints and malformed or oversized keys are rejected", () => {
+  const endpoint = "https://fcm.googleapis.com/fcm/send/example";
+  const validKey = "B".repeat(87);
+  const validAuth = "C".repeat(22);
+  const cases = [
+    ["x".repeat(2049), validKey, validAuth],
+    [endpoint, "x".repeat(15), validAuth],
+    [endpoint, "B".repeat(257), validAuth],
+    [endpoint, "B".repeat(87) + "=", validAuth],
+    [endpoint, validKey, "C".repeat(7)],
+    [endpoint, validKey, "C".repeat(129)],
+    [endpoint, validKey, "C".repeat(21) + "!"],
+  ];
+  for (const [url, p256dh, auth] of cases) {
+    if (isValidParentPushSubscription(url, p256dh, auth)) {
+      throw new Error("Malformed subscription input was accepted");
     }
   }
 });
