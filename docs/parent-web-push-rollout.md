@@ -118,3 +118,25 @@ The live extension inventory reports these installed extensions: `pg_stat_statem
 ## Multi-device delivery outcome tests
 
 A shared delivery-outcome helper is used by both the announcement dispatcher and the internal sender. Unit tests now cover provider responses 404/410 as expired endpoints, transient/unknown failures as retryable, partial success plus a failed device as an at-least-once retry, all-device failures, expired-only subscriptions and invalid counters. These tests verify the classification and queue outcome decisions; they do not simulate the external push service, prove provider acceptance, or replace Android/iOS browser acceptance testing.
+
+## Expanded live schema inventory — 1 January 2027
+
+A further read-only catalogue pass has now inspected the live PostgreSQL catalogs for application objects that were not sufficiently represented in the earlier table/extension summary. The current counts are:
+
+- 70 ordinary/partitioned tables in `public`.
+- 143 application-schema functions.
+- 104 application triggers.
+- 133 application RLS policies.
+- 545 application table constraints.
+- 378 application indexes.
+- 25 application views in `public` (28 views across all non-system schemas when the two `extensions` monitoring views and one `vault` view are included).
+- 12 enum types across Supabase-managed `auth`, `realtime` and `storage` schemas; no enum types in `public`.
+- No application domains, standalone composite types, or materialized views were found in this pass.
+- Four non-system sequences were found. The two application sequences are `public.abla_invoice_number_seq` and `public.journal_number_seq`; neither currently has a serial/identity ownership dependency. The other two are Supabase-managed auth/realtime sequences.
+- Six event triggers were found, all attached to Supabase platform functions in `extensions`.
+- One publication, `supabase_realtime`, exists; it currently contains zero tables.
+- Twenty-four default-privilege entries exist across managed and application schemas; these must be preserved and reviewed as part of a baseline, not recreated from assumptions.
+
+The catalog pass also found a substantial application trigger set and several protected financial/academic workflows. This reinforces that a table-only export is not a complete baseline: function bodies, trigger definitions, policies, grants/default privileges, view definitions, sequence state and ownership, constraints, indexes, extensions, managed-schema boundaries and project-level configuration all need to be captured and reviewed together.
+
+These figures are a read-only inventory, not a schema dump and not proof that a clean database can yet be reconstructed. In particular, Supabase-managed schemas and event triggers must be distinguished from application-owned objects before any clean-room baseline is prepared. No data, schema, migration history, secrets or project settings were changed.
