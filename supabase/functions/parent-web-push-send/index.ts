@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
-import { classifyParentPushError } from "../_shared/parent-push-delivery.ts";
+import { classifyParentPushError, isApprovedParentPushEndpoint } from "../_shared/parent-push-delivery.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "https://owmenhomeslimited-png.github.io",
@@ -104,6 +104,13 @@ Deno.serve(async (req: Request) => {
   let expired = 0;
   let failed = 0;
   for (const row of subscriptions || []) {
+    if (!isApprovedParentPushEndpoint(String(row.endpoint || ""))) {
+      await admin.from("guardian_web_push_subscriptions")
+        .update({ revoked_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+        .eq("id", row.id);
+      expired++;
+      continue;
+    }
     try {
       await webpush.sendNotification({
         endpoint: row.endpoint,
