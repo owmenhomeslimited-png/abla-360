@@ -99,8 +99,8 @@ begin
         join public.students s on s.id = sg.student_id
         where ga.is_active = true
           and lower(btrim(s.enrolment_status)) = 'active'
-          and s.admission_number !~* '\\m(test|demo|sample)\\M'
-          and s.full_name !~* '\\m(test|demo|sample)\\M'
+          and s.admission_number !~* '\m(test|demo|sample)\M'
+          and s.full_name !~* '\m(test|demo|sample)\M'
       ) eligible
       on conflict (announcement_id, guardian_id) do nothing;
 
@@ -116,8 +116,8 @@ begin
         where ar.announcement_id = new.id
           and ga.is_active = true
           and lower(btrim(s.enrolment_status)) = 'active'
-          and s.admission_number !~* '\\m(test|demo|sample)\\M'
-          and s.full_name !~* '\\m(test|demo|sample)\\M'
+          and s.admission_number !~* '\m(test|demo|sample)\M'
+          and s.full_name !~* '\m(test|demo|sample)\M'
       ) eligible
       on conflict (announcement_id, guardian_id) do nothing;
     end if;
@@ -154,8 +154,8 @@ begin
     and a.audience = 'selected_parents'
     and ga.is_active = true
     and lower(btrim(s.enrolment_status)) = 'active'
-    and s.admission_number !~* '\\m(test|demo|sample)\\M'
-    and s.full_name !~* '\\m(test|demo|sample)\\M'
+    and s.admission_number !~* '\m(test|demo|sample)\M'
+    and s.full_name !~* '\m(test|demo|sample)\M'
   on conflict (announcement_id, guardian_id) do nothing;
 
   return new;
