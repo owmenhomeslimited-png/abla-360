@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isApprovedParentPushEndpoint } from "../_shared/parent-push-delivery.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -72,7 +73,7 @@ Deno.serve(async (req: Request) => {
     const endpoint = String(subscription?.endpoint || "");
     const p256dh = String(keys?.p256dh || "");
     const auth = String(keys?.auth || "");
-    if (!endpoint.startsWith("https://") || p256dh.length < 16 || auth.length < 8) {
+    if (!isApprovedParentPushEndpoint(endpoint) || p256dh.length < 16 || auth.length < 8) {
       return json(400, { error: "The browser returned an invalid push subscription." });
     }
     const { data: existingEndpoint, error: endpointLookupError } = await admin
