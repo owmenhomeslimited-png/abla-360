@@ -299,3 +299,16 @@ Do not mark either browser platform accepted until the real Parent Web Push func
 ## Published announcement audience edits
 
 A final workflow review identified that an announcement editor may change the audience after publication. The original publication trigger only watched status transitions, so a published announcement changed from selected parents to all parents could leave newly eligible guardians out of the outbox. The trigger now also watches audience changes and re-runs idempotent eligibility enqueueing whenever a published announcement's audience changes. The dispatcher continues to re-check selected-recipient membership immediately before sending, so stale queued recipients are cancelled. The PostgreSQL rehearsal now covers a published selected-parent announcement changing to all parents and asserts that the newly eligible guardian is queued.
+
+
+### Name-level migration reconciliation refresh — 1 January 2027
+
+A further comparison used the 46 live migration records returned directly by Supabase and the 31 SQL filenames on this feature branch. This comparison deliberately separates *name similarity* from exact version/name matching and from SQL equivalence:
+
+- 11 records match both version and name exactly.
+- A further 10 records have a matching migration name but a different timestamp in the source filename. Together, 21 live records have a name-level candidate source file. This is a lead for manual SQL/effect comparison only; it is **not** proof that the SQL is equivalent or that the migration can be replayed safely.
+- 25 live records still have no matching source filename on the branch.
+- 10 branch SQL files are not represented by a live record with the same migration name. This includes the staged Parent Web Push migration; the other nine files are older repository migrations that are not recorded by name in the live history.
+- The live project currently has no Supabase development branches.
+
+This improves the classification of the drift but does not recover missing SQL or close the baseline gate. Do not mark the 10 timestamp variants as reconciled until each candidate file is compared with live object definitions and the original change intent. Do not use a branch reset/rebase or apply migrations to production as a shortcut.
