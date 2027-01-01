@@ -137,9 +137,12 @@ Deno.serve(async (req: Request) => {
       method: "parent_portal_button", user_agent: userAgent,
     });
     if (consentError) {
-      await admin.from("guardian_web_push_subscriptions")
+      const { error: revokeError } = await admin.from("guardian_web_push_subscriptions")
         .update({ revoked_at: new Date().toISOString(), updated_at: new Date().toISOString() })
-        .eq("endpoint", endpoint).eq("user_id", user.id);
+        .eq("endpoint", endpoint).eq("user_id", user.id).eq("guardian_id", guardianId);
+      if (revokeError) {
+        return json(500, { error: "Consent could not be recorded and device revocation could not be confirmed. Please contact the school before relying on notification settings." });
+      }
       return json(500, { error: "Consent could not be recorded; the device subscription was disabled." });
     }
     return json(200, { ok: true, enabled: true });
