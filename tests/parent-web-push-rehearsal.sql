@@ -105,6 +105,26 @@ BEGIN
  THEN RAISE EXCEPTION 'Draft-to-published enqueue failed'; END IF;
 END $$;
 
+-- Changing the audience of an already-published announcement must enqueue
+-- the newly eligible audience. This guards against an editor changing a
+-- published selected-parent announcement to all-parent delivery.
+INSERT INTO public.school_announcements(id,status,audience) VALUES
+ ('40000000-0000-4000-8000-000000000005','published','selected_parents');
+INSERT INTO public.announcement_recipients(announcement_id,guardian_id) VALUES
+ ('40000000-0000-4000-8000-000000000005','10000000-0000-4000-8000-000000000001');
+UPDATE public.school_announcements SET audience='all_parents'
+WHERE id='40000000-0000-4000-8000-000000000005';
+DO $
+BEGIN
+ IF (SELECT count(*) FROM public.guardian_web_push_deliveries
+     WHERE announcement_id='40000000-0000-4000-8000-000000000005') <> 2
+ THEN RAISE EXCEPTION 'Published audience-change enqueue failed'; END IF;
+ IF NOT EXISTS (SELECT 1 FROM public.guardian_web_push_deliveries
+     WHERE announcement_id='40000000-0000-4000-8000-000000000005'
+       AND guardian_id='10000000-0000-4000-8000-000000000005')
+ THEN RAISE EXCEPTION 'New all-parent audience member was not queued'; END IF;
+END $;
+
 -- Claim creates a fresh lease token; recovery rotates it and increments attempts.
 DO $$
 DECLARE first_token uuid; second_token uuid; delivery_id uuid;
