@@ -49,3 +49,16 @@ export function isApprovedParentPushEndpoint(value: string): boolean {
     return false;
   }
 }
+
+
+/** Validate browser-supplied endpoint and key material before storing it. */
+export function isValidParentPushSubscription(
+  endpoint: string,
+  p256dh: string,
+  auth: string,
+): boolean {
+  return endpoint.length <= 2048 &&
+    isApprovedParentPushEndpoint(endpoint) &&
+    /^[A-Za-z0-9_-]{16,256}$/.test(p256dh) &&
+    /^[A-Za-z0-9_-]{8,128}$/.test(auth);
+}
