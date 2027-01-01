@@ -75,12 +75,44 @@ Deno.serve(async (req: Request) => {
 
     const { data: announcement, error: announcementError } = await admin
       .from("school_announcements")
-      .select("id, status")
+      .select("id, status, audience")
       .eq("id", item.announcement_id)
       .maybeSingle();
     if (announcementError || !announcement || announcement.status !== "published") {
       await admin.from("guardian_web_push_deliveries")
         .update({ status: "cancelled", processed_at: new Date().toISOString(), last_error: "Announcement is no longer published." })
+        .eq("id", item.id);
+      result.cancelled++;
+      continue;
+    }
+
+    // Revalidate the current audience at send time. A recipient removed from a
+    // selected-parent announcement after publication must not receive a stale
+    // queued notification.
+    if (announcement.audience === "selected_parents") {
+      const { data: recipient, error: recipientError } = await admin
+        .from("announcement_recipients")
+        .select("guardian_id")
+        .eq("announcement_id", item.announcement_id)
+        .eq("guardian_id", item.guardian_id)
+        .maybeSingle();
+      if (recipientError) {
+        await admin.from("guardian_web_push_deliveries")
+          .update({ status: "failed", last_error: "Could not verify the current announcement recipient list." })
+          .eq("id", item.id);
+        result.failed++;
+        continue;
+      }
+      if (!recipient) {
+        await admin.from("guardian_web_push_deliveries")
+          .update({ status: "cancelled", processed_at: new Date().toISOString(), last_error: "Parent is no longer an announcement recipient." })
+          .eq("id", item.id);
+        result.cancelled++;
+        continue;
+      }
+    } else if (announcement.audience !== "all_parents") {
+      await admin.from("guardian_web_push_deliveries")
+        .update({ status: "cancelled", processed_at: new Date().toISOString(), last_error: "Announcement audience is not eligible for parent push." })
         .eq("id", item.id);
       result.cancelled++;
       continue;
