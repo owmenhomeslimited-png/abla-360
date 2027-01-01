@@ -61,7 +61,15 @@ Deno.serve(async (req: Request) => {
   const guardianId = accounts[0].guardian_id as string;
 
   let input: Record<string, unknown>;
-  try { input = await req.json(); } catch { return json(400, { error: "Invalid request body." }); }
+  try {
+    const parsed: unknown = await req.json();
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return json(400, { error: "Invalid request body." });
+    }
+    input = parsed as Record<string, unknown>;
+  } catch {
+    return json(400, { error: "Invalid request body." });
+  }
   const action = String(input.action || "");
 
   if (action === "config") return json(200, { publicKey: vapidPublicKey });
