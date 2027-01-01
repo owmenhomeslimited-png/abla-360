@@ -184,6 +184,21 @@ supabase db schema declarative generate --remote="$ABLA_DB_URL"
 
 Use a clean temporary worktree or explicit output location; do not overwrite tracked schema files. The generator writes per-object schema files and cluster-level objects, but it is not a recovered historical migration sequence. The docs warn that some object classes are not tracked (including casts, operators, operator classes/families, text-search objects, statistics objects, languages, transforms and parameter ACLs); review warnings and any custom objects manually. Confirm the project's configured diff engine and CLI compatibility before choosing this route.
 
+### Live managed-schema customisation inventory (read-only check, 1 January 2027)
+
+The connected live catalogue queries identified these application-owned Storage customisations which must be preserved and revalidated during reconstruction:
+
+- Private bucket `storage.buckets` entry: `student-photos`; 20 MiB per-file limit; MIME allow-list JPEG, PNG and WebP.
+- Four RLS policies on `storage.objects`:
+  - Staff view: proprietor, administrator and teacher roles, scoped to `student-photos`.
+  - Leadership upload, replace and delete: proprietor and administrator roles, scoped to `student-photos`.
+  - The policy expressions call the application helper `public.has_staff_role(...)`; that dependency must exist and be tested before these policies are restored.
+- No non-internal triggers were found on `auth` tables in this read-only check.
+- The visible Storage triggers on buckets/objects are Supabase-managed lifecycle, protection and updated-at triggers. Do not copy or recreate them as application migrations.
+- The Auth/Storage function inventory showed the expected Supabase-owned helper functions; no additional application-owned function in those schemas was identified by the ownership/name filter used.
+
+These findings are an inventory snapshot, not a replacement for the full schema-only export. Recheck policy expressions, bucket configuration, grants and ownership against the export before preparing any restore SQL. Do not export student photo contents.
+
 ### Separate platform configuration inventory
 
 The database export is not the entire Supabase project. Separately record, without exposing secret values:
