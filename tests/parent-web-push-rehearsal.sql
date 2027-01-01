@@ -112,6 +112,9 @@ BEGIN
    RAISE EXCEPTION 'Queue claim did not return a delivery with a fencing token';
  END IF;
  UPDATE public.guardian_web_push_deliveries
+ SET next_attempt_at=now()+interval '1 hour'
+ WHERE status='queued';
+ UPDATE public.guardian_web_push_deliveries
  SET processing_started_at=now()-interval '6 minutes'
  WHERE id=delivery_id;
  SELECT claim_token INTO second_token
