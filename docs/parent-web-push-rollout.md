@@ -93,3 +93,16 @@ This was found by reading the live publishing function definition and comparing 
 The queue claim RPC now assigns a fresh UUID `claim_token` every time a delivery is claimed or reclaimed. The dispatcher includes that token in every delivery-state update and clears it when the claim is completed, retried or cancelled. If a slow worker continues after its five-minute claim is reclaimed, its stale token cannot overwrite the newer worker's database state. This fences stale database writes; it does not make external push delivery exactly-once, because a push request already accepted by a provider cannot be recalled. A reclaimed worker may still cause a duplicate external send in a long-running overlap, so lease duration and actual send latency remain integration-test concerns.
 
 Static CI checks now verify that the token column, claim-time token rotation, exhausted-claim cleanup and token-guarded dispatcher updates are present. Real concurrent-worker tests against PostgreSQL are still required before activation.
+
+
+## Isolated PostgreSQL validation
+
+The feature branch now includes a PostgreSQL 17 CI service with a synthetic schema fixture. It applies the staged migration only to that disposable CI database, then checks RLS/grants, all-parent publication, selected-parent recipient insertion order and updates, active/withdrawn pupil eligibility, inactive guardians, draft-to-published transitions, queue lease-token rotation, abandoned-claim retirement and concurrent `SKIP LOCKED` behaviour. The rehearsal transaction rolls back its synthetic records. It does not connect to the live Supabase project.
+
+The synthetic fixture is intentionally minimal. Passing it proves the migration and queue primitives work against the declared fixture schema; it is not a clean rebuild of the complete ABLA production database and does not prove compatibility with every live object dependency. A full restored-database rehearsal remains a release gate.
+
+## Migration-history recovery decision
+
+The earlier repository-wide recovery audit in [PR #48](https://github.com/owmenhomeslimited-png/abla-360/pull/48) already inspected all 51 then-accessible branch tips, queried GitHub path history for every missing live-applied migration filename and reviewed available Actions artefacts. It did not recover the missing December 18 SQL. The subsequent [schema-baseline assessment in PR #90](https://github.com/owmenhomeslimited-png/abla-360/pull/90) and [reconciliation refresh in PR #159](https://github.com/owmenhomeslimited-png/abla-360/pull/159) preserve the known limits of the catalogue and the changing live/repository counts.
+
+Do not repeat the same branch-tip/path-history search as though it were new evidence. The next recovery route is an authoritative developer clone/archive or a newly reviewed schema-only export that captures the dependencies omitted by the 25 December catalogue (custom types, extensions, sequence ownership/current values, default privileges, materialized views, event triggers, publications and platform configuration). If original SQL remains unavailable, baseline only a new clean database from a reviewed complete schema dump; do not rewrite the live production migration register. No billable Supabase branch is required for the current synthetic CI tests.
