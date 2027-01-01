@@ -90,14 +90,25 @@ self.addEventListener('fetch',event=>{
 });
 
 // Parent PWA push display foundation. Server subscription/delivery is not activated yet.
-// Lock-screen content is deliberately generic: never trust push payload text or deep links.
+// Lock-screen text and navigation are fixed locally; never trust payload text or deep links.
 self.addEventListener('push',event=>{
   const parentPortal=new URL('./ABLA_360_Parent_Portal.html',self.registration.scope);
+  let notificationTag='abla360-parent-update';
+  try{
+    const payload=event.data?.json();
+    // A validated, non-visible tag lets retries replace the same announcement
+    // without causing unrelated announcements to overwrite one another.
+    if(payload?.category==='announcement'&&
+       typeof payload.tag==='string'&&
+       /^abla-announcement-[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(payload.tag)){
+      notificationTag=payload.tag;
+    }
+  }catch(_){}
   event.waitUntil(self.registration.showNotification('ABLA 360',{
-    body:'You have a new message from Ampontuah Best Link Academy. Sign in to view it.',
+    body:'You have a new school update. Sign in to ABLA 360 Parent Portal to view it.',
     icon:new URL('./icons/abla-192.svg',self.registration.scope).href,
     badge:new URL('./icons/abla-192.svg',self.registration.scope).href,
-    tag:'abla360-parent-message',
+    tag:notificationTag,
     data:{url:parentPortal.href},
     renotify:false
   }));
