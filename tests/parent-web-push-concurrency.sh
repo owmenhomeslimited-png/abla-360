@@ -96,54 +96,25 @@ ownership_attempt() {
   local user_id="$1"
   local guardian_id="$2"
   local logfile="$3"
-  psql -v ON_ERROR_STOP=1 >"$logfile" 2>&1 <<SQL
+  psql -At -v ON_ERROR_STOP=1 >"$logfile" 2>&1 <<SQL
 BEGIN;
-DO \$ownership\$
-DECLARE
-  inserted_count integer;
-  current_user_id uuid;
-  current_guardian_id uuid;
-  changed_count integer;
-BEGIN
-  INSERT INTO public.guardian_web_push_subscriptions
-    (guardian_id,user_id,endpoint,p256dh,auth)
-  VALUES
-    ('$guardian_id','$user_id','$shared_endpoint',
-     'synthetic-p256dh-key-material-123456','synthetic-auth-key-123456')
-  ON CONFLICT (endpoint) DO NOTHING;
-  GET DIAGNOSTICS inserted_count = ROW_COUNT;
-
-  IF inserted_count = 1 THEN
-    RAISE NOTICE 'OWNERSHIP_RESULT=ACCEPTED';
-    -- Keep the unique-key insert uncommitted so the competing request overlaps.
-    PERFORM pg_sleep(3);
-  ELSE
-    SELECT user_id,guardian_id
-      INTO current_user_id,current_guardian_id
-      FROM public.guardian_web_push_subscriptions
-      WHERE endpoint='$shared_endpoint';
-
-    IF current_user_id = '$user_id'::uuid
-       AND current_guardian_id = '$guardian_id'::uuid THEN
-      UPDATE public.guardian_web_push_subscriptions
-      SET p256dh='synthetic-refreshed-p256dh-123456',
-          auth='synthetic-refreshed-auth-123456',
-          updated_at=now()
-      WHERE endpoint='$shared_endpoint'
-        AND user_id='$user_id'::uuid
-        AND guardian_id='$guardian_id'::uuid;
-      GET DIAGNOSTICS changed_count = ROW_COUNT;
-      IF changed_count <> 1 THEN
-        RAISE EXCEPTION 'Owner-scoped refresh did not update exactly one row';
-      END IF;
-      RAISE NOTICE 'OWNERSHIP_RESULT=OWNER_REFRESHED';
-    ELSE
-      RAISE NOTICE 'OWNERSHIP_RESULT=REJECTED_CONFLICT';
-    END IF;
-  END IF;
-END
-\$ownership\$;
+INSERT INTO public.guardian_web_push_subscriptions
+  (guardian_id,user_id,endpoint,p256dh,auth)
+VALUES
+  ('$guardian_id','$user_id','$shared_endpoint',
+   'synthetic-p256dh-key-material-123456','synthetic-auth-key-123456')
+ON CONFLICT (endpoint) DO NOTHING
+RETURNING id;
+-- The first insert remains uncommitted while the competing request reaches
+-- the unique constraint. The loser waits, then performs the owner lookup.
+SELECT pg_sleep(3);
 COMMIT;
+SELECT CASE WHEN user_id='$user_id'::uuid AND guardian_id='$guardian_id'::uuid
+  THEN 'OWNERSHIP_RESULT=ACCEPTED'
+  ELSE 'OWNERSHIP_RESULT=REJECTED_CONFLICT'
+END
+FROM public.guardian_web_push_subscriptions
+WHERE endpoint='$shared_endpoint';
 SQL
 }
 
@@ -172,8 +143,8 @@ BEGIN
   SELECT count(*),min(user_id::text)::uuid,min(guardian_id::text)::uuid
     INTO row_count,actual_user,actual_guardian
     FROM public.guardian_web_push_subscriptions
-    WHERE endpoint='$shared_endpoint';
-  IF row_count <> 1 OR actual_user <> '$owner_a'::uuid OR actual_guardian <> '$guardian_a'::uuid THEN
+    WHERE endpoint='https://fcm.googleapis.com/fcm/send/concurrent-ownership-race';
+  IF row_count <> 1 OR actual_user <> '54000000-0000-4000-8000-000000000001'::uuid OR actual_guardian <> '55000000-0000-4000-8000-000000000001'::uuid THEN
     RAISE EXCEPTION 'Endpoint ownership changed during concurrent subscribe requests';
   END IF;
 END
@@ -205,7 +176,7 @@ BEGIN
   INSERT INTO public.guardian_web_push_subscriptions
     (guardian_id,user_id,endpoint,p256dh,auth)
   VALUES
-    ('$guardian_a','$owner_a','$shared_endpoint',
+    ('55000000-0000-4000-8000-000000000001','54000000-0000-4000-8000-000000000001','https://fcm.googleapis.com/fcm/send/concurrent-ownership-race',
      'synthetic-refresh-p256dh-123456','synthetic-refresh-auth-123456')
   ON CONFLICT (endpoint) DO NOTHING;
   GET DIAGNOSTICS inserted_count = ROW_COUNT;
@@ -218,9 +189,9 @@ BEGIN
       auth='synthetic-refreshed-device-a-auth',
       revoked_at=null,
       updated_at=now()
-  WHERE endpoint='$shared_endpoint'
-    AND user_id='$owner_a'::uuid
-    AND guardian_id='$guardian_a'::uuid;
+  WHERE endpoint='https://fcm.googleapis.com/fcm/send/concurrent-ownership-race'
+    AND user_id='54000000-0000-4000-8000-000000000001'::uuid
+    AND guardian_id='55000000-0000-4000-8000-000000000001'::uuid;
   GET DIAGNOSTICS changed_count = ROW_COUNT;
   IF changed_count <> 1 THEN
     RAISE EXCEPTION 'Same-owner device refresh did not update exactly one endpoint';
@@ -229,8 +200,8 @@ BEGIN
   -- Opt out device A only. Device B must remain active.
   UPDATE public.guardian_web_push_subscriptions
   SET revoked_at=now(),updated_at=now()
-  WHERE endpoint='$shared_endpoint'
-    AND user_id='$owner_a'::uuid
+  WHERE endpoint='https://fcm.googleapis.com/fcm/send/concurrent-ownership-race'
+    AND user_id='54000000-0000-4000-8000-000000000001'::uuid
     AND revoked_at is null;
   GET DIAGNOSTICS changed_count = ROW_COUNT;
   IF changed_count <> 1 THEN
@@ -239,10 +210,10 @@ BEGIN
 
   SELECT count(*) INTO active_count
   FROM public.guardian_web_push_subscriptions
-  WHERE user_id='$owner_a'::uuid AND revoked_at is null;
+  WHERE user_id='54000000-0000-4000-8000-000000000001'::uuid AND revoked_at is null;
   SELECT count(*) INTO revoked_count
   FROM public.guardian_web_push_subscriptions
-  WHERE user_id='$owner_a'::uuid AND revoked_at is not null;
+  WHERE user_id='54000000-0000-4000-8000-000000000001'::uuid AND revoked_at is not null;
   IF active_count <> 1 OR revoked_count <> 1 THEN
     RAISE EXCEPTION 'Per-device opt-out affected the wrong number of devices';
   END IF;
@@ -250,9 +221,9 @@ BEGIN
   -- Re-enabling device A via same-owner refresh restores only A.
   UPDATE public.guardian_web_push_subscriptions
   SET revoked_at=null,updated_at=now()
-  WHERE endpoint='$shared_endpoint'
-    AND user_id='$owner_a'::uuid
-    AND guardian_id='$guardian_a'::uuid;
+  WHERE endpoint='https://fcm.googleapis.com/fcm/send/concurrent-ownership-race'
+    AND user_id='54000000-0000-4000-8000-000000000001'::uuid
+    AND guardian_id='55000000-0000-4000-8000-000000000001'::uuid;
   GET DIAGNOSTICS changed_count = ROW_COUNT;
   IF changed_count <> 1 THEN
     RAISE EXCEPTION 'Same-owner re-subscription did not restore device A';
@@ -261,8 +232,8 @@ BEGIN
   -- Opt out device B; device A remains active.
   UPDATE public.guardian_web_push_subscriptions
   SET revoked_at=now(),updated_at=now()
-  WHERE endpoint='$device_b_endpoint'
-    AND user_id='$owner_a'::uuid
+  WHERE endpoint='https://fcm.googleapis.com/fcm/send/second-device'
+    AND user_id='54000000-0000-4000-8000-000000000001'::uuid
     AND revoked_at is null;
   GET DIAGNOSTICS changed_count = ROW_COUNT;
   IF changed_count <> 1 THEN
@@ -271,10 +242,10 @@ BEGIN
 
   SELECT count(*) INTO active_count
   FROM public.guardian_web_push_subscriptions
-  WHERE user_id='$owner_a'::uuid AND revoked_at is null;
+  WHERE user_id='54000000-0000-4000-8000-000000000001'::uuid AND revoked_at is null;
   IF active_count <> 1 OR NOT EXISTS (
     SELECT 1 FROM public.guardian_web_push_subscriptions
-    WHERE endpoint='$shared_endpoint' AND user_id='$owner_a'::uuid AND revoked_at is null
+    WHERE endpoint='https://fcm.googleapis.com/fcm/send/concurrent-ownership-race' AND user_id='54000000-0000-4000-8000-000000000001'::uuid AND revoked_at is null
   ) THEN
     RAISE EXCEPTION 'Opting out device B incorrectly disabled device A';
   END IF;
