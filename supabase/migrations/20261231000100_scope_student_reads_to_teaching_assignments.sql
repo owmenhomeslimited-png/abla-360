@@ -40,7 +40,7 @@ AS $function$
                   LIMIT 1
                 )
                 AND cta.is_active = true
-                AND cta.starts_on <= CURRENT_DATE
+                AND (cta.starts_on IS NULL OR cta.starts_on <= CURRENT_DATE)
                 AND (cta.ends_on IS NULL OR cta.ends_on >= CURRENT_DATE)
             )
             OR EXISTS (
