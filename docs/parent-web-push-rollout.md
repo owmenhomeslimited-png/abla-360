@@ -19,12 +19,14 @@
 The live database reports 46 applied migrations through 20261228205135. The current `main` branch contains 30 migration files; this parent-push feature branch contains 31, including the one staged push migration. Comparing exact version/name pairs against the feature branch shows 11 matches, 35 live records without an exact source file, and 20 branch files not present in live history. One of those 20 is the new, unapplied push migration; the other 19 are pre-existing repository files absent by exact version/name. Some mismatches may have semantic counterparts, but none should be treated as reconciled without comparing original SQL and live effects. Do not apply the staged migration until the complete baseline has been reconciled and the exact live schema reviewed. Do not reset or recreate the production database.
 
 ## Remaining before activation
-1. Reconcile migration baseline and review RLS/grants in a staging database.
-2. Configure VAPID public/private keys and subject securely in Supabase Edge Function secrets.
-3. Configure `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, and a high-entropy `PARENT_PUSH_INTERNAL_TOKEN` as Edge Function secrets; then deploy the staged sender. The sender rechecks active linked pupils before every send, uses generic lock-screen content, and revokes expired endpoints. Add retry/delivery audit handling.
-4. Wire authorised announcement, private-message, attendance and verified finance events to the sender.
-5. Test Android Chrome and installed iOS Safari PWA on real devices, including permission denial, opt-out, expired subscriptions and withdrawn-child cases.
-6. Deploy to staging and verify before any production release.
+1. Obtain and review an authoritative schema-only export; reconcile the live migration baseline and all application-owned dependencies.
+2. Rebuild the complete schema in a disposable local PostgreSQL/Supabase environment and verify migration compatibility, RLS, grants, triggers, functions, views, constraints and indexes. The current PostgreSQL CI fixture is synthetic and is not a full production-schema restore.
+3. Configure VAPID keys, VAPID subject and a high-entropy `PARENT_PUSH_INTERNAL_TOKEN` only in an approved non-production environment's secret store.
+4. Deploy the staged functions and migration to that non-production environment only after the full restore rehearsal passes.
+5. Configure and monitor a trusted server-side scheduler for the announcement dispatcher; never invoke it from browser code.
+6. Exercise real provider responses and end-to-end Android Chrome and installed iOS Safari PWA flows, including opt-in/out, denied permission, expired endpoints, multi-device partial delivery, withdrawn-child and active-sibling cases.
+7. Extend event integration to private messages, attendance, finance and academic notifications only after each event's authorisation and privacy rules are reviewed.
+8. Keep production migration, secrets, deployment and release behind a separate explicit approval and a verified rollback plan.
 
 ## Staged sender behaviour
 - The sender accepts only a guardian ID and an allow-listed notification category from a trusted server-side caller.
@@ -62,7 +64,7 @@ The live Supabase project currently has three active Edge Functions: `staff-mana
 - A processing claim older than five minutes can be reclaimed after a worker interruption.
 - Transient database or all-device delivery failures are rescheduled with bounded exponential backoff, up to five attempts. Exhausted abandoned work is marked failed for review.
 - The dispatcher rechecks the current selected-parent recipient list immediately before sending.
-- These changes are staged source only. They have not been applied to the live database or tested against a disposable database yet.
+- These changes remain staged source and have not been applied to the live database. The migration and queue primitives have since passed the isolated PostgreSQL 17 synthetic-fixture CI rehearsal; this does not constitute a full restore of the live ABLA schema.
 - A trusted scheduler, alerting, manual retry/review workflow, and automated tests for concurrent claims and partial device delivery remain release requirements.
 
 
@@ -73,7 +75,7 @@ The live Supabase project currently has three active Edge Functions: `staff-mana
 - The service worker uses a validated, non-visible per-announcement notification tag and `renotify: false`, so a retry normally replaces the same announcement on that device without a new alert sound. Different announcements keep separate notifications. This reduces duplicate display noise but does not provide exactly-once delivery.
 - Database lookup errors for announcement publication, selected recipients, guardian account, pupil links or device subscriptions are retryable. Inactive accounts, unpublished announcements and removed selected recipients are terminal cancellations.
 - Retry scheduling is shared in `supabase/functions/_shared/parent-push-retry.ts`: increasing delay, capped at 60 minutes, with five total attempts. Each retry/terminal update clears `processing_started_at`.
-- Focused unit tests cover the retry schedule and exhausted-attempt behaviour. CI now type-checks the three parent push Edge Functions and runs the retry tests. Queue concurrency, actual database RPC behaviour and end-to-end multi-device delivery still require isolated integration tests.
+- Focused unit tests cover retry scheduling, exhausted attempts and multi-device outcome classification. CI type-checks the three parent push Edge Functions and runs these tests. The PostgreSQL 17 synthetic-fixture workflow also exercises the migration's queue RPC and concurrent `SKIP LOCKED` claims; full live-schema compatibility and real provider/browser delivery remain unverified.
 
 
 ## Selected-parent publication ordering correction
@@ -92,7 +94,7 @@ This was found by reading the live publishing function definition and comparing 
 
 The queue claim RPC now assigns a fresh UUID `claim_token` every time a delivery is claimed or reclaimed. The dispatcher includes that token in every delivery-state update and clears it when the claim is completed, retried or cancelled. If a slow worker continues after its five-minute claim is reclaimed, its stale token cannot overwrite the newer worker's database state. This fences stale database writes; it does not make external push delivery exactly-once, because a push request already accepted by a provider cannot be recalled. A reclaimed worker may still cause a duplicate external send in a long-running overlap, so lease duration and actual send latency remain integration-test concerns.
 
-Static CI checks now verify that the token column, claim-time token rotation, exhausted-claim cleanup and token-guarded dispatcher updates are present. Real concurrent-worker tests against PostgreSQL are still required before activation.
+Static CI checks verify the token column, claim-time token rotation, exhausted-claim cleanup and token-guarded dispatcher updates. The isolated PostgreSQL 17 CI rehearsal now exercises concurrent workers and `SKIP LOCKED` against the synthetic fixture. A full restored-schema rehearsal and real provider/browser tests remain required before activation.
 
 
 ## Isolated PostgreSQL validation
