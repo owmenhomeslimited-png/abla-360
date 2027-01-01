@@ -261,7 +261,7 @@ jobs:
           const required = [
             ['single-delivery claim', /const batchSize = 1;/],
             ['no caller-controlled batch size', !/input\.batch_size/.test(source)],
-            ['documented lease rationale', /later rows could otherwise expire while waiting/
+            ['documented lease rationale', /later rows could otherwise expire while waiting/]
           ];
           let failed = false;
           for (const [label, present] of required) {
