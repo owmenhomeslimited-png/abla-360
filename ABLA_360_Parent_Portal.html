@@ -39,11 +39,18 @@ input,textarea{border-radius:10px}
 #parentInstallPanel{border-left:4px solid var(--gold)}
 #parentApp .topline{padding:5px 2px 12px}
 @media(max-width:650px){main{margin-top:17px;padding-left:13px;padding-right:13px}.panel{padding:15px}.parent-welcome{padding:19px 17px;border-radius:16px}.cards{gap:9px}.stat{padding:12px}}
+
+/* Persistent route back to the improved ABLA 360 Central Dashboard */
+.portal-header-inner{max-width:1160px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px;position:relative;z-index:2}
+.portal-return-link{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 13px;border:1px solid rgba(255,255,255,.42);border-radius:10px;color:#fff;text-decoration:none;font-size:13px;font-weight:750;background:rgba(255,255,255,.08);white-space:nowrap}
+.portal-return-link:hover,.portal-return-link:focus-visible{background:#fff;color:#10243a;outline:2px solid #d6b66f;outline-offset:2px}
+@media(max-width:520px){.portal-header-inner{align-items:flex-start;flex-direction:column;gap:12px}.portal-return-link{min-height:38px}}
+
 </style>
 
 </head>
 <body>
-<header><div class="brand"><div class="mark">A</div><div><h1>ABLA 360</h1><p>WE INSPIRE, WE LEARN, WE LINK.</p></div></div></header>
+<header><div class="portal-header-inner"><div class="brand"><div class="mark">A</div><div><h1>ABLA 360</h1><p>WE INSPIRE, WE LEARN, WE LINK.</p></div></div><a class="portal-return-link" href="./ABLA_360_Central_Dashboard.html" aria-label="Return to the improved ABLA 360 Central Dashboard">← Return to improved ABLA 360</a></div></header>
 <main>
 <section class="parent-welcome" aria-labelledby="parentWelcomeTitle">
  <div class="eyebrow">AMPONTUAH BEST LINK ACADEMY · FAMILY CONNECTION</div>
