@@ -262,6 +262,15 @@ document.addEventListener('click',function(event){
   if(busy)return;
   busy=true;button.disabled=true;
   try{
+   const ua=navigator.userAgent||'';
+   const ios=/iphone|ipad|ipod/i.test(ua);
+   const installed=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+   if(ios&&!installed)throw new Error('On iPhone, first install ABLA 360 using Safari → Share → Add to Home Screen, then open the installed app and enable notifications.');
+   // Request permission directly inside the click's user-activation window.
+   // Do this before awaiting service-worker readiness or any network request.
+   const permissionPromise=Notification.permission==='default'
+    ? Notification.requestPermission()
+    : Promise.resolve(Notification.permission);
    const reg=await registration();
    const existing=await reg.pushManager.getSubscription();
    if(existing){
@@ -269,11 +278,7 @@ document.addEventListener('click',function(event){
     await existing.unsubscribe();
     setStatus('Phone notifications have been turned off for this device.',false);
    }else{
-    const ua=navigator.userAgent||'';
-    const ios=/iphone|ipad|ipod/i.test(ua);
-    const installed=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
-    if(ios&&!installed)throw new Error('On iPhone, first install ABLA 360 using Safari → Share → Add to Home Screen, then open the installed app and enable notifications.');
-    const permission=await Notification.requestPermission();
+    const permission=await permissionPromise;
     if(permission!=='granted')throw new Error('Notification permission was not granted. You can enable it later in your phone settings.');
     const config=await invoke('config');
     const subscription=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToBytes(config.publicKey)});
