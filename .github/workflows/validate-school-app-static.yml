@@ -175,7 +175,7 @@ jobs:
             ['fixed Parent Portal destination', /ABLA_360_Parent_Portal\.html/],
             ['cache version v17', /abla360-shell-v17/],
             ['validated announcement tag handling', /payload\?\.category==='announcement'/],
-            ['announcement-specific tag format', /abla-announcement-[0-9a-f]{8}-/i]
+            ['announcement-specific tag format', /abla-announcement-\\[0-9a-f\\]\\{8\\}-/i]
           ];
           const forbidden = [
             ['payload-controlled notification title/body', /payload\.(title|body)/],
