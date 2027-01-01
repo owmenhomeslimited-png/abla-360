@@ -74,3 +74,15 @@ The live Supabase project currently has three active Edge Functions: `staff-mana
 - Database lookup errors for announcement publication, selected recipients, guardian account, pupil links or device subscriptions are retryable. Inactive accounts, unpublished announcements and removed selected recipients are terminal cancellations.
 - Retry scheduling is shared in `supabase/functions/_shared/parent-push-retry.ts`: increasing delay, capped at 60 minutes, with five total attempts. Each retry/terminal update clears `processing_started_at`.
 - Focused unit tests cover the retry schedule and exhausted-attempt behaviour. CI now type-checks the three parent push Edge Functions and runs the retry tests. Queue concurrency, actual database RPC behaviour and end-to-end multi-device delivery still require isolated integration tests.
+
+
+## Selected-parent publication ordering correction
+
+The live `staff_portal_publish_announcement()` function publishes the `school_announcements` row first and inserts `announcement_recipients` rows afterwards, within the same transaction. A trigger that only fires on announcement publication therefore runs before selected recipients exist and would enqueue no selected-parent push deliveries.
+
+The staged migration now handles the two audiences separately:
+- `all_parents`: the announcement publication trigger enqueues eligible active guardian accounts with active, non-test linked pupils.
+- `selected_parents`: an additional AFTER INSERT / relevant UPDATE trigger on `announcement_recipients` enqueues each selected guardian after the recipient row exists. The announcement trigger also handles selected recipients already present when an announcement transitions into published status.
+- Both paths use the unique announcement/guardian key with `ON CONFLICT DO NOTHING`, preserving idempotency. The dispatcher still revalidates the current recipient list and pupil/account eligibility immediately before sending.
+
+This was found by reading the live publishing function definition and comparing its write order with the staged trigger. It has been corrected in source but has not been executed against a disposable database. Integration validation must explicitly cover both audiences, selected-recipient insert order, removed recipients, recipient changes, inactive guardians and withdrawn pupils before activation.
