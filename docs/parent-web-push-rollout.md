@@ -140,3 +140,23 @@ A further read-only catalogue pass has now inspected the live PostgreSQL catalog
 The catalog pass also found a substantial application trigger set and several protected financial/academic workflows. This reinforces that a table-only export is not a complete baseline: function bodies, trigger definitions, policies, grants/default privileges, view definitions, sequence state and ownership, constraints, indexes, extensions, managed-schema boundaries and project-level configuration all need to be captured and reviewed together.
 
 These figures are a read-only inventory, not a schema dump and not proof that a clean database can yet be reconstructed. In particular, Supabase-managed schemas and event triggers must be distinguished from application-owned objects before any clean-room baseline is prepared. No data, schema, migration history, secrets or project settings were changed.
+
+## Authoritative export route identified — Supabase CLI
+
+The current Supabase documentation identifies a supported route to obtain a reviewed schema source from the live project without applying DDL:
+
+1. On a trusted developer workstation with Supabase CLI and Docker installed, authenticate and link the existing project, or use the remote database connection string with the CLI's `--remote` option.
+2. Run the CLI schema dump to a new, empty local output file/directory. The documented command is `supabase db dump --remote="<CONNECTION_STRING>" -f schema.sql`. It uses the Supabase-aware pg_dump wrapper, which filters managed/internal schemas; do not substitute raw `pg_dump` as a blind full-project export.
+3. Also capture the role-only output separately with `supabase db dump --remote="<CONNECTION_STRING>" -f roles.sql --role-only`. Treat role definitions as sensitive and review before sharing or committing.
+4. The newer declarative schema export is another candidate: `supabase db schema declarative generate --remote=<project-ref-or-connection-url>`. It writes schema files by schema plus cluster-level objects, including default-privilege overlays. Use a clean temporary worktree/output location and do not overwrite existing tracked schema files.
+5. Preserve the original export as an immutable, access-restricted evidence artifact. Review the output for application-owned objects omitted by Supabase's managed-schema filtering and separately inventory project settings, Edge Functions, Auth configuration, Storage configuration, Realtime publication membership, Vault/cron settings, and custom policies/triggers attached to managed schemas.
+6. Rebuild only in a disposable local Postgres/Supabase environment or an approved non-production project. Compare object inventories and run application tests before proposing any baseline commit.
+
+Important limitations from the Supabase documentation:
+- `supabase db dump` excludes Supabase-managed schemas such as auth/storage and extension-created schemas by design. It is not, by itself, a complete export of all platform configuration or every custom object attached to managed schemas.
+- A schema dump is not a data dump. Do not export production user data for this recovery task; schema and role metadata are the current scope.
+- Role-only output and connection strings must not be placed in Git history, PR comments, logs or chat. Never paste database passwords or service-role secrets into the repository.
+- The declarative generator is useful for a repeatable schema representation, but it is not a recovered historical migration sequence. It must be compared with the live catalogue and tested on a clean database before it can become a new baseline.
+- Supabase docs: [CLI db dump](https://supabase.com/docs/reference/cli/supabase-db-dump), [declarative schema generate](https://supabase.com/docs/reference/cli/supabase-db-schema-declarative-generate), [platform schema backup/restore guidance](https://supabase.com/docs/guides/self-hosting/restore-from-platform).
+
+The connected Supabase tools can inspect and query the database but do not expose a raw schema-file download/export operation in this session. Therefore, the CLI export must be run from a trusted workstation or another controlled environment with Docker and an authorised database connection. No database password or connection string has been requested or copied into this repository. No export has yet been run, and no production data has been downloaded.
