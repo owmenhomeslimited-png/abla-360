@@ -51,26 +51,14 @@ Deno.serve(async (req: Request) => {
   });
 
   const { data: queued, error: queueError } = await admin
-    .from("guardian_web_push_deliveries")
-    .select("id, announcement_id, guardian_id, attempts")
-    .eq("status", "queued")
-    .order("created_at", { ascending: true })
-    .limit(batchSize);
-  if (queueError) return json(500, { error: "Could not read the parent notification queue." });
+    .rpc("claim_parent_web_push_deliveries", { p_batch_size: batchSize });
+  if (queueError) return json(500, { error: "Could not claim the parent notification queue." });
 
   webpush.setVapidDetails(vapidSubject, vapidPublic, vapidPrivate);
   const result = { claimed: 0, sent: 0, no_device: 0, cancelled: 0, failed: 0, expired_devices: 0 };
 
   for (const item of queued || []) {
-    // Atomic compare-and-set prevents two dispatcher runs processing the same row.
-    const { data: claim, error: claimError } = await admin
-      .from("guardian_web_push_deliveries")
-      .update({ status: "processing", attempts: Number(item.attempts || 0) + 1, last_error: null })
-      .eq("id", item.id)
-      .eq("status", "queued")
-      .select("id")
-      .maybeSingle();
-    if (claimError || !claim) continue;
+    // Rows are claimed atomically in one database transaction using SKIP LOCKED.
     result.claimed++;
 
     const { data: announcement, error: announcementError } = await admin
@@ -80,7 +68,7 @@ Deno.serve(async (req: Request) => {
       .maybeSingle();
     if (announcementError || !announcement || announcement.status !== "published") {
       await admin.from("guardian_web_push_deliveries")
-        .update({ status: "cancelled", processed_at: new Date().toISOString(), last_error: "Announcement is no longer published." })
+        .update({ status: "cancelled", processed_at: new Date().toISOString(), processing_started_at: null, last_error: "Announcement is no longer published." })
         .eq("id", item.id);
       result.cancelled++;
       continue;
@@ -98,21 +86,21 @@ Deno.serve(async (req: Request) => {
         .maybeSingle();
       if (recipientError) {
         await admin.from("guardian_web_push_deliveries")
-          .update({ status: "failed", last_error: "Could not verify the current announcement recipient list." })
+          .update({ status: "failed", processing_started_at: null, last_error: "Could not verify the current announcement recipient list." })
           .eq("id", item.id);
         result.failed++;
         continue;
       }
       if (!recipient) {
         await admin.from("guardian_web_push_deliveries")
-          .update({ status: "cancelled", processed_at: new Date().toISOString(), last_error: "Parent is no longer an announcement recipient." })
+          .update({ status: "cancelled", processed_at: new Date().toISOString(), processing_started_at: null, last_error: "Parent is no longer an announcement recipient." })
           .eq("id", item.id);
         result.cancelled++;
         continue;
       }
     } else if (announcement.audience !== "all_parents") {
       await admin.from("guardian_web_push_deliveries")
-        .update({ status: "cancelled", processed_at: new Date().toISOString(), last_error: "Announcement audience is not eligible for parent push." })
+        .update({ status: "cancelled", processed_at: new Date().toISOString(), processing_started_at: null, last_error: "Announcement audience is not eligible for parent push." })
         .eq("id", item.id);
       result.cancelled++;
       continue;
@@ -127,7 +115,7 @@ Deno.serve(async (req: Request) => {
       .maybeSingle();
     if (accountError || !account) {
       await admin.from("guardian_web_push_deliveries")
-        .update({ status: "cancelled", processed_at: new Date().toISOString(), last_error: "Parent account is inactive." })
+        .update({ status: "cancelled", processed_at: new Date().toISOString(), processing_started_at: null, last_error: "Parent account is inactive." })
         .eq("id", item.id);
       result.cancelled++;
       continue;
@@ -139,7 +127,12 @@ Deno.serve(async (req: Request) => {
       .eq("guardian_id", item.guardian_id);
     if (linksError) {
       await admin.from("guardian_web_push_deliveries")
-        .update({ status: "failed", last_error: "Could not verify current pupil enrolment." })
+        .update({
+          status: Number(item.attempts || 0) < 5 ? "queued" : "failed",
+          processing_started_at: null,
+          next_attempt_at: new Date(Date.now() + Math.min(60, 2 ** Number(item.attempts || 1)) * 60_000).toISOString(),
+          last_error: "Could not verify current pupil enrolment.",
+        })
         .eq("id", item.id);
       result.failed++;
       continue;
@@ -158,7 +151,7 @@ Deno.serve(async (req: Request) => {
         .eq("guardian_id", item.guardian_id)
         .is("revoked_at", null);
       await admin.from("guardian_web_push_deliveries")
-        .update({ status: "cancelled", processed_at: new Date().toISOString(), last_error: "No active linked pupils." })
+        .update({ status: "cancelled", processed_at: new Date().toISOString(), processing_started_at: null, last_error: "No active linked pupils." })
         .eq("id", item.id);
       result.cancelled++;
       continue;
@@ -171,14 +164,19 @@ Deno.serve(async (req: Request) => {
       .is("revoked_at", null);
     if (subscriptionsError) {
       await admin.from("guardian_web_push_deliveries")
-        .update({ status: "failed", last_error: "Could not load parent devices." })
+        .update({
+          status: Number(item.attempts || 0) < 5 ? "queued" : "failed",
+          processing_started_at: null,
+          next_attempt_at: new Date(Date.now() + Math.min(60, 2 ** Number(item.attempts || 1)) * 60_000).toISOString(),
+          last_error: "Could not load parent devices.",
+        })
         .eq("id", item.id);
       result.failed++;
       continue;
     }
     if (!subscriptions?.length) {
       await admin.from("guardian_web_push_deliveries")
-        .update({ status: "no_device", processed_at: new Date().toISOString(), last_error: null })
+        .update({ status: "no_device", processing_started_at: null, processed_at: new Date().toISOString(), last_error: null })
         .eq("id", item.id);
       result.no_device++;
       continue;
@@ -219,17 +217,22 @@ Deno.serve(async (req: Request) => {
     result.expired_devices += expired;
     if (sent > 0) {
       await admin.from("guardian_web_push_deliveries")
-        .update({ status: "sent", processed_at: new Date().toISOString(), last_error: failed ? failed + " device(s) failed." : null })
+        .update({ status: "sent", processing_started_at: null, processed_at: new Date().toISOString(), last_error: failed ? failed + " device(s) failed." : null })
         .eq("id", item.id);
       result.sent++;
     } else if (failed > 0) {
       await admin.from("guardian_web_push_deliveries")
-        .update({ status: "failed", last_error: "All active device deliveries failed." })
+        .update({
+          status: Number(item.attempts || 0) < 5 ? "queued" : "failed",
+          processing_started_at: null,
+          next_attempt_at: new Date(Date.now() + Math.min(60, 2 ** Number(item.attempts || 1)) * 60_000).toISOString(),
+          last_error: "All active device deliveries failed.",
+        })
         .eq("id", item.id);
       result.failed++;
     } else {
       await admin.from("guardian_web_push_deliveries")
-        .update({ status: "no_device", processed_at: new Date().toISOString(), last_error: null })
+        .update({ status: "no_device", processing_started_at: null, processed_at: new Date().toISOString(), last_error: null })
         .eq("id", item.id);
       result.no_device++;
     }
