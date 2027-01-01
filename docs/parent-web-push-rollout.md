@@ -32,7 +32,7 @@ The live database reports 46 applied migrations through 20261228205135. The curr
 - It rechecks the active guardian account and at least one linked pupil with `enrolment_status = Active` immediately before delivery.
 - If all linked pupils are withdrawn, it revokes the guardian's active push subscriptions. If a sibling remains active, delivery remains enabled.
 - Push content is deliberately generic; detailed school, financial and academic information stays inside the authenticated Parent Portal.
-- HTTP 404/410 endpoints are revoked. Other delivery failures are counted but need a persistent retry/audit queue before production rollout.
+- HTTP 404/410 endpoints are revoked. Transient failures are rescheduled with bounded exponential backoff; each delivery is limited to five attempts.
 
 ## Current live Edge Function inventory
 The live Supabase project currently has three active Edge Functions: `staff-management`, `lesson-plan-ai`, and `attendance-qr`. No parent push subscription or sender function is deployed. Do not replace or modify those existing functions as part of this rollout.
@@ -54,3 +54,13 @@ The live Supabase project currently has three active Edge Functions: `staff-mana
 - No scheduler or trusted server-side caller has been connected to invoke the dispatcher. The dispatcher must not be called from browser code.
 - Attendance, finance, private-message and academic events are not yet wired. Announcement publishing is the first staged event only.
 - A `sent` result means the push service accepted the request, not proof that the parent opened or saw the notification.
+
+
+## Queue reliability added on the feature branch
+
+- A service-role-only database claim function uses row locks and `SKIP LOCKED` to prevent concurrent dispatchers from claiming the same delivery.
+- A processing claim older than five minutes can be reclaimed after a worker interruption.
+- Transient database or all-device delivery failures are rescheduled with bounded exponential backoff, up to five attempts. Exhausted abandoned work is marked failed for review.
+- The dispatcher rechecks the current selected-parent recipient list immediately before sending.
+- These changes are staged source only. They have not been applied to the live database or tested against a disposable database yet.
+- A trusted scheduler, alerting, manual retry/review workflow, and automated tests for concurrent claims and partial device delivery remain release requirements.
