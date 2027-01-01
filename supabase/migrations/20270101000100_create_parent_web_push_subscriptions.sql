@@ -48,3 +48,69 @@ revoke all on table public.guardian_web_push_subscriptions from anon, authentica
 revoke all on table public.guardian_web_push_consent_events from anon, authenticated;
 grant all on table public.guardian_web_push_subscriptions to service_role;
 grant all on table public.guardian_web_push_consent_events to service_role;
+
+
+-- Durable, idempotent outbox for published school announcements.
+create table if not exists public.guardian_web_push_deliveries (
+  id uuid primary key default gen_random_uuid(),
+  announcement_id uuid not null references public.school_announcements(id) on delete cascade,
+  guardian_id uuid not null references public.guardians(id) on delete cascade,
+  status text not null default 'queued'
+    check (status in ('queued','processing','sent','no_device','cancelled','failed')),
+  attempts integer not null default 0 check (attempts >= 0),
+  last_error text,
+  created_at timestamptz not null default now(),
+  processed_at timestamptz,
+  unique (announcement_id, guardian_id)
+);
+
+create index if not exists guardian_web_push_deliveries_queue_idx
+  on public.guardian_web_push_deliveries (created_at, id)
+  where status = 'queued';
+
+alter table public.guardian_web_push_deliveries enable row level security;
+revoke all on table public.guardian_web_push_deliveries from anon, authenticated;
+grant all on table public.guardian_web_push_deliveries to service_role;
+
+create or replace function public.enqueue_parent_announcement_web_push()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  if new.status = 'published'
+     and (tg_op = 'INSERT' or old.status is distinct from 'published') then
+
+    insert into public.guardian_web_push_deliveries (announcement_id, guardian_id)
+    select new.id, eligible.guardian_id
+    from (
+      select distinct ga.guardian_id
+      from public.guardian_accounts ga
+      join public.student_guardians sg on sg.guardian_id = ga.guardian_id
+      join public.students s on s.id = sg.student_id
+      where ga.is_active = true
+        and s.enrolment_status = 'active'
+        and s.admission_number !~* '(test|demo|sample)'
+        and s.full_name !~* '(test|demo|sample)'
+        and (
+          new.audience = 'all_parents'
+          or (new.audience = 'selected_parents' and exists (
+            select 1
+            from public.announcement_recipients ar
+            where ar.announcement_id = new.id
+              and ar.guardian_id = ga.guardian_id
+          ))
+        )
+    ) eligible
+    on conflict (announcement_id, guardian_id) do nothing;
+  end if;
+  return new;
+end;
+$function$;
+
+revoke all on function public.enqueue_parent_announcement_web_push() from public, anon, authenticated;
+drop trigger if exists trg_enqueue_parent_announcement_web_push on public.school_announcements;
+create trigger trg_enqueue_parent_announcement_web_push
+after insert or update of status on public.school_announcements
+for each row execute function public.enqueue_parent_announcement_web_push();
