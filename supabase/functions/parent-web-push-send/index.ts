@@ -67,14 +67,14 @@ Deno.serve(async (req: Request) => {
   const { data: studentLinks, error: studentLinksError } = await admin
     .from("student_guardians")
     .select("student_id, students!inner(admission_number, full_name, enrolment_status)")
-    .eq("guardian_id", guardianId)
-    .eq("students.enrolment_status", "Active");
+    .eq("guardian_id", guardianId);
   if (studentLinksError) return json(500, { error: "Could not verify current pupil enrolment." });
 
   const eligible = (studentLinks || []).some((link: Record<string, unknown>) => {
     const pupil = link.students as Record<string, unknown> | null;
     const label = String(pupil?.admission_number || "") + " " + String(pupil?.full_name || "");
-    return !!pupil && !/\b(test|demo|sample)\b/i.test(label);
+    const status = String(pupil?.enrolment_status || "").trim().toLowerCase();
+    return !!pupil && status === "active" && !/\b(test|demo|sample)\b/i.test(label);
   });
   if (!eligible) {
     await admin.from("guardian_web_push_subscriptions")
