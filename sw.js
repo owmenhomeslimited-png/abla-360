@@ -1,4 +1,4 @@
-const CACHE_VERSION='abla360-shell-v17';
+const CACHE_VERSION='abla360-shell-v18';
 const SUPABASE_CLIENT='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 const SHELL=[
   './',
@@ -25,8 +25,6 @@ const SHELL=[
   './offline.js',
   './manifest.webmanifest',
   './parent-manifest.webmanifest',
-  './icons/abla-192.svg',
-  './icons/abla-512.svg'
 ];
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{

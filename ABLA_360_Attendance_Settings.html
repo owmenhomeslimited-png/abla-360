@@ -54,7 +54,7 @@ button:disabled{opacity:.6;cursor:wait}
 
 </head>
 <body>
-<nav id="abla360-global-nav" aria-label="ABLA 360 system navigation" style="position:sticky;top:0;z-index:9999;background:#101d35;color:#fff;padding:10px 12px;border-bottom:3px solid #d6b66f;font-family:Arial,sans-serif"><div style="max-width:1200px;margin:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><strong style="color:#f0cf79;margin-right:8px">ABLA 360</strong><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Central_Dashboard.html">Dashboard</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./index.html">Student Registry</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Gate_Attendance.html">Gate Attendance</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Attendance_Settings.html">Attendance Settings</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Attendance_Discrepancy_Report.html">Attendance Discrepancies</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Classroom_Attendance.html">Classroom Attendance</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Daily_Teaching_Confirmation.html">Teaching Confirmation</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_School_Calendar.html">School Calendar</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Academic_Calendar.html">Academic Calendar</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Staff_Communications.html">Staff Communications</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Invoices_Integrated_Fixed.html">Invoices</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Family_Statements_Integrated.html">Family Statements</a><a style="color:#fff;text-decoration:none;padding:7px 9px;border:1px solid #60708a;border-radius:6px" href="./ABLA_360_Parent_Portal.html">Parent Portal</a></div></nav>
+<div class="abla-module-return" style="background:#f7f9fc;padding:9px 16px;border-bottom:1px solid #dbe3ec;font:600 14px/1.4 system-ui,sans-serif"><a href="./ABLA_360_Central_Dashboard.html" style="color:#23456b;text-decoration:none">← Back to Dashboard</a></div>
 <header class="top"><div class="brand"><div class="mark">A</div><div><h1>ABLA 360</h1><p>AMPONTUAH BEST LINK ACADEMY · WE INSPIRE, WE LEARN, WE LINK.</p></div></div></header>
 
 <main>
@@ -97,7 +97,7 @@ button:disabled{opacity:.6;cursor:wait}
 (() => {
  const SUPABASE_URL='https://ffpxqqwtxfffmvmacweo.supabase.co';
  const SUPABASE_KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
- const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ let db=null;
  const $=id=>document.getElementById(id);
  const message=(text,kind='')=>{const el=$('message');el.textContent=text;el.className='status'+(kind?' '+kind:'')};
  const to24=(prefix)=>{const h=$(`${prefix}Hour`).value,m=$(`${prefix}Minute`).value,p=$(`${prefix}Period`).value;if(!h||!m||!p)return '';let hour=Number(h)%12;if(p==='PM')hour+=12;return String(hour).padStart(2,'0')+':'+m;};
@@ -107,9 +107,7 @@ button:disabled{opacity:.6;cursor:wait}
  async function load(){
   $('refreshBtn').disabled=true;
   try{
-   const {data:sessionData,error:sessionError}=await db.auth.getSession();
-   if(sessionError)throw sessionError;
-   if(!sessionData.session){message('Please sign in to ABLA 360 first, then return to Attendance Settings.','warn');return;}
+   if(!db){message('Waiting for your central staff session…','warn');return;}
    const {data,error}=await db.rpc('staff_get_attendance_settings');
    if(error)throw error;
    if(!data||data.configured!==true){
@@ -145,9 +143,9 @@ button:disabled{opacity:.6;cursor:wait}
   finally{$('saveBtn').disabled=false;}
  });
  $('refreshBtn').addEventListener('click',load);
- db.auth.onAuthStateChange((_event,session)=>{if(session)load();});
- load();
+ window.addEventListener('abla360:sso-ready',()=>{db=window.abla360SsoClient;load();});
 })();
 </script>
+<script src="./ABLA_360_SSO_Guard.js"></script>
 </body>
 </html>

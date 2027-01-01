@@ -32,14 +32,6 @@ footer{color:#8995a2;font-size:10px;padding:12px 2px;display:flex;justify-conten
 <body>
 <header><div class="brand"><strong>ABLA 360</strong><small>AMPONTUAH BEST LINK ACADEMY · FINANCE CONTROL CENTRE</small></div><div class="head-right" id="sessionLabel">Secure financial workspace</div></header>
 <main>
-<section id="authPanel" class="panel auth hidden">
- <div class="eyebrow">Leadership and finance access</div><h1>Sign in to Finance</h1>
- <p class="muted">Use your existing ABLA 360 staff account. Access is limited to active proprietor, administrator and finance profiles.</p>
- <form id="loginForm">
-  <label for="email">Email address</label><input id="email" type="email" autocomplete="username" required>
-  <label for="password">Password</label><div class="abla-password-field"><input id="password" type="password" autocomplete="current-password" required><button type="button" class="abla-password-toggle" aria-label="Show password" aria-pressed="false" title="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 19 2 19Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><button class="gold" id="loginButton" type="submit">Sign in</button><a class="back" href="./ABLA_360_Central_Dashboard.html">Back to dashboard</a>
- </form><div id="authStatus" class="status" role="status" aria-live="polite"></div>
-</section>
 <section id="appPanel" class="hidden">
  <div class="eyebrow">Financial reporting · Read-only workspace</div><h1>Finance Control Centre</h1>
  <p class="intro">A connected view of ABLA's accounting records. Reports read posted accounting data; this centre does not create, edit or post transactions.</p>
@@ -95,12 +87,12 @@ footer{color:#8995a2;font-size:10px;padding:12px 2px;display:flex;justify-conten
 (function(){
  const URL='https://ffpxqqwtxfffmvmacweo.supabase.co';
  const KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
- const db=window.supabase.createClient(URL,KEY);
+ let db=null;
  const $=id=>document.getElementById(id);
  const ghanaToday=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Accra',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  const asOfDateInput=$('asOfDate');
  if(asOfDateInput)asOfDateInput.value=ghanaToday;
- const authPanel=$('authPanel'),appPanel=$('appPanel');
+ const appPanel=$('appPanel');
  let currentTab='overview',profile=null;
  const reportMap={
   ledger:[['general_ledger_account_activity','ledgerTable']],
@@ -110,9 +102,8 @@ footer{color:#8995a2;font-size:10px;padding:12px 2px;display:flex;justify-conten
   reconcile:[['bank_reconciliation_statement_summary','reconcileSummary'],['bank_reconciliation_unmatched_cashbook','unmatchedTable']]
  };
  function status(message,kind){$('reportStatus').textContent=message;$('reportStatus').className='status '+(kind||'');}
- function authMessage(message,kind){$('authStatus').textContent=message;$('authStatus').className='status '+(kind||'');}
- function showAuth(message){appPanel.classList.add('hidden');authPanel.classList.remove('hidden');authMessage(message||'Please sign in with an authorised staff account.');$('sessionLabel').textContent='Sign-in required';}
- function showApp(){authPanel.classList.add('hidden');appPanel.classList.remove('hidden');}
+ function showAuth(message){appPanel.classList.add('hidden');$('sessionLabel').textContent='Redirecting to secure sign-in';location.replace('./ABLA_360_Sign_In.html?returnTo='+encodeURIComponent(location.pathname+location.search));}
+ function showApp(){appPanel.classList.remove('hidden');}
  async function verify(session){
   if(!session){showAuth();return;}
   const {data:p,error}=await db.from('staff_profiles').select('full_name,role,is_active').eq('user_id',session.user.id).maybeSingle();
@@ -260,15 +251,9 @@ footer{color:#8995a2;font-size:10px;padding:12px 2px;display:flex;justify-conten
  window.addEventListener('focus',()=>refreshOverviewSafely());
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshOverviewSafely();});
  $('loadBalanceButton').addEventListener('click',async()=>{try{await loadBalance();status('Balance Sheet refreshed.','success');}catch(err){status(err.message,'error');}});
- $('loginForm').addEventListener('submit',async e=>{
-  e.preventDefault();$('loginButton').disabled=true;authMessage('Signing in…');
-  try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await verify(data.session);}
-  catch(err){authMessage('Sign-in failed: '+err.message,'error');}
-  finally{$('loginButton').disabled=false;}
- });
- $('signOutButton').addEventListener('click',async()=>{const {error}=await db.auth.signOut();if(error){status('Sign-out failed: '+error.message,'error');return;}profile=null;showAuth('You have signed out.');});
- db.auth.getSession().then(({data,error})=>{if(error){showAuth(error.message);return;}verify(data.session);});
- db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){profile=null;showAuth('You have signed out.');}});
+
+ $('signOutButton').addEventListener('click',async()=>{const {error}=await db.auth.signOut();if(error){status('Sign-out failed: '+error.message,'error');return;}profile=null;location.href='./ABLA_360_Sign_In.html';});
+ window.addEventListener('abla360:sso-ready',event=>{db=window.abla360SsoClient;verify({user:event.detail.user}).catch(e=>showAuth(e.message));});
 })();
 </script>
 <script id="abla-universal-password-visibility">
@@ -285,5 +270,6 @@ scan(document);document.addEventListener('click',function(e){const b=e.target.cl
 })();
 </script>
 <script src="./offline.js"></script>
+<script src="./ABLA_360_SSO_Guard.js"></script>
 </body>
 </html>

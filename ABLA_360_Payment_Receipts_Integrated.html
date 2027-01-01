@@ -25,15 +25,10 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 9px
 </head>
 <body>
 <header><div class="brand"><div class="mark">A</div><div><h1>ABLA 360</h1><p>WE INSPIRE, WE LEARN, WE LINK.</p></div></div></header>
-<section id="ablaAuth" style="max-width:520px;margin:24px auto;padding:18px;background:white;border:1px solid #dce4eb;border-top:4px solid #d5a52b;border-radius:13px;box-shadow:0 8px 28px #10243a12">
- <h2 style="margin:0 0 6px;color:#10243a">Staff sign-in</h2>
- <p style="margin:0 0 14px;color:#667789;font-size:13px">Sign in with your authorised ABLA 360 staff account to open the Student Registry.</p>
- <form id="ablaAuthForm">
-  <div style="margin-bottom:10px"><label for="ablaAuthEmail">Email address</label><input id="ablaAuthEmail" type="email" autocomplete="username" required></div>
-  <div style="margin-bottom:12px"><label for="ablaAuthPassword">Password</label><input id="ablaAuthPassword" type="password" autocomplete="current-password" required></div>
-  <button type="submit" class="gold" style="width:100%">Sign in</button>
- </form>
- <p id="ablaAuthMessage" role="status" style="font-size:13px;margin:12px 0 0;color:#425466">Please sign in.</p>
+<section id="ablaAuth" style="max-width:520px;margin:24px auto;padding:18px;background:white;border:1px solid #e5eaf0;border-top:4px solid #d6b66f;border-radius:13px;box-shadow:0 8px 28px #10243a12">
+ <h2 style="margin:0 0 6px;color:#10243a">Central staff sign-in required</h2>
+ <p style="margin:0 0 14px;color:#728092;font-size:13px">Continue through the ABLA 360 central staff sign-in to access this module.</p>
+ <p id="ablaAuthMessage" role="status" style="font-size:13px;margin:12px 0 0;color:#425466">Checking your secure staff session…</p>
  <button id="ablaSignOut" class="secondary" type="button" hidden>Sign out</button>
 </section>
 <main id="ablaMain" hidden>
@@ -387,18 +382,17 @@ load();render();
   const password = document.getElementById('ablaAuthPassword');
   const message = document.getElementById('ablaAuthMessage');
   const signOut = document.getElementById('ablaSignOut');
-  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  let db = null;
   window.ablaSupabase = db;
 
   function showSignedOut(text) {
     window.ablaStaffProfile = null;
     window.dispatchEvent(new Event('abla:staff-signed-out'));
     app.hidden = true;
-    form.hidden = false;
+    form.hidden = true;
     signOut.hidden = true;
     authBox.hidden = false;
-    message.textContent = text || 'Please sign in.';
-    password.value = '';
+    message.textContent = text || 'Please continue through central staff sign-in.';
   }
 
   async function verifySession(session) {
@@ -427,30 +421,16 @@ load();render();
     window.dispatchEvent(new Event('abla:staff-ready'));
   }
 
-  form.addEventListener('submit', async function (event) {
-    event.preventDefault();
-    message.textContent = 'Signing in...';
-    const { data, error } = await db.auth.signInWithPassword({
-      email: email.value.trim(), password: password.value
-    });
-    if (error) { message.textContent = 'Sign-in failed: ' + error.message; return; }
-    await verifySession(data.session);
+  window.addEventListener('abla360:sso-ready', event => {
+    db = window.abla360SsoClient;
+    window.ablaSupabase = db;
+    verifySession({user:event.detail.user});
   });
-
   signOut.addEventListener('click', async function () {
     message.textContent = 'Signing out...';
     const { error } = await db.auth.signOut();
     if (error) { message.textContent = 'Sign-out failed: ' + error.message; return; }
-    showSignedOut('You have signed out.');
-  });
-
-  db.auth.getSession().then(({ data, error }) => {
-    if (error) { showSignedOut('Could not check session: ' + error.message); return; }
-    verifySession(data.session);
-  });
-
-  db.auth.onAuthStateChange((event, session) => {
-    if (event === 'SIGNED_OUT') showSignedOut('You have signed out.');
+    window.location.href = './ABLA_360_Sign_In.html';
   });
 })();
 </script>

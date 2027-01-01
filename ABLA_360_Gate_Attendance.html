@@ -23,7 +23,7 @@ main{max-width:1160px;margin:22px auto;padding:0 16px 40px}.hero{margin-bottom:1
 <header class="top"><div class="brand"><div class="mark">A</div><div><h1>ABLA 360</h1><p>AMPONTUAH BEST LINK ACADEMY · WE INSPIRE, WE LEARN, WE LINK.</p></div></div></header>
 <main>
 <section class="hero"><div class="eyebrow">School operations · Main School Gate</div><h2>Gate Attendance</h2><p>Record pupil arrival and departure using QR scanning or authorised manual entry. Gate actions update the same daily attendance record used by classroom teachers.</p></section>
-<section id="authPanel" class="panel auth" hidden><h3>ABLA 360 sign-in required</h3><p class="sub">Sign in through the Student Registry, then return to this screen.</p><div class="status warn" id="authMessage">No active ABLA 360 session was found.</div><a href="./index.html">Open Student Registry sign-in</a></section>
+<section id="authPanel" class="panel auth" hidden><h3>Central staff sign-in required</h3><p class="sub">Continue through the ABLA 360 central staff sign-in.</p><div class="status warn" id="authMessage">Checking your secure staff session…</div></section>
 <section id="app" hidden>
 <div id="message" class="status">Checking your ABLA 360 access…</div>
 <div class="cards"><div class="metric"><small>GATE STATION</small><strong style="font-size:17px">Main Gate</strong></div><div class="metric"><small>ARRIVAL</small><strong>QR / Manual</strong></div><div class="metric"><small>DEPARTURE</small><strong>QR / Manual</strong></div></div>
@@ -44,7 +44,7 @@ main{max-width:1160px;margin:22px auto;padding:0 16px 40px}.hero{margin-bottom:1
  const SUPABASE_URL='https://ffpxqqwtxfffmvmacweo.supabase.co';
  const SUPABASE_KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';
  const STATION_ID='fe09cb92-a019-4784-981b-f0240bbab3e7';
- const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY),$=id=>document.getElementById(id);
+ let db=null;const $=id=>document.getElementById(id);
  const msg=(s,k='')=>{$('message').textContent=s;$('message').className='status'+(k?' '+k:'');};
  const result=(id,s,k='')=>{const el=$(id);el.innerHTML='<div class="result '+(k||'')+'">'+s+'</div>';el.scrollIntoView({behavior:'smooth',block:'nearest'});};
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -79,7 +79,7 @@ main{max-width:1160px;margin:22px auto;padding:0 16px 40px}.hero{margin-bottom:1
  $('arrivalQrTab').onclick=()=>showQr('arrival');$('arrivalManualTab').onclick=()=>showManual('arrival');$('departureQrTab').onclick=()=>showQr('departure');$('departureManualTab').onclick=()=>showManual('departure');
  $('startArrivalScan').onclick=()=>startScanner('arrival');$('stopArrivalScan').onclick=()=>stopScanner('arrival');$('startDepartureScan').onclick=()=>startScanner('departure');$('stopDepartureScan').onclick=()=>stopScanner('departure');
  $('submitArrivalToken').onclick=()=>submitQr('arrival');$('submitDepartureToken').onclick=()=>submitQr('departure');$('findArrivalPupils').onclick=findArrival;$('refreshDepartures').onclick=loadDepartures;
- db.auth.onAuthStateChange((_e,s)=>{if(!s){$('app').hidden=true;$('authPanel').hidden=false;$('authMessage').textContent='Your ABLA 360 session has ended. Sign in again.';stopScanner('arrival');stopScanner('departure');}});
- (async()=>{const {data,error}=await db.auth.getSession();if(error){$('authPanel').hidden=false;$('authMessage').textContent=error.message;return;}if(!data.session){$('authPanel').hidden=false;return;}$('app').hidden=false;msg('Gate screen loaded. Verifying station access when an action is submitted.','good');await loadDepartures();})();
+ window.addEventListener('abla360:sso-ready',async()=>{db=window.abla360SsoClient;$('authPanel').hidden=true;$('app').hidden=false;try{msg('Gate screen loaded. Verifying station access when an action is submitted.','good');await loadDepartures();}catch(error){msg(error.message||'Could not load awaiting departures.','error');}});
 })();
-</script></body></html>
+</script><script src="./ABLA_360_SSO_Guard.js"></script>
+</body></html>

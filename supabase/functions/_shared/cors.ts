@@ -1,6 +1,10 @@
-// Browser access is restricted to the ABLA GitHub Pages production origin.
+// Browser access is restricted to the ABLA GitHub Pages production origin and explicitly approved preview origins.
 export const ABLA_ALLOWED_ORIGINS = new Set([
   "https://owmenhomeslimited-png.github.io",
+  "https://abla-assessment-preview-ohliop6i7-tonma1.vercel.app",
+  "https://abla-assessment-preview-74up28f9j-tonma1.vercel.app",
+  "https://abla-assessment-preview-tonma1.vercel.app",
+  "https://abla-assessment-preview-lz1i9n91a-tonma1.vercel.app",
 ]);
 
 export function isAllowedOrigin(req: Request): boolean {

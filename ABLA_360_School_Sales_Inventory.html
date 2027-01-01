@@ -8,7 +8,7 @@
 </head><body>
 <header><div><strong>ABLA 360</strong><small>AMPONTUAH BEST LINK ACADEMY · SCHOOL SALES & INVENTORY</small></div><div class="row"><a href="./ABLA_360_Central_Dashboard.html">← Dashboard</a><span id="sessionLabel" style="font-size:11px;color:#d3deea">Secure workspace</span></div></header>
 <main>
-<section id="authPanel" class="panel hidden" style="max-width:520px;margin:40px auto"><div class="eyebrow">Authorised finance access</div><h1>Sign in to continue</h1><p class="muted">Use your ABLA 360 staff account. This first release is restricted to active proprietor, administrator and finance profiles.</p><form id="loginForm" class="grid"><div class="field full"><label>Email address</label><input id="email" type="email" autocomplete="username" required></div><div class="field full"><label>Password</label><input id="password" type="password" autocomplete="current-password" required></div><div class="field full"><button class="gold" id="loginBtn">Sign in</button></div></form><div id="authStatus" class="status"></div></section>
+<section id="authPanel" class="panel hidden" style="max-width:520px;margin:40px auto"><div class="eyebrow">Secure staff session</div><h1>Access required</h1><p class="muted">Open the central ABLA 360 staff sign-in to continue.</p><div id="authStatus" class="status"></div></section>
 <section id="app" class="hidden"><div class="eyebrow">Separate shop records · Connected inventory ledger</div><h1>School Sales & Inventory</h1><p class="muted">Record shop products, stock received and completed sales separately from tuition fees.</p>
 <div class="panel"><div class="toolbar"><strong id="welcome">Authorised staff</strong><div class="row"><button class="secondary" id="refreshBtn">Refresh</button><button class="secondary" id="signOutBtn">Sign out</button></div></div>
 <div class="notice"><b>Accounting boundary:</b> These are separate operational sales and stock records. They do not yet post sales income, payment receipts or cost of goods sold into the General Ledger. Do not use this screen as proof of bank/cash reconciliation or as a replacement for Finance Recording.</div>
@@ -40,7 +40,7 @@
 </div></section></main>
 <script>
 (()=>{'use strict';
-const URL='https://ffpxqqwtxfffmvmacweo.supabase.co',KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og',db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id);
+const URL='https://ffpxqqwtxfffmvmacweo.supabase.co',KEY='sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og';let db=null;const $=id=>document.getElementById(id);
 let user=null,products=[],depositAccounts=[],cartLines=[{productId:'',quantity:1}];
 const roles=['proprietor','administrator','finance'];
 const money=n=>'GHS '+Number(n||0).toFixed(2);
@@ -85,9 +85,8 @@ $('productForm').addEventListener('submit',async e=>{e.preventDefault();const b=
 $('stockForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('saveStock');b.disabled=true;try{const {data,error}=await db.rpc('school_receive_stock',{p_product_id:$('stockProduct').value,p_quantity:Number($('stockQty').value),p_unit_cost:Number($('stockCost').value),p_supplier:$('stockSupplier').value.trim()||null,p_reference:$('stockRef').value.trim()||null,p_notes:$('stockNotes').value.trim()||null});if(error)throw error;$('stockForm').reset();msg('stockStatus','Stock receipt recorded. Reference: '+data,'success');await refresh();}catch(x){msg('stockStatus','Stock receipt failed: '+x.message,'error');}finally{b.disabled=false;}});
 $('saleForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('saveSale');b.disabled=true;try{readCart();if(!cartLines.length||cartLines.some(line=>!line.productId||!(line.quantity>0)))throw new Error('Choose a product and enter a positive quantity on every line.');if(new Set(cartLines.map(line=>line.productId)).size!==cartLines.length)throw new Error('Each product must appear only once. Combine quantities in the same line.');const items=cartLines.map(line=>({product_id:line.productId,quantity:line.quantity}));const {data,error}=await db.rpc('school_complete_sale',{p_items:items,p_payment_method:$('salePayment').value,p_deposit_account_id:$('saleDepositAccount').value,p_customer_name:$('saleCustomer').value.trim()||null,p_payment_reference:$('saleReference').value.trim()||null});if(error)throw error;$('saleForm').reset();cartLines=[{productId:'',quantity:1}];renderCart();msg('saleStatus','Sale '+data.sale_number+' completed · '+money(data.total_amount)+'. '+items.length+' product line(s) saved and stock reduced in the same database transaction.','success');await refresh();}catch(x){msg('saleStatus','Sale not completed: '+x.message,'error');}finally{b.disabled=false;}});
 $('refreshBtn').addEventListener('click',()=>refresh().catch(e=>alert('Refresh failed: '+e.message)));
-$('signOutBtn').addEventListener('click',async()=>{await db.auth.signOut();user=null;$('app').classList.add('hidden');$('authPanel').classList.remove('hidden');$('sessionLabel').textContent='Signed out';});
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('loginBtn');b.disabled=true;try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await verify(data.session);}catch(x){msg('authStatus','Sign-in failed: '+x.message,'error');}finally{b.disabled=false;}});
-db.auth.getSession().then(({data,error})=>{if(error)throw error;return verify(data.session);}).catch(e=>{ $('authPanel').classList.remove('hidden');msg('authStatus','Unable to verify session: '+e.message,'error');});
-db.auth.onAuthStateChange((_event,session)=>{if(session)verify(session).catch(e=>msg('authStatus','Authorisation error: '+e.message,'error'));});
+$('signOutBtn').addEventListener('click',async()=>{await db.auth.signOut();window.location.href='./ABLA_360_Sign_In.html';});
+window.addEventListener('abla360:sso-ready',async event=>{db=window.abla360SsoClient;try{await verify({user:event.detail.user});}catch(e){$('authPanel').classList.remove('hidden');msg('authStatus','Staff authorisation failed: '+e.message,'error');}});
 })();
-</script><script src="./offline.js"></script></body></html>
+</script><script src="./offline.js"></script><script src="./ABLA_360_SSO_Guard.js"></script>
+</body></html>
