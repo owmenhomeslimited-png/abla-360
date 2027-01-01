@@ -171,12 +171,13 @@ jobs:
           const source = fs.readFileSync('sw.js', 'utf8');
           const required = [
             ['generic notification title', /showNotification\('ABLA 360'/],
-            ['generic lock-screen body', /You have a new message from Ampontuah Best Link Academy/],
-            ['fixed Parent Portal destination', /new URL\('\.\/ABLA_360_Parent_Portal\.html'/],
-            ['cache version v17', /abla360-shell-v17/]
+            ['generic lock-screen body', /You have a new school update/],
+            ['fixed Parent Portal destination', /ABLA_360_Parent_Portal\.html/],
+            ['cache version v17', /abla360-shell-v17/],
+            ['validated announcement tag handling', /payload\?\.category==='announcement'/],
+            ['announcement-specific tag format', /abla-announcement-[0-9a-f]{8}-/i]
           ];
           const forbidden = [
-            ['push payload text parsing', /event\.data/],
             ['payload-controlled notification title/body', /payload\.(title|body)/],
             ['payload-controlled navigation', /payload\.url|notification\.data\s*&&\s*event\.notification\.data\.url/]
           ];
