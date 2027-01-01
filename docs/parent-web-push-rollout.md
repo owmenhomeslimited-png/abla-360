@@ -285,3 +285,12 @@ Do not mark either browser platform accepted until the real Parent Web Push func
 - Any browser console/service-worker errors, with tokens, full endpoints and personal data redacted.
 
 **Current status:** browser/device acceptance has not been run. There is no approved staging deployment with the staged migration, Edge Functions, VAPID keys and trusted dispatcher configured. Production remains out of scope.
+
+
+## Final code-level hardening pass — 1 January 2027
+- Corrected parent eligibility filtering to use case/whitespace-normalised active enrolment status and PostgreSQL whole-word markers for test/demo/sample. A regression fixture uses the legitimate surname “Contest” and a padded mixed-case active status to prevent false exclusions.
+- Added bounded push subscription validation: approved HTTPS provider hosts, endpoint maximum 2,048 characters, and bounded base64url key material. Unsubscribe also validates the provider endpoint; non-object JSON bodies are rejected.
+- Consent-audit failure handling now checks the compensating device revocation result and reports accurately if revocation cannot be confirmed.
+- Added queue indexes for due queued deliveries and abandoned processing-lease scans, with migration security checks for both indexes.
+- Corrected the PostgreSQL regex escaping after the regression fixture exposed a false failure; the corrected migration passed the isolated PostgreSQL 17 rehearsal on commit `2af9058dfcdf2877f7cbfd6b351be31915c98c45`.
+- Latest CI on the current source head is tracked in PR #238. These changes remain staged source only; no production migration, function, secret or scheduler was activated.
