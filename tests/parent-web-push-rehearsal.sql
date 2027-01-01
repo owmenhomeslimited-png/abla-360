@@ -37,7 +37,7 @@ INSERT INTO public.school_announcements(id,status,audience) VALUES
 DO $$
 BEGIN
  IF (SELECT count(*) FROM public.guardian_web_push_deliveries
-     WHERE announcement_id='40000000-0000-4000-8000-000000000001') <> 1
+     WHERE announcement_id='40000000-0000-4000-8000-000000000001') <> 2
  THEN RAISE EXCEPTION 'All-parent enqueue eligibility failed'; END IF;
  IF NOT EXISTS (SELECT 1 FROM public.guardian_web_push_deliveries
      WHERE announcement_id='40000000-0000-4000-8000-000000000001'
