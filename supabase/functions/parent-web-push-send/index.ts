@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
+import { classifyParentPushError } from "../_shared/parent-push-delivery.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "https://owmenhomeslimited-png.github.io",
@@ -111,7 +112,7 @@ Deno.serve(async (req: Request) => {
       sent++;
     } catch (error) {
       const statusCode = Number((error as { statusCode?: number })?.statusCode || 0);
-      if (statusCode === 404 || statusCode === 410) {
+      if (classifyParentPushError(statusCode) === "expired") {
         await admin.from("guardian_web_push_subscriptions")
           .update({ revoked_at: new Date().toISOString(), updated_at: new Date().toISOString() })
           .eq("id", row.id);
