@@ -17,7 +17,20 @@ th{background:#eff4fb;color:#34445b}
 td,th{border-bottom:1px solid #e7edf5}
 @media(max-width:700px){.card,.panel,.section{border-radius:13px}button,.button,input[type=submit]{min-height:40px}table{display:block;max-width:100%;overflow-x:auto}}
 </style>
-</head><body><header><div><b>ABLA 360</b><div>DAILY DESIGNATED FUND ALLOCATIONS</div></div><a href="./ABLA_360_Fund_Configuration.html">← Fund configuration</a></header><main>
+<style id="abla-module-photo-style">
+.abla-module-photo{max-width:1320px;margin:18px auto 0;padding:0 18px}
+.abla-module-photo__frame{position:relative;isolation:isolate;min-height:230px;overflow:hidden;border-radius:22px;background:linear-gradient(115deg,#101b3d,#263d78 58%,#0e7490);box-shadow:0 16px 38px rgba(16,27,61,.16)}
+.abla-module-photo__frame>img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:center 38%;display:block}
+.abla-module-photo__frame:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(10,20,47,.88) 0%,rgba(10,20,47,.67) 42%,rgba(10,20,47,.12) 100%)}
+.abla-module-photo__copy{min-height:230px;max-width:760px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(22px,4vw,42px);color:#fff}
+.abla-module-photo__eyebrow{font-size:10px;font-weight:850;letter-spacing:1.6px;color:#a5f3fc;margin-bottom:9px}
+.abla-module-photo__copy h2{margin:0 0 9px;color:#fff;font-size:clamp(23px,3.5vw,34px);line-height:1.12;letter-spacing:-.5px;font-weight:850}
+.abla-module-photo__copy p{margin:0;max-width:580px;color:#e6edf9;font-size:14px;line-height:1.55}
+.abla-module-photo__credit{margin-top:13px;color:#d0d9eb;font-size:10px;opacity:.88}
+@media(max-width:640px){.abla-module-photo{padding:0 12px;margin-top:12px}.abla-module-photo__frame,.abla-module-photo__copy{min-height:205px}.abla-module-photo__frame{border-radius:16px}.abla-module-photo__frame:after{background:linear-gradient(90deg,rgba(10,20,47,.88),rgba(10,20,47,.58) 68%,rgba(10,20,47,.28))}.abla-module-photo__copy{padding:22px 19px}.abla-module-photo__copy p{font-size:12px}}
+</style>
+</head><body><header><div><b>ABLA 360</b><div>DAILY DESIGNATED FUND ALLOCATIONS</div></div><a href="./ABLA_360_Fund_Configuration.html">← Fund configuration</a></header><section class="abla-module-photo" aria-label="DAILY FUND ALLOCATIONS"><div class="abla-module-photo__frame"><img src="https://images.pexels.com/photos/8297147/pexels-photo-8297147.jpeg?cs=srgb&dl=pexels-mikhail-nilov-8297147.jpg&fm=jpg" alt="Black woman working with a calculator and financial paperwork" width="1600" height="1000" loading="eager" fetchpriority="high" decoding="async"><div class="abla-module-photo__copy"><div class="abla-module-photo__eyebrow">DAILY FUND ALLOCATIONS</div><h2>Give every school cedi a clear purpose.</h2><p>Organise daily income into designated funds and keep allocation records clear.</p><div class="abla-module-photo__credit">Photography: Mikhail Nilov · Pexels</div></div></div></section>
+<main>
 <section id="auth" class="panel auth hidden"><h1>Authorised access</h1><p class="muted">Sign in with your ABLA 360 staff account.</p><form id="login"><div class="field"><label>Email</label><input id="email" type="email" required></div><div class="field"><label>Password</label><input id="password" type="password" required></div><p><button class="gold" id="loginBtn">Sign in</button></p></form><div id="authStatus" class="status"></div></section>
 <section id="app" class="hidden"><h1>Daily fund allocations</h1><p class="muted">Configure each fund's allocation from the combined pool, then record the daily totals. Posting creates a dated, protected allocation record.</p>
 <div class="notice"><b>Important:</b> Enter one combined daily income total, excluding Development Levy and Classes Fees. Development Levy goes directly to the Development Fund. Classes Fees are settled separately every Friday (25% Development Fund, 75% shared equally by teachers). Collections are entered manually for now. A date can only be posted once.</div>

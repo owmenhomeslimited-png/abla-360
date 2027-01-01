@@ -26,6 +26,34 @@ button{font:inherit}.primary{background:var(--blue);color:white;border:0;border-
 .hidden{display:none!important}.section{display:none}.section.active{display:block}
 footer{text-align:center;color:var(--muted);font-size:11px;margin-top:24px}
 @media(max-width:760px){.hero{display:block}.term{display:inline-block;margin-top:14px}.metrics{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.panel{padding:15px}header{padding:0 14px}}
+
+/* ABLA 360 visual refresh — Academic Performance & Report Cards */
+:root{--ink:#101b3d;--muted:#68758d;--line:#e7ecf5;--paper:#f7f9fd;--white:#fff;--blue:#2563eb;--teal:#06b6d4;--amber:#f97316;--purple:#8b5cf6;--pink:#ec4899;--shadow:0 14px 36px rgba(16,27,61,.075)}
+body{background:linear-gradient(180deg,#f4f7ff 0,#f8faff 260px,#f7f9fd 100%);color:var(--ink)}
+header{background:rgba(16,27,61,.98);border:0;color:#fff;box-shadow:0 8px 24px rgba(16,27,61,.16)}
+.brand small{color:#c8d3ee}header a{color:#fff}.mark{background:linear-gradient(135deg,#2563eb,#06b6d4);box-shadow:0 5px 14px #06b6d455}
+.eyebrow{color:#2563eb}.hero h1{color:#101b3d}.term{border-color:#dce6fb;color:#40516f;box-shadow:0 5px 18px #10244a0a}
+.notice{background:#fff8ed;border:1px solid #fed7aa;color:#7c3e0b}.notice strong{color:#9a4b0b}
+.metric,.panel,.tile{border-color:#e6ebf5;box-shadow:var(--shadow);transition:transform .2s ease,box-shadow .2s ease}.metric:hover,.tile:hover{transform:translateY(-2px);box-shadow:0 18px 38px rgba(16,27,61,.11)}
+.metric{position:relative;overflow:hidden}.metric:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#2563eb,#06b6d4)}.metric:nth-child(2):before{background:linear-gradient(180deg,#06b6d4,#8b5cf6)}.metric:nth-child(3):before{background:linear-gradient(180deg,#f97316,#ec4899)}.metric:nth-child(4):before{background:linear-gradient(180deg,#8b5cf6,#2563eb)}
+.metric strong{color:#101b3d}.tabs{scrollbar-width:thin}.tab{border-color:#e1e8f4;color:#53627b}.tab.active{background:#2563eb;border-color:#2563eb;box-shadow:0 7px 18px #2563eb33}
+.panel{border-radius:19px}.tile{border-radius:16px}.step{background:linear-gradient(145deg,#fff,#f6f9ff);border-color:#e5ebf6}.step b{color:#243657}.step:nth-child(1){border-top:3px solid #2563eb}.step:nth-child(2){border-top:3px solid #06b6d4}.step:nth-child(3){border-top:3px solid #8b5cf6}.step:nth-child(4){border-top:3px solid #f97316}
+.pill{background:#eef4ff;color:#315fbd}.primary{background:linear-gradient(120deg,#2563eb,#1d4ed8);box-shadow:0 5px 14px #2563eb26}.secondary{border-color:#dce5f3;color:#263653}.empty{background:#f9fbff;border-color:#cdd9ed}
+input:focus,select:focus,textarea:focus{outline:3px solid #2563eb22;border-color:#2563eb}.password-toggle:focus-visible{outline:2px solid #06b6d4}
+.assessment-photo{position:relative;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);min-height:225px;margin:0 0 22px;border-radius:22px;overflow:hidden;background:#101b3d;box-shadow:0 18px 42px rgba(16,27,61,.16)}
+.assessment-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%;opacity:.58}
+.assessment-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,20,48,.94) 0%,rgba(10,20,48,.76) 46%,rgba(10,20,48,.2) 100%)}
+.assessment-photo-copy{position:relative;z-index:1;align-self:center;padding:28px 30px;color:#fff;max-width:620px}
+.assessment-photo-copy .tag{display:inline-flex;padding:5px 10px;border-radius:99px;background:#ffffff20;border:1px solid #ffffff35;color:#dbeafe;font-size:10px;font-weight:800;letter-spacing:.13em}
+.assessment-photo-copy h2{font-size:clamp(21px,3vw,29px);line-height:1.15;margin:12px 0 8px;color:#fff}
+.assessment-photo-copy p{margin:0;color:#e1eaff;max-width:500px;font-size:13px}
+.assessment-photo-art{position:relative;z-index:1;align-self:center;justify-self:end;width:min(100%,330px);padding:18px 24px 18px 0}
+.assessment-photo-art svg{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 22px #0003)}
+.assessment-photo-credit{position:absolute;z-index:2;right:12px;bottom:9px;color:#ffffffc9;font-size:9px}.assessment-photo-credit a{color:inherit}
+.score-legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.score-legend span{display:inline-flex;align-items:center;gap:6px;color:#6b7890;font-size:11px}.score-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+@media(max-width:760px){.assessment-photo{display:block;min-height:250px}.assessment-photo-copy{padding:25px 20px 95px}.assessment-photo-art{position:absolute;right:5px;bottom:0;width:190px;padding:0;opacity:.9}.assessment-photo-credit{right:10px;bottom:7px}.hero{margin-bottom:18px}}
+@media(prefers-reduced-motion:reduce){.metric,.tile{transition:none}}
+
 </style>
 
 </head>
@@ -34,6 +62,12 @@ footer{text-align:center;color:var(--muted);font-size:11px;margin-top:24px}
 <main id="app" class="hidden">
  <div class="hero"><div><div class="eyebrow">TEACHING, LEARNING & ASSESSMENT</div><h1>Academic Performance</h1><p>School-based assessment, examinations, learner progress and approved termly reports in one place.</p></div><div class="term" id="termLabel">Academic term · Awaiting configuration</div></div>
  <div class="notice"><strong>Primary assessment workspace connected</strong>The SBA Register is for Primary 1–6 only. Teachers can enter marks only for their allocated subjects, and management approval is required before results appear in report-card previews. Crèche, Nursery and KG developmental reporting is not enabled in this release; do not enter Early Years results in the Primary register. Parent Portal report-card publication is also not enabled. No sample marks or pupil results are presented as real records.</div>
+ <section class="assessment-photo" aria-label="Teacher reviewing pupil assessment work">
+  <img src="https://images.pexels.com/photos/7092348/pexels-photo-7092348.jpeg?auto=compress&cs=tinysrgb&w=1600" alt="African school teacher reviewing pupils' assessment papers in a classroom" loading="lazy" onerror="this.style.display='none'">
+  <div class="assessment-photo-copy"><span class="tag">TEACHING &amp; SBA CENTRE</span><h2>Every mark tells a learning story.</h2><p>Bring classroom assessment, examination results and learner progress together in a clear, trusted reporting workflow.</p></div>
+  <div class="assessment-photo-art" aria-hidden="true"><svg viewBox="0 0 300 190" xmlns="http://www.w3.org/2000/svg"><rect x="34" y="17" width="230" height="153" rx="16" fill="#fff" fill-opacity=".96"/><rect x="51" y="34" width="88" height="9" rx="4.5" fill="#dce7ff"/><rect x="51" y="52" width="48" height="6" rx="3" fill="#e8edf7"/><rect x="51" y="69" width="196" height="1.5" fill="#e8edf7"/><rect x="54" y="122" width="20" height="31" rx="5" fill="#06b6d4"/><rect x="84" y="102" width="20" height="51" rx="5" fill="#2563eb"/><rect x="114" y="87" width="20" height="66" rx="5" fill="#8b5cf6"/><rect x="144" y="99" width="20" height="54" rx="5" fill="#f97316"/><rect x="174" y="76" width="20" height="77" rx="5" fill="#ec4899"/><path d="M54 112 C83 99 96 109 124 82 S171 92 192 65 S221 67 239 53" fill="none" stroke="#101b3d" stroke-width="3.5" stroke-linecap="round"/><circle cx="239" cy="53" r="5" fill="#06b6d4" stroke="#fff" stroke-width="2"/><rect x="206" y="27" width="37" height="17" rx="8.5" fill="#e9f8f9"/><path d="m216 35 4 4 9-9" fill="none" stroke="#0891b2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="assessment-photo-credit">Photo: <a href="https://www.pexels.com/photo/teacher-holding-a-test-paper-7092348/" target="_blank" rel="noopener">Pexels</a></div>
+ </section>
  <div class="metrics">
   <div class="metric"><span>Active learners</span><strong>—</strong><small>Will load from Student Registry</small></div>
   <div class="metric"><span>SBA assessments</span><strong>—</strong><small>Configured for selected term</small></div>
