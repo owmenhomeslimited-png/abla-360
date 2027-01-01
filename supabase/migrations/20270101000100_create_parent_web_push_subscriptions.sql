@@ -74,6 +74,10 @@ alter table public.guardian_web_push_deliveries enable row level security;
 revoke all on table public.guardian_web_push_deliveries from anon, authenticated;
 grant all on table public.guardian_web_push_deliveries to service_role;
 
+-- Enqueue all-parent announcements at publication time. For selected-parent
+-- announcements, the publishing RPC inserts the announcement before its
+-- recipient rows, so a separate recipient trigger below enqueues each eligible
+-- selected guardian when that row is inserted.
 create or replace function public.enqueue_parent_announcement_web_push()
 returns trigger
 language plpgsql
@@ -84,28 +88,38 @@ begin
   if new.status = 'published'
      and (tg_op = 'INSERT' or old.status is distinct from 'published') then
 
-    insert into public.guardian_web_push_deliveries (announcement_id, guardian_id)
-    select new.id, eligible.guardian_id
-    from (
-      select distinct ga.guardian_id
-      from public.guardian_accounts ga
-      join public.student_guardians sg on sg.guardian_id = ga.guardian_id
-      join public.students s on s.id = sg.student_id
-      where ga.is_active = true
-        and s.enrolment_status = 'active'
-        and s.admission_number !~* '(test|demo|sample)'
-        and s.full_name !~* '(test|demo|sample)'
-        and (
-          new.audience = 'all_parents'
-          or (new.audience = 'selected_parents' and exists (
-            select 1
-            from public.announcement_recipients ar
-            where ar.announcement_id = new.id
-              and ar.guardian_id = ga.guardian_id
-          ))
-        )
-    ) eligible
-    on conflict (announcement_id, guardian_id) do nothing;
+    if new.audience = 'all_parents' then
+      insert into public.guardian_web_push_deliveries (announcement_id, guardian_id)
+      select new.id, eligible.guardian_id
+      from (
+        select distinct ga.guardian_id
+        from public.guardian_accounts ga
+        join public.student_guardians sg on sg.guardian_id = ga.guardian_id
+        join public.students s on s.id = sg.student_id
+        where ga.is_active = true
+          and s.enrolment_status = 'active'
+          and s.admission_number !~* '(test|demo|sample)'
+          and s.full_name !~* '(test|demo|sample)'
+      ) eligible
+      on conflict (announcement_id, guardian_id) do nothing;
+
+    elsif new.audience = 'selected_parents' then
+      insert into public.guardian_web_push_deliveries (announcement_id, guardian_id)
+      select new.id, eligible.guardian_id
+      from (
+        select distinct ar.guardian_id
+        from public.announcement_recipients ar
+        join public.guardian_accounts ga on ga.guardian_id = ar.guardian_id
+        join public.student_guardians sg on sg.guardian_id = ga.guardian_id
+        join public.students s on s.id = sg.student_id
+        where ar.announcement_id = new.id
+          and ga.is_active = true
+          and s.enrolment_status = 'active'
+          and s.admission_number !~* '(test|demo|sample)'
+          and s.full_name !~* '(test|demo|sample)'
+      ) eligible
+      on conflict (announcement_id, guardian_id) do nothing;
+    end if;
   end if;
   return new;
 end;
@@ -117,6 +131,41 @@ create trigger trg_enqueue_parent_announcement_web_push
 after insert or update of status on public.school_announcements
 for each row execute function public.enqueue_parent_announcement_web_push();
 
+
+-- Selected-recipient rows are inserted after the announcement row by
+-- staff_portal_publish_announcement(). Enqueue here so selected-parent pushes
+-- are not lost because the publication trigger ran before recipients existed.
+create or replace function public.enqueue_selected_parent_announcement_web_push()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  insert into public.guardian_web_push_deliveries (announcement_id, guardian_id)
+  select a.id, new.guardian_id
+  from public.school_announcements a
+  join public.guardian_accounts ga on ga.guardian_id = new.guardian_id
+  join public.student_guardians sg on sg.guardian_id = ga.guardian_id
+  join public.students s on s.id = sg.student_id
+  where a.id = new.announcement_id
+    and a.status = 'published'
+    and a.audience = 'selected_parents'
+    and ga.is_active = true
+    and s.enrolment_status = 'active'
+    and s.admission_number !~* '(test|demo|sample)'
+    and s.full_name !~* '(test|demo|sample)'
+  on conflict (announcement_id, guardian_id) do nothing;
+
+  return new;
+end;
+$function$;
+
+revoke all on function public.enqueue_selected_parent_announcement_web_push() from public, anon, authenticated;
+drop trigger if exists trg_enqueue_selected_parent_announcement_web_push on public.announcement_recipients;
+create trigger trg_enqueue_selected_parent_announcement_web_push
+after insert or update of announcement_id, guardian_id on public.announcement_recipients
+for each row execute function public.enqueue_selected_parent_announcement_web_push();
 
 -- Atomically claim work, reclaim abandoned processing rows, and apply bounded
 -- retry scheduling. The dispatcher is the only intended caller.
