@@ -252,6 +252,29 @@ jobs:
           console.log('Parent push queue lease fencing safeguards are present.');
           NODE
 
+      - name: Verify parent push dispatcher claims one delivery per invocation
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const source = fs.readFileSync('supabase/functions/parent-web-push-dispatch-announcements/index.ts', 'utf8');
+          const required = [
+            ['single-delivery claim', /const batchSize = 1;/],
+            ['no caller-controlled batch size', !/input\.batch_size/.test(source)],
+            ['documented lease rationale', /later rows could otherwise expire while waiting/
+          ];
+          let failed = false;
+          for (const [label, present] of required) {
+            const ok = typeof present === 'boolean' ? present : present.test(source);
+            if (!ok) {
+              console.error('Missing ' + label);
+              failed = true;
+            }
+          }
+          if (failed) process.exit(1);
+          console.log('Parent push dispatcher claims one delivery per invocation.');
+          NODE
+
       - name: Verify parent push send-time eligibility rechecks
         shell: bash
         run: |
