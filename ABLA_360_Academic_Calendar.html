@@ -30,33 +30,46 @@ main{max-width:1320px;margin:0 auto;padding:24px clamp(14px,3vw,34px) 56px}
 #printRoot{display:none}
 @media(max-width:650px){.print-controls{grid-template-columns:1fr}}
 @media print{
- @page{size:A4 landscape;margin:10mm}
- body{background:#fff!important;color:#17233f!important}
+ @page{size:A4 landscape;margin:9mm}
+ html,body{background:#fff!important;color:#17233f!important;margin:0!important}
  body>*{display:none!important}
  #printRoot{display:block!important}
- .print-document{font-family:Arial,sans-serif;color:#17233f}
- .print-header{border-bottom:3px solid #2563EB;padding:0 0 9px;margin-bottom:12px}
- .print-header h1{font-size:21pt;margin:0 0 4px;color:#101B3D}
- .print-header p{font-size:9pt;margin:2px 0;color:#52617a}
- .print-legend{font-size:8pt;margin:8px 0 12px;color:#52617a}
- .print-months{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
- .print-document.yearly .print-months{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
- .print-month{break-inside:avoid;border:1px solid #cfd7e5;border-radius:5px;padding:7px}
- .print-month h2{font-size:11pt;margin:0 0 5px;color:#101B3D}
- .print-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
- .print-grid span{min-height:23px;border-top:1px solid #e5eaf2;border-right:1px solid #e5eaf2;padding:3px 2px;font-size:7pt;overflow:hidden}
- .print-grid .weekday{min-height:17px;background:#edf2ff;font-weight:bold;text-align:center}
- .print-grid .date{min-height:36px}
- .print-grid .date b{display:block;font-size:8pt}
- .print-grid .date small{display:block;font-size:5.8pt;line-height:1.15;margin-top:2px;overflow-wrap:anywhere}
- .print-grid .outside{color:#b7bfce;background:#fafbfc}
- .print-grid .weekend{background:#f6f7fa}
- .print-grid .holiday{background:#fff0e8}
- .print-grid .exam{background:#f3eefe}
- .print-grid .activity{background:#fce7f3}
- .print-grid .termdate{background:#e8f7ed}
- .print-footer{font-size:7pt;color:#65728a;margin-top:12px;border-top:1px solid #dce2ec;padding-top:6px}
- .print-months.yearly .print-month{break-inside:avoid}
+ .print-document{font-family:Arial,sans-serif;color:#17233f;font-size:8pt}
+ .print-header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;border-bottom:3px solid #2563EB;padding:0 0 8px;margin-bottom:9px}
+ .print-brand h1{font-size:21pt;line-height:1.05;margin:0;color:#101B3D;letter-spacing:.2px}
+ .print-brand p{font-size:8pt;margin:3px 0;color:#53627b}
+ .print-kicker{display:inline-block;background:#eaf1ff;color:#2452a5;border-radius:3px;padding:4px 7px;font-weight:800;font-size:7pt;letter-spacing:.7px;text-transform:uppercase}
+ .print-term-badge{border:1px solid #cbd8f5;border-left:5px solid #8B5CF6;padding:8px 12px;border-radius:5px;min-width:155px;text-align:center}
+ .print-term-badge strong{display:block;color:#101B3D;font-size:12pt}
+ .print-term-badge span{font-size:7pt;color:#53627b}
+ .print-facts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 10px}
+ .print-fact{border:1px solid #dce4f2;border-top:3px solid #06B6D4;border-radius:4px;padding:6px 8px;min-height:38px}
+ .print-fact:nth-child(2){border-top-color:#8B5CF6}.print-fact:nth-child(3){border-top-color:#F97316}.print-fact:nth-child(4){border-top-color:#EC4899}
+ .print-fact b{display:block;color:#52617a;font-size:6.5pt;text-transform:uppercase;letter-spacing:.45px}
+ .print-fact strong{display:block;color:#101B3D;font-size:9pt;margin-top:2px}
+ .print-section-title{margin:8px 0 5px;padding:5px 8px;background:#101B3D;color:white;border-radius:3px;font-size:8pt;letter-spacing:.4px;text-transform:uppercase}
+ .weekly-table{width:100%;border-collapse:collapse;table-layout:fixed}
+ .weekly-table th{background:#2563EB;color:#fff;padding:6px 5px;font-size:7pt;text-align:center;border:1px solid #d8e2f4}
+ .weekly-table td{padding:5px 6px;border:1px solid #d7dfed;vertical-align:top;font-size:7pt;line-height:1.25;overflow-wrap:anywhere}
+ .weekly-table tbody tr:nth-child(even){background:#f6f8fd}
+ .weekly-table .week-no{width:5%;text-align:center;font-weight:800;color:#fff;background:#101B3D}
+ .weekly-table .week-ending{width:12%;font-weight:800;text-align:center}
+ .weekly-table .academic{width:25%}.weekly-table .assessment{width:27%}.weekly-table .space{width:31%}
+ .week-pill{display:inline-block;background:#eaf1ff;color:#2452a5;padding:2px 5px;border-radius:9px;font-weight:800}
+ .print-muted{color:#7b879b;font-style:italic}
+ .print-bottom-grid{display:grid;grid-template-columns:1.1fr 1fr 1.1fr;gap:7px;margin-top:9px;break-inside:avoid}
+ .print-info-card{border:1px solid #d7dfed;border-radius:4px;overflow:hidden}
+ .print-info-card h3{margin:0;padding:5px 7px;background:#101B3D;color:#fff;font-size:7pt;text-transform:uppercase;letter-spacing:.35px}
+ .print-info-card .inside{padding:6px 7px;font-size:6.5pt;line-height:1.3}
+ .print-info-card ul{margin:3px 0 0;padding-left:14px}
+ .print-info-card li{margin:2px 0}
+ .print-chip{display:inline-block;margin:2px 3px 2px 0;padding:3px 5px;border-radius:3px;background:#eaf1ff;color:#2452a5;font-weight:700}
+ .print-footer{margin-top:9px;padding:6px 8px;border-top:2px solid #2563EB;background:#f4f7ff;color:#344563;display:flex;justify-content:space-between;gap:10px;font-size:6.5pt}
+ .print-year-term{break-before:page}
+ .print-year-term:first-child{break-before:auto}
+ .print-year-term h2{margin:0 0 5px;color:#101B3D;font-size:13pt}
+ .print-year-summary{font-size:7pt;color:#53627b;margin-bottom:7px}
+ .print-yearly .weekly-table td{font-size:6.5pt;padding:4px 5px}
 }
 </style><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#10243a"><script src="./offline.js" defer></script>
 </head><body>
@@ -228,37 +241,47 @@ $('saveSpecialDay').addEventListener('click',async()=>{
 });
 
 function printableCalendar(terms,mode){
- const dates=terms.map(t=>({start:new Date(t.start_date+'T00:00:00'),end:new Date(t.end_date+'T00:00:00')}));
  if(!terms.length)return msg('printMsg','No term dates are available for that selection.',false);
- const start=new Date(Math.min(...dates.map(x=>x.start.getTime()))),end=new Date(Math.max(...dates.map(x=>x.end.getTime())));
- const months=[];for(let d=new Date(start.getFullYear(),start.getMonth(),1);d<=end;d.setMonth(d.getMonth()+1))months.push(new Date(d));
- const termForDate=k=>terms.find(t=>k>=t.start_date&&k<=t.end_date);
- const dayMap=Object.fromEntries(schoolDays.map(d=>[d.calendar_date,d]));
  const approved=events.filter(e=>e.status==='approved');
- const monthHtml=months.map(month=>{
-  const first=new Date(month.getFullYear(),month.getMonth(),1),last=new Date(month.getFullYear(),month.getMonth()+1,0);
-  const offset=first.getDay(),total=Math.ceil((offset+last.getDate())/7)*7;
-  let cells='<div class="print-grid">'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>'<span class="weekday">'+x+'</span>').join('');
-  for(let i=0;i<total;i++){
-   const d=new Date(first.getFullYear(),first.getMonth(),1-offset+i),k=dateKey(d),inside=d.getMonth()===month.getMonth();
-   const info=dayMap[k],term=termForDate(k),labels=[];
-   if(info&&info.day_type!=='weekend')labels.push(info.description||info.day_type.replaceAll('_',' '));
-   if(terms.some(t=>t.start_date===k))labels.push('Term starts');
-   if(terms.some(t=>t.end_date===k))labels.push('Term ends');
-   approved.forEach(e=>{const a=new Date(e.starts_at),b=new Date(e.ends_at||e.starts_at);a.setHours(0,0,0,0);b.setHours(0,0,0,0);const x=new Date(d);x.setHours(0,0,0,0);if(x>=a&&x<=b)labels.push(e.title)});
-   let cls='date'+(!inside?' outside':'')+((d.getDay()===0||d.getDay()===6)?' weekend':'');
-   if(info&&info.day_type==='public_holiday')cls+=' holiday';
-   if(info&&info.day_type==='examination')cls+=' exam';
-   if(labels.some(x=>x==='Term starts'||x==='Term ends'))cls+=' termdate';
-   if(info&&info.day_type==='school_activity')cls+=' activity';
-   cells+='<span class="'+cls+'"><b>'+ (inside?d.getDate():'') +'</b><small>'+labels.slice(0,3).map(esc).join('<br>')+'</small></span>';
+ const dayMap=Object.fromEntries(schoolDays.map(d=>[d.calendar_date,d]));
+ const fmt=d=>new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+ const weekRows=(term)=>{
+  const start=new Date(term.start_date+'T00:00:00'),end=new Date(term.end_date+'T00:00:00'),out=[];
+  let cursor=new Date(start),week=1;
+  while(cursor<=end){
+   const weekStart=new Date(cursor),friday=new Date(cursor);
+   const daysToFriday=(5-friday.getDay()+7)%7;friday.setDate(friday.getDate()+daysToFriday);
+   const weekEnd=friday>end?new Date(end):friday;
+   const keyStart=dateKey(weekStart),keyEnd=dateKey(weekEnd);
+   const dayRecords=schoolDays.filter(d=>d.calendar_date>=keyStart&&d.calendar_date<=keyEnd&&d.day_type!=='weekend');
+   const weekEvents=approved.filter(e=>{
+    const a=new Date(e.starts_at),b=new Date(e.ends_at||e.starts_at);a.setHours(0,0,0,0);b.setHours(0,0,0,0);
+    return b>=weekStart&&a<=weekEnd;
+   });
+   const special=dayRecords.filter(d=>d.day_type!=='instructional').map(d=>d.description||d.day_type.replaceAll('_',' '));
+   const exams=[...dayRecords.filter(d=>d.day_type==='examination').map(d=>d.description||'Assessment / examination'),...weekEvents.filter(e=>e.event_category==='examination'||e.event_category==='staff_meeting').map(e=>e.title)];
+   const programmes=[...weekEvents.filter(e=>!['examination','staff_meeting'].includes(e.event_category)).map(e=>e.title),...dayRecords.filter(d=>d.day_type==='school_activity').map(d=>d.description||'School activity')];
+   const unique=a=>[...new Set(a.filter(Boolean))];
+   const academic=unique(special.filter(x=>!exams.includes(x)&&!programmes.includes(x)));
+   out.push({week,ending:fmt(dateKey(weekEnd)),academic:academic.length?academic.join('; '):'Regular academic activities',assessment:unique(exams).join('; ')||'To be planned by school leadership',space:unique(programmes).join('; ')||'To be planned by school leadership'});
+   cursor=new Date(weekEnd);cursor.setDate(cursor.getDate()+1);week++;
   }
-  return '<section class="print-month"><h2>'+month.toLocaleDateString('en-GB',{month:'long',year:'numeric'})+'</h2>'+cells+'</div></section>';
- }).join('');
- const label=mode==='yearly'?'Full Academic Year '+terms[0].academic_year:terms[0].academic_year+' · '+terms[0].term_name;
- $('printRoot').innerHTML='<article class="print-document '+mode+'"><header class="print-header"><h1>AMPONTUAH BEST LINK ACADEMY</h1><p><b>ABLA 360 · ACADEMIC CALENDAR</b></p><p>'+esc(label)+'</p><p>'+terms.map(t=>esc(t.term_name)+': '+esc(t.start_date)+' to '+esc(t.end_date)).join(' &nbsp; | &nbsp; ')+'</p></header><div class="print-legend">Key: Green = term start/end · Orange = public holiday · Purple = examination · Pink = school activity · Shaded weekends = non-instructional.</div><div class="print-months">'+monthHtml+'</div><footer class="print-footer">Ampontuah Best Link Academy · WE INSPIRE, WE LEARN, WE LINK · Generated from the ABLA 360 approved school calendar.</footer></article>';
- msg('printMsg','Print layout prepared. Choose your printer or “Save as PDF” in the print window.',true);
- setTimeout(()=>window.print(),150);
+  return out;
+ };
+ const termBlock=(term,index)=>{
+  const weeks=weekRows(term);
+  const rowsHtml=weeks.map(w=>'<tr><td class="week-no">'+w.week+'</td><td class="week-ending">'+esc(w.ending)+'</td><td class="academic">'+esc(w.academic)+'</td><td class="assessment">'+(w.assessment==='To be planned by school leadership'?'<span class="print-muted">'+esc(w.assessment)+'</span>':esc(w.assessment))+'</td><td class="space">'+(w.space==='To be planned by school leadership'?'<span class="print-muted">'+esc(w.space)+'</span>':esc(w.space))+'</td></tr>').join('');
+  const days=schoolDays.filter(d=>d.calendar_date>=term.start_date&&d.calendar_date<=term.end_date);
+  const instructional=days.filter(d=>d.planned_instructional).length;
+  const holidays=days.filter(d=>d.day_type==='public_holiday').length;
+  const endDate=new Date(term.end_date+'T00:00:00');
+  const termLabel=mode==='yearly'?term.term_name+' · '+term.academic_year:term.term_name+' · '+term.academic_year;
+  return '<section class="print-year-term"><div class="print-header"><div class="print-brand"><span class="print-kicker">ABLA 360 · Academic & Professional Calendar</span><h1>AMPONTUAH BEST LINK ACADEMY</h1><p>Nketia, Ashanti Region · WE INSPIRE, WE LEARN, WE LINK</p><p><i>Inspiring Learning, Shaping Individuals</i></p></div><div class="print-term-badge"><strong>'+esc(termLabel)+'</strong><span>'+fmt(term.start_date)+' — '+fmt(term.end_date)+'</span></div></div><div class="print-facts"><div class="print-fact"><b>Academic year</b><strong>'+esc(term.academic_year)+'</strong></div><div class="print-fact"><b>Term duration</b><strong>'+weeks.length+' programme weeks</strong></div><div class="print-fact"><b>Planned school days</b><strong>'+instructional+' days</strong></div><div class="print-fact"><b>Term ends</b><strong>'+fmt(term.end_date)+'</strong></div></div><div class="print-section-title">Weekly academic programme, assessment & special activities</div><table class="weekly-table"><thead><tr><th class="week-no">WEEK</th><th class="week-ending">WEEK ENDING</th><th class="academic">ACADEMIC PROGRAMME</th><th class="assessment">ASSESSMENT / STAFF DEVELOPMENT</th><th class="space">S.P.A.C.E. & SPECIAL PROGRAMME</th></tr></thead><tbody>'+rowsHtml+'</tbody></table><div class="print-bottom-grid"><section class="print-info-card"><h3>ABLA S.P.A.C.E. Programme</h3><div class="inside"><b>S</b> – Skills &nbsp; <b>P</b> – Participation &nbsp; <b>A</b> – Activities<br><b>C</b> – Clubs &nbsp; <b>E</b> – Events<p class="print-muted">Add the approved club, skills, participation and special-event schedule to the school calendar before publishing.</p></div></section><section class="print-info-card"><h3>Staff professional development</h3><div class="inside"><p class="print-muted">Staff training dates and topics will appear here when entered as approved school events.</p><b>Scheduled staff-development items:</b><ul>'+approved.filter(e=>e.event_category==='staff_meeting'&&e.starts_at.slice(0,10)>=term.start_date&&e.starts_at.slice(0,10)<=term.end_date).map(e=>'<li>'+esc(fmt(e.starts_at.slice(0,10))+' · '+e.title)+'</li>').join('')+'</ul></div></section><section class="print-info-card"><h3>Key calendar guidance</h3><div class="inside"><ul><li>Term dates follow the configured academic term record.</li><li>Only approved school events are included in this programme.</li><li>Public holidays, examinations and special dates follow the school calendar records.</li><li>Events appear in the Parent Portal only when approved and marked parent-visible.</li></ul></div></section></div><footer class="print-footer"><span><b>TOGETHER, WE INSPIRE EXCELLENCE, BUILD CHARACTER AND SHAPE THE FUTURE.</b></span><span>ABLA 360 · '+esc(term.academic_year)+' · '+esc(term.term_name)+'</span></footer></section>';
+ };
+ const title=mode==='yearly'?'FULL ACADEMIC YEAR · '+terms[0].academic_year:terms[0].term_name+' · '+terms[0].academic_year;
+ $('printRoot').innerHTML='<article class="print-document '+(mode==='yearly'?'print-yearly':'print-termly')+'">'+(mode==='yearly'?'<div class="print-year-summary"><b>FULL ACADEMIC YEAR PROGRAMME</b> · '+esc(terms[0].academic_year)+' · '+terms.length+' configured terms</div>':'')+terms.map(termBlock).join('')+'</article>';
+ msg('printMsg','Designed academic programme prepared. Check the weekly plan and choose Print or Save as PDF.',true);
+ setTimeout(()=>window.print(),250);
 }
 $('printTermButton').addEventListener('click',()=>{const term=rows.find(t=>t.id===$('printTermSelect').value);if(!term)return msg('printMsg','Select a term first.',false);printableCalendar([term],'termly')});
 $('printYearButton').addEventListener('click',()=>{const year=$('printYearSelect').value;if(!year)return msg('printMsg','Select an academic year first.',false);const terms=rows.filter(t=>t.academic_year===year).sort((a,b)=>a.sequence_number-b.sequence_number);printableCalendar(terms,'yearly')});
