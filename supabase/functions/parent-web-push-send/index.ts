@@ -99,7 +99,7 @@ Deno.serve(async (req: Request) => {
     body: "You have a new school update. Sign in to ABLA 360 Parent Portal to view it.",
     url: "/abla-360/ABLA_360_Parent_Portal.html",
     tag: "abla-school-update",
-    category,
+    category: "announcement",
   });
 
   let sent = 0;
