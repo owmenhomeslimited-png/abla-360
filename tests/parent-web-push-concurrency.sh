@@ -42,3 +42,36 @@ if [[ "$claimed" != "1" ]]; then
 fi
 
 echo "PASS: concurrent worker skips a locked row and claims it once after release."
+
+# Regression: the dispatcher now asks the claim RPC for exactly one row per
+# invocation. Two available guardian deliveries must therefore be acquired
+# by separate calls, never as one pre-leased sequential batch.
+guardian_two='51000000-0000-4000-8000-000000000002'
+announcement_two='52000000-0000-4000-8000-000000000002'
+announcement_three='52000000-0000-4000-8000-000000000003'
+delivery_two='53000000-0000-4000-8000-000000000002'
+delivery_three='53000000-0000-4000-8000-000000000003'
+
+psql -v ON_ERROR_STOP=1 <<SQL
+INSERT INTO public.guardians(id) VALUES ('$guardian_two');
+INSERT INTO public.school_announcements(id,status,audience) VALUES
+ ('$announcement_two','published','selected_parents'),
+ ('$announcement_three','published','selected_parents');
+INSERT INTO public.guardian_web_push_deliveries(announcement_id,guardian_id,id) VALUES
+ ('$announcement_two','$guardian_two','$delivery_two'),
+ ('$announcement_three','$guardian_two','$delivery_three');
+SQL
+
+first_claim=$(psql -At -v ON_ERROR_STOP=1 -c \\
+  "SELECT id FROM public.claim_parent_web_push_deliveries(1);")
+second_claim=$(psql -At -v ON_ERROR_STOP=1 -c \\
+  "SELECT id FROM public.claim_parent_web_push_deliveries(1);")
+third_claim=$(psql -At -v ON_ERROR_STOP=1 -c \\
+  "SELECT id FROM public.claim_parent_web_push_deliveries(1);")
+
+if [[ -z "$first_claim" || -z "$second_claim" || "$first_claim" == "$second_claim" || -n "$third_claim" ]]; then
+  echo "Expected two distinct one-row claims followed by an empty claim; got [$first_claim], [$second_claim], [$third_claim]"
+  exit 1
+fi
+
+echo "PASS: one-row claims acquire two available deliveries separately, with no third row pre-claimed."
