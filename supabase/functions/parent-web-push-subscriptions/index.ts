@@ -75,6 +75,15 @@ Deno.serve(async (req: Request) => {
     if (!endpoint.startsWith("https://") || p256dh.length < 16 || auth.length < 8) {
       return json(400, { error: "The browser returned an invalid push subscription." });
     }
+    const { data: existingEndpoint, error: endpointLookupError } = await admin
+      .from("guardian_web_push_subscriptions")
+      .select("user_id, guardian_id")
+      .eq("endpoint", endpoint)
+      .maybeSingle();
+    if (endpointLookupError) return json(500, { error: "The device subscription could not be checked." });
+    if (existingEndpoint && (existingEndpoint.user_id !== user.id || existingEndpoint.guardian_id !== guardianId)) {
+      return json(409, { error: "This device subscription is already linked to another parent account." });
+    }
     const { error } = await admin.from("guardian_web_push_subscriptions").upsert({
       guardian_id: guardianId,
       user_id: user.id,
@@ -88,10 +97,16 @@ Deno.serve(async (req: Request) => {
       updated_at: new Date().toISOString(),
     }, { onConflict: "endpoint" });
     if (error) return json(500, { error: "The notification subscription could not be saved." });
-    await admin.from("guardian_web_push_consent_events").insert({
+    const { error: consentError } = await admin.from("guardian_web_push_consent_events").insert({
       guardian_id: guardianId, user_id: user.id, action: "enabled",
       method: "parent_portal_button", user_agent: userAgent,
     });
+    if (consentError) {
+      await admin.from("guardian_web_push_subscriptions")
+        .update({ revoked_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+        .eq("endpoint", endpoint).eq("user_id", user.id);
+      return json(500, { error: "Consent could not be recorded; the device subscription was disabled." });
+    }
     return json(200, { ok: true, enabled: true });
   }
 
