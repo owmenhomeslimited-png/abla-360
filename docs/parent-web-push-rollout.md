@@ -13,7 +13,7 @@
 - A parent with one withdrawn child and another active child retains access and notification eligibility.
 - Before dispatch, the server rechecks announcement publication/audience, current selected recipients, active guardian account and at least one active non-test linked pupil. If no active linked pupil remains, it revokes the guardian's active push subscriptions and cancels the queued delivery.
 - Push payloads and service-worker lock-screen content remain generic. Detailed attendance, financial, academic and announcement information stays behind Parent Portal sign-in.
-- Parents must explicitly opt in using the in-portal button; disabling notifications revokes the endpoint and records an opt-out audit event.
+- Parents must explicitly opt in using the in-portal button; disabling notifications revokes the endpoint and records an opt-out audit event. Subscription endpoints are limited to 2,048 characters, restricted to approved browser push-service HTTPS hosts, and require bounded base64url-encoded key material. If enable-consent auditing fails, the function checks that the just-created/refreshed endpoint was successfully revoked before reporting the device disabled.
 - Only school-announcement notifications are currently connected. Private messages, attendance, finance and academic notification dispatchers are not implemented.
 
 ## Live database blocker
@@ -44,7 +44,7 @@ The live Supabase project currently has three active Edge Functions: `staff-mana
 ## Announcement delivery implementation staged
 
 - The staged migration now creates an idempotent `guardian_web_push_deliveries` outbox and an AFTER INSERT / status-change trigger for published announcements.
-- Recipients are queued only when their guardian account is active and they have at least one linked active, non-test pupil. The selected-parent audience is restricted to the announcement's explicit recipient list.
+- Recipients are queued only when their guardian account is active and they have at least one linked active, non-test pupil. Enrolment status matching is case/whitespace tolerant, and test/demo/sample markers are matched as whole words to avoid excluding legitimate names such as “Contest”. The selected-parent audience is restricted to the announcement's explicit recipient list.
 - `parent-web-push-dispatch-announcements` is a server-only dispatcher protected by a high-entropy `PARENT_PUSH_INTERNAL_TOKEN`. It atomically claims queued rows, rechecks publication status, active guardian account and active linked pupils at send time, and revokes device subscriptions when no active pupils remain.
 - It sends generic lock-screen text only; no pupil names, attendance details, financial information or announcement body is included. The service worker independently ignores payload text and displays its fixed generic notification.
 - HTTP 404/410 device endpoints are revoked. Queue results distinguish sent, no-device, cancelled and failed outcomes.
