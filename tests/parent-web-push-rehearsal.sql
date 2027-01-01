@@ -19,7 +19,7 @@ INSERT INTO public.guardian_accounts(guardian_id,user_id,is_active) VALUES
  ('10000000-0000-4000-8000-000000000004','20000000-0000-4000-8000-000000000004',true),
  ('10000000-0000-4000-8000-000000000005','20000000-0000-4000-8000-000000000005',true);
 INSERT INTO public.students(id,admission_number,full_name,enrolment_status) VALUES
- ('30000000-0000-4000-8000-000000000001','ABLA-ACTIVE-001','Contest Fixture Pupil','active'),
+ ('30000000-0000-4000-8000-000000000001','ABLA-ACTIVE-001','Contest Fixture Pupil',' Active '),
  ('30000000-0000-4000-8000-000000000002','ABLA-WITHDRAWN-002','Withdrawn Fixture Pupil','withdrawn'),
  ('30000000-0000-4000-8000-000000000003','ABLA-ACTIVE-003','Inactive Guardian Pupil','active'),
  ('30000000-0000-4000-8000-000000000004','ABLA-WITHDRAWN-004','Only Withdrawn Pupil','withdrawn'),
