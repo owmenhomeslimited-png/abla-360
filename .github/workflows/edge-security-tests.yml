@@ -30,4 +30,4 @@ jobs:
       - name: Type-check hardened Edge Function sources
         run: deno check supabase/functions/staff-management/index.ts supabase/functions/lesson-plan-ai/index.ts supabase/functions/attendance-qr/index.ts supabase/functions/parent-web-push-subscriptions/index.ts supabase/functions/parent-web-push-send/index.ts supabase/functions/parent-web-push-dispatch-announcements/index.ts
       - name: Run Edge security and parent push retry unit tests
-        run: deno test tests/edge-security/cors_test.ts tests/edge-security/parent_push_retry_test.ts
+        run: deno test tests/edge-security/cors_test.ts tests/edge-security/parent_push_retry_test.ts tests/edge-security/parent_push_delivery_test.ts
