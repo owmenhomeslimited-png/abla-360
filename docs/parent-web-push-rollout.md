@@ -162,3 +162,9 @@ Important limitations from the Supabase documentation:
 - Supabase docs: [CLI db dump](https://supabase.com/docs/reference/cli/supabase-db-dump), [declarative schema generate](https://supabase.com/docs/reference/cli/supabase-db-schema-declarative-generate), [platform schema backup/restore guidance](https://supabase.com/docs/guides/self-hosting/restore-from-platform).
 
 The connected Supabase tools can inspect and query the database but do not expose a raw schema-file download/export operation in this session. Therefore, the CLI export must be run from a trusted workstation or another controlled environment with Docker and an authorised database connection. No database password or connection string has been requested or copied into this repository. No export has yet been run, and no production data has been downloaded.
+
+## Push endpoint destination controls
+
+- Client-provided subscription endpoints are validated before storage: HTTPS only, no embedded credentials, non-default port or fragment, and hostname must match an approved browser push service domain (FCM, Mozilla, Apple or Windows).
+- Both the internal sender and announcement dispatcher repeat this validation against every stored endpoint immediately before making an outbound request. Unexpected stored endpoints are revoked and skipped, providing defence in depth against legacy or incorrectly inserted rows.
+- Unit tests cover accepted provider hosts and common URL/host spoofing cases. A static CI assertion now also verifies that subscription, sender and dispatcher all call the shared validator. This does not replace real provider acceptance tests.
