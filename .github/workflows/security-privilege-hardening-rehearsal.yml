@@ -1,0 +1,47 @@
+name: Finance anonymous-privilege hardening rehearsal
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tests/security-privilege-hardening-*.sql'
+      - '.github/workflows/security-privilege-hardening-rehearsal.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-postgres-validation:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: abla_security_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d abla_security_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: abla_security_test
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Build synthetic finance security fixture
+        run: psql -v ON_ERROR_STOP=1 -f tests/security-privilege-hardening-fixture.sql
+      - name: Rehearse proposed privilege and trigger hardening
+        run: psql -v ON_ERROR_STOP=1 -f tests/security-privilege-hardening-rehearsal.sql
