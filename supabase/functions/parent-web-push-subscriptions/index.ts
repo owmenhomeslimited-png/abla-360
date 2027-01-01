@@ -117,10 +117,15 @@ Deno.serve(async (req: Request) => {
       .update({ revoked_at: new Date().toISOString(), updated_at: new Date().toISOString() })
       .eq("endpoint", endpoint).eq("user_id", user.id).is("revoked_at", null);
     if (error) return json(500, { error: "The notification subscription could not be disabled." });
-    await admin.from("guardian_web_push_consent_events").insert({
+    const { error: consentError } = await admin.from("guardian_web_push_consent_events").insert({
       guardian_id: guardianId, user_id: user.id, action: "disabled",
       method: "parent_portal_button", user_agent: userAgent,
     });
+    if (consentError) {
+      // The endpoint is already revoked. Report the audit failure rather than
+      // claiming the opt-out workflow completed cleanly; a retry can record it.
+      return json(500, { error: "Notifications are disabled on the server, but the opt-out record could not be saved. Please retry to complete the audit record." });
+    }
     return json(200, { ok: true, enabled: false });
   }
 
