@@ -1,0 +1,207 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import webpush from "npm:web-push@3.6.7";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "https://owmenhomeslimited-png.github.io",
+  "Access-Control-Allow-Headers": "content-type, x-abla-push-token",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Content-Type": "application/json",
+};
+
+const json = (status: number, body: Record<string, unknown>) =>
+  new Response(JSON.stringify(body), { status, headers: corsHeaders });
+
+function constantTimeEqual(a: string, b: string): boolean {
+  const aa = new TextEncoder().encode(a);
+  const bb = new TextEncoder().encode(b);
+  let diff = aa.length ^ bb.length;
+  for (let i = 0; i < Math.max(aa.length, bb.length); i++) {
+    diff |= (aa[i] || 0) ^ (bb[i] || 0);
+  }
+  return diff === 0;
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return json(405, { error: "Method not allowed." });
+
+  const internalToken = Deno.env.get("PARENT_PUSH_INTERNAL_TOKEN") || "";
+  const suppliedToken = req.headers.get("x-abla-push-token") || "";
+  if (internalToken.length < 32 || !constantTimeEqual(internalToken, suppliedToken)) {
+    return json(401, { error: "Not authorised." });
+  }
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const vapidPublic = Deno.env.get("VAPID_PUBLIC_KEY");
+  const vapidPrivate = Deno.env.get("VAPID_PRIVATE_KEY");
+  const vapidSubject = Deno.env.get("VAPID_SUBJECT") || "mailto:admin@abla360.school";
+  if (!supabaseUrl || !serviceKey || !vapidPublic || !vapidPrivate) {
+    return json(503, { error: "Push delivery is not configured." });
+  }
+
+  let input: Record<string, unknown> = {};
+  try { input = await req.json(); } catch { return json(400, { error: "Invalid request." }); }
+  const requested = Number(input.batch_size || 20);
+  const batchSize = Number.isFinite(requested) ? Math.max(1, Math.min(50, Math.floor(requested))) : 20;
+
+  const admin = createClient(supabaseUrl, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  const { data: queued, error: queueError } = await admin
+    .from("guardian_web_push_deliveries")
+    .select("id, announcement_id, guardian_id, attempts")
+    .eq("status", "queued")
+    .order("created_at", { ascending: true })
+    .limit(batchSize);
+  if (queueError) return json(500, { error: "Could not read the parent notification queue." });
+
+  webpush.setVapidDetails(vapidSubject, vapidPublic, vapidPrivate);
+  const result = { claimed: 0, sent: 0, no_device: 0, cancelled: 0, failed: 0, expired_devices: 0 };
+
+  for (const item of queued || []) {
+    // Atomic compare-and-set prevents two dispatcher runs processing the same row.
+    const { data: claim, error: claimError } = await admin
+      .from("guardian_web_push_deliveries")
+      .update({ status: "processing", attempts: Number(item.attempts || 0) + 1, last_error: null })
+      .eq("id", item.id)
+      .eq("status", "queued")
+      .select("id")
+      .maybeSingle();
+    if (claimError || !claim) continue;
+    result.claimed++;
+
+    const { data: announcement, error: announcementError } = await admin
+      .from("school_announcements")
+      .select("id, status")
+      .eq("id", item.announcement_id)
+      .maybeSingle();
+    if (announcementError || !announcement || announcement.status !== "published") {
+      await admin.from("guardian_web_push_deliveries")
+        .update({ status: "cancelled", processed_at: new Date().toISOString(), last_error: "Announcement is no longer published." })
+        .eq("id", item.id);
+      result.cancelled++;
+      continue;
+    }
+
+    const { data: account, error: accountError } = await admin
+      .from("guardian_accounts")
+      .select("guardian_id")
+      .eq("guardian_id", item.guardian_id)
+      .eq("is_active", true)
+      .limit(1)
+      .maybeSingle();
+    if (accountError || !account) {
+      await admin.from("guardian_web_push_deliveries")
+        .update({ status: "cancelled", processed_at: new Date().toISOString(), last_error: "Parent account is inactive." })
+        .eq("id", item.id);
+      result.cancelled++;
+      continue;
+    }
+
+    const { data: links, error: linksError } = await admin
+      .from("student_guardians")
+      .select("student_id, students!inner(admission_number, full_name, enrolment_status)")
+      .eq("guardian_id", item.guardian_id);
+    if (linksError) {
+      await admin.from("guardian_web_push_deliveries")
+        .update({ status: "failed", last_error: "Could not verify current pupil enrolment." })
+        .eq("id", item.id);
+      result.failed++;
+      continue;
+    }
+
+    const hasActiveChild = (links || []).some((link: Record<string, unknown>) => {
+      const pupil = link.students as Record<string, unknown> | null;
+      const label = String(pupil?.admission_number || "") + " " + String(pupil?.full_name || "");
+      return !!pupil &&
+        String(pupil.enrolment_status || "").trim().toLowerCase() === "active" &&
+        !/\b(test|demo|sample)\b/i.test(label);
+    });
+    if (!hasActiveChild) {
+      await admin.from("guardian_web_push_subscriptions")
+        .update({ revoked_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+        .eq("guardian_id", item.guardian_id)
+        .is("revoked_at", null);
+      await admin.from("guardian_web_push_deliveries")
+        .update({ status: "cancelled", processed_at: new Date().toISOString(), last_error: "No active linked pupils." })
+        .eq("id", item.id);
+      result.cancelled++;
+      continue;
+    }
+
+    const { data: subscriptions, error: subscriptionsError } = await admin
+      .from("guardian_web_push_subscriptions")
+      .select("id, endpoint, p256dh, auth")
+      .eq("guardian_id", item.guardian_id)
+      .is("revoked_at", null);
+    if (subscriptionsError) {
+      await admin.from("guardian_web_push_deliveries")
+        .update({ status: "failed", last_error: "Could not load parent devices." })
+        .eq("id", item.id);
+      result.failed++;
+      continue;
+    }
+    if (!subscriptions?.length) {
+      await admin.from("guardian_web_push_deliveries")
+        .update({ status: "no_device", processed_at: new Date().toISOString(), last_error: null })
+        .eq("id", item.id);
+      result.no_device++;
+      continue;
+    }
+
+    // Never include pupil names, attendance, financial details or announcement text
+    // in the lock-screen payload. The service worker also renders fixed generic copy.
+    const payload = JSON.stringify({
+      title: "Ampontuah Best Link Academy",
+      body: "You have a new school announcement. Sign in to ABLA 360 Parent Portal to view it.",
+      tag: "abla-announcement-" + item.announcement_id,
+      category: "announcement",
+    });
+
+    let sent = 0;
+    let expired = 0;
+    let failed = 0;
+    for (const device of subscriptions) {
+      try {
+        await webpush.sendNotification({
+          endpoint: device.endpoint,
+          keys: { p256dh: device.p256dh, auth: device.auth },
+        }, payload, { TTL: 60 * 60 * 12, urgency: "normal" });
+        sent++;
+      } catch (error) {
+        const statusCode = Number((error as { statusCode?: number })?.statusCode || 0);
+        if (statusCode === 404 || statusCode === 410) {
+          await admin.from("guardian_web_push_subscriptions")
+            .update({ revoked_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+            .eq("id", device.id);
+          expired++;
+        } else {
+          failed++;
+        }
+      }
+    }
+
+    result.expired_devices += expired;
+    if (sent > 0) {
+      await admin.from("guardian_web_push_deliveries")
+        .update({ status: "sent", processed_at: new Date().toISOString(), last_error: failed ? failed + " device(s) failed." : null })
+        .eq("id", item.id);
+      result.sent++;
+    } else if (failed > 0) {
+      await admin.from("guardian_web_push_deliveries")
+        .update({ status: "failed", last_error: "All active device deliveries failed." })
+        .eq("id", item.id);
+      result.failed++;
+    } else {
+      await admin.from("guardian_web_push_deliveries")
+        .update({ status: "no_device", processed_at: new Date().toISOString(), last_error: null })
+        .eq("id", item.id);
+      result.no_device++;
+    }
+  }
+
+  return json(200, { ok: true, ...result });
+});
