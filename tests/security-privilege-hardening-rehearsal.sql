@@ -13,9 +13,12 @@ REVOKE ALL PRIVILEGES ON TABLE
   public.school_class_fee_weekly_batches
 FROM anon;
 
-REVOKE EXECUTE ON FUNCTION public.add_school_class_fee_teacher_eligibility(uuid,date,date) FROM anon;
-REVOKE EXECUTE ON FUNCTION public.close_school_class_fee_teacher_eligibility(uuid,date) FROM anon;
-REVOKE EXECUTE ON FUNCTION public.update_school_class_fee_distribution_settings(numeric,numeric) FROM anon;
+REVOKE EXECUTE ON FUNCTION public.add_school_class_fee_teacher_eligibility(uuid,date,date) FROM PUBLIC, anon;
+REVOKE EXECUTE ON FUNCTION public.close_school_class_fee_teacher_eligibility(uuid,date) FROM PUBLIC, anon;
+REVOKE EXECUTE ON FUNCTION public.update_school_class_fee_distribution_settings(numeric,numeric) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.add_school_class_fee_teacher_eligibility(uuid,date,date) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.close_school_class_fee_teacher_eligibility(uuid,date) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.update_school_class_fee_distribution_settings(numeric,numeric) TO authenticated, service_role;
 
 CREATE OR REPLACE FUNCTION public.set_school_fund_updated_at()
 RETURNS trigger
