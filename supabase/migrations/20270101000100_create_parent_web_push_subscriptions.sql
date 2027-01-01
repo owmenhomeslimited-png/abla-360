@@ -91,7 +91,7 @@ set search_path = ''
 as $function$
 begin
   if new.status = 'published'
-     and (tg_op = 'INSERT' or old.status is distinct from 'published') then
+     and (tg_op = 'INSERT' or old.status is distinct from 'published' or old.audience is distinct from new.audience) then
 
     if new.audience = 'all_parents' then
       insert into public.guardian_web_push_deliveries (announcement_id, guardian_id)
@@ -133,7 +133,7 @@ $function$;
 revoke all on function public.enqueue_parent_announcement_web_push() from public, anon, authenticated;
 drop trigger if exists trg_enqueue_parent_announcement_web_push on public.school_announcements;
 create trigger trg_enqueue_parent_announcement_web_push
-after insert or update of status on public.school_announcements
+after insert or update of status, audience on public.school_announcements
 for each row execute function public.enqueue_parent_announcement_web_push();
 
 
