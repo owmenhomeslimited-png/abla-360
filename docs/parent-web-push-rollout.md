@@ -36,3 +36,21 @@ The live database reports 46 migrations through 20261228205135. The current `mai
 
 ## Current live Edge Function inventory
 The live Supabase project currently has three active Edge Functions: `staff-management`, `lesson-plan-ai`, and `attendance-qr`. No parent push subscription or sender function is deployed. Do not replace or modify those existing functions as part of this rollout.
+
+
+## Announcement delivery implementation staged
+
+- The staged migration now creates an idempotent `guardian_web_push_deliveries` outbox and an AFTER INSERT / status-change trigger for published announcements.
+- Recipients are queued only when their guardian account is active and they have at least one linked active, non-test pupil. The selected-parent audience is restricted to the announcement's explicit recipient list.
+- `parent-web-push-dispatch-announcements` is a server-only dispatcher protected by a high-entropy `PARENT_PUSH_INTERNAL_TOKEN`. It atomically claims queued rows, rechecks publication status, active guardian account and active linked pupils at send time, and revokes device subscriptions when no active pupils remain.
+- It sends generic lock-screen text only; no pupil names, attendance details, financial information or announcement body is included. The service worker independently ignores payload text and displays its fixed generic notification.
+- HTTP 404/410 device endpoints are revoked. Queue results distinguish sent, no-device, cancelled and failed outcomes.
+
+## Still not activated
+
+- The staged migration has not been applied.
+- Neither push Edge Function has been deployed.
+- No VAPID key pair or internal dispatch token has been configured.
+- No scheduler or trusted server-side caller has been connected to invoke the dispatcher. The dispatcher must not be called from browser code.
+- Attendance, finance, private-message and academic events are not yet wired. Announcement publishing is the first staged event only.
+- A `sent` result means the push service accepted the request, not proof that the parent opened or saw the notification.
