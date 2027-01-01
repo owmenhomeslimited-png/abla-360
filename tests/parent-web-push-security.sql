@@ -27,6 +27,19 @@ BEGIN
     RAISE EXCEPTION 'Queue claim RPC execute grants are incorrect';
   END IF;
   IF NOT EXISTS (
+    SELECT 1 FROM pg_indexes
+    WHERE schemaname='public'
+      AND indexname='guardian_web_push_deliveries_queue_idx'
+      AND indexdef LIKE '%next_attempt_at%'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_indexes
+    WHERE schemaname='public'
+      AND indexname='guardian_web_push_deliveries_processing_idx'
+      AND indexdef LIKE '%processing_started_at%'
+  ) THEN
+    RAISE EXCEPTION 'Queue claim and stale-lease indexes are missing';
+  END IF;
+  IF NOT EXISTS (
     SELECT 1 FROM pg_trigger
     WHERE tgname='trg_enqueue_parent_announcement_web_push'
       AND tgrelid='public.school_announcements'::regclass AND NOT tgisinternal
