@@ -197,6 +197,9 @@ The connected live catalogue queries identified these application-owned Storage 
 - The visible Storage triggers on buckets/objects are Supabase-managed lifecycle, protection and updated-at triggers. Do not copy or recreate them as application migrations.
 - The Auth/Storage function inventory showed the expected Supabase-owned helper functions; no additional application-owned function in those schemas was identified by the ownership/name filter used.
 
+- The policy helper is `public.has_staff_role(text[])`, owned by `postgres`, `STABLE SECURITY DEFINER`, with an empty `search_path`; it checks `public.staff_profiles` for the current `auth.uid()`, active status and an allowed role. Its definition and dependent `staff_profiles` table must be preserved and tested together.
+- RLS is enabled on both `storage.objects` and `storage.buckets`. The live grants inventory also shows table privileges for `anon` and `authenticated` on `storage.objects`; these grants are not equivalent to policy access and must be compared carefully with the RLS policy set rather than casually tightened or broadened during reconstruction.
+
 These findings are an inventory snapshot, not a replacement for the full schema-only export. Recheck policy expressions, bucket configuration, grants and ownership against the export before preparing any restore SQL. Do not export student photo contents.
 
 ### Separate platform configuration inventory
