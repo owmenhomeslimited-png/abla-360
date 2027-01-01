@@ -11,6 +11,10 @@ on:
       - '**/*.webmanifest'
       - 'assets/**'
       - 'scripts/**/*.mjs'
+      - 'supabase/functions/**/*.ts'
+      - 'supabase/migrations/**/*.sql'
+      - 'tests/**/*.ts'
+      - 'docs/parent-web-push-rollout.md'
       - '.github/workflows/validate-school-app-static.yml'
   workflow_dispatch:
 
@@ -171,12 +175,13 @@ jobs:
           const source = fs.readFileSync('sw.js', 'utf8');
           const required = [
             ['generic notification title', /showNotification\('ABLA 360'/],
-            ['generic lock-screen body', /You have a new message from Ampontuah Best Link Academy/],
-            ['fixed Parent Portal destination', /new URL\('\.\/ABLA_360_Parent_Portal\.html'/],
-            ['cache version v17', /abla360-shell-v17/]
+            ['generic lock-screen body', /You have a new school update/],
+            ['fixed Parent Portal destination', /ABLA_360_Parent_Portal\.html/],
+            ['cache version v17', /abla360-shell-v17/],
+            ['validated announcement tag handling', /payload\?\.category==='announcement'/],
+            ['announcement-specific tag format', /abla-announcement-\[0-9a-f\]\{8\}-/i]
           ];
           const forbidden = [
-            ['push payload text parsing', /event\.data/],
             ['payload-controlled notification title/body', /payload\.(title|body)/],
             ['payload-controlled navigation', /payload\.url|notification\.data\s*&&\s*event\.notification\.data\.url/]
           ];
@@ -195,4 +200,133 @@ jobs:
           }
           if (failed) process.exit(1);
           console.log('Parent push lock-screen privacy safeguards are present.');
+          NODE
+
+      - name: Verify parent announcement recipient queue ordering
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const sql = fs.readFileSync('supabase/migrations/20270101000100_create_parent_web_push_subscriptions.sql', 'utf8');
+          const required = [
+            ['all-parent publication enqueue', /if new\.audience = 'all_parents' then/],
+            ['selected-parent publication requeue', /elsif new\.audience = 'selected_parents' then/],
+            ['selected recipient enqueue function', /create or replace function public\.enqueue_selected_parent_announcement_web_push\(\)/],
+            ['selected recipient insert trigger', /after insert or update of announcement_id, guardian_id on public\.announcement_recipients/],
+            ['published selected announcement guard', /a\.status = 'published'[\s\S]*a\.audience = 'selected_parents'/],
+            ['idempotent delivery insert', /on conflict \(announcement_id, guardian_id\) do nothing/]
+          ];
+          let failed = false;
+          for (const [label, pattern] of required) {
+            if (!pattern.test(sql)) {
+              console.error('Missing ' + label);
+              failed = true;
+            }
+          }
+          if (failed) process.exit(1);
+          console.log('Parent announcement queue ordering safeguards are present.');
+          NODE
+
+      - name: Verify parent push queue lease fencing
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const sql = fs.readFileSync('supabase/migrations/20270101000100_create_parent_web_push_subscriptions.sql', 'utf8');
+          const dispatcher = fs.readFileSync('supabase/functions/parent-web-push-dispatch-announcements/index.ts', 'utf8');
+          const required = [
+            ['claim token column', sql.includes('claim_token uuid')],
+            ['fresh token on each claim', sql.includes('claim_token = gen_random_uuid()')],
+            ['clear token on abandoned exhausted claim', sql.includes('claim_token = null')],
+            ['dispatcher fences state updates', dispatcher.includes('.eq("claim_token", String(item.claim_token || ""))')],
+            ['dispatcher clears token after completion', dispatcher.includes('.update({ ...patch, claim_token: null })')]
+          ];
+          let failed = false;
+          for (const [label, present] of required) {
+            if (!present) {
+              console.error('Missing ' + label);
+              failed = true;
+            }
+          }
+          if (failed) process.exit(1);
+          console.log('Parent push queue lease fencing safeguards are present.');
+          NODE
+
+      - name: Verify parent push dispatcher claims one delivery per invocation
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const source = fs.readFileSync('supabase/functions/parent-web-push-dispatch-announcements/index.ts', 'utf8');
+          const required = [
+            ['single-delivery claim', /const batchSize = 1;/],
+            ['no caller-controlled batch size', !/input\.batch_size/.test(source)],
+            ['documented lease rationale', /later rows could otherwise expire while waiting/]
+          ];
+          let failed = false;
+          for (const [label, present] of required) {
+            const ok = typeof present === 'boolean' ? present : present.test(source);
+            if (!ok) {
+              console.error('Missing ' + label);
+              failed = true;
+            }
+          }
+          if (failed) process.exit(1);
+          console.log('Parent push dispatcher claims one delivery per invocation.');
+          NODE
+
+      - name: Verify parent push send-time eligibility rechecks
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const source = fs.readFileSync('supabase/functions/parent-web-push-dispatch-announcements/index.ts', 'utf8');
+          const required = [
+            ['announcement still published', /announcement\.status !== "published"/],
+            ['selected-parent membership rechecked', /announcement_recipients[\s\S]*\.eq\("guardian_id", item\.guardian_id\)/],
+            ['inactive guardian excluded', /\.eq\("is_active", true\)/],
+            ['active guardian account ownership matches device user', /guardian_accounts[\s\S]*select\("guardian_id,user_id"\)[\s\S]*guardian_web_push_subscriptions[\s\S]*\.eq\("user_id", account\.user_id\)/],
+            ['active linked pupil required', /enrolment_status[\s\S]*=== "active"/],
+            ['test/demo/sample pupil excluded', /\b(test|demo|sample)\b/i],
+            ['withdrawn-only guardian subscriptions revoked', /if \(!hasActiveChild\)[\s\S]*revoked_at[\s\S]*status: "cancelled"/],
+            ['device revocation errors are checked', /async function revokeDeviceSubscription[\s\S]*return !error/],
+            ['invalid endpoint revocation failure retries', /!isApprovedParentPushEndpoint[\s\S]*await revokeDeviceSubscription[\s\S]*else failed\+\+/],
+            ['expired endpoint revocation failure retries', /classifyParentPushError\(statusCode\) === "expired"[\s\S]*await revokeDeviceSubscription[\s\S]*else failed\+\+/],
+            ['inactive-pupil bulk revocation failure retries', /if \(!hasActiveChild\)[\s\S]*if \(revokeError\)[\s\S]*parentPushRetryState/]
+          ];
+          let failed = false;
+          for (const [label, pattern] of required) {
+            if (!pattern.test(source)) {
+              console.error('Missing ' + label);
+              failed = true;
+            }
+          }
+          if (failed) process.exit(1);
+          console.log('Parent push dispatch eligibility rechecks are present.');
+          NODE
+
+      - name: Verify outbound parent push endpoint validation
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const shared = fs.readFileSync('supabase/functions/_shared/parent-push-delivery.ts', 'utf8');
+          const subscription = fs.readFileSync('supabase/functions/parent-web-push-subscriptions/index.ts', 'utf8');
+          const dispatcher = fs.readFileSync('supabase/functions/parent-web-push-dispatch-announcements/index.ts', 'utf8');
+          const required = [
+            ['HTTPS-only approved endpoint validator', /endpoint\.protocol !== "https:"/],
+            ['approved push-service host allow-list', /fcm\.googleapis\.com[\s\S]*push\.services\.mozilla\.com[\s\S]*web\.push\.apple\.com[\s\S]*notify\.windows\.com/],
+            ['subscription-time endpoint validation', /isApprovedParentPushEndpoint\(endpoint\)/],
+            ['announcement dispatcher revalidates stored endpoints', /isApprovedParentPushEndpoint\(String\(device\.endpoint/]
+          ];
+          const sources = [shared, shared, subscription, dispatcher];
+          let failed = false;
+          required.forEach(([label, pattern], index) => {
+            if (!pattern.test(sources[index])) {
+              console.error('Missing ' + label);
+              failed = true;
+            }
+          });
+          if (failed) process.exit(1);
+          console.log('Parent push outbound endpoint validation is present at subscription and send time.');
           NODE
