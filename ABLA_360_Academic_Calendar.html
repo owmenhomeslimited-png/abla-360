@@ -20,6 +20,44 @@ main{max-width:1320px;margin:0 auto;padding:24px clamp(14px,3vw,34px) 56px}
 @media(max-width:760px){.setup-grid{grid-template-columns:1fr}.calendar-layout{grid-template-columns:1fr}.overview-grid{grid-template-columns:1fr 1fr}.overview-card:last-child{grid-column:auto}.term-list{grid-template-columns:1fr}.calendar-day{min-height:72px;padding:5px 3px}.day-event{font-size:8px;padding:3px}.calendar-weekdays span{font-size:9px}}
 @media(max-width:430px){.overview-grid{gap:8px}.overview-card{padding:13px}.overview-card strong{font-size:21px}.calendar-day{min-height:62px}.calendar-toolbar strong{font-size:14px}}
 .abla-password-field{display:flex;position:relative;align-items:center;width:100%}.abla-password-field>input{width:100%;padding-right:50px!important}.abla-password-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:38px;height:36px;padding:7px;display:grid;place-items:center;background:transparent;color:#526477;border:0;border-radius:7px;cursor:pointer;z-index:1}.abla-password-toggle:hover,.abla-password-toggle:focus-visible{background:#eef3f7;outline:2px solid #2563EB}.abla-password-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+#printControls{border-top:4px solid var(--purple)}
+.print-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.print-option{border:1px solid var(--line);border-radius:14px;padding:15px;background:#fbfcff}
+.print-option h3{margin:0 0 5px;color:var(--navy);font-size:14px}
+.print-option p{margin:0 0 12px;color:var(--muted);font-size:12px}
+.print-option select{width:100%;padding:11px 12px;border:1px solid #d8deeb;border-radius:10px;background:#fff;color:var(--ink);font:inherit;min-height:44px}
+#printRoot{display:none}
+@media(max-width:650px){.print-controls{grid-template-columns:1fr}}
+@media print{
+ @page{size:A4 landscape;margin:10mm}
+ body{background:#fff!important;color:#17233f!important}
+ body>*{display:none!important}
+ #printRoot{display:block!important}
+ .print-document{font-family:Arial,sans-serif;color:#17233f}
+ .print-header{border-bottom:3px solid #2563EB;padding:0 0 9px;margin-bottom:12px}
+ .print-header h1{font-size:21pt;margin:0 0 4px;color:#101B3D}
+ .print-header p{font-size:9pt;margin:2px 0;color:#52617a}
+ .print-legend{font-size:8pt;margin:8px 0 12px;color:#52617a}
+ .print-months{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .print-document.yearly .print-months{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+ .print-month{break-inside:avoid;border:1px solid #cfd7e5;border-radius:5px;padding:7px}
+ .print-month h2{font-size:11pt;margin:0 0 5px;color:#101B3D}
+ .print-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+ .print-grid span{min-height:23px;border-top:1px solid #e5eaf2;border-right:1px solid #e5eaf2;padding:3px 2px;font-size:7pt;overflow:hidden}
+ .print-grid .weekday{min-height:17px;background:#edf2ff;font-weight:bold;text-align:center}
+ .print-grid .date{min-height:36px}
+ .print-grid .date b{display:block;font-size:8pt}
+ .print-grid .date small{display:block;font-size:5.8pt;line-height:1.15;margin-top:2px;overflow-wrap:anywhere}
+ .print-grid .outside{color:#b7bfce;background:#fafbfc}
+ .print-grid .weekend{background:#f6f7fa}
+ .print-grid .holiday{background:#fff0e8}
+ .print-grid .exam{background:#f3eefe}
+ .print-grid .activity{background:#fce7f3}
+ .print-grid .termdate{background:#e8f7ed}
+ .print-footer{font-size:7pt;color:#65728a;margin-top:12px;border-top:1px solid #dce2ec;padding-top:6px}
+ .print-months.yearly .print-month{break-inside:avoid}
+}
 </style><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#10243a"><script src="./offline.js" defer></script>
 </head><body>
 <div class="abla-module-return" style="background:#f7f9fc;padding:9px 16px;border-bottom:1px solid #dbe3ec;font:600 14px/1.4 system-ui,sans-serif"><a href="./ABLA_360_Central_Dashboard.html" style="color:#23456b;text-decoration:none">← Back to Dashboard</a></div>
@@ -32,6 +70,16 @@ main{max-width:1320px;margin:0 auto;padding:24px clamp(14px,3vw,34px) 56px}
  <article class="overview-card purple"><span class="label">Planned school days</span><strong id="plannedDays">—</strong><small>Instructional days recorded</small></article>
  <article class="overview-card" style="border-top:4px solid var(--orange)"><span class="label">Public holidays</span><strong id="holidayCount">—</strong><small>Non-instructional holiday dates</small></article>
 </div>
+
+<section id="printControls" class="panel">
+ <div class="between"><div><h2>Print academic calendar</h2><p class="muted">Prepare a clean A4 calendar for a single term or the complete academic year. Only approved school events are included.</p></div><span class="pill">A4 print / PDF</span></div>
+ <div class="print-controls">
+  <div class="print-option"><h3>Termly calendar</h3><p>Print one selected term, including its dates, weekends, holidays and approved events.</p><select id="printTermSelect" aria-label="Choose term to print"><option value="">Select a term</option></select><div class="actions"><button id="printTermButton" type="button">Print selected term</button></div></div>
+  <div class="print-option"><h3>Yearly calendar</h3><p>Print all configured terms belonging to one academic year in a single calendar document.</p><select id="printYearSelect" aria-label="Choose academic year"><option value="">Select academic year</option></select><div class="actions"><button id="printYearButton" type="button" class="gold">Print full academic year</button></div></div>
+ </div>
+ <div id="printMsg" class="message">Choose a term or academic year. You can print directly or save as PDF from your device's print options.</div>
+</section>
+
 <section class="panel"><div class="between"><div><h2>School calendar view</h2><p class="muted">A monthly view of approved school activities. Use the arrows to move between months.</p></div><span class="pill">Live calendar</span></div>
  <div class="calendar-layout"><div class="calendar-shell"><div class="calendar-toolbar"><button id="prevMonth" class="light" type="button" aria-label="Previous month">‹</button><strong id="monthLabel">Loading calendar…</strong><button id="nextMonth" class="light" type="button" aria-label="Next month">›</button></div><div class="calendar-weekdays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div><div id="calendarDays" class="calendar-days"><div class="empty-note">Loading events…</div></div></div>
  <aside class="event-side"><h3 id="activityHeading">Upcoming activities</h3><div id="upcomingEvents" class="muted">Loading approved events…</div></aside></div>
@@ -60,6 +108,7 @@ main{max-width:1320px;margin:0 auto;padding:24px clamp(14px,3vw,34px) 56px}
 <form id="termForm"><div class="grid"><div class="field"><label>Academic year</label><input id="year" maxlength="30" placeholder="e.g. 2026/2027" required></div><div class="field"><label>Term name</label><input id="name" maxlength="60" placeholder="e.g. First Term" required></div><div class="field"><label>Sequence number</label><input id="seq" type="number" min="1" step="1" placeholder="1" required></div><div class="field"><label>Start date</label><input id="start" type="date" required></div><div class="field"><label>End date</label><input id="end" type="date" required></div></div><div class="actions"><button id="save" class="gold">Save academic term</button><button id="cancel" type="button" class="light hidden">Cancel editing</button></div></form><div id="formMsg" class="message">Create the school calendar here. These dates will guide future fee and arrears calculations.</div></div>
 <div class="panel"><div class="between"><div><h2>Configured terms</h2><p class="muted">Terms are retained for financial history. This page does not delete calendar records.</p></div><button id="refresh" class="light">Refresh</button></div><div id="terms" class="muted">Loading…</div></div></section>
 <p class="muted" style="text-align:center">Ampontuah Best Link Academy · ABLA 360 · Inspiring Learning, Shaping Individuals</p></main>
+<div id="printRoot" aria-hidden="true"></div>
 <script>
 (()=>{'use strict';let db=null;const $=x=>document.getElementById(x);let staff=null,editing=null,rows=[],events=[],schoolDays=[],viewDate=new Date();
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -76,6 +125,13 @@ async function load(){
  ]);
  if(termResult.error){$('terms').textContent='Could not load terms: '+termResult.error.message;return}
  rows=termResult.data||[];events=eventResult.error?[]:(eventResult.data||[]);schoolDays=dayResult.error?[]:(dayResult.data||[]);
+
+ const years=[...new Set(rows.map(t=>t.academic_year))];
+ $('printTermSelect').innerHTML='<option value="">Select a term</option>'+rows.map(t=>'<option value="'+t.id+'">'+esc(t.academic_year)+' · '+esc(t.term_name)+'</option>').join('');
+ $('printYearSelect').innerHTML='<option value="">Select academic year</option>'+years.map(y=>'<option value="'+esc(y)+'">'+esc(y)+'</option>').join('');
+ const selectedCurrent=rows.find(t=>t.is_current&&t.is_active);
+ if(selectedCurrent){$('printTermSelect').value=selectedCurrent.id;$('printYearSelect').value=selectedCurrent.academic_year;}
+
  $('termCount').textContent=String(rows.length);
  const termOptions='<option value="">Select an academic term</option>'+rows.map(t=>'<option value="'+t.id+'">'+esc(t.academic_year)+' · '+esc(t.term_name)+'</option>').join('');
  $('termForDays').innerHTML=termOptions;
@@ -170,6 +226,43 @@ $('saveSpecialDay').addEventListener('click',async()=>{
  if(error)return msg('specialDayMsg','Could not save date: '+error.message,false);
  msg('specialDayMsg','Calendar date saved successfully.',true);await load();
 });
+
+function printableCalendar(terms,mode){
+ const dates=terms.map(t=>({start:new Date(t.start_date+'T00:00:00'),end:new Date(t.end_date+'T00:00:00')}));
+ if(!terms.length)return msg('printMsg','No term dates are available for that selection.',false);
+ const start=new Date(Math.min(...dates.map(x=>x.start.getTime()))),end=new Date(Math.max(...dates.map(x=>x.end.getTime())));
+ const months=[];for(let d=new Date(start.getFullYear(),start.getMonth(),1);d<=end;d.setMonth(d.getMonth()+1))months.push(new Date(d));
+ const termForDate=k=>terms.find(t=>k>=t.start_date&&k<=t.end_date);
+ const dayMap=Object.fromEntries(schoolDays.map(d=>[d.calendar_date,d]));
+ const approved=events.filter(e=>e.status==='approved');
+ const monthHtml=months.map(month=>{
+  const first=new Date(month.getFullYear(),month.getMonth(),1),last=new Date(month.getFullYear(),month.getMonth()+1,0);
+  const offset=first.getDay(),total=Math.ceil((offset+last.getDate())/7)*7;
+  let cells='<div class="print-grid">'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>'<span class="weekday">'+x+'</span>').join('');
+  for(let i=0;i<total;i++){
+   const d=new Date(first.getFullYear(),first.getMonth(),1-offset+i),k=dateKey(d),inside=d.getMonth()===month.getMonth();
+   const info=dayMap[k],term=termForDate(k),labels=[];
+   if(info&&info.day_type!=='weekend')labels.push(info.description||info.day_type.replaceAll('_',' '));
+   if(terms.some(t=>t.start_date===k))labels.push('Term starts');
+   if(terms.some(t=>t.end_date===k))labels.push('Term ends');
+   approved.forEach(e=>{const a=new Date(e.starts_at),b=new Date(e.ends_at||e.starts_at);a.setHours(0,0,0,0);b.setHours(0,0,0,0);const x=new Date(d);x.setHours(0,0,0,0);if(x>=a&&x<=b)labels.push(e.title)});
+   let cls='date'+(!inside?' outside':'')+((d.getDay()===0||d.getDay()===6)?' weekend':'');
+   if(info&&info.day_type==='public_holiday')cls+=' holiday';
+   if(info&&info.day_type==='examination')cls+=' exam';
+   if(labels.some(x=>x==='Term starts'||x==='Term ends'))cls+=' termdate';
+   if(info&&info.day_type==='school_activity')cls+=' activity';
+   cells+='<span class="'+cls+'"><b>'+ (inside?d.getDate():'') +'</b><small>'+labels.slice(0,3).map(esc).join('<br>')+'</small></span>';
+  }
+  return '<section class="print-month"><h2>'+month.toLocaleDateString('en-GB',{month:'long',year:'numeric'})+'</h2>'+cells+'</div></section>';
+ }).join('');
+ const label=mode==='yearly'?'Full Academic Year '+terms[0].academic_year:terms[0].academic_year+' · '+terms[0].term_name;
+ $('printRoot').innerHTML='<article class="print-document '+mode+'"><header class="print-header"><h1>AMPONTUAH BEST LINK ACADEMY</h1><p><b>ABLA 360 · ACADEMIC CALENDAR</b></p><p>'+esc(label)+'</p><p>'+terms.map(t=>esc(t.term_name)+': '+esc(t.start_date)+' to '+esc(t.end_date)).join(' &nbsp; | &nbsp; ')+'</p></header><div class="print-legend">Key: Green = term start/end · Orange = public holiday · Purple = examination · Pink = school activity · Shaded weekends = non-instructional.</div><div class="print-months">'+monthHtml+'</div><footer class="print-footer">Ampontuah Best Link Academy · WE INSPIRE, WE LEARN, WE LINK · Generated from the ABLA 360 approved school calendar.</footer></article>';
+ msg('printMsg','Print layout prepared. Choose your printer or “Save as PDF” in the print window.',true);
+ setTimeout(()=>window.print(),150);
+}
+$('printTermButton').addEventListener('click',()=>{const term=rows.find(t=>t.id===$('printTermSelect').value);if(!term)return msg('printMsg','Select a term first.',false);printableCalendar([term],'termly')});
+$('printYearButton').addEventListener('click',()=>{const year=$('printYearSelect').value;if(!year)return msg('printMsg','Select an academic year first.',false);const terms=rows.filter(t=>t.academic_year===year).sort((a,b)=>a.sequence_number-b.sequence_number);printableCalendar(terms,'yearly')});
+
 function reset(){editing=null;$('termForm').reset();$('formHeading').textContent='Add an academic term';$('save').textContent='Save academic term';$('cancel').classList.add('hidden')}
 
 $('termForm').addEventListener('submit',async e=>{e.preventDefault();if(!leader())return msg('formMsg','Your session is not authorised. Sign in again.',false);const year=$('year').value.trim(),name=$('name').value.trim(),seq=Number($('seq').value),start=$('start').value,end=$('end').value;if(!year||!name||!Number.isInteger(seq)||seq<1||!start||!end||end<start)return msg('formMsg','Check all fields. Sequence must be a positive whole number and end date cannot be before start date.',false);const payload={academic_year:year,term_name:name,sequence_number:seq,start_date:start,end_date:end,updated_at:new Date().toISOString()};if(!editing)payload.created_by=staff.user_id;$('save').disabled=true;const r=editing?await db.from('academic_terms').update(payload).eq('id',editing).select().single():await db.from('academic_terms').insert(payload).select().single();$('save').disabled=false;if(r.error)return msg('formMsg','Not saved: '+r.error.message,false);msg('formMsg','Academic term saved successfully.',true);reset();await load()});
