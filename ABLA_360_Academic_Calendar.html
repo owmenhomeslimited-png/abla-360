@@ -231,11 +231,13 @@ function printableCalendar(terms,mode){
    const weekStart=new Date(cursor),friday=new Date(cursor);
    const daysToFriday=(5-friday.getDay()+7)%7;friday.setDate(friday.getDate()+daysToFriday);
    const weekEnd=friday>end?new Date(end):friday;
-   const keyStart=dateKey(weekStart),keyEnd=dateKey(weekEnd);
+   const sunday=new Date(friday);sunday.setDate(sunday.getDate()+2);
+   const weekWindowEnd=sunday>end?new Date(end):sunday;
+   const keyStart=dateKey(weekStart),keyEnd=dateKey(weekWindowEnd);
    const dayRecords=schoolDays.filter(d=>d.calendar_date>=keyStart&&d.calendar_date<=keyEnd&&d.day_type!=='weekend');
    const weekEvents=approved.filter(e=>{
     const a=new Date(e.starts_at),b=new Date(e.ends_at||e.starts_at);a.setHours(0,0,0,0);b.setHours(0,0,0,0);
-    return b>=weekStart&&a<=weekEnd;
+    return b>=weekStart&&a<=weekWindowEnd;
    });
    const special=dayRecords.filter(d=>d.day_type!=='instructional').map(d=>d.description||d.day_type.replaceAll('_',' '));
    const exams=[...dayRecords.filter(d=>d.day_type==='examination').map(d=>d.description||'Assessment / examination'),...weekEvents.filter(e=>e.event_category==='examination'||e.event_category==='staff_meeting').map(e=>e.title)];
@@ -243,7 +245,7 @@ function printableCalendar(terms,mode){
    const unique=a=>[...new Set(a.filter(Boolean))];
    const academic=unique(special.filter(x=>!exams.includes(x)&&!programmes.includes(x)));
    out.push({week,ending:fmt(dateKey(weekEnd)),academic:academic.length?academic.join('; '):'Regular academic activities',assessment:unique(exams).join('; ')||'To be planned by school leadership',space:unique(programmes).join('; ')||'To be planned by school leadership'});
-   cursor=new Date(weekEnd);cursor.setDate(cursor.getDate()+1);week++;
+   cursor=new Date(friday);cursor.setDate(cursor.getDate()+3);week++;
   }
   return out;
  };
