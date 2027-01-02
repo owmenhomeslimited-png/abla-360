@@ -115,7 +115,18 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const msg=(id,s,ok)=>{$(id).textContent=s;$(id).style.color=ok?'#19845a':'#8a4b08'};
 const leader=()=>staff&&staff.is_active&&['proprietor','administrator'].includes(staff.role);
 function signedOut(s){staff=null;$('auth').classList.remove('hidden');$('app').classList.add('hidden');msg('authMsg',s||'Please use central staff sign-in.',false)}
-async function verify(session){if(!session){signedOut();return}const {data:p,error}=await db.from('staff_profiles').select('full_name,role,is_active').eq('user_id',session.user.id).maybeSingle();if(error){signedOut('Staff verification failed: '+error.message);return}if(!p||!p.is_active||!['proprietor','administrator'].includes(p.role)){await db.auth.signOut();signedOut('Access denied. Only an active proprietor or administrator can manage the calendar.');return}staff={...p,user_id:session.user.id};$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('who').textContent='Signed in: '+p.full_name+' · Role: '+p.role;await load()}
+const withTimeout=(promise,ms,label)=>Promise.race([promise,new Promise((_,reject)=>window.setTimeout(()=>reject(new Error(label+' timed out after '+Math.round(ms/1000)+' seconds.')),ms))]);
+async function verify(session){
+ if(!session){signedOut('No active staff session was found. Please sign in through the Central Dashboard.');return}
+ msg('authMsg','Session found. Verifying proprietor/administrator permissions…',true);
+ const {data:p,error}=await withTimeout(db.from('staff_profiles').select('full_name,role,is_active').eq('user_id',session.user.id).maybeSingle(),12000,'Staff permission check');
+ if(error){signedOut('Staff verification failed: '+error.message);return}
+ if(!p||!p.is_active||!['proprietor','administrator'].includes(p.role)){await db.auth.signOut();signedOut('Access denied. Only an active proprietor or administrator can manage the calendar.');return}
+ staff={...p,user_id:session.user.id};
+ $('auth').classList.add('hidden');$('app').classList.remove('hidden');
+ $('who').textContent='Signed in: '+p.full_name+' · Role: '+p.role;
+ await load();
+}
 async function load(){
  $('terms').textContent='Loading academic terms…';
  const [termResult,eventResult,dayResult]=await Promise.all([
@@ -277,7 +288,8 @@ window.setTimeout(async()=>{
  try{
   db=window.abla360SsoClient||db||window.supabase?.createClient('https://ffpxqqwtxfffmvmacweo.supabase.co','sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og',{auth:{storageKey:'sb-ffpxqqwtxfffmvmacweo-auth-token',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   if(!db){signedOut('Authentication service did not load. Check your connection and refresh.');return}
-  const {data,error}=await db.auth.getSession();
+  msg('authMsg','Connecting to secure staff session…',true);
+  const {data,error}=await withTimeout(db.auth.getSession(),10000,'Secure session lookup');
   if(error)throw error;
   await resolveStaffSession(data?.session||null);
  }catch(error){ssoResolved=true;signedOut('Could not read the secure staff session: '+(error?.message||'Check your connection and sign in again.'))}
