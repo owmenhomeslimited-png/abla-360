@@ -323,8 +323,7 @@ function printableCalendar(terms,mode){
  };
  const title=mode==='yearly'?'FULL ACADEMIC YEAR · '+terms[0].academic_year:terms[0].term_name+' · '+terms[0].academic_year;
  $('printRoot').innerHTML='<article class="print-document '+(mode==='yearly'?'print-yearly':'print-termly')+'">'+(mode==='yearly'?'<div class="print-year-summary"><b>FULL ACADEMIC YEAR PROGRAMME</b> · '+esc(terms[0].academic_year)+' · '+terms.length+' configured terms</div>':'')+terms.map(termBlock).join('')+'</article>';
- msg('printMsg','Your print layout is ready. Adjust the position and spacing of sections, then print when satisfied.',true);
- openPrintLayoutEditor();
+ exportCalendarDocument(title,mode);
 }
 function exportCalendarDocument(title,mode){
  const root=$('printRoot');
