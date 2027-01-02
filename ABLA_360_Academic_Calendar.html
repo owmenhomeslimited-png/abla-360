@@ -183,7 +183,7 @@ function renderCalendar(){
  $('upcomingEvents').innerHTML=upcoming.length?upcoming.map(e=>'<div class="event-row"><strong>'+esc(e.title)+'</strong><small>'+new Date(e.starts_at).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:e.all_day?undefined:'2-digit',minute:e.all_day?undefined:'2-digit'})+(e.venue?' · '+esc(e.venue):'')+'</small></div>').join(''):'<div class="empty-note">No approved upcoming activities.</div>';
 }
 
-$('eventAllDay').addEventListener('change',()=>{const all=$('eventAllDay').checked;$('eventStart').type=all?'date':'datetime-local';$('eventEnd').type=all?'date':'datetime-local'});
+// Removed obsolete School Event Planner form listener; event management now belongs to School Calendar.
 $('prevMonth').addEventListener('click',()=>{viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth()-1,1);renderCalendar()});
 $('nextMonth').addEventListener('click',()=>{viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth()+1,1);renderCalendar()});
 $('prepareDays').addEventListener('click',async()=>{
@@ -270,30 +270,44 @@ function reset(){editing=null;$('termForm').reset();$('formHeading').textContent
 $('termForm').addEventListener('submit',async e=>{e.preventDefault();if(!leader())return msg('formMsg','Your session is not authorised. Sign in again.',false);const year=$('year').value.trim(),name=$('name').value.trim(),seq=Number($('seq').value),start=$('start').value,end=$('end').value;if(!year||!name||!Number.isInteger(seq)||seq<1||!start||!end||end<start)return msg('formMsg','Check all fields. Sequence must be a positive whole number and end date cannot be before start date.',false);const payload={academic_year:year,term_name:name,sequence_number:seq,start_date:start,end_date:end,updated_at:new Date().toISOString()};if(!editing)payload.created_by=staff.user_id;$('save').disabled=true;const r=editing?await db.from('academic_terms').update(payload).eq('id',editing).select().single():await db.from('academic_terms').insert(payload).select().single();$('save').disabled=false;if(r.error)return msg('formMsg','Not saved: '+r.error.message,false);msg('formMsg','Academic term saved successfully.',true);reset();await load()});
 $('cancel').onclick=reset;$('refresh').onclick=load;
 $('terms').addEventListener('click',async e=>{const ed=e.target.closest('[data-edit]'),cu=e.target.closest('[data-current]'),tg=e.target.closest('[data-toggle]');if(ed){const t=rows.find(x=>x.id===ed.dataset.edit);editing=t.id;$('year').value=t.academic_year;$('name').value=t.term_name;$('seq').value=t.sequence_number;$('start').value=t.start_date;$('end').value=t.end_date;$('formHeading').textContent='Edit academic term';$('save').textContent='Update academic term';$('cancel').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});return}if(cu){const t=rows.find(x=>x.id===cu.dataset.current);if(!confirm('Set '+t.term_name+' ('+t.academic_year+') as the current school term?'))return;cu.disabled=true;const {data,error}=await db.rpc('set_current_academic_term',{p_term_id:t.id});if(error)msg('formMsg','Could not set current term: '+error.message,false);else msg('formMsg','Current term set: '+data.academic_year+' · '+data.term_name,true);await load();return}if(tg){const t=rows.find(x=>x.id===tg.dataset.toggle);if(t.is_current&&t.is_active&&!confirm('This is the current term. Deactivating it leaves no current active term. Continue?'))return;tg.disabled=true;const {error}=await db.from('academic_terms').update({is_active:!t.is_active,updated_at:new Date().toISOString()}).eq('id',t.id);if(error)msg('formMsg','Could not change status: '+error.message,false);else msg('formMsg','Term status updated.',true);await load()}});
-let ssoResolved=false;
+let ssoResolved=false,ssoResolving=false;
 async function resolveStaffSession(session){
- if(ssoResolved)return;
- ssoResolved=true;
+ if(ssoResolved||ssoResolving)return;
+ ssoResolving=true;
  db=window.abla360SsoClient||db;
- if(!db){signedOut('Secure sign-in could not initialise. Refresh the page or sign in again.');return}
- try{await verify(session||null)}catch(error){signedOut('Secure staff verification failed: '+(error?.message||'Please sign in again.'))}
+ if(!db){ssoResolving=false;signedOut('Secure sign-in could not initialise. Refresh the page.');return}
+ try{
+  await verify(session||null);
+  ssoResolved=true;
+ }catch(error){
+  signedOut('Secure staff verification failed: '+(error?.message||'Please try again.'));
+ }finally{ssoResolving=false}
 }
 window.addEventListener('abla360:sso-ready',event=>{
  db=window.abla360SsoClient||db;
- resolveStaffSession({user:event.detail.user});
-},{once:true});
-// Fallback for mobile in-app browsers where the central SSO event may not arrive.
+ const user=event?.detail?.user;
+ if(user)resolveStaffSession({user});
+ else resolveStaffSession(null);
+});
+// Fallback reads the same Supabase session store used by the central SSO guard.
 window.setTimeout(async()=>{
- if(ssoResolved)return;
+ if(ssoResolved||ssoResolving)return;
  try{
   db=window.abla360SsoClient||db||window.supabase?.createClient('https://ffpxqqwtxfffmvmacweo.supabase.co','sb_publishable_-IpVH-u4tDWC9jxO4tcfww_UnvIl-og',{auth:{storageKey:'sb-ffpxqqwtxfffmvmacweo-auth-token',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-  if(!db){signedOut('Authentication service did not load. Check your connection and refresh.');return}
+  if(!db)throw new Error('Authentication service did not load.');
   msg('authMsg','Connecting to secure staff session…',true);
   const {data,error}=await withTimeout(db.auth.getSession(),10000,'Secure session lookup');
   if(error)throw error;
   await resolveStaffSession(data?.session||null);
- }catch(error){ssoResolved=true;signedOut('Could not read the secure staff session: '+(error?.message||'Check your connection and sign in again.'))}
+ }catch(error){
+  signedOut('Could not read the secure staff session: '+(error?.message||'Check your connection.'));
+ }
 },1800);
+window.setTimeout(()=>{
+ if(!ssoResolved&&!ssoResolving){
+  signedOut('Secure staff sign-in did not complete. Refresh the page; if it continues, report this message to the proprietor.');
+ }
+},18000);
 })();
 </script>
 <script id="abla-universal-password-visibility">
