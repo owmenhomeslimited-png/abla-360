@@ -325,19 +325,60 @@ function printableCalendar(terms,mode){
  $('printRoot').innerHTML='<article class="print-document '+(mode==='yearly'?'print-yearly':'print-termly')+'">'+(mode==='yearly'?'<div class="print-year-summary"><b>FULL ACADEMIC YEAR PROGRAMME</b> · '+esc(terms[0].academic_year)+' · '+terms.length+' configured terms</div>':'')+terms.map(termBlock).join('')+'</article>';
  exportCalendarDocument(title,mode);
 }
-function exportCalendarDocument(title,mode){
+async function exportCalendarDocument(title,mode){
  const root=$('printRoot');
- const content=root.innerHTML;
- const styles=[...document.querySelectorAll('style')].map(node=>node.textContent).join('\n');
- const documentHtml='<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>'+styles+'\n@page{size:A4 landscape;margin:8mm 9mm}html,body{background:#fff!important;margin:0!important;padding:0!important}#printRoot{display:block!important;width:100%!important;margin:0!important;padding:0!important}.print-document{display:block!important}.print-year-term{break-inside:avoid;page-break-inside:avoid}.print-yearly .print-year-term{break-before:page;page-break-before:always}.print-yearly .print-year-term:first-child{break-before:auto;page-break-before:auto}.print-year-summary{display:none!important}</style></head><body><div id="printRoot">'+content+'</div></body></html>';
- const blob=new Blob(['\ufeff',documentHtml],{type:'application/msword'});
- const url=URL.createObjectURL(blob);
- const link=document.createElement('a');
- const safeName=title.replace(/[^a-z0-9]+/gi,'_').replace(/^_|_$/g,'');
- link.href=url;link.download='ABLA_Academic_Calendar_'+safeName+'.doc';
- document.body.appendChild(link);link.click();link.remove();
- setTimeout(()=>URL.revokeObjectURL(url),60000);
- msg('printMsg','Editable Word-compatible document downloaded. Open it from your Downloads folder in Microsoft Word or Google Docs, make your corrections, then print from the document.',true);
+ if(!root||!root.querySelector('.print-document'))return msg('printMsg','Prepare the calendar before exporting.',false);
+ try{
+  if(!window.JSZip){
+   await new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+    script.onload=resolve;script.onerror=()=>reject(new Error('The document packaging library could not be loaded. Check your internet connection and try again.'));
+    document.head.appendChild(script);
+   });
+  }
+  const xmlEsc=value=>String(value||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+  const paragraph=(value,bold=false,center=false)=>'<w:p><w:pPr><w:spacing w:after="100"/>'+(center?'<w:jc w:val="center"/>':'')+'</w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/>'+(bold?'<w:b/>':'')+'</w:rPr><w:t xml:space="preserve">'+xmlEsc(value)+'</w:t></w:r></w:p>';
+  const cellXml=cell=>'<w:tc><w:tcPr><w:tcW w:w="2200" w:type="dxa"/><w:tcBorders><w:top w:val="single" w:sz="4" w:color="B8C2D1"/><w:left w:val="single" w:sz="4" w:color="B8C2D1"/><w:bottom w:val="single" w:sz="4" w:color="B8C2D1"/><w:right w:val="single" w:sz="4" w:color="B8C2D1"/></w:tcBorders></w:tcPr>'+paragraph(cell.innerText.trim(),cell.tagName==='TH')+'</w:tc>';
+  const tableXml=table=>'<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/><w:tblBorders><w:top w:val="single" w:sz="4" w:color="B8C2D1"/><w:left w:val="single" w:sz="4" w:color="B8C2D1"/><w:bottom w:val="single" w:sz="4" w:color="B8C2D1"/><w:right w:val="single" w:sz="4" w:color="B8C2D1"/><w:insideH w:val="single" w:sz="4" w:color="B8C2D1"/><w:insideV w:val="single" w:sz="4" w:color="B8C2D1"/></w:tblBorders></w:tblPr>'+[...table.rows].map(row=>'<w:tr>'+[...row.cells].map(cellXml).join('')+'</w:tr>').join('')+'</w:tbl>';
+  const blockTags=new Set(['DIV','SECTION','ARTICLE','HEADER','FOOTER','MAIN']);
+  const renderNode=node=>{
+   if(node.nodeType===3){const t=node.nodeValue.trim();return t?paragraph(t):'';}
+   if(node.nodeType!==1)return '';
+   if(node.tagName==='TABLE')return tableXml(node);
+   if(blockTags.has(node.tagName)){
+    let out='',direct='';
+    [...node.childNodes].forEach(child=>{
+     if(child.nodeType===3)direct+=child.nodeValue+' ';
+     else {if(direct.trim()){out+=paragraph(direct.trim());direct='';}out+=renderNode(child);}
+    });
+    if(direct.trim())out+=paragraph(direct.trim());
+    return out;
+   }
+   if(['H1','H2','H3','P','LI'].includes(node.tagName))return paragraph(node.innerText.trim(),node.tagName!=='P');
+   if(node.children.length)return [...node.childNodes].map(renderNode).join('');
+   return paragraph(node.innerText.trim());
+  };
+  const terms=[...root.querySelectorAll('.print-year-term')];
+  let body='';
+  terms.forEach((term,index)=>{
+   if(index&&mode==='yearly')body+='<w:p><w:pPr><w:pageBreakBefore/></w:pPr><w:r><w:t></w:t></w:r></w:p>';
+   body+=renderNode(term);
+  });
+  if(!body)body=paragraph(root.innerText||title);
+  const documentXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+'<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="510" w:right="510" w:bottom="510" w:left="510" w:header="300" w:footer="300" w:gutter="0"/></w:sectPr></w:body></w:document>';
+  const zip=new JSZip();
+  zip.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+  zip.folder('_rels').file('.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  zip.folder('word').file('document.xml',documentXml);
+  const blob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+  const url=URL.createObjectURL(blob),link=document.createElement('a');
+  const safeName=title.replace(/[^a-z0-9]+/gi,'_').replace(/^_|_$/g,'');
+  link.href=url;link.download='ABLA_Academic_Calendar_'+safeName+'.docx';
+  document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  msg('printMsg','A genuine editable .docx document has been downloaded. Open it in Google Docs or Microsoft Word, make your corrections, then print from there.',true);
+ }catch(error){msg('printMsg','Could not create the editable document: '+error.message,false);}
 }
 $('printTermButton').addEventListener('click',()=>{const term=rows.find(t=>t.id===$('printTermSelect').value);if(!term)return msg('printMsg','Select a term first.',false);printableCalendar([term],'termly')});
 $('printYearButton').addEventListener('click',()=>{const year=$('printYearSelect').value;if(!year)return msg('printMsg','Select an academic year first.',false);const terms=rows.filter(t=>t.academic_year===year).sort((a,b)=>a.sequence_number-b.sequence_number);printableCalendar(terms,'yearly')});
