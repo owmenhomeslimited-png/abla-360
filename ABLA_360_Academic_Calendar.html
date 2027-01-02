@@ -71,7 +71,30 @@ main{max-width:1320px;margin:0 auto;padding:24px clamp(14px,3vw,34px) 56px}
  .print-year-term:first-child{break-before:auto;page-break-before:auto}
  .print-year-term h2{margin:0 0 6px;color:#101B3D;font-size:14pt}
  .print-year-summary{font-size:8pt;color:#53627b;margin-bottom:8px}
- .print-yearly .weekly-table td{font-size:7pt;padding:4px 5px}
+ /* Yearly output: one complete term per A4 landscape sheet */
+ .print-yearly .print-year-summary{display:none!important}
+ .print-yearly .print-year-term{break-inside:avoid;page-break-inside:avoid;break-before:page;page-break-before:always;margin:0;padding:0}
+ .print-yearly .print-year-term:first-child{break-before:auto;page-break-before:auto}
+ .print-yearly .print-header{gap:8px;padding-bottom:4px;margin-bottom:5px}
+ .print-yearly .print-brand h1{font-size:15pt}
+ .print-yearly .print-brand p{font-size:6.2pt;margin:1px 0}
+ .print-yearly .print-kicker{font-size:6pt;padding:3px 5px}
+ .print-yearly .print-term-badge{padding:5px 8px;min-width:135px}
+ .print-yearly .print-term-badge strong{font-size:10pt}
+ .print-yearly .print-term-badge span{font-size:6pt}
+ .print-yearly .print-facts{gap:4px;margin:4px 0 5px}
+ .print-yearly .print-fact{padding:3px 5px;min-height:25px}
+ .print-yearly .print-fact b{font-size:5.5pt}
+ .print-yearly .print-fact strong{font-size:7.5pt}
+ .print-yearly .print-section-title{margin:4px 0 3px;padding:3px 6px;font-size:6.2pt}
+ .print-yearly .weekly-table th{font-size:5.7pt;padding:3px 3px}
+ .print-yearly .weekly-table td{font-size:5.8pt;line-height:1.12;padding:2px 3px}
+ .print-yearly .week-pill{padding:1px 3px}
+ .print-yearly .print-bottom-grid{gap:4px;margin-top:4px}
+ .print-yearly .print-info-card h3{font-size:5.4pt;padding:3px 4px}
+ .print-yearly .print-info-card .inside{font-size:5.2pt;line-height:1.12;padding:3px 4px}
+ .print-yearly .print-info-card li{margin:1px 0}
+ .print-yearly .print-footer{margin-top:4px;padding:3px 5px;font-size:5.2pt}
 }
 </style><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#10243a"><script src="./offline.js" defer></script>
 </head><body>
