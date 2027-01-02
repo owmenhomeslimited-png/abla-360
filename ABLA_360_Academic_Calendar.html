@@ -30,19 +30,42 @@ main{max-width:1320px;margin:0 auto;padding:24px clamp(14px,3vw,34px) 56px}
 #printRoot{display:none}
 @media(max-width:650px){.print-controls{grid-template-columns:1fr}}
 body.print-editing{background:#eef2f8}
+body.print-editing>header,body.print-editing>main,body.print-editing>.abla-module-return{display:none!important}
 #printEditor{display:none}
-body.print-editing #printEditor{display:block;max-width:1320px;margin:18px auto;padding:18px;background:#fff;border:1px solid #dce4f2;border-radius:16px;box-shadow:0 12px 32px rgba(16,27,61,.08)}
+body.print-editing #printEditor{display:block;position:sticky;top:0;z-index:50;width:calc(100% - 24px);max-width:1122px;margin:10px auto 30px;padding:14px 16px;background:#fff;border:1px solid #dce4f2;border-top:4px solid #2563EB;border-radius:14px;box-shadow:0 10px 28px rgba(16,27,61,.12)}
 #printEditor h2{margin:0 0 5px;color:#101B3D;font-size:18px}
-#printEditor .editor-help{margin:0 0 14px;color:#64748b;font-size:13px}
+#printEditor .editor-help{margin:0 0 12px;color:#64748b;font-size:13px}
 #printEditor .editor-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #printEditor select{min-height:40px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#17233f;font:inherit}
 #printEditor button{min-height:40px}
 #printEditor .editor-status{font-size:12px;color:#64748b;margin-top:9px}
-body.print-editing #printRoot{display:block!important;width:100%;max-width:1320px;margin:16px auto;padding:0 14px}
+body.print-editing #printRoot{display:block!important;width:100%;max-width:1140px;margin:30px auto 60px;padding:0 12px}
 body.print-editing .print-document{font-family:Arial,sans-serif;color:#17233f}
-body.print-editing .print-year-term{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:18px;margin:0 0 18px;box-shadow:0 5px 20px #101b3d12;overflow:auto}
+body.print-editing .print-year-term{position:relative;width:100%;max-width:1122px;aspect-ratio:297/210;height:auto;min-height:0;margin:28px auto 48px;padding:2.5%;background:#fff;border:1px solid #9aa9c2;border-radius:2px;box-shadow:0 8px 26px rgba(16,27,61,.14);overflow:visible;container-type:inline-size}
+body.print-editing .print-year-term::before{content:attr(data-sheet-label);position:absolute;left:0;top:-23px;color:#52617a;font:700 11px/1.2 Arial,sans-serif;letter-spacing:.5px}
 body.print-editing .print-year-term>*{max-width:100%}
-body.print-editing .print-year-term .weekly-table{font-size:12px}
+body.print-editing .print-header{gap:1.2cqw;padding-bottom:.7cqw;margin-bottom:.7cqw}
+body.print-editing .print-brand h1{font-size:clamp(9px,1.75cqw,20px)}
+body.print-editing .print-brand p{font-size:clamp(5px,.72cqw,8px);margin:.2cqw 0}
+body.print-editing .print-kicker{font-size:clamp(5px,.65cqw,7px);padding:.35cqw .55cqw}
+body.print-editing .print-term-badge{min-width:14cqw;padding:.7cqw 1cqw}
+body.print-editing .print-term-badge strong{font-size:clamp(7px,1.1cqw,13px)}
+body.print-editing .print-term-badge span{font-size:clamp(5px,.68cqw,8px)}
+body.print-editing .print-facts{gap:.5cqw;margin:.7cqw 0}
+body.print-editing .print-fact{padding:.45cqw .6cqw;min-height:0}
+body.print-editing .print-fact b{font-size:clamp(5px,.58cqw,7px)}
+body.print-editing .print-fact strong{font-size:clamp(6px,.82cqw,10px)}
+body.print-editing .print-section-title{margin:.7cqw 0 .4cqw;padding:.45cqw .65cqw;font-size:clamp(6px,.72cqw,8px)}
+body.print-editing .weekly-table th{font-size:clamp(5px,.66cqw,7px);padding:.45cqw .35cqw}
+body.print-editing .weekly-table td{font-size:clamp(5px,.64cqw,7px);line-height:1.18;padding:.4cqw .35cqw}
+body.print-editing .print-bottom-grid{gap:.6cqw;margin-top:.7cqw}
+body.print-editing .print-info-card h3{font-size:clamp(5px,.62cqw,7px);padding:.4cqw .55cqw}
+body.print-editing .print-info-card .inside{font-size:clamp(5px,.6cqw,7px);line-height:1.18;padding:.5cqw .6cqw}
+body.print-editing .print-footer{margin-top:.7cqw;padding:.45cqw .6cqw;font-size:clamp(5px,.6cqw,7px)}
+body.print-editing [data-layout-section]{transition:outline-color .15s}
+body.print-editing [data-layout-section]:hover{outline:2px dashed #2563EB;outline-offset:2px}
+@media(max-width:650px){body.print-editing #printEditor{width:calc(100% - 16px);padding:12px}body.print-editing #printRoot{padding:0 8px}#printEditor .editor-tools{gap:6px}#printEditor .editor-tools label{font-size:12px}}
+
 @media print{
  @page{size:A4 landscape;margin:8mm 9mm}
  html,body{background:#fff!important;color:#17233f!important;margin:0!important}
@@ -307,22 +330,31 @@ const printSectionNames={header:'School heading',facts:'Term summary', 'programm
 let printLayoutOriginal=[];
 function openPrintLayoutEditor(){
  const root=$('printRoot'),editor=$('printEditor');
- printLayoutOriginal=[...root.querySelectorAll('.print-year-term')].map(term=>[...term.children].map(node=>node.cloneNode(true)));
+ const terms=[...root.querySelectorAll('.print-year-term')];
+ printLayoutOriginal=terms.map(term=>[...term.children].map(node=>node.cloneNode(true)));
+ terms.forEach((term,i)=>term.dataset.sheetLabel='A4 LANDSCAPE · SHEET '+(i+1)+' OF '+terms.length);
  document.body.classList.add('print-editing');
- editor.innerHTML='<h2>Adjust print layout</h2><p class="editor-help">Choose a term and section. Move sections up or down, or add/remove space above the selected section. Changes affect the printout only, not your calendar records.</p><div class="editor-tools"><label for="layoutTerm">Term</label><select id="layoutTerm"></select><label for="layoutSection">Section</label><select id="layoutSection"></select><button type="button" class="light" id="layoutUp">Move up ↑</button><button type="button" class="light" id="layoutDown">Move down ↓</button><button type="button" class="light" id="layoutLess">Space −</button><button type="button" class="light" id="layoutMore">Space +</button><button type="button" class="light" id="layoutReset">Reset layout</button><button type="button" class="gold" id="layoutPrint">Print / Save PDF</button><button type="button" class="light" id="layoutClose">Close editor</button></div><div class="editor-status" id="layoutStatus">Move sections to arrange the page. Use the print preview to confirm the final pagination.</div>';
+ root.setAttribute('aria-hidden','false');
+ editor.innerHTML='<h2>Arrange your A4 landscape sheet</h2><p class="editor-help">The white page below is the print sheet. Select a term and section, then move it or adjust the space above it. The page boundary helps you spot overflow before printing. Your calendar records are not changed.</p><div class="editor-tools"><label for="layoutTerm">Sheet</label><select id="layoutTerm"></select><label for="layoutSection">Section</label><select id="layoutSection"></select><button type="button" class="light" id="layoutUp">Move up ↑</button><button type="button" class="light" id="layoutDown">Move down ↓</button><button type="button" class="light" id="layoutLess">Space −</button><button type="button" class="light" id="layoutMore">Space +</button><button type="button" class="light" id="layoutReset">Reset sheet</button><button type="button" class="gold" id="layoutPrint">Print / Save PDF</button><button type="button" class="light" id="layoutClose">Close editor</button></div><div class="editor-status" id="layoutStatus">A4 landscape · 297 × 210 mm · Arrange the sections within the visible sheet.</div>';
  const termSelect=$('layoutTerm'),sectionSelect=$('layoutSection');
- [...root.querySelectorAll('.print-year-term')].forEach((term,i)=>{const badge=term.querySelector('.print-term-badge strong');const o=document.createElement('option');o.value=String(i);o.textContent=badge?.textContent||('Term '+(i+1));termSelect.appendChild(o)});
+ terms.forEach((term,i)=>{const badge=term.querySelector('.print-term-badge strong');const o=document.createElement('option');o.value=String(i);o.textContent=badge?.textContent||('Sheet '+(i+1));termSelect.appendChild(o)});
  Object.entries(printSectionNames).forEach(([value,label])=>{const o=document.createElement('option');o.value=value;o.textContent=label;sectionSelect.appendChild(o)});
- const selected=()=>{const term=root.querySelectorAll('.print-year-term')[Number(termSelect.value)||0];return term?.querySelector('[data-layout-section="'+sectionSelect.value+'"]')};
+ const selectedTerm=()=>root.querySelectorAll('.print-year-term')[Number(termSelect.value)||0];
+ const selected=()=>selectedTerm()?.querySelector('[data-layout-section="'+sectionSelect.value+'"]');
  const status=t=>$('layoutStatus').textContent=t;
- $('layoutUp').onclick=()=>{const node=selected();if(!node)return;const prev=node.previousElementSibling;if(prev){node.parentNode.insertBefore(node,prev);status('Section moved up.')}else status('This section is already first.')};
- $('layoutDown').onclick=()=>{const node=selected();if(!node)return;const next=node.nextElementSibling;if(next){node.parentNode.insertBefore(next,node);status('Section moved down.')}else status('This section is already last.')};
+ const focusSection=()=>{const node=selected();if(node){node.scrollIntoView({behavior:'smooth',block:'nearest'});node.style.outline='2px solid #2563EB';setTimeout(()=>{if(node.isConnected)node.style.outline=''},900)}};
+ termSelect.onchange=()=>{status('Selected '+termSelect.options[termSelect.selectedIndex].text+'.');focusSection()};
+ sectionSelect.onchange=focusSection;
+ $('layoutUp').onclick=()=>{const node=selected(),prev=node?.previousElementSibling;if(prev){node.parentNode.insertBefore(node,prev);status('Section moved up on the sheet.')}else status('This section is already first.')};
+ $('layoutDown').onclick=()=>{const node=selected(),next=node?.nextElementSibling;if(next){node.parentNode.insertBefore(next,node);status('Section moved down on the sheet.')}else status('This section is already last.')};
  $('layoutMore').onclick=()=>{const node=selected();if(!node)return;const current=parseFloat(node.dataset.manualGap||'0')+4;node.dataset.manualGap=String(current);node.style.marginTop=current+'px';status('Added '+current+' px of space above this section.')};
  $('layoutLess').onclick=()=>{const node=selected();if(!node)return;const current=Math.max(0,parseFloat(node.dataset.manualGap||'0')-4);node.dataset.manualGap=String(current);node.style.marginTop=current?current+'px':'';status('Space above this section: '+current+' px.')};
- $('layoutReset').onclick=()=>{root.querySelectorAll('.print-year-term').forEach((term,i)=>{term.replaceChildren(...printLayoutOriginal[i].map(node=>node.cloneNode(true)))});sectionSelect.value='header';status('Original section order and spacing restored.')};
+ $('layoutReset').onclick=()=>{root.querySelectorAll('.print-year-term').forEach((term,i)=>{term.replaceChildren(...printLayoutOriginal[i].map(node=>node.cloneNode(true)));term.dataset.sheetLabel='A4 LANDSCAPE · SHEET '+(i+1)+' OF '+terms.length});sectionSelect.value='header';status('This print layout has been reset to its original arrangement.')};
+ const close=()=>{document.body.classList.remove('print-editing');editor.innerHTML='';root.innerHTML='';root.setAttribute('aria-hidden','true');msg('printMsg','Print layout editor closed. Choose a term or year to prepare another printout.',true)};
  $('layoutPrint').onclick=()=>{status('Opening device print options…');window.print()};
- $('layoutClose').onclick=()=>{document.body.classList.remove('print-editing');editor.innerHTML='';root.innerHTML='';msg('printMsg','Print layout editor closed. Choose a term or year to prepare another printout.',true)};
- window.onafterprint=()=>{document.body.classList.remove('print-editing');editor.innerHTML='';root.innerHTML=''};
+ $('layoutClose').onclick=close;
+ window.onafterprint=()=>{document.body.classList.remove('print-editing');editor.innerHTML='';root.innerHTML='';root.setAttribute('aria-hidden','true')};
+ editor.scrollIntoView({behavior:'smooth',block:'start'});
 }
 $('printTermButton').addEventListener('click',()=>{const term=rows.find(t=>t.id===$('printTermSelect').value);if(!term)return msg('printMsg','Select a term first.',false);printableCalendar([term],'termly')});
 $('printYearButton').addEventListener('click',()=>{const year=$('printYearSelect').value;if(!year)return msg('printMsg','Select an academic year first.',false);const terms=rows.filter(t=>t.academic_year===year).sort((a,b)=>a.sequence_number-b.sequence_number);printableCalendar(terms,'yearly')});
