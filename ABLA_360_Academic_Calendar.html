@@ -326,35 +326,19 @@ function printableCalendar(terms,mode){
  msg('printMsg','Your print layout is ready. Adjust the position and spacing of sections, then print when satisfied.',true);
  openPrintLayoutEditor();
 }
-const printSectionNames={header:'School heading',facts:'Term summary', 'programme-title':'Programme heading','weekly-table':'Weekly programme table',guidance:'Guidance panels',footer:'Footer'};
-let printLayoutOriginal=[];
-function openPrintLayoutEditor(){
- const root=$('printRoot'),editor=$('printEditor');
- const terms=[...root.querySelectorAll('.print-year-term')];
- printLayoutOriginal=terms.map(term=>[...term.children].map(node=>node.cloneNode(true)));
- terms.forEach((term,i)=>term.dataset.sheetLabel='A4 LANDSCAPE · SHEET '+(i+1)+' OF '+terms.length);
- document.body.classList.add('print-editing');
- root.setAttribute('aria-hidden','false');
- editor.innerHTML='<h2>Arrange your A4 landscape sheet</h2><p class="editor-help">The white page below is the print sheet. Select a term and section, then move it or adjust the space above it. The page boundary helps you spot overflow before printing. Your calendar records are not changed.</p><div class="editor-tools"><label for="layoutTerm">Sheet</label><select id="layoutTerm"></select><label for="layoutSection">Section</label><select id="layoutSection"></select><button type="button" class="light" id="layoutUp">Move up ↑</button><button type="button" class="light" id="layoutDown">Move down ↓</button><button type="button" class="light" id="layoutLess">Space −</button><button type="button" class="light" id="layoutMore">Space +</button><button type="button" class="light" id="layoutReset">Reset sheet</button><button type="button" class="gold" id="layoutPrint">Print / Save PDF</button><button type="button" class="light" id="layoutClose">Close editor</button></div><div class="editor-status" id="layoutStatus">A4 landscape · 297 × 210 mm · Arrange the sections within the visible sheet.</div>';
- const termSelect=$('layoutTerm'),sectionSelect=$('layoutSection');
- terms.forEach((term,i)=>{const badge=term.querySelector('.print-term-badge strong');const o=document.createElement('option');o.value=String(i);o.textContent=badge?.textContent||('Sheet '+(i+1));termSelect.appendChild(o)});
- Object.entries(printSectionNames).forEach(([value,label])=>{const o=document.createElement('option');o.value=value;o.textContent=label;sectionSelect.appendChild(o)});
- const selectedTerm=()=>root.querySelectorAll('.print-year-term')[Number(termSelect.value)||0];
- const selected=()=>selectedTerm()?.querySelector('[data-layout-section="'+sectionSelect.value+'"]');
- const status=t=>$('layoutStatus').textContent=t;
- const focusSection=()=>{const node=selected();if(node){node.scrollIntoView({behavior:'smooth',block:'nearest'});node.style.outline='2px solid #2563EB';setTimeout(()=>{if(node.isConnected)node.style.outline=''},900)}};
- termSelect.onchange=()=>{status('Selected '+termSelect.options[termSelect.selectedIndex].text+'.');focusSection()};
- sectionSelect.onchange=focusSection;
- $('layoutUp').onclick=()=>{const node=selected(),prev=node?.previousElementSibling;if(prev){node.parentNode.insertBefore(node,prev);status('Section moved up on the sheet.')}else status('This section is already first.')};
- $('layoutDown').onclick=()=>{const node=selected(),next=node?.nextElementSibling;if(next){node.parentNode.insertBefore(next,node);status('Section moved down on the sheet.')}else status('This section is already last.')};
- $('layoutMore').onclick=()=>{const node=selected();if(!node)return;const current=parseFloat(node.dataset.manualGap||'0')+4;node.dataset.manualGap=String(current);node.style.marginTop=current+'px';status('Added '+current+' px of space above this section.')};
- $('layoutLess').onclick=()=>{const node=selected();if(!node)return;const current=Math.max(0,parseFloat(node.dataset.manualGap||'0')-4);node.dataset.manualGap=String(current);node.style.marginTop=current?current+'px':'';status('Space above this section: '+current+' px.')};
- $('layoutReset').onclick=()=>{root.querySelectorAll('.print-year-term').forEach((term,i)=>{term.replaceChildren(...printLayoutOriginal[i].map(node=>node.cloneNode(true)));term.dataset.sheetLabel='A4 LANDSCAPE · SHEET '+(i+1)+' OF '+terms.length});sectionSelect.value='header';status('This print layout has been reset to its original arrangement.')};
- const close=()=>{document.body.classList.remove('print-editing');editor.innerHTML='';root.innerHTML='';root.setAttribute('aria-hidden','true');msg('printMsg','Print layout editor closed. Choose a term or year to prepare another printout.',true)};
- $('layoutPrint').onclick=()=>{status('Opening device print options…');window.print()};
- $('layoutClose').onclick=close;
- window.onafterprint=()=>{document.body.classList.remove('print-editing');editor.innerHTML='';root.innerHTML='';root.setAttribute('aria-hidden','true')};
- editor.scrollIntoView({behavior:'smooth',block:'start'});
+function exportCalendarDocument(title,mode){
+ const root=$('printRoot');
+ const content=root.innerHTML;
+ const styles=[...document.querySelectorAll('style')].map(node=>node.textContent).join('\n');
+ const documentHtml='<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>'+styles+'\n@page{size:A4 landscape;margin:8mm 9mm}html,body{background:#fff!important;margin:0!important;padding:0!important}#printRoot{display:block!important;width:100%!important;margin:0!important;padding:0!important}.print-document{display:block!important}.print-year-term{break-inside:avoid;page-break-inside:avoid}.print-yearly .print-year-term{break-before:page;page-break-before:always}.print-yearly .print-year-term:first-child{break-before:auto;page-break-before:auto}.print-year-summary{display:none!important}</style></head><body><div id="printRoot">'+content+'</div></body></html>';
+ const blob=new Blob(['\ufeff',documentHtml],{type:'application/msword'});
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement('a');
+ const safeName=title.replace(/[^a-z0-9]+/gi,'_').replace(/^_|_$/g,'');
+ link.href=url;link.download='ABLA_Academic_Calendar_'+safeName+'.doc';
+ document.body.appendChild(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+ msg('printMsg','Editable Word-compatible document downloaded. Open it from your Downloads folder in Microsoft Word or Google Docs, make your corrections, then print from the document.',true);
 }
 $('printTermButton').addEventListener('click',()=>{const term=rows.find(t=>t.id===$('printTermSelect').value);if(!term)return msg('printMsg','Select a term first.',false);printableCalendar([term],'termly')});
 $('printYearButton').addEventListener('click',()=>{const year=$('printYearSelect').value;if(!year)return msg('printMsg','Select an academic year first.',false);const terms=rows.filter(t=>t.academic_year===year).sort((a,b)=>a.sequence_number-b.sequence_number);printableCalendar(terms,'yearly')});
